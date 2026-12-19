@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homepage content mocks</title>
+<style>
+:root { --line:#DDE0E5; --s1:#F7F8FA; --s2:#EEF1F5; --text:#14171F; --text2:#4F5866; --mute:#8A93A3; --acc:#0F766E; --acc-soft:#E3F3F0; --ok:#047857; --ok-soft:#E3F4EC; --warn:#96470A; --warn-soft:#FCEFDD; --err:#B91C1C; --err-soft:#FBE7E7; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #fff; color: var(--text); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 28px 20px 60px; display: flex; flex-direction: column; gap: 28px; }
+h1 { font-size: 22px; margin: 0; } h2 { font-size: 18px; margin: 0; } h3 { font-size: 16px; font-weight: 500; margin: 0; } p { margin: 0; }
+.s { color: var(--text2); font-size: 13px; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+a { color: var(--acc); }
+
+.card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ch { display: flex; align-items: center; gap: 10px; min-height: 28px; }
+.ic { width: 28px; height: 28px; border-radius: 7px; background: var(--acc-soft); color: var(--acc); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.badge { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--text2); background: var(--s2); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+.mlabel { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mlabel b.l { background: var(--text); color: #fff; border-radius: 6px; padding: 1px 9px; font-size: 13px; }
+
+/* analysis table */
+.tbl { display: flex; flex-direction: column; gap: 2px; }
+.tr { display: grid; grid-template-columns: 190px 90px minmax(0, 1fr); gap: 12px; align-items: center; padding: 7px 10px; border-radius: 6px; }
+.tr:nth-child(even) { background: var(--s1); }
+.tr.th { font-size: 12px; font-weight: 600; color: var(--text2); }
+.v { justify-self: start; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 10px; }
+.v.keep { color: var(--ok); background: var(--ok-soft); } .v.add { color: var(--acc); background: var(--acc-soft); }
+.v.replace { color: var(--warn); background: var(--warn-soft); } .v.remove { color: var(--err); background: var(--err-soft); }
+.two { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+
+/* shared: grey tool tiles */
+.tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tool { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 112px; padding: 12px; border-radius: 10px; background: var(--s1); border: 1px solid var(--line); color: #5A6474; text-decoration: none; }
+.tool:hover { border-color: #B9C0CA; background: #fff; }
+.tool svg { width: 100%; max-width: 128px; height: 58px; align-self: center; }
+.tool span { color: var(--text); font-weight: 600; font-size: 13px; }
+
+/* shared: FAQ, short answer first */
+.faq { display: flex; flex-direction: column; gap: 2px; }
+.fq { border-radius: 6px; }
+.fq:nth-child(odd) { background: var(--s1); }
+.fq button { width: 100%; display: flex; gap: 10px; align-items: flex-start; text-align: left; padding: 9px 10px; min-height: 44px; }
+.qm { flex: none; width: 20px; height: 20px; border-radius: 5px; background: var(--acc-soft); color: var(--acc); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+.qt { flex: 1; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; font-weight: 600; }
+.short { font-size: 12px; font-weight: 600; color: var(--ok); background: var(--ok-soft); border-radius: 999px; padding: 1px 9px; }
+.chev { flex: none; color: var(--text2); transition: transform .2s; margin-top: 2px; }
+[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.full { padding: 0 12px 10px 40px; font-size: 13px; color: var(--text2); }
+
+/* page map */
+.mock { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 16px; align-items: start; }
+.map { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 12px; }
+.map b { font-size: 12px; color: var(--text2); margin-bottom: 2px; }
+.map span { padding: 4px 8px; border-radius: 5px; background: var(--s1); color: var(--text2); }
+.map span.new { background: var(--acc-soft); color: var(--acc); font-weight: 600; }
+.map span.half { display: inline-block; }
+.blocks { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+/* feature row */
+.feats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.feat { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.feat .pic { height: 48px; border-radius: 6px; background: var(--s1); color: var(--acc); display: flex; align-items: center; justify-content: center; }
+.feat b { font-size: 13px; }
+.feat p { font-size: 12px; color: var(--text2); }
+
+/* audience cards */
+.aud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.au { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.au .top { display: flex; align-items: center; gap: 8px; }
+.au .when { margin-left: auto; font-size: 11px; font-weight: 600; color: var(--text2); background: var(--s2); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.au p { font-size: 13px; color: var(--text2); }
+.au a { margin-top: auto; font-size: 13px; font-weight: 600; text-decoration: none; }
+
+/* comparison */
+.cmp { display: flex; flex-direction: column; gap: 2px; }
+.cr { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
+.cr:nth-child(even) { background: var(--s1); }
+.cr.th { font-size: 12px; font-weight: 600; color: var(--text2); }
+.cr.us { box-shadow: inset 3px 0 0 var(--acc); background: var(--acc-soft) !important; }
+.y { color: var(--ok); font-weight: 700; } .n { color: var(--err); font-weight: 700; } .p { color: var(--warn); font-weight: 700; }
+
+/* mock B: audience tabs */
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 9px; background: var(--s1); border: 1px solid var(--line); }
+.seg button { min-height: 40px; padding: 0 12px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--text2); }
+.seg button[aria-pressed="true"] { background: #fff; color: var(--acc); box-shadow: 0 0 0 1px var(--line); }
+.who { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; align-items: center; }
+.who .scene { height: 130px; border-radius: 8px; background: var(--s1); border: 1px solid var(--line); color: #5A6474; display: flex; align-items: center; justify-content: center; }
+.who dl { margin: 0; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 6px 12px; }
+.who dt { font-size: 12px; font-weight: 600; color: var(--text2); }
+.who dd { margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 12px; font-weight: 600; border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; }
+.alts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.alt { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.alt.us { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+.alt ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
+
+/* mock C: picture steps + audience table */
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.step { display: flex; gap: 10px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.step .pic { width: 64px; height: 52px; border-radius: 6px; background: var(--s1); color: var(--acc); display: flex; align-items: center; justify-content: center; flex: none; position: relative; }
+.step .pic i { position: absolute; top: -6px; left: -6px; width: 18px; height: 18px; border-radius: 50%; background: var(--acc); color: #fff; font-style: normal; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.step b { display: block; font-size: 13px; }
+.step span { font-size: 12px; color: var(--text2); }
+.at { display: flex; flex-direction: column; gap: 2px; }
+.ar { display: grid; grid-template-columns: 170px minmax(0, 1.5fr) minmax(0, 1fr) 120px; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
+.ar:nth-child(even) { background: var(--s1); }
+.ar.th { font-size: 12px; font-weight: 600; color: var(--text2); }
+.ar .who2 { display: inline-flex; gap: 8px; align-items: center; font-weight: 600; }
+.ar a { font-weight: 600; text-decoration: none; }
+
+@media (max-width: 960px) {
+  .two, .mock { grid-template-columns: minmax(0, 1fr); }
+  .map { position: static; flex-direction: row; flex-wrap: wrap; } .map b { width: 100%; }
+  .feats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .alts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .wrap { padding: 20px 14px 48px; }
+  .tr { grid-template-columns: minmax(0, 1fr) auto; } .tr > :last-child { grid-column: 1 / -1; } .tr.th { display: none; }
+  .feats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .aud, .alts, .steps { grid-template-columns: minmax(0, 1fr); }
+  .cr { grid-template-columns: minmax(0, 1fr) repeat(4, 44px); font-size: 12px; gap: 4px; }
+  .who { grid-template-columns: minmax(0, 1fr); } .who .scene { height: 100px; }
+  .ar { grid-template-columns: minmax(0, 1fr); gap: 2px; } .ar.th { display: none; }
+  .seg { display: flex; } .seg button { flex: 1 1 auto; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Homepage content: check and 3 mocks</h1>
+    <p class="s">What each card should do (keep, add, replace, remove), then 3 ways to bring back audience, features and comparison without changing the page completely.</p>
+  </header>
+
+  <!-- ===== ANALYSIS ===== -->
+  <div class="two">
+    <section class="card" aria-labelledby="a1">
+      <div class="ch"><h2 id="a1">Card by card</h2><span class="badge">16 cards</span></div>
+      <div class="tbl" role="table">
+        <div class="tr th" role="row"><span>Card</span><span>Verdict</span><span>Why</span></div>
+        <div class="tr"><b>Top menu</b><span class="v keep">Keep</span><span class="s">Simple text tabs, current page underlined.</span></div>
+        <div class="tr"><b>Test card (H1)</b><span class="v keep">Keep</span><span class="s">The tool is the hero. H1 "Sound test" used once.</span></div>
+        <div class="tr"><b>Step chips (how to test)</b><span class="v keep">Keep</span><span class="s">Covers "How the tool works". Mock C makes them picture steps.</span></div>
+        <div class="tr"><b>Tool tiles (right)</b><span class="v replace">Replace</span><span class="s">Same tiles, colours removed: light grey with grey line art.</span></div>
+        <div class="tr"><b>Sound report</b><span class="v keep">Keep</span><span class="s">Shows progress and the result after each step.</span></div>
+        <div class="tr"><b>What's wrong? cards</b><span class="v keep">Keep</span><span class="s">Covers "Problems and troubleshooting by result".</span></div>
+        <div class="tr"><b>Hear nothing? fix</b><span class="v keep">Keep</span><span class="s">The most common problem, with pictures per device.</span></div>
+        <div class="tr"><b>Works here, not in your app?</b><span class="v keep">Keep</span><span class="s">Use case for students, remote workers and gamers.</span></div>
+        <div class="tr"><b>Is it safe?</b><span class="v keep">Keep</span><span class="s">Trust: volume, privacy, nothing uploaded.</span></div>
+        <div class="tr"><b>What each part does</b><span class="v add">Add</span><span class="s">Feature explanation is missing since the last change. Bring back as a compact row.</span></div>
+        <div class="tr"><b>Who uses it, and when</b><span class="v add">Add</span><span class="s">Audience, use case and situation are missing. Bring back, shorter.</span></div>
+        <div class="tr"><b>Compared with other ways</b><span class="v add">Add</span><span class="s">Comparison or alternative is not on the page at all.</span></div>
+        <div class="tr"><b>FAQ</b><span class="v replace">Replace</span><span class="s">Short answer first; full answer only when you press it. All closed at the start.</span></div>
+        <div class="tr"><b>Check more tiles</b><span class="v replace">Replace</span><span class="s">Same tiles, grey like the right side.</span></div>
+        <div class="tr"><b>Footer and Your data</b><span class="v keep">Keep</span><span class="s">Last updated, author, clear saved results.</span></div>
+        <div class="tr"><b>Anything else</b><span class="v remove">Remove</span><span class="s">Nothing else to remove. Keep the page as it is apart from the rows above.</span></div>
+      </div>
+    </section>
+
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <section class="card" aria-labelledby="a2">
+        <div class="ch"><h2 id="a2">Your checklist</h2><span class="badge">5 of 8 now</span></div>
+        <div class="tbl" role="table">
+          <div class="tr"><b>How the tool works</b><span class="v keep">Covered</span><span class="s">Step chips in the test card.</span></div>
+          <div class="tr"><b>Feature explanation</b><span class="v remove">Missing</span><span class="s">Removed in the bento change.</span></div>
+          <div class="tr"><b>Target audience</b><span class="v remove">Missing</span><span class="s">"Who uses it" was removed.</span></div>
+          <div class="tr"><b>Their use case</b><span class="v replace">Partly</span><span class="s">Only the app table hints at it.</span></div>
+          <div class="tr"><b>Situation of use</b><span class="v remove">Missing</span><span class="s">Was in the audience cards.</span></div>
+          <div class="tr"><b>Comparison or alternative</b><span class="v remove">Missing</span><span class="s">Never added.</span></div>
+          <div class="tr"><b>Problems and troubleshooting</b><span class="v keep">Covered</span><span class="s">What's wrong cards, fixes, app table.</span></div>
+          <div class="tr"><b>FAQ (search + tool questions)</b><span class="v keep">Covered</span><span class="s">10 questions; change the format.</span></div>
+        </div>
+      </section>
+      <section class="card" aria-labelledby="a3">
+        <div class="ch"><h2 id="a3">Keywords in the body now</h2></div>
+        <div class="tbl" role="table">
+          <div class="tr th"><span>Keyword</span><span>Count</span><span>Rule</span></div>
+          <div class="tr"><b>sound test (H1)</b><span class="v keep">H1 once</span><span class="s">Main keyword once in the H1. Fine.</span></div>
+          <div class="tr"><b>speaker test</b><span class="v keep">2</span><span class="s">Secondary, twice. Fine.</span></div>
+          <div class="tr"><b>left and right sound test</b><span class="v replace">1</span><span class="s">Secondary: needs 2. Add one in the comparison row.</span></div>
+          <div class="tr"><b>sound check</b><span class="v keep">2</span><span class="s">Semantic, at least twice. Fine.</span></div>
+          <div class="tr"><b>audio test</b><span class="v replace">1</span><span class="s">Semantic: needs 2. Add one in the audience text.</span></div>
+          <div class="tr"><b>stereo test</b><span class="v replace">1</span><span class="s">Semantic: needs 2. Add one in the features text.</span></div>
+          <div class="tr"><b>H2 / H3</b><span class="v keep">0</span><span class="s">No keywords in any H2 or H3. Keep it that way.</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===== SHARED CHANGES ===== -->
+  <section aria-labelledby="sh">
+    <div class="mlabel"><b class="l">All mocks</b><h2 id="sh">Grey tool tiles and short-answer FAQ</h2></div>
+    <p class="s" style="margin:6px 0 12px">These two changes are the same in every mock.</p>
+    <div class="two">
+      <div class="card"><div class="ch"><h3>Tool tiles, no colours</h3><span class="badge">Right side</span></div><nav class="tools" id="tiles" aria-label="Other tests"></nav></div>
+      <div class="card"><div class="ch"><h3>Questions</h3><span class="badge">Short answer first</span></div><div class="faq" id="faq"></div><p class="s">Press a question to read the full answer. All start closed.</p></div>
+    </div>
+  </section>
+
+  <!-- ===== MOCK A ===== -->
+  <section aria-labelledby="mA">
+    <div class="mlabel"><b class="l">A</b><h2 id="mA">Compact rows</h2><span class="s">Three small rows added in the left column, under the fixes. Closest to the page now.</span></div>
+    <div class="mock" style="margin-top:12px">
+      <div class="map" aria-hidden="true"><b>Page order</b><span>Test · tiles · report</span><span>What's wrong?</span><span class="new">What each part does</span><span>Hear nothing? fix</span><span>Works here, not in your app?</span><span class="new">Who uses it, and when</span><span class="new">Compared with other ways</span><span>Is it safe? · FAQ right</span><span>Check more</span></div>
+      <div class="blocks">
+        <div class="card"><div class="ch"><span class="ic" aria-hidden="true">✦</span><h3>What each part does</h3><span class="badge">5 parts</span></div><div class="feats" id="featsA"></div></div>
+        <div class="card"><div class="ch"><span class="ic" aria-hidden="true">☺</span><h3>Who uses it, and when</h3><span class="badge">6 people</span></div><div class="aud" id="audA"></div></div>
+        <div class="card"><div class="ch"><span class="ic" aria-hidden="true">⇄</span><h3>Compared with other ways</h3><span class="badge">4 ways</span></div><div class="cmp" id="cmpA"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MOCK B ===== -->
+  <section aria-labelledby="mB">
+    <div class="mlabel"><b class="l">B</b><h2 id="mB">Pick who you are</h2><span class="s">One card with tabs per audience: their situation, what to check, and which part of the tool helps. Comparison as 4 small cards.</span></div>
+    <div class="mock" style="margin-top:12px">
+      <div class="map" aria-hidden="true"><b>Page order</b><span>Test · tiles · report</span><span>What's wrong?</span><span>Hear nothing? fix</span><span>Works here, not in your app?</span><span class="new">Who uses it (tabs)</span><span class="new">Other ways to check</span><span>Is it safe? · FAQ right</span><span>Check more</span></div>
+      <div class="blocks">
+        <div class="card"><div class="ch"><span class="ic" aria-hidden="true">☺</span><h3>Who uses it, and when</h3></div>
+          <div class="seg" role="group" aria-label="Who you are" id="segB"></div>
+          <div class="who" id="whoB"></div>
+        </div>
+        <div class="card"><div class="ch"><span class="ic" aria-hidden="true">⇄</span><h3>Other ways to check</h3><span class="badge">4 ways</span></div><div class="alts" id="altsB"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MOCK C ===== -->
+  <section aria-labelledby="mC">
+    <div class="mlabel"><b class="l">C</b><h2 id="mC">Table-led</h2><span class="s">Step chips become 4 picture steps that also explain each feature. Audience and situation in one table, like a guide.</span></div>
+    <div class="mock" style="margin-top:12px">
+      <div class="map" aria-hidden="true"><b>Page order</b><span>Test · tiles · report</span><span class="new">How it works (4 picture steps)</span><span>What's wrong?</span><span>Hear nothing? fix</span><span class="new">Who it helps (table)</span><span>Works here, not in your app?</span><span class="new">Compared with other ways</span><span>Is it safe? · FAQ right</span><span>Check more</span></div>
+      <div class="blocks">
+        <div class="card"><div class="ch"><span class="ic" aria-hidden="true">▶</span><h3>How it works</h3><span class="badge">About 1 minute</span></div><div class="steps" id="stepsC"></div></div>
+        <div class="card"><div class="ch"><span class="ic" aria-hidden="true">☺</span><h3>Who it helps</h3><span class="badge">6 people</span></div><div class="at" id="atC"></div></div>
+        <div class="card"><div class="ch"><span class="ic" aria-hidden="true">⇄</span><h3>Compared with other ways</h3><span class="badge">4 ways</span></div><div class="cmp" id="cmpC"></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const sv = (p, w, h, vb) => '<svg width="' + (w || 40) + '" height="' + (h || 28) + '" viewBox="' + (vb || '0 0 24 24') + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+const ART = {
+  speaker: '<rect x="22" y="6" width="30" height="54" rx="5"/><circle cx="37" cy="20" r="5"/><circle cx="37" cy="42" r="11"/><rect x="68" y="6" width="30" height="54" rx="5"/><circle cx="83" cy="20" r="5"/><circle cx="83" cy="42" r="11"/>',
+  headphone: '<path d="M30 46V36a30 30 0 0 1 60 0v10"/><rect x="22" y="40" width="14" height="22" rx="5"/><rect x="84" y="40" width="14" height="22" rx="5"/>',
+  bass: '<path d="M6 33c13-30 26-30 36 0s23 30 36 0 23-30 36 0"/>',
+  surround: '<circle cx="60" cy="34" r="8"/><circle cx="60" cy="7" r="4"/><circle cx="28" cy="18" r="4"/><circle cx="92" cy="18" r="4"/><circle cx="30" cy="56" r="4"/><circle cx="90" cy="56" r="4"/>',
+  mic: '<rect x="50" y="4" width="20" height="34" rx="10"/><path d="M40 28a20 20 0 0 0 40 0M60 48v10M48 60h24"/><path d="M18 26v12M27 20v24M93 20v24M102 26v12"/>',
+  tone: '<path d="M4 33c4-16 8-16 12 0s8 16 12 0 8-16 12 0 8 16 12 0 8-16 12 0 8 16 12 0 8-16 12 0 8 16 12 0 8-16 12 0"/>'
+};
+document.getElementById('tiles').innerHTML = [['Speaker test', 'speaker'], ['Headphone test', 'headphone'], ['Bass test', 'bass'], ['Surround test', 'surround'], ['Mic test', 'mic'], ['Tone generator', 'tone']]
+  .map(([l, a]) => '<a class="tool" href="#">' + sv(ART[a], 128, 58, '0 0 120 66').replace('stroke-width="1.8"', 'stroke-width="2"') + '<span>' + l + '</span></a>').join('');
+
+const FAQ = [
+  ['How do I test my speakers left and right?', 'Press Left, then Right', 'Press Left, then Right, then Both, and tap where you heard each tone. The page tells you if a side is silent, swapped or mono.'],
+  ['Is this sound test free?', 'Yes, free', 'Yes. It runs in your browser with no sign-up, no download and no ads.'],
+  ['Why is only one speaker working?', 'Check the balance', 'Check the balance slider and Mono audio, then reseat the cable. If the same side is silent on another device, the speaker is faulty.'],
+  ['Does it record or upload anything?', 'No, never', 'No microphone is used and nothing is uploaded. Results stay in your own browser.']
+];
+let open = -1;
+function renderFaq() {
+  document.getElementById('faq').innerHTML = FAQ.map(([q, s, a], i) => '<div class="fq"><button aria-expanded="' + (open === i) + '" aria-controls="fa' + i + '" data-q="' + i + '"><span class="qm">Q</span><span class="qt">' + q + '<span class="short">' + s + '</span></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="full" id="fa' + i + '"' + (open === i ? '' : ' hidden') + '>' + a + '</div></div>').join('');
+}
+document.getElementById('faq').addEventListener('click', (e) => { const b = e.target.closest('[data-q]'); if (!b) return; const i = +b.dataset.q; open = open === i ? -1 : i; renderFaq(); document.querySelector('[data-q="' + i + '"]').focus(); });
+renderFaq();
+
+const FEATS = [
+  ['One side at a time', 'Each tone plays on one channel only, so a stereo test cannot be fooled.', '<rect x="3" y="5" width="7" height="14" rx="2" fill="currentColor" fill-opacity=".15"/><rect x="14" y="5" width="7" height="14" rx="2"/>'],
+  ['Answer tiles', 'Tap what you heard. The page judges it for you.', '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" fill-opacity=".15"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>'],
+  ['Level bars', 'See the signal leave each side of your browser.', '<path d="M6 20V10M12 20V4M18 20v-7"/>'],
+  ['Output picker', 'Switch speakers or headphones without leaving.', '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>'],
+  ['Fix for your device', 'Steps for Windows, Mac, iPhone and Android.', '<path d="M14.7 6.3a4 4 0 0 0 5 5L12 19l-3 1 1-3 7.7-7.7"/>']
+];
+document.getElementById('featsA').innerHTML = FEATS.map(([t, d, p]) => '<div class="feat"><span class="pic">' + sv(p) + '</span><b>' + t + '</b><p>' + d + '</p></div>').join('');
+
+const AUD = [
+  ['Everyday users', 'New laptop', 'The right speaker of a new laptop seems silent.', 'Sound test', '<rect x="3" y="5" width="18" height="11" rx="2"/><path d="M2 19h20"/>'],
+  ['Gamers', 'Mid-match', 'Footsteps seem to come from the wrong side.', 'Footstep test', '<path d="M6 9h12a4 4 0 0 1 0 8l-2-2H8l-2 2a4 4 0 0 1 0-8z"/>'],
+  ['Students', 'Before class', 'A quick audio test before an online lesson.', 'Mic test', '<path d="M3 8l9-4 9 4-9 4z"/><path d="M7 10v5c3 2 7 2 10 0v-5"/>'],
+  ['Remote workers', 'Before a call', 'Colleagues hear an echo, or nothing at all.', 'Mic test', '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>'],
+  ['Content creators', 'Before recording', 'Check both channels and the delay before going live.', 'Audio delay', '<circle cx="12" cy="12" r="8"/><path d="M10 9l5 3-5 3z"/>'],
+  ['Earbud owners', 'After cleaning', 'One bud now sounds quieter than the other.', 'Headphone test', '<circle cx="9" cy="9" r="4"/><path d="M11 12l1 8"/>']
+];
+document.getElementById('audA').innerHTML = AUD.map(([w, when, sit, test, p]) => '<div class="au"><div class="top"><span class="ic">' + sv(p, 16, 16) + '</span><b>' + w + '</b><span class="when">' + when + '</span></div><p>' + sit + '</p><a href="#">' + test + ' →</a></div>').join('');
+
+const CMP = [
+  ['This page', ['y', 'Yes'], ['y', 'Per device'], ['y', 'Yes'], ['y', 'Free, 1 min']],
+  ['System sound settings', ['p', 'You judge'], ['n', 'No'], ['p', 'Partly'], ['y', 'Free']],
+  ['Left/right video', ['p', 'You judge'], ['n', 'No'], ['y', 'Yes'], ['p', 'Ads']],
+  ['Measurement mic + app', ['y', 'Exact'], ['n', 'No'], ['n', 'No'], ['n', 'Paid, 30+ min']]
+];
+const cmp = () => '<div class="cr th"><span>Way to check</span><span>Finds the faulty side</span><span>Fix steps</span><span>On a phone</span><span>Cost and time</span></div>' + CMP.map(([n, ...c], i) => '<div class="cr' + (i === 0 ? ' us' : '') + '"><b>' + n + '</b>' + c.map(([k, t]) => '<span class="' + k + '">' + t + '</span>').join('') + '</div>').join('') + '<p class="s" style="padding:6px 10px 0">A left and right sound test like this one finds the faulty side; only lab gear measures quality.</p>';
+document.getElementById('cmpA').innerHTML = cmp();
+document.getElementById('cmpC').innerHTML = cmp();
+
+/* B: tabs */
+const WHO = [
+  ['Everyday', 'Everyday users', 'New laptop or speakers: is the right side silent?', ['One side at a time', 'Answer tiles'], 'Sound test', '<rect x="20" y="20" width="80" height="50" rx="5"/><path d="M10 80h100"/><path d="M48 45h24" stroke-dasharray="3 4"/>'],
+  ['Gamers', 'Gamers', 'Footsteps or shots seem to come from the wrong side.', ['One side at a time', 'Fix for your device'], 'Footstep test', '<path d="M30 40h60a20 20 0 0 1 0 40l-10-10H40L30 80a20 20 0 0 1 0-40z"/>'],
+  ['Students & remote', 'Students and remote workers', 'Before a class or call: does the headset play on both sides?', ['Output picker', 'Answer tiles'], 'Mic test', '<rect x="20" y="25" width="62" height="50" rx="6"/><path d="M82 42l20-12v40l-20-12"/>'],
+  ['Creators', 'Content creators', 'Before recording or streaming: both channels and no delay.', ['Level bars', 'Output picker'], 'Audio delay', '<circle cx="60" cy="50" r="32"/><path d="M52 38l20 12-20 12z"/>'],
+  ['Earbuds', 'Earbud owners', 'After cleaning, one bud sounds quieter.', ['Level bars', 'Fix for your device'], 'Headphone test', '<circle cx="45" cy="40" r="16"/><path d="M53 54l4 28"/><circle cx="80" cy="40" r="16"/><path d="M72 54l-4 28"/>']
+];
+let wi = 0;
+function renderB() {
+  document.getElementById('segB').innerHTML = WHO.map((w, i) => '<button aria-pressed="' + (i === wi) + '" data-w="' + i + '">' + w[0] + '</button>').join('');
+  const w = WHO[wi];
+  document.getElementById('whoB').innerHTML = '<div class="scene">' + sv(w[5], 140, 100, '0 0 120 100') + '</div><dl><dt>Who</dt><dd><b>' + w[1] + '</b></dd><dt>Situation</dt><dd>' + w[2] + '</dd><dt>What helps</dt><dd><span class="chips">' + w[3].map((c) => '<span class="chip">' + c + '</span>').join('') + '</span></dd><dt>Next</dt><dd><a href="#">' + w[4] + ' →</a></dd></dl>';
+}
+document.getElementById('segB').addEventListener('click', (e) => { const b = e.target.closest('[data-w]'); if (b) { wi = +b.dataset.w; renderB(); } });
+renderB();
+document.getElementById('altsB').innerHTML = CMP.map(([n, a, b, c, d], i) => '<div class="alt' + (i === 0 ? ' us' : '') + '"><b>' + n + '</b><ul><li>Faulty side: <span class="' + a[0] + '">' + a[1] + '</span></li><li>Fix steps: <span class="' + b[0] + '">' + b[1] + '</span></li><li>Phone: <span class="' + c[0] + '">' + c[1] + '</span></li><li>Cost: <span class="' + d[0] + '">' + d[1] + '</span></li></ul></div>').join('');
+
+/* C: picture steps + audience table */
+const STEPS = [
+  ['Set a low volume', 'Starts at 30%', '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 11v2"/>'],
+  ['Play Left, then Right', 'One side at a time', '<rect x="3" y="5" width="7" height="14" rx="2" fill="currentColor" fill-opacity=".15"/><rect x="14" y="5" width="7" height="14" rx="2"/>'],
+  ['Tap where you heard it', 'Answer tiles, level bars', '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" fill-opacity=".15"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>'],
+  ['Read your result', 'With a fix for your device', '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>']
+];
+document.getElementById('stepsC').innerHTML = STEPS.map(([t, d, p], i) => '<div class="step"><span class="pic"><i>' + (i + 1) + '</i>' + sv(p) + '</span><span><b>' + t + '</b><span>' + d + '</span></span></div>').join('');
+document.getElementById('atC').innerHTML = '<div class="ar th"><span>Who</span><span>Situation</span><span>When</span><span>Test</span></div>' + AUD.map(([w, when, sit, test, p]) => '<div class="ar"><span class="who2"><span class="ic">' + sv(p, 16, 16) + '</span>' + w + '</span><span>' + sit + '</span><span class="s">' + when + '</span><a href="#">' + test + ' →</a></div>').join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+---
+// "Who it helps": real situations, a small picture and the fix link (Option B).
+import { situations } from '../data/home';
+import { situationArt } from '../data/art';
+---
+<section class="sec" id="who">
+  <h2>Games, calls and movies where the sound goes wrong</h2>
+  <p class="lead">Common reasons to test your speakers, and the check that solves each one.</p>
+  <div class="wb">
+    {situations.map((p) => (
+      <div class="cb">
+        <div class="pic" aria-hidden="true" set:html={situationArt[p.img]} />
+        <div class="tx">
+          <span class={p.game ? 'ga g' : 'ga'}>{p.tag}</span>
+          <span>{p.text}</span>
+          {p.fix.startsWith('/')
+            ? <a href={p.fix}>{p.link} →</a>
+            : <a href="#fix" data-row={p.fix}>{p.link} →</a>}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>

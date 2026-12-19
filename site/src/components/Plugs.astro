@@ -1,0 +1,19 @@
+---
+// Which plug goes where: the four common sockets and plugs.
+const plugs = [
+  ['#34D399', 'Green 3.5 mm', 'Speakers or headphones out', 'Plug here for sound.'],
+  ['#F472B6', 'Pink 3.5 mm', 'Microphone in', 'Silent if speakers go here.'],
+  ['#E6EAF0', 'White RCA', 'Left channel', 'Black on some cables.'],
+  ['#F87171', 'Red RCA', 'Right channel', 'Remember: R for red, R for right.'],
+];
+---
+<section class="sec" id="plugs"><h2>Green, pink, red or white: which plug goes where</h2><p class="lead">The wrong socket is a common cause of no sound on desktops.</p>
+  <div class="pg">{plugs.map(([c, n, r, t]) => <div class="pc"><svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22" fill="#12161C"/><circle cx="27" cy="27" r="11" fill={c}/><circle cx="27" cy="27" r="4" fill="#12161C"/></svg><div><b>{n}</b><span class="rl">{r}</span><span>{t}</span></div></div>)}</div>
+</section>
+<style>
+  .pg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .pc{background:#fff;border:1px solid #E3E7EC;border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;font-size:13px;color:#4B5563}
+  .pc svg{flex:none}.pc div{display:flex;flex-direction:column}.pc b{color:#1B2430}.pc .rl{color:#0F7A6C;font-weight:600}
+  @media (max-width:820px){.pg{grid-template-columns:1fr 1fr}}
+  @media (max-width:480px){.pg{grid-template-columns:1fr}}
+</style>

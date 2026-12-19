@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound test competitors</title>
+<meta name="claude:search" content="Competitor report for an online sound test tool. Compares five sound test sites in a feature matrix of filled and empty dots, shows how much of each first screen is the test, describes who uses sound tests and how, and lists what to add, in priority order. Calm slate and grey report styling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: competitor report for a tool developer, finding first, calm and exact
+   IDEA a product teardown sheet: one matrix that scores every rival, then the build list
+   PICTURE feature matrix of dots, five rivals plus "ours", scores at the end of each row
+   COLOUR soft grey ground, white sheets, slate ink, one muted slate blue for "has it", sand for gaps
+   TYPE Space Grotesk headings, Inter text
+   LAYOUT title and finding across the top, matrix full width beneath; phone stacks and scrolls the matrix */
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f1,#15181a);--sheet:light-dark(#ffffff,#1e2226);--ink:light-dark(#23282c,#e8ebed);--mute:light-dark(#59626a,#9ba4ab);--line:light-dark(#dde1e3,#33393e);--acc:light-dark(#3f5d78,#8fb0cc);--accs:light-dark(#e9eef2,#26313b);--sand:light-dark(#9a6b3f,#d1a57a);--sands:light-dark(#f4efe9,#33291f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;font-weight:600}
+h1{font-size:clamp(30px,4vw,46px);text-wrap:balance;max-width:24ch}
+h2{font-size:clamp(22px,2.6vw,30px);text-wrap:balance;margin-bottom:8px}
+h3{font-size:17px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--acc);text-underline-offset:2px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);font-size:17px;margin-top:14px}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:20px}
+.nav a{color:var(--mute)}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2.4vw,28px)}
+.scroll{overflow-x:auto}
+.src{font-size:13px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+.mx th.c,.mx td.c{text-align:center;width:72px}
+.mx td.f{white-space:nowrap}
+.mx tr.ours td{background:var(--accs)}
+.mx tr.sum td{font-weight:600;border-bottom:0}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--acc);vertical-align:middle}
+.dot.y{background:var(--acc)}
+.dot.p{background:linear-gradient(90deg,var(--acc) 50%,transparent 50%)}
+.dot.n{border-color:var(--line);background:transparent}
+.dot.u{border-style:dashed;border-color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--mute);margin-top:12px}
+.legend span{display:flex;align-items:center;gap:6px}
+.score{font:600 15px "Space Grotesk",sans-serif;white-space:nowrap}
+.bars{display:grid;gap:8px;margin-top:14px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) minmax(0,8.5em);gap:12px;align-items:center;font-size:14px}
+.track{height:16px;background:var(--line);border-radius:3px;overflow:hidden}
+.fill{height:100%;background:var(--mute);border-radius:3px}
+.fill.o{background:var(--acc)}
+.bar .v{font-size:13px;color:var(--mute);white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:14px;margin-top:18px}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.card .meta{font-size:13px;color:var(--mute)}
+.card ul{margin:0;padding-left:18px;font-size:14px}
+.card li{margin:2px 0}
+.tagline{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;padding:2px 9px;border-radius:10px;background:var(--accs);color:var(--acc);white-space:nowrap}
+.tag.g{background:var(--sands);color:var(--sand)}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:18px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--sheet)}
+.st{padding:16px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.st:last-child{border-right:0}
+.st b{font:600 26px "Space Grotesk",sans-serif;color:var(--acc)}
+.st span{font-size:14px;color:var(--mute)}
+.st em{font-style:normal;font-size:13px;color:var(--sand)}
+.users{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.u{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.u p{font-size:14px;color:var(--mute);margin:0}
+ol.add{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px;counter-reset:a}
+ol.add li{counter-increment:a;display:grid;grid-template-columns:2em minmax(0,1fr) minmax(0,15em);gap:14px;align-items:start;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+ol.add li::before{content:counter(a);font:600 20px "Space Grotesk",sans-serif;color:var(--acc)}
+ol.add p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.who{font-size:13px;color:var(--mute)}
+.who b{color:var(--ink);font-weight:600}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:minmax(0,1fr)}.st{border-right:0;border-bottom:1px solid var(--line)}.users{grid-template-columns:repeat(2,minmax(0,1fr))}ol.add li{grid-template-columns:2em minmax(0,1fr)}ol.add li .who{grid-column:2}}
+@media(max-width:600px){.users{grid-template-columns:minmax(0,1fr)}.bar{grid-template-columns:minmax(0,7em) minmax(0,1fr);}.bar .v{grid-column:2}th,td{padding:7px 5px}table{font-size:13px}}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+  <h1>No rival pairs a one-tap test with a clear verdict and the fix. DeviceTests comes closest; the others are thin or busy.</h1>
+  <p class="lede">Teardown of five sound test sites on 10 Dec 2026: what each puts on screen, what users get from it, and what our homepage should add.</p>
+  <nav class="nav" aria-label="Sections"><a href="#matrix">Feature matrix</a><a href="#fold">First screen</a><a href="#rivals">Each competitor</a><a href="#users">Users and how they test</a><a href="#add">What to add</a></nav>
+</div></header>
+
+<section class="band" id="matrix" style="padding-top:0"><div class="wrap">
+  <div class="sheet">
+    <h2>DeviceTests scores 11 of 12 and soundtest.io 10; the other three score under 5</h2>
+    <p class="src">Scored from each page's text. Half dot = partly there. Dashed = couldn't confirm.</p>
+    <div class="scroll"><table class="mx" id="mx"></table></div>
+    <div class="legend"><span><i class="dot y"></i>Has it</span><span><i class="dot p"></i>Partly</span><span><i class="dot n"></i>Missing</span><span><i class="dot u"></i>Not confirmed</span></div>
+  </div>
+</div></section>
+
+<section class="band" id="fold" style="background:var(--sheet);border-block:1px solid var(--line)"><div class="wrap">
+  <h2>Most rivals give the first screen to menus, banners and text, not the test</h2>
+  <div class="two">
+    <div>
+      <p class="src">Rough share of the first screen that is the test itself, read from page order (not measured on screen).</p>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div>
+      <h3>What takes the space instead</h3>
+      <table><tbody>
+        <tr><td><b>IObit</b></td><td>90%-off sale banner, product mega-menu, Driver Booster promos (8+ blocks on the page)</td></tr>
+        <tr><td><b>AudioCheck</b></td><td>Payment banner on every page, history of stereo, donation tiers between test and content</td></tr>
+        <tr><td><b>OnlineMicTest</b></td><td>25-tool menu and a language picker above a two-arrow test</td></tr>
+        <tr><td><b>soundtest.io</b></td><td>Long guided checklist and tables; a game-skin ad on each tool page</td></tr>
+        <tr><td><b>DeviceTests</b></td><td>Short notices and quick-start steps, then the test</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="rivals"><div class="wrap">
+  <h2>What each competitor uses, and where users get stuck</h2>
+  <div class="cards" id="cards"></div>
+</div></section>
+
+<section class="band" id="users" style="background:var(--sheet);border-block:1px solid var(--line)"><div class="wrap">
+  <h2>Users come with one doubt, test for under a minute, and leave once they know what to fix</h2>
+  <p class="src">Flow built from forum threads and how these tools are laid out. The sand lines show where rivals lose people.</p>
+  <div class="flow">
+    <div class="st"><b>1</b><h3>Notice a problem</h3><span>One side silent, sound swapped, no audio after an update, new headphones.</span><em>Searches "left right audio test"</em></div>
+    <div class="st"><b>2</b><h3>Land and look</h3><span>Wants the play buttons at once, often on a phone.</span><em>Lost: test below banners and menus</em></div>
+    <div class="st"><b>3</b><h3>Press Left, Right, Both</h3><span>Judges by ear, starting quiet.</span><em>Lost: no volume or device picker</em></div>
+    <div class="st"><b>4</b><h3>Decide what it means</h3><span>Swapped? Mono? One side dead? Their ears or the gear?</span><em>Lost: no verdict, user must guess</em></div>
+    <div class="st"><b>5</b><h3>Fix or try next test</h3><span>Wants the one fix for their device, or the mic or bass test.</span><em>Lost: long generic guides, upsells</em></div>
+  </div>
+  <h3 style="margin-top:28px">Who they are</h3>
+  <div class="users">
+    <div class="u"><h3>Headphone and earbud owners</h3><p>Is one side quieter or swapped? Test after buying or after a drop.</p></div>
+    <div class="u"><h3>PC and laptop users</h3><p>No sound after a Windows update; need to know driver or hardware.</p></div>
+    <div class="u"><h3>Remote workers and streamers</h3><p>Check speakers and mic just before a call; move straight to the mic test.</p></div>
+    <div class="u"><h3>Home theater owners</h3><p>New 5.1/7.1 setup; rears playing from the front.</p></div>
+    <div class="u"><h3>Bass and car audio fans</h3><p>Sub rattles or booms; want a Hz dial and sweep.</p></div>
+    <div class="u"><h3>Phone owners</h3><p>Speaker muffled after rain; want a phone test and water-eject tone.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="add"><div class="wrap">
+  <h2>What to add, in build order, and who already has it</h2>
+  <ol class="add" id="addlist"></ol>
+  <p class="src" style="margin-top:22px">How the five were picked: OnlineMicTest ranks #2 and AudioCheck #3 for "sound test" (Semrush, US, Nov–Dec 2026). soundtest.io is your benchmark. DeviceTests and IObit came up often in sound test searches, but I couldn't confirm their Google positions because the keyword tool was out of credits. gHacks blocked my reader, so it is left out. Pages were read as text, so layout shares are estimates.</p>
+  <p class="src">Pages read:
+    <a href="https://onlinemictest.com/sound-test">onlinemictest.com/sound-test</a> ·
+    <a href="https://www.audiocheck.net/audiotests_stereo.php">audiocheck.net stereo test</a> ·
+    <a href="https://soundtest.io/">soundtest.io</a> ·
+    <a href="https://devicetests.com/sound-test">devicetests.com/sound-test</a> ·
+    <a href="https://www.iobit.com/en/sound-test.php">iobit.com sound test</a></p>
+</div></section>
+
+<script>
+{
+const R=["OnlineMicTest","AudioCheck","soundtest.io","DeviceTests","IObit","Ours (planned)"];
+const F=[
+ ["Left / right buttons","yyyyyy"],
+ ["Both or centre tone","nyyyny"],
+ ["Volume control","nnyyny"],
+ ["Output device picker","nnyyny"],
+ ["Frequency sweep","npyyny"],
+ ["Verdict in words","nnpyny"],
+ ["Fix for each symptom","pppypy"],
+ ["Phone guidance","nnpyny"],
+ ["Privacy line near test","ynyypy"],
+ ["No ads or upsells","upPyny"],
+ ["Several languages","ynynyp"],
+ ["Hub of other tests","yyyyyy"]
+];
+const cls={y:"y",p:"p",P:"p",n:"n",u:"u"},lab={y:"Has it",p:"Partly",P:"Partly",n:"Missing",u:"Not confirmed"};
+const sc=R.map((_,i)=>F.reduce((s,f)=>s+({y:1,p:.5,P:.5}[f[1][i]]||0),0));
+const mx=document.getElementById('mx');
+mx.innerHTML=`<thead><tr><th>Feature</th>${R.map(r=>`<th class="c">${r}</th>`).join('')}</tr></thead><tbody>${
+ F.map(f=>`<tr><td class="f">${f[0]}</td>${[...f[1]].map(c=>`<td class="c"><i class="dot ${cls[c]}" title="${lab[c]}" aria-label="${lab[c]}"></i></td>`).join('')}</tr>`).join('')
+}<tr class="sum"><td>Score of 12</td>${sc.map(s=>`<td class="c"><span class="score">${String(s).replace('.5','½')}</span></td>`).join('')}</tr></tbody>`;
+
+const B=[["DeviceTests",55,"about half"],["soundtest.io",40,"about 40%"],["OnlineMicTest",30,"under a third"],["IObit",25,"under a third"],["AudioCheck",15,"small"],["Ours (planned)",60,"60%"]];
+document.getElementById('bars').innerHTML=B.map(b=>`<div class="bar"><span>${b[0]}</span><div class="track"><div class="fill ${b[0].startsWith('Ours')?'o':''}" style="width:${b[1]}%"></div></div><span class="v">${b[2]}</span></div>`).join('');
+
+const C=[
+ {n:"OnlineMicTest",m:"#2 for \"sound test\" · 4.5M visits/mo · 12 languages",uses:["Two arrow buttons, one tone sample","25-tool menu: mic, webcam, keyboard, tuners","Generic driver tips with brand links"],good:["Huge reach from the mic test","Many languages"],bad:["No volume, no verdict","Advice not tied to the symptom"]},
+ {n:"AudioCheck",m:"#3 for \"sound test\" · 527K visits/mo · English only",uses:["Left, Right, Centre test files","About 20 audio tests: sweep, polarity, LEDR, room, hearing","Paid WAV downloads for patrons"],good:["Deepest audio catalogue","No ads"],bad:["Payment banner and donation block on every page","Test is a small part of a text page"]},
+ {n:"soundtest.io",m:"Your benchmark · 12 tools · 11 languages",uses:["Left/Both/Right, arrow and space keys, volume","Speaker quiz scored 0/4, sweep, phase","Bass dial, surround, mic meter, latency"],good:["Broadest tool set","Mic test with noise floor and clipping"],bad:["Long, dense pages","Third-party ad on tool pages"]},
+ {n:"DeviceTests",m:"Strongest test page · English only · no ads",uses:["Play left, right, both, 15-second sweep","Volume, output list, speaker picture","Verdict bar plus a heard-vs-meaning table"],good:["Tells users what their result means","Phone notes: silent switch, rotation, Bluetooth"],bad:["Long page under the test","Device list needs mic permission in some browsers"]},
+ {n:"IObit",m:"Software vendor · ~35 locales",uses:["Left and right play buttons only","Five-question FAQ and a no-sound list","Driver Booster download promos"],good:["Many languages","Clear no-sound steps"],bad:["8+ upsell blocks, sale banner","No result, test pushed down"]}
+];
+document.getElementById('cards').innerHTML=C.map(c=>`<div class="card"><h3>${c.n}</h3><div class="meta">${c.m}</div><b style="font-size:13px">Uses</b><ul>${c.uses.map(x=>`<li>${x}</li>`).join('')}</ul><div class="tagline">${c.good.map(x=>`<span class="tag">${x}</span>`).join('')}${c.bad.map(x=>`<span class="tag g">${x}</span>`).join('')}</div></div>`).join('');
+
+const A=[
+ ["Test fills 60% of the first screen","Left, Both, Right buttons, volume and output picker before any text. Users came to press play.","<b>Has it:</b> DeviceTests, partly soundtest.io"],
+ ["A verdict in plain words","After three taps, ask where each tone came from and say \"Swapped\", \"Mono\" or \"Right side silent\".","<b>Has it:</b> DeviceTests only"],
+ ["\"What's wrong?\" problem picker","Six forum problems as buttons; each opens one test and one short fix.","<b>Has it:</b> nobody"],
+ ["Balance check for a quieter side","Slider to centre a tone, plus a swap-ears tip to rule out hearing.","<b>Has it:</b> nobody on the main test"],
+ ["One fix list per device","Windows, Mac, iPhone, Android tabs with three steps each, replacing long generic guides.","<b>Has it:</b> partly DeviceTests, soundtest.io"],
+ ["Phone speaker and water-eject tone","Phone layout first; a 165 Hz eject tone for muffled speakers.","<b>Has it:</b> nobody"],
+ ["Privacy line beside the buttons","\"Runs in your browser. Nothing is recorded.\" Answer the worry before the first tap.","<b>Has it:</b> soundtest.io, DeviceTests"],
+ ["No ads or upsells above the fold","IObit's promos and AudioCheck's payment banner push the test down.","<b>Has it:</b> DeviceTests"],
+ ["Next-test tiles in the other 40%","Mic, headphones, bass, surround, tone, phone, latency, hearing.","<b>Has it:</b> all, but as menus"],
+ ["Shareable result card","\"Left OK · Right OK · Bass to 38 Hz\", easy to post in a forum thread.","<b>Has it:</b> nobody"],
+ ["More languages after launch","Start with Spanish, German, Portuguese; OnlineMicTest and IObit already win there.","<b>Has it:</b> OnlineMicTest, soundtest.io, IObit"]
+];
+document.getElementById('addlist').innerHTML=A.map(a=>`<li><div><b>${a[0]}</b><p>${a[1]}</p></div><div class="who">${a[2]}</div></li>`).join('');
+}
+</script>
+</body>
+</html>

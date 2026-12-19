@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mic page: top section mocks</title>
+<meta name="claude:search" content="Three design mocks for the top of a microphone checking page: a big round mic button with a live ring, a three-step guided meter, and a vertical level meter with a you-are-here marker. Each shows a moving level and simple result chips. Design comparison sheet.">
+<style>
+:root { --ink: #14171F; --ink2: #4F5866; --line: #E3E6EB; --acc: #0F766E; --d1: #12161D; --d2: #1A1F29; --d3: #252B37; --dt: #E8EAEE; --dt2: #9AA3B2; --teal: #2DD4BF; --ok: #34D399; --warn: #FBBF24; --bad: #F87171; --blue: #6B93E6; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: #fff; color: var(--ink); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: clip; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px 40px; }
+.intro { padding: 24px 0 8px; } .intro h1 { margin: 0; font-size: 26px; } .intro p { margin: 4px 0 0; color: var(--ink2); }
+.label { margin: 28px 0 10px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.label b { font-size: 18px; } .label span { color: var(--ink2); font-size: 14px; }
+.page { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.bar { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid var(--line); font-weight: 700; font-size: 14px; }
+.bar nav { display: flex; gap: 14px; font-weight: 500; color: var(--ink2); } .bar nav b { color: var(--ink); text-decoration: underline; text-decoration-color: var(--acc); text-underline-offset: 6px; }
+.fold { padding: 16px; }
+.tool { background: var(--d1); color: var(--dt); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.th { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.th h2 { margin: 0; font-size: 24px; } .th p { margin: 0; color: var(--dt2); font-size: 14px; }
+.pill { margin-left: auto; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(52,211,153,.14); color: var(--ok); display: inline-flex; align-items: center; gap: 6px; }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: bl 1.4s infinite; }
+@keyframes bl { 50% { opacity: .3; } }
+.btn { min-height: 46px; padding: 0 22px; border-radius: 10px; border: 0; font: inherit; font-weight: 700; background: var(--teal); color: #06201C; }
+.btn2 { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 0; font: inherit; font-weight: 600; background: var(--d3); color: var(--dt); }
+.lk { color: var(--teal); font-weight: 600; text-decoration: underline; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: flex; flex-direction: column; gap: 2px; background: var(--d2); border-radius: 10px; padding: 8px 12px; min-width: 112px; flex: 1; }
+.chip small { color: var(--dt2); font-size: 12px; } .chip b { font-size: 17px; }
+.g { color: var(--ok); } .w { color: var(--warn); } .r { color: var(--bad); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.hint { color: var(--dt2); font-size: 13px; margin: 0; }
+/* meter shared */
+.meter { position: relative; height: 22px; border-radius: 11px; overflow: hidden; display: flex; background: var(--d2); }
+.meter span { height: 100%; opacity: .28; }
+.fill { position: absolute; inset: 0 auto 0 0; width: 40%; display: flex; overflow: hidden; border-radius: 11px; }
+.fill i { flex: none; height: 100%; }
+.z0 { background: #5A6274; } .z1 { background: var(--blue); } .z2 { background: var(--ok); } .z3 { background: var(--warn); } .z4 { background: var(--bad); }
+.mlab { display: flex; font-size: 12px; color: var(--dt2); }
+.mlab span { text-align: center; }
+/* A: big mic */
+.a-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: center; }
+.micbtn { position: relative; width: 220px; height: 220px; margin: 6px auto; display: grid; place-items: center; }
+.micbtn .rg { position: absolute; inset: 0; border-radius: 50%; border: 10px solid var(--teal); opacity: .9; transform: scale(var(--s, .7)); transition: transform .08s; }
+.micbtn .rg2 { position: absolute; inset: 22px; border-radius: 50%; border: 2px solid rgba(45,212,191,.25); }
+.micbtn .core { width: 132px; height: 132px; border-radius: 50%; background: var(--teal); color: #06201C; display: grid; place-items: center; }
+.big { font-size: 22px; font-weight: 800; margin: 0; }
+/* B: steps */
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.st { background: var(--d2); border-radius: 10px; padding: 10px 12px; display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.st i { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 13px; background: var(--d3); color: var(--dt2); }
+.st.done i { background: var(--ok); color: #06201C; } .st.now { box-shadow: inset 0 0 0 2px var(--teal); } .st.now i { background: var(--teal); color: #06201C; }
+.st b { display: block; } .st small { color: var(--dt2); }
+.wave { width: 100%; height: 110px; display: block; background: #0A0C11; border-radius: 10px; }
+.say { font-size: 20px; font-weight: 800; margin: 0; } .say span { color: var(--teal); }
+/* C: vertical meter */
+.c-grid { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 22px; align-items: stretch; }
+.vm { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; height: 280px; }
+.vcol { position: relative; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column-reverse; background: var(--d2); }
+.vcol span { width: 100%; opacity: .28; }
+.vfill { position: absolute; left: 0; right: 0; bottom: 0; height: 40%; display: flex; flex-direction: column-reverse; overflow: hidden; }
+.vfill i { flex: none; width: 100%; }
+.vl { position: relative; font-size: 13px; }
+.vl span { position: absolute; left: 0; transform: translateY(50%); color: var(--dt2); white-space: nowrap; }
+.you { position: absolute; left: -2px; transform: translateY(50%); background: var(--dt); color: var(--d1); font-weight: 800; font-size: 12px; padding: 2px 8px; border-radius: 6px; white-space: nowrap; transition: bottom .1s; }
+.verdict { background: rgba(52,211,153,.12); border-radius: 12px; padding: 14px; }
+.verdict b { display: block; font-size: 22px; color: var(--ok); } .verdict span { color: var(--dt2); font-size: 14px; }
+.below { padding: 14px 16px 18px; color: var(--ink2); font-size: 13px; border-top: 1px dashed var(--line); }
+@media (max-width: 760px) {
+  .a-grid, .c-grid { grid-template-columns: minmax(0, 1fr); }
+  .micbtn { width: 180px; height: 180px; } .micbtn .core { width: 108px; height: 108px; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .vm { height: 220px; } .bar nav { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pill::before { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="intro"><h1>Mic page: 3 top-of-page mocks</h1><p>Each mock has only the page title and one short line above the tool. The meters move with a made-up voice. No real mic is used here.</p></div>
+
+  <!-- ============ A ============ -->
+  <div class="label"><b>A · Big mic button</b><span>One huge button. The ring grows when you talk. Three plain answers next to it.</span></div>
+  <div class="page">
+    <div class="bar">Sound Test<nav><span>Sound test</span><span>Headphones</span><span>Speakers</span><b>Mic</b></nav></div>
+    <div class="fold">
+      <div class="tool">
+        <div class="th"><h2>Mic test</h2><p>Press the mic, allow it, and talk.</p><span class="pill">Live</span></div>
+        <div class="a-grid">
+          <div style="text-align: center">
+            <div class="micbtn" aria-hidden="true"><div class="rg" id="aRing"></div><div class="rg2"></div><div class="core"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div></div>
+            <p class="big g">Your mic works</p>
+            <p class="hint">The ring grows when the mic hears you.</p>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <div class="meter" id="aMeter"></div>
+            <div class="mlab"><span style="width: 50%">Too quiet</span><span style="width: 12.5%">Quiet</span><span style="width: 22.5%">Good</span><span style="width: 15%">Loud</span></div>
+            <div class="chips"><div class="chip"><small>Loudness</small><b class="g">Good</b></div><div class="chip"><small>Background</small><b class="g">Quiet</b></div><div class="chip"><small>Crackle</small><b class="g">None</b></div></div>
+            <div class="row"><button class="btn2">Stop</button><button class="btn2">Hear yourself</button><span class="lk">Try demo</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="below">Below the fold: your score, the result cards and the extra checks.</div>
+  </div>
+
+  <!-- ============ B ============ -->
+  <div class="label"><b>B · Three guided steps</b><span>The tool tells you what to do right now. Live sound line, then answers.</span></div>
+  <div class="page">
+    <div class="bar">Sound Test<nav><span>Sound test</span><span>Headphones</span><span>Speakers</span><b>Mic</b></nav></div>
+    <div class="fold">
+      <div class="tool">
+        <div class="th"><h2>Mic test</h2><p>Follow the 3 steps. It takes 10 seconds.</p><span class="pill">Live</span></div>
+        <div class="steps"><div class="st done"><i>✓</i><span><b>Allow the mic</b><small>Done</small></span></div><div class="st done"><i>✓</i><span><b>Stay quiet</b><small>2 seconds</small></span></div><div class="st now"><i>3</i><span><b>Talk normally</b><small>4 s left</small></span></div></div>
+        <p class="say">Say: <span>"Testing, one, two, three"</span></p>
+        <canvas class="wave" id="bWave" aria-hidden="true"></canvas>
+        <div class="meter" id="bMeter"></div>
+        <div class="row"><button class="btn">Start</button><button class="btn2">Stop</button><span class="lk">Try demo</span><span class="hint" style="margin-left: auto">Mic: Headset microphone ▾</span></div>
+      </div>
+    </div>
+    <div class="below">After step 3, three answer chips (Loudness, Background, Crackle) replace the steps.</div>
+  </div>
+
+  <!-- ============ C ============ -->
+  <div class="label"><b>C · "You are here" meter</b><span>A tall meter with plain labels and a marker that shows where your voice sits.</span></div>
+  <div class="page">
+    <div class="bar">Sound Test<nav><span>Sound test</span><span>Headphones</span><span>Speakers</span><b>Mic</b></nav></div>
+    <div class="fold">
+      <div class="tool">
+        <div class="th"><h2>Mic test</h2><p>Talk and watch where your voice lands.</p><span class="pill">Live</span></div>
+        <div class="c-grid">
+          <div class="vm" aria-hidden="true">
+            <div class="vcol" id="cCol"></div>
+            <div class="vl"><span style="bottom: 96%" class="r">Too loud</span><span style="bottom: 76%" class="w">Loud</span><span style="bottom: 55%" class="g">Good</span><span style="bottom: 40%">Quiet</span><span style="bottom: 18%">Too quiet</span><span class="you" id="cYou" style="bottom: 40%">You</span></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 12px; justify-content: center">
+            <div class="verdict"><b>Good level</b><span>People will hear you clearly. Keep the mic where it is.</span></div>
+            <div class="chips"><div class="chip"><small>Background</small><b class="g">Quiet</b></div><div class="chip"><small>Crackle</small><b class="g">None</b></div><div class="chip"><small>Voice chat</small><b class="g">Ready</b></div></div>
+            <div class="row"><button class="btn">Start</button><button class="btn2">Stop</button><span class="lk">Try demo</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="below">Below the fold: your score, the result cards and the extra checks.</div>
+  </div>
+</div>
+
+<script>
+{
+const Z = [[50, 'z0'], [12.5, 'z1'], [22.5, 'z2'], [11.25, 'z3'], [3.75, 'z4']];
+const meter = (el) => { el.innerHTML = Z.map(([w, c]) => '<span class="' + c + '" style="width:' + w + '%"></span>').join('') + '<div class="fill">' + Z.map(([w, c]) => '<i class="' + c + '" style="width:' + w * (100 / 40) + '%"></i>').join('') + '</div>'; return el.querySelector('.fill'); };
+const aF = meter(document.getElementById('aMeter')), bF = meter(document.getElementById('bMeter'));
+const col = document.getElementById('cCol');
+col.innerHTML = Z.map(([h, c]) => '<span class="' + c + '" style="height:' + h + '%"></span>').join('') + '<div class="vfill">' + Z.map(([h, c]) => '<i class="' + c + '" style="height:' + h + '%"></i>').join('') + '</div>';
+const cF = col.querySelector('.vfill'), cI = cF.querySelectorAll('i'), aI = aF.querySelectorAll('i'), bI = bF.querySelectorAll('i');
+const ring = document.getElementById('aRing'), you = document.getElementById('cYou'), cv = document.getElementById('bWave'), wav = [];
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tick(t) {
+  const syl = (0.45 + 0.55 * Math.abs(Math.sin(t / 170))) * (0.75 + 0.25 * Math.sin(t / 900)), lv = 40 + syl * 40 + Math.random() * 3; /* % of meter */
+  const set = (f, items, v) => { f.style.width = v + '%'; items.forEach((i) => { i.style.width = parseFloat(i.style.width) / 1 + '%'; }); };
+  aF.style.width = lv + '%'; aI.forEach((i, k) => { i.style.width = (Z[k][0] / lv * 100) + '%'; });
+  bF.style.width = lv + '%'; bI.forEach((i, k) => { i.style.width = (Z[k][0] / lv * 100) + '%'; });
+  cF.style.height = lv + '%'; cI.forEach((i, k) => { i.style.height = (Z[k][0] / lv * 100) + '%'; });
+  ring.style.setProperty('--s', (0.62 + syl * 0.38).toFixed(3));
+  you.style.bottom = Math.min(92, Math.max(4, 30 + syl * 40)) + '%';
+  const w = cv.clientWidth, h = cv.clientHeight, d = devicePixelRatio || 1;
+  if (cv.width !== w * d) { cv.width = w * d; cv.height = h * d; }
+  const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+  wav.push(syl * (0.5 + Math.random() * 0.5) + 0.03 * Math.random()); if (wav.length > 240) wav.shift();
+  g.fillStyle = '#2DD4BF'; const cw = w / 240;
+  wav.forEach((v, i) => { const a = v * (h / 2 - 8); g.fillRect((240 - wav.length + i) * cw, h / 2 - a, Math.max(1, cw - .5), a * 2 + 1); });
+  if (!still) requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

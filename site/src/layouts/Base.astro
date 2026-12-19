@@ -1,0 +1,54 @@
+---
+import '../styles/global.css';
+import { tests } from '../data/home';
+
+interface Props {
+  title: string;
+  description: string;
+  schema?: object[];
+}
+const { title, description, schema = [] } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const nav = [{ href: '/', name: 'Sound test' }, ...tests];
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="hd">
+      <a class="logo" href="/"><i></i>Sound Test</a>
+      <nav class="main" aria-label="Main">
+        {nav.map((n) => (
+          <a href={n.href} class={path === n.href ? 'on' : undefined} aria-current={path === n.href ? 'page' : undefined}>{n.name}</a>
+        ))}
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <slot />
+  </main>
+  <footer>
+    <div class="fo">
+      <div><b>Sound Test</b>A quick left and right sound check.<br />Free, nothing is recorded.</div>
+      <div><b>Tests</b>{nav.map((n) => <a href={n.href}>{n.name}</a>)}</div>
+      <div><b>Site</b><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+    </div>
+  </footer>
+</body>
+</html>

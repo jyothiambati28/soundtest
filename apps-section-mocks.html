@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Works here, not in your app: 4 mocks</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#F4F6F8;color:#1B2430;padding:20px 16px 60px}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1100px;margin:0 auto}
+.opt{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#1B2430;border-radius:6px;padding:2px 8px;margin:34px 0 10px}
+.opt:first-child{margin-top:0}
+h2{font-size:18px;margin-bottom:2px}
+.lead{color:#6B7280;font-size:13.5px;margin-bottom:12px}
+.card{background:#fff;border:1px solid #E3E7EC;border-radius:14px}
+.ico{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#F1F4F7;color:#374151}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:#374151}
+.path i{font-style:normal;color:#B0B8C3}
+.path b{color:#0F7A6C}
+.mini{margin-top:10px;font-size:13px;color:#6B7280}.mini a{color:#0F7A6C;font-weight:600}
+/* A: tabs */
+.tabs{display:flex;gap:4px;padding:6px;border-bottom:1px solid #EEF1F4}
+.tabs button{border:0;background:none;padding:7px 12px;border-radius:8px;color:#6B7280;display:flex;gap:6px;align-items:center;font-size:13.5px}
+.tabs button[aria-selected=true]{background:#E6F7F4;color:#0F7A6C;font-weight:600}
+.pane{padding:16px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.steps3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.st3{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #E3E7EC;border-radius:10px;font-size:13px}
+.st3 em{font-style:normal;width:20px;height:20px;border-radius:50%;background:#14B8A6;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.st3.last{border-color:#14B8A6;background:#F0FBF9;font-weight:600;color:#0F7A6C}
+.chev{color:#B0B8C3}
+.pane .tip{margin-left:auto;font-size:13px;color:#6B7280}
+/* B: list */
+.list .rw{display:grid;grid-template-columns:150px 1fr auto;gap:14px;align-items:center;padding:12px 16px;border-bottom:1px solid #EEF1F4}
+.list .rw:last-child{border:0}
+.list .nm{display:flex;align-items:center;gap:10px;font-weight:600}
+.list .tip{font-size:12.5px;color:#6B7280;text-align:right}
+/* C: one window */
+.cw{display:grid;grid-template-columns:240px 1fr;gap:0;overflow:hidden}
+.cw .side{border-right:1px solid #EEF1F4;padding:14px;display:flex;flex-direction:column;gap:6px}
+.cw .side p{font-size:13px;color:#6B7280;margin-bottom:6px}
+.cw .side button{display:flex;align-items:center;gap:10px;border:1px solid transparent;background:none;border-radius:10px;padding:7px 8px;text-align:left;font-weight:600;color:#374151}
+.cw .side button[aria-selected=true]{border-color:#14B8A6;background:#F0FBF9;color:#0F7A6C}
+.win{margin:16px;border-radius:12px;background:#12161C;color:#E6EAF0;overflow:hidden;align-self:center}
+.wbar{display:flex;gap:6px;padding:9px 12px;border-bottom:1px solid #232A33}
+.wbar i{width:9px;height:9px;border-radius:50%;background:#3A4450}
+.wbar span{margin-left:8px;font-size:12px;color:#9AA4B2}
+.wbody{display:grid;grid-template-columns:140px 1fr}
+.wnav{border-right:1px solid #232A33;padding:10px 0;font-size:12.5px;color:#7D8794}
+.wnav div{padding:5px 14px}
+.wnav div.on{color:#E6EAF0;background:#1E252E;border-left:2px solid #2DD4BF}
+.wmain{padding:16px}
+.wmain label{display:block;font-size:12px;color:#9AA4B2;margin-bottom:6px}
+.sel{display:flex;justify-content:space-between;align-items:center;border:1px solid #2DD4BF;border-radius:8px;padding:8px 12px;font-size:13px;box-shadow:0 0 0 4px rgba(45,212,191,.12)}
+.sel small{color:#9AA4B2}
+.wmain .note2{margin-top:12px;font-size:12.5px;color:#9AA4B2}
+/* D: diagram + grid */
+.dg{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
+.dia{padding:16px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.dia svg{width:100%;height:auto;max-width:420px}
+.dia p{font-size:13px;color:#4B5563}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g4{padding:12px;display:flex;flex-direction:column;gap:8px}
+.g4 .h{display:flex;align-items:center;gap:8px;font-weight:600}
+.g4 .path{font-size:12.5px}
+@media (max-width:760px){
+ .list .rw{grid-template-columns:1fr;gap:6px}.list .tip{text-align:left}
+ .cw{grid-template-columns:1fr}.cw .side{border-right:0;border-bottom:1px solid #EEF1F4;flex-direction:row;flex-wrap:wrap}.cw .side p{width:100%}
+ .wbody{grid-template-columns:1fr}.wnav{display:none}
+ .dg{grid-template-columns:1fr}
+ .pane .tip{margin-left:0}
+ .tabs{overflow-x:auto}
+}
+</style>
+</head>
+<body><div class="wrap">
+
+<span class="opt">Option A · app tabs, one path</span>
+<h2>Works here, not in your app?</h2><p class="lead">Your speakers are fine. The app is sending sound to another device. Pick your app:</p>
+<div class="card" id="A">
+ <div class="tabs" role="tablist"></div>
+ <div class="pane"><div class="steps3" id="Apath"></div><span class="tip" id="Atip"></span></div>
+</div>
+<p class="mini">Others can't hear you? <a href="/mic-test">Test your mic →</a></p>
+
+<span class="opt">Option B · one clean list</span>
+<h2>Works here, not in your app?</h2><p class="lead">Set the app's output to the same speakers you just tested.</p>
+<div class="card list" id="B"></div>
+<p class="mini">Others can't hear you? <a href="/mic-test">Test your mic →</a></p>
+
+<span class="opt">Option C · one settings window</span>
+<h2>Works here, not in your app?</h2><p class="lead">The app has its own output setting. Here's where it is.</p>
+<div class="card cw">
+ <div class="side" id="Cside"><p>Pick your app</p></div>
+ <div class="win"><div class="wbar"><i></i><i></i><i></i><span id="Ctitle"></span></div>
+  <div class="wbody"><div class="wnav" id="Cnav"></div>
+   <div class="wmain"><label id="Clab"></label><div class="sel"><span>Your speakers <small>(the ones that worked here)</small></span><span>▾</span></div><p class="note2" id="Cnote"></p></div></div></div>
+</div>
+<p class="mini">Others can't hear you? <a href="/mic-test">Test your mic →</a></p>
+
+<span class="opt">Option D · picture + 4 small tiles</span>
+<h2>Works here, not in your app?</h2><p class="lead">Your speakers work. Only the app's output is wrong.</p>
+<div class="dg">
+ <div class="card dia">
+  <svg viewBox="0 0 420 150" font-family="system-ui" font-size="12">
+   <rect x="160" y="55" width="100" height="40" rx="10" fill="#12161C"/><text x="210" y="80" fill="#E6EAF0" text-anchor="middle" font-weight="700">Your device</text>
+   <rect x="10" y="10" width="120" height="34" rx="9" fill="#F0FBF9" stroke="#14B8A6"/><text x="70" y="32" fill="#0F7A6C" text-anchor="middle" font-weight="600">This test ✓</text>
+   <rect x="10" y="106" width="120" height="34" rx="9" fill="#FEF2F2" stroke="#E5484D"/><text x="70" y="128" fill="#B91C1C" text-anchor="middle" font-weight="600">Your app ✕</text>
+   <path d="M130 27C150 27 150 70 160 72" fill="none" stroke="#14B8A6" stroke-width="2.5"/>
+   <path d="M130 123C150 123 150 80 160 80" fill="none" stroke="#E5484D" stroke-width="2.5"/>
+   <rect x="300" y="10" width="110" height="34" rx="9" fill="#fff" stroke="#14B8A6"/><text x="355" y="32" fill="#1B2430" text-anchor="middle">Your speakers</text>
+   <rect x="300" y="106" width="110" height="34" rx="9" fill="#fff" stroke="#E3E7EC"/><text x="355" y="128" fill="#6B7280" text-anchor="middle">Monitor / TV</text>
+   <path d="M260 70C285 70 280 27 300 27" fill="none" stroke="#14B8A6" stroke-width="2.5"/>
+   <path d="M260 82C285 82 280 123 300 123" fill="none" stroke="#E5484D" stroke-width="2.5" stroke-dasharray="5 4"/>
+  </svg>
+  <p>Fix: in the app, choose <b>Your speakers</b> as the output.</p>
+ </div>
+ <div class="grid4" id="D"></div>
+</div>
+<p class="mini">Others can't hear you? <a href="/mic-test">Test your mic →</a></p>
+
+</div>
+<script>
+const I={zoom:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/></svg>',
+disc:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+team:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 15c3 0 6 1.5 6 5"/></svg>',
+game:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/></svg>'};
+const A=[
+ {k:'zoom',n:'Zoom',p:['Settings','Audio','Speaker'],t:'Then press Test speaker.',nav:['General','Video','Audio','Share screen'],on:2},
+ {k:'disc',n:'Discord',p:['User Settings','Voice & Video','Output device'],t:'Then raise Output volume.',nav:['My Account','Voice & Video','Notifications','Keybinds'],on:1},
+ {k:'team',n:'Teams',p:['Settings','Devices','Speaker'],t:'Then make a test call.',nav:['General','Privacy','Devices','Notifications'],on:2},
+ {k:'game',n:'Games',p:['Audio settings','Output device'],t:'Sides swapped? Turn off virtual surround.',nav:['Video','Audio','Controls','Gameplay'],on:1}];
+const path=(p,cls)=>p.map((x,i)=>i===p.length-1?`<b>${x}</b>`:x).join(' <i>›</i> ');
+/* A */
+const tabs=document.querySelector('#A .tabs');
+tabs.innerHTML=A.map((a,i)=>`<button role="tab" aria-selected="${i===0}" data-i="${i}">${I[a.k]}${a.n}</button>`).join('');
+function showA(i){const a=A[i];tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.i==i));
+ document.getElementById('Apath').innerHTML=a.p.map((x,j)=>`<span class="st3"><em>${j+1}</em>${x}</span>`).join('<span class="chev">›</span>')+'<span class="chev">›</span><span class="st3 last">Your speakers</span>';
+ document.getElementById('Atip').textContent=a.t;}
+tabs.onclick=e=>{const b=e.target.closest('button');if(b)showA(+b.dataset.i)};showA(0);
+/* B */
+document.getElementById('B').innerHTML=A.map(a=>`<div class="rw"><span class="nm"><span class="ico">${I[a.k]}</span>${a.n}</span><span class="path">${path(a.p)}</span><span class="tip">${a.t}</span></div>`).join('');
+/* C */
+const cs=document.getElementById('Cside');
+cs.insertAdjacentHTML('beforeend',A.map((a,i)=>`<button role="tab" aria-selected="${i===0}" data-i="${i}"><span class="ico">${I[a.k]}</span>${a.n}</button>`).join(''));
+function showC(i){const a=A[i];cs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.i==i));
+ document.getElementById('Ctitle').textContent=a.n+' · '+a.p.slice(0,-1).join(' › ');
+ document.getElementById('Cnav').innerHTML=a.nav.map((x,j)=>`<div class="${j===a.on?'on':''}">${x}</div>`).join('');
+ document.getElementById('Clab').textContent=a.p[a.p.length-1];document.getElementById('Cnote').textContent=a.t;}
+cs.onclick=e=>{const b=e.target.closest('button');if(b)showC(+b.dataset.i)};showC(0);
+/* D */
+document.getElementById('D').innerHTML=A.map(a=>`<div class="card g4"><span class="h"><span class="ico">${I[a.k]}</span>${a.n}</span><span class="path">${path(a.p)}</span></div>`).join('');
+</script>
+</body>
+</html>

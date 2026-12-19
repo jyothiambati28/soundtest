@@ -1,0 +1,1077 @@
+<!doctype html>
+<!--
+  SOUND TEST: single-file tool page (card layout, no horizontal rules)
+  Sections (search for "=== "):
+    === TOKENS & BASE
+    === TOP BAR
+    === ABOVE THE FOLD: bento: test card | tool tiles + sound report → symptom cards → how it works → fixes + who it helps + apps + safety → FAQ
+    === RESULT POPUP (dialog)
+    === FIXES FOR YOUR RESULT (highlighted card, OS tabs, links to other tests)
+    === HOW IT WORKS (picture steps, features)
+    === WHO IT HELPS (situation cards) + COMPARED WITH OTHER WAYS
+    === FAQ
+    === FOOTER
+    === SCRIPT: data, audio engine, main test, popup, rendering, persistence, wiring
+  No frameworks, no external requests, no recorded audio, no microphone.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound Test: Check Left and Right Speakers Online</title>
+<meta name="description" content="Free sound test online: play a tone on each speaker, tap where you heard it, and get a plain result with the fix for your device.">
+<!-- Structured data. Replace https://www.example.com/ with the live URL before launch. -->
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Sound Test","url":"https://www.example.com/","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires a browser with Web Audio support","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"dateModified":"2026-12-12","featureList":["Left, right and both speaker test","Answer-based result with fixes","Output device picker"]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Sound test","item":"https://www.example.com/"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I test my speakers left and right?","acceptedAnswer":{"@type":"Answer","text":"Press Left, then Right, then Both, and tap where you heard each tone. This left and right sound test then tells you if a side is silent, swapped or mixed to mono."}},{"@type":"Question","name":"Is this sound test online free?","acceptedAnswer":{"@type":"Answer","text":"Yes. The sound test online is a free sound check that runs in your browser with no sign-up, no download and no ads."}},{"@type":"Question","name":"Why is only one speaker working?","acceptedAnswer":{"@type":"Answer","text":"Run the speaker test above to see which side fails. Then check the balance slider and Mono audio setting, then reseat the cable. If the same side stays silent on another device, the speaker itself is faulty."}},{"@type":"Question","name":"How can I tell if my speakers are swapped?","acceptedAnswer":{"@type":"Answer","text":"Play Left. If you hear it from the right, tap Right only and the page reports Swapped with steps to fix the cables or settings."}},{"@type":"Question","name":"Why is there no sound from my speakers?","acceptedAnswer":{"@type":"Answer","text":"Most often the tab or device is muted, or sound goes to another output such as a monitor or Bluetooth. The No sound card above lists the checks for your device."}},{"@type":"Question","name":"Does this audio test work on iPhone and Android?","acceptedAnswer":{"@type":"Answer","text":"Yes. Many phones have only one main speaker, so left and right may sound alike. A web page cannot play through the earpiece used for calls."}},{"@type":"Question","name":"Can it measure how good my speakers are?","acceptedAnswer":{"@type":"Answer","text":"No. It finds faults like a silent or swapped side. Frequency response, room acoustics, sound enhancements and Bluetooth codec quality need lab gear or your device settings."}},{"@type":"Question","name":"Does it record or upload anything?","acceptedAnswer":{"@type":"Answer","text":"No. This stereo test never uses your microphone and uploads nothing. Results are saved only in your own browser, and you can clear them at the bottom of the page."}},{"@type":"Question","name":"Why does sound only come from one earbud?","acceptedAnswer":{"@type":"Answer","text":"Put both buds back in the case for 10 seconds, then reconnect. If one stays silent, check the balance slider and Mono audio, then clean the bud. The answer tiles above show which side fails."}},{"@type":"Question","name":"Why does sound work here but not in Zoom or Discord?","acceptedAnswer":{"@type":"Answer","text":"The app is using a different output device. Open its audio settings and pick the same speakers or headset that worked here, then make a test call."}}]}]</script>
+<style>
+/* === TOKENS & BASE ============================================== */
+:root {
+  color-scheme: light;
+  --bg: #FFFFFF; --surface: #F4F6F9; --surface-2: #E9ECF1; --surface-3: #DCE1E8; --stage: #FFFFFF;
+  --text: #14171F; --text2: #4F5866; --idle: #7C8594; --grid: rgba(20,23,31,.06);
+  --accent: #0F766E; --accent-soft: #DDF1EE; --on-accent: #FFFFFF;
+  --ok: #047857; --ok-soft: #E3F4EC; --warn: #96470A; --warn-soft: #FCEFDD; --err: #B91C1C; --err-soft: #FBE7E7;
+  --fs-s: 13px; --fs-m: 15px; --fs-l: 22px; --rc: 14px; --rk: 10px;
+}
+* { box-sizing: border-box; }
+/* The test cards stay dark on the white page */
+.dark { color-scheme: dark; --surface: #12161D; --surface-2: #1A1F29; --surface-3: #252B37; --stage: #0A0C11;
+  --text: #E8EAEE; --text2: #9AA3B2; --idle: #7C8594; --grid: rgba(232,234,238,.05);
+  --accent: #2DD4BF; --accent-soft: rgba(45,212,191,.12); --on-accent: #06201C;
+  --ok: #34D399; --ok-soft: rgba(52,211,153,.12); --warn: #FBBF24; --warn-soft: rgba(251,191,36,.12); --err: #F87171; --err-soft: rgba(248,113,113,.12); color: var(--text); }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: var(--fs-m)/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { margin: 0; font-size: var(--fs-m); line-height: 1.3; font-weight: 700; }
+.sec-title { font-size: var(--fs-l); }
+p { margin: 0; }
+.s { font-size: var(--fs-s); color: var(--text2); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Card pattern (icon chip + title + right badge) */
+.card { background: var(--surface); border-radius: var(--rc); padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; scroll-margin-top: 16px; }
+.ch { display: flex; align-items: center; gap: 10px; }
+.ic { flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--accent-soft); display: inline-flex; align-items: center; justify-content: center; color: var(--accent); }
+.ch .badge { margin-left: auto; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-s); font-weight: 600; color: var(--text2); background: var(--surface-2); border-radius: 999px; padding: 3px 10px; white-space: nowrap; text-decoration: none; }
+.badge.acc { background: var(--accent-soft); color: var(--accent); }
+a.badge { min-height: 32px; color: var(--accent); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--idle); flex: none; }
+.btn { min-height: 44px; padding: 0 16px; border-radius: var(--rk); background: var(--surface-2); font-weight: 600; }
+.btn.pri { background: var(--accent); color: var(--on-accent); }
+.btn:disabled { opacity: .45; }
+.tbtn { color: var(--accent); text-decoration: underline; min-height: 44px; padding: 0 2px; }
+.icbtn { width: 44px; height: 44px; border-radius: var(--rk); background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; color: var(--text2); }
+.chip { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: var(--fs-s); }
+.chip[data-k="idle"] { color: var(--text2); background: var(--surface-2); } .chip[data-k="acc"] { color: var(--accent); background: var(--accent-soft); }
+.chip[data-k="ok"] { color: var(--ok); background: var(--ok-soft); } .chip[data-k="warn"] { color: var(--warn); background: var(--warn-soft); } .chip[data-k="bad"] { color: var(--err); background: var(--err-soft); }
+
+/* === TOP BAR ==================================================== */
+.top { background: var(--surface); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; min-height: 58px; }
+.logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--text); text-decoration: none; }
+.top nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 0 18px; }
+.top nav a { color: var(--text2); text-decoration: none; padding: 12px 0; }
+.top nav a[aria-current="page"] { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 8px; }
+
+/* Layout rows */
+main { padding-top: 20px; }
+.row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; margin-bottom: 36px; align-items: start; }
+.col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.block { margin-bottom: 36px; display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 16px; }
+.block > header { display: flex; flex-direction: column; gap: 4px; max-width: 760px; }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 900px) { .row { grid-template-columns: minmax(0, 1fr); } .g3, .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .g3, .g4 { grid-template-columns: minmax(0, 1fr); } }
+
+/* === MAIN CARD ================================================== */
+/* Grid paper with vertical lines only (no horizontal lines anywhere) */
+.paper { background-color: var(--stage); background-image: linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 24px 24px; }
+.stage { border-radius: 12px; padding: 18px 16px 14px; text-align: center; }
+.instr { font-size: var(--fs-l); font-weight: 700; line-height: 1.25; }
+.scene { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin-top: 14px; }
+.vmeter { width: 8px; height: 92px; border-radius: 4px; background: var(--surface-2); display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; margin-bottom: 44px; flex: none; }
+.vmeter i { display: block; width: 100%; height: 0; background: var(--accent); }
+.vmeter i[data-level="hot"] { background: var(--warn); } .vmeter i[data-level="clip"] { background: var(--err); }
+.spk { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 116px; color: var(--idle); }
+.spk svg { display: block; }
+.spk .st { font-size: var(--fs-s); font-weight: 600; }
+.spk .st[data-k="idle"] { color: var(--text2); } .spk .st[data-k="ok"] { color: var(--ok); } .spk .st[data-k="warn"] { color: var(--warn); } .spk .st[data-k="bad"] { color: var(--err); }
+.spk b { color: var(--text); }
+.spk.on { color: var(--accent); }
+.spk.on svg { animation: pulse .5s ease-in-out infinite alternate; }
+@keyframes pulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+.you { color: var(--idle); width: 140px; flex: 0 1 140px; }
+.plays { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.play { min-height: 62px; border-radius: var(--rk); background: var(--surface-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.play span { font-size: var(--fs-s); color: var(--text2); }
+.play.cur { box-shadow: inset 0 0 0 2px var(--accent); }
+.play.is-on { background: var(--accent); color: var(--on-accent); }
+.play.is-on span { color: var(--on-accent); }
+.answers[hidden] { display: none; }
+.answers { background: var(--accent-soft); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.lead { margin-top: -6px; }
+.stopbtn { min-height: 40px; padding: 0 12px; border-radius: var(--rk); background: var(--surface-3); font-weight: 600; font-size: var(--fs-s); }
+.stopbtn:disabled { opacity: .45; }
+.dev { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: var(--fs-s); color: var(--text2); }
+.dev select { min-height: 40px; max-width: 240px; border-radius: var(--rk); border: 0; background: var(--surface-2); color: var(--text); padding: 0 10px; font: inherit; }
+.dev .push { margin-left: auto; }
+.tile { min-height: 76px; border-radius: var(--rk); background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-weight: 600; font-size: var(--fs-s); }
+.tile svg .lit { fill: var(--accent); stroke: var(--accent); }
+.vol { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; }
+.vol input { flex: 1 1 180px; min-height: 44px; accent-color: var(--accent); }
+.vol output { min-width: 40px; font-weight: 600; }
+.resbar { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.resbar .push { margin-left: auto; display: flex; gap: 8px; }
+.resbar .btn { background: var(--surface-3); }
+
+.seg, .tabs { display: flex; flex-wrap: wrap; gap: 4px; background: var(--surface-2); border-radius: var(--rk); padding: 3px; }
+.seg button, .tabs button { flex: 1; min-height: 44px; padding: 0 14px; border-radius: 8px; font-size: var(--fs-s); font-weight: 600; color: var(--text2); }
+.seg button[aria-pressed="true"], .tabs button[aria-pressed="true"] { background: var(--surface-3); color: var(--text); }
+.tabs { align-self: flex-start; background: var(--surface); }
+.tabs button { flex: none; }
+.pad { position: relative; border-radius: 12px; padding: 8px; display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+
+/* Zebra list rows (no lines) */
+.list { display: flex; flex-direction: column; gap: 4px; }
+.li { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: var(--rk); background: var(--surface-2); text-align: left; width: 100%; }
+.li:nth-child(even) { background: transparent; }
+.li .n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--surface); display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-s); font-weight: 700; color: var(--text2); }
+.li:nth-child(even) .n { background: var(--surface-2); }
+.li .grow { flex: 1; min-width: 0; }
+.li .stat { font-size: var(--fs-s); font-weight: 700; white-space: nowrap; }
+.li .stat[data-k="idle"] { color: var(--text2); } .li .stat[data-k="ok"] { color: var(--ok); } .li .stat[data-k="warn"] { color: var(--warn); } .li .stat[data-k="bad"] { color: var(--err); } .li .stat[data-k="acc"] { color: var(--accent); }
+
+/* === RESULT POPUP =============================================== */
+dialog { border: 0; border-radius: 16px; padding: 22px; width: min(440px, 92vw); color: var(--text); background: var(--surface); box-shadow: 0 20px 50px rgba(20,23,31,.2); }
+dialog::backdrop { background: rgba(20,23,31,.45); }
+.pop { display: flex; flex-direction: column; gap: 12px; text-align: center; align-items: center; }
+.pop .big { width: 56px; height: 56px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-l); font-weight: 700; }
+.pop .big[data-k="ok"] { background: var(--ok-soft); color: var(--ok); } .pop .big[data-k="warn"] { background: var(--warn-soft); color: var(--warn); } .pop .big[data-k="bad"] { background: var(--err-soft); color: var(--err); }
+.pop .sides { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pop .acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+/* === FIX CARDS ================================================== */
+.fix { gap: 10px; }
+.fix.match { box-shadow: 0 0 0 2px var(--accent); }
+.fix.flash { animation: flash 1.2s ease-out 1; }
+@keyframes flash { 0% { box-shadow: 0 0 0 8px rgba(45,212,191,.25); } 100% { box-shadow: 0 0 0 2px var(--accent); } }
+.fix ol { margin: 0; padding-left: 20px; }
+.fix ol li { margin: 3px 0; }
+.fix .more { margin-top: auto; font-size: var(--fs-s); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+.mini { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Feature / step / audience cards */
+.step { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; row-gap: 2px; padding: 14px; position: relative; align-content: start; }
+.step .pic { grid-row: 1 / 3; width: 64px; height: 64px; }
+.step .pic svg { width: 44px; }
+.step h3 { align-self: end; }
+.ch .icbtn { margin-left: auto; }
+.step .num { position: absolute; top: 8px; left: 8px; font-size: 12px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+.pic { height: 74px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--accent); }
+.aud .who { font-weight: 700; color: var(--accent); }
+.aud .when { margin-left: auto; }
+.aud .scene { height: 92px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--accent); }
+.aud .go { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--rk); background: var(--accent-soft); color: var(--accent); font-size: var(--fs-s); font-weight: 700; text-decoration: none; }
+
+/* FAQ accordion */
+.faq { display: flex; flex-direction: column; gap: 4px; }
+.faq .q { width: 100%; min-height: 50px; padding: 10px 14px; border-radius: var(--rk); display: flex; align-items: center; gap: 10px; text-align: left; font-weight: 600; }
+.faq .item:nth-child(odd) .q { background: var(--surface-2); }
+.faq .q[aria-expanded="true"] .dot { background: var(--accent); }
+.faq .a { padding: 4px 14px 12px 32px; color: var(--text2); }
+
+/* === FOOTER ===================================================== */
+footer { background: var(--surface); }
+footer .wrap { padding-top: 24px; padding-bottom: 32px; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 900px) { footer .wrap { grid-template-columns: minmax(0, 1fr); } }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.flinks { display: flex; gap: 18px; }
+.flinks a { color: var(--text2); padding: 12px 0; display: inline-block; }
+@media (max-width: 420px) { .spk { width: 92px; } .you { flex-basis: 90px; } .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 421px) and (max-width: 640px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.app ol { margin: 0; padding-left: 20px; } .app ol li { margin: 3px 0; }
+.morecard { text-decoration: none; color: var(--text); }
+.morecard:hover { background: var(--surface-2); }
+.morecard .go2 { margin-top: auto; color: var(--accent); font-weight: 700; font-size: var(--fs-s); }
+.g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 700px) { .g2 { grid-template-columns: minmax(0, 1fr); } }
+.safe ul { margin: 0; padding-left: 18px; } .safe li { margin: 3px 0; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+
+/* === NO SOUND FIX (Now vs. change to pictures) ================== */
+#fix-nosound { --nln: #C9D0DA; --nln2: #E4E8EE; --nmute: #8A93A3; --nbad-ln: #D97C7C; }
+.ns-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
+.ns-top header { display: flex; flex-direction: column; gap: 4px; max-width: 640px; }
+.ns-res { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; color: var(--err); font-weight: 600; font-size: var(--fs-s); padding: 2px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--nbad-ln); }
+.ns-res[hidden], .ns-body[hidden] { display: none; }
+.ns-res::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.ns-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-left: 6px; vertical-align: middle; }
+.ns-rows { display: flex; flex-direction: column; gap: 8px; }
+.ns-row { border-radius: 12px; box-shadow: inset 0 0 0 1px var(--nln2); }
+.ns-row.open { box-shadow: inset 0 0 0 1px var(--nln); }
+.ns-btn { width: 100%; display: flex; align-items: center; gap: 14px; padding: 10px 16px; min-height: 60px; text-align: left; }
+.ns-ic { width: 38px; height: 38px; border-radius: 10px; color: var(--accent); display: flex; align-items: center; justify-content: center; flex: none; box-shadow: inset 0 0 0 1px var(--nln2); }
+.ns-row.open .ns-ic { background: var(--accent-soft); box-shadow: none; }
+.ns-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ns-h { font-size: 16px; font-weight: 700; line-height: 1.3; }
+.ns-chev { transition: transform .2s; color: var(--text2); flex: none; }
+[aria-expanded="true"] .ns-chev { transform: rotate(180deg); }
+.ns-body { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "pair line" "pair steps" "pair ok"; grid-template-rows: auto auto 1fr; gap: 10px 28px; padding: 2px 16px 18px 68px; }
+.ns-line { grid-area: line; }
+.ns-pair { grid-area: pair; display: flex; align-items: flex-start; gap: 10px; }
+.ns-arr { color: var(--accent); align-self: center; flex: none; display: flex; }
+.ns-side { display: flex; flex-direction: column; gap: 6px; width: 240px; }
+.ns-tag { align-self: flex-start; font-size: 12px; font-weight: 600; padding: 1px 9px; border-radius: 999px; }
+.ns-tag.no { color: var(--err); box-shadow: inset 0 0 0 1px var(--nbad-ln); }
+.ns-tag.yes { color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.ns-steps { grid-area: steps; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ns-steps li { display: flex; align-items: center; gap: 9px; }
+.ns-ok { grid-area: ok; align-self: start; display: flex; align-items: center; gap: 7px; font-size: var(--fs-s); color: var(--ok); font-weight: 600; }
+.ns-frame { background: #fff; color: var(--text); font-size: 12px; border-radius: 8px; border: 1.5px solid var(--nln); padding-bottom: 4px; }
+.ns-frame.ph { border-radius: 14px; }
+.ns-bar { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; font-size: 11px; font-weight: 600; color: var(--text2); }
+.ns-bar i { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--nln); }
+.ns-it { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 9px; margin: 2px 5px; border-radius: 6px; }
+.ph .ns-it { box-shadow: inset 0 0 0 1.5px var(--nln2); margin: 4px 6px; border-radius: 9px; }
+.ns-it.on, .ph .ns-it.on { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent); font-weight: 600; }
+.ns-it.bad, .ph .ns-it.bad { box-shadow: inset 0 0 0 1.5px var(--nbad-ln); color: var(--err); }
+.ns-g { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ns-ui { color: var(--nmute); flex: none; display: flex; }
+.ns-it.on .ns-ui { color: var(--accent); } .ns-it.bad .ns-ui { color: var(--nbad-ln); }
+.ns-lab { width: 52px; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ns-sl { flex: 1; height: 3px; border-radius: 2px; background: var(--nln2); position: relative; min-width: 30px; }
+.ns-sl u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--nmute); }
+.ns-sl b { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px var(--nmute); transform: translate(-50%, -50%); }
+.ns-it.on .ns-sl u { background: var(--accent); } .ns-it.on .ns-sl b { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.ns-it.bad .ns-sl u { background: var(--nbad-ln); } .ns-it.bad .ns-sl b { box-shadow: inset 0 0 0 1.5px var(--nbad-ln); }
+.ns-val { width: 20px; text-align: right; }
+.ns-radio { width: 13px; height: 13px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--nln); flex: none; }
+.ns-radio.sel { box-shadow: inset 0 0 0 1.5px currentColor, inset 0 0 0 3.5px #fff, inset 0 0 0 7px currentColor; }
+.ns-box { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: 6px; box-shadow: inset 0 0 0 1.5px var(--nln2); }
+.ns-sw { width: 30px; height: 17px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px var(--nln); position: relative; flex: none; }
+.ns-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 11px; height: 11px; border-radius: 50%; background: var(--nmute); }
+.ns-sw.on { background: currentColor; box-shadow: none; } .ns-sw.on::after { left: 16px; background: #fff; }
+.ns-jack { width: 14px; height: 14px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 8px var(--c); }
+.ns-led { width: 10px; height: 10px; border-radius: 50%; flex: none; margin: 0 2px; box-shadow: inset 0 0 0 1.5px var(--nln); }
+.ns-led.lit { background: #22C55E; box-shadow: 0 0 0 3px rgba(34,197,94,.2); }
+.ns-mk, .ns-steps i { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff; font-style: normal; font-weight: 700; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+@media (max-width: 860px) {
+  .ns-top .tabs { width: 100%; } .ns-top .tabs button { flex: 1; padding: 0 6px; }
+  .ns-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "line" "pair" "steps" "ok"; grid-template-rows: none; padding: 0 12px 16px; }
+  .ns-pair { gap: 6px; } .ns-side { width: auto; flex: 1; min-width: 0; } .ns-arr { display: none; }
+  .ns-it { padding: 0 7px; gap: 6px; } .ns-it .ns-ui.dg { display: none; } .ns-lab { width: 40px; }
+}
+@media (max-width: 520px) { .ns-pair { flex-direction: column; align-items: stretch; gap: 10px; } .ns-side { width: 100%; } .ns-it .ns-ui.dg { display: flex; } .ns-lab { width: 56px; } }
+
+/* === BENTO LAYOUT (tool-first, compact cards) =================== */
+:root { --line: #DDE0E5; --fs-m: 14px; --fs-l: 20px; --rc: 8px; }
+body { font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1240px; }
+main { padding-top: 16px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; gap: 12px; }
+.card.dark { background: #12161D; border-color: #2A303B; }
+.ch { min-height: 28px; }
+.ch h1, .ch h2 { font-size: 16px; font-weight: 500; }
+.ch .ic { width: 28px; height: 28px; border-radius: 7px; }
+.ch .badge { margin-left: auto; }
+.ch .sub { margin-right: auto; }
+.block { margin-bottom: 24px; gap: 12px; }
+.bhead { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+.bhead .tabs { align-self: auto; }
+.top { background: #fff; box-shadow: inset 0 -1px 0 var(--line); }
+.top nav a { font-weight: 500; }
+.top nav a[aria-current="page"] { font-weight: 700; }
+
+.bento { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; margin-bottom: 24px; align-items: stretch; }
+.side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.side #report { flex: 1; }
+#test .lead { margin-top: -4px; }
+.stepchips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.stepchips li { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); background: var(--surface-2); border-radius: 999px; padding: 3px 10px 3px 4px; }
+.stepchips i { font-style: normal; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; }
+
+/* tool tiles */
+.tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tools.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tool { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 118px; padding: 12px; border-radius: 12px; text-decoration: none; color: var(--text); font-weight: 600; font-size: 13px; transition: transform .15s; }
+.tool:hover { transform: translateY(-2px); }
+.tool svg { width: 100%; max-width: 132px; height: 62px; align-self: center; }
+.tool { background: #F7F8FA; border: 1px solid var(--line); color: #5A6474; }
+.tool:hover { background: #fff; border-color: #B9C0CA; }
+.tool span { color: var(--text); }
+
+/* report, compact */
+#report .li { padding: 7px 10px; }
+#report .li .s { font-size: 12px; }
+
+/* symptom cards */
+.sym { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.symc { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; text-align: left; padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: 8px; min-height: 150px; }
+.symc:hover { border-color: #B9C0CA; }
+.symc.match { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.symc.open { background: var(--accent-soft); border-color: var(--accent); }
+.symc .pic2 { width: 100%; height: 44px; border-radius: 6px; background: var(--surface); color: var(--accent); display: flex; align-items: center; justify-content: center; }
+.symc b { font-size: 14px; line-height: 1.3; }
+.symc .chip { font-size: 12px; padding: 2px 9px; font-weight: 600; }
+.symc .go { margin-top: auto; color: var(--accent); font-weight: 600; font-size: 13px; }
+#fixPanel:empty { display: none; }
+.fpanel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; align-items: start; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; box-shadow: inset 3px 0 0 var(--accent); }
+.fpanel ol { margin: 0; padding-left: 20px; } .fpanel li { margin: 2px 0; }
+.fpanel .more { grid-column: 1 / -1; font-weight: 600; font-size: 13px; }
+.fpanel .x { width: 36px; height: 36px; border-radius: 8px; color: var(--text2); display: inline-flex; align-items: center; justify-content: center; }
+
+/* content + sticky FAQ */
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 24px; align-items: start; }
+.colmain { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.colside { position: sticky; top: 12px; min-width: 0; }
+#fix-nosound .ns-top { align-items: center; }
+#fix-nosound .ns-res { margin-left: 6px; }
+.tbl { display: flex; flex-direction: column; gap: 2px; }
+.tr { display: grid; grid-template-columns: 150px minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 10px; border-radius: 6px; }
+.tr:nth-child(even) { background: #F7F8FA; }
+.tr.th { font-size: 12px; font-weight: 600; color: var(--text2); padding-top: 0; padding-bottom: 2px; }
+.app-n { display: inline-flex; align-items: center; gap: 8px; }
+.path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.path span { font-size: 12px; font-weight: 600; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; }
+.path i { font-style: normal; color: var(--text2); }
+.safechips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.safechips li { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; padding: 4px 12px 4px 4px; border: 1px solid var(--line); border-radius: 999px; }
+.safechips .ic { width: 26px; height: 26px; border-radius: 50%; }
+.faqcard { gap: 8px; margin-bottom: 24px; }
+@media (min-width: 900px) { #faqs .faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; align-items: start; } #faqs .faq .item:nth-child(odd) { background: none; } #faqs .faq .item:nth-child(4n+1), #faqs .faq .item:nth-child(4n+2) { background: #F7F8FA; } }
+.faq { gap: 2px; }
+.faq .q { min-height: 44px; padding: 8px 10px; font-size: 14px; font-weight: 600; align-items: flex-start; }
+.faq .item:nth-child(odd) .q { background: none; }
+.faq .item { border-radius: 6px; }
+.faq .item:nth-child(odd) { background: #F7F8FA; }
+.faq .qm { flex: none; width: 20px; height: 20px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+.faq .qt { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.faq .short { font-size: 12px; font-weight: 600; color: var(--ok); background: var(--ok-soft); border-radius: 999px; padding: 1px 9px; }
+.faq .a { padding: 0 12px 10px 40px; font-size: 13px; }
+
+@media (min-width: 861px) { #fix-nosound .ns-body { padding-left: 16px; padding-right: 16px; } #fix-nosound .ns-side { width: 215px; } }
+@media (max-width: 1100px) { .sym { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1023px) {
+  .bento, .cols { grid-template-columns: minmax(0, 1fr); }
+  .tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .colside { position: static; }
+}
+@media (max-width: 640px) {
+  .tools, .tools.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sym { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+  .symc { flex: 0 0 150px; scroll-snap-align: start; }
+  .tr { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .tr.th { display: none; }
+  .bhead .tabs { width: 100%; } .bhead .tabs button { flex: 1; padding: 0 6px; }
+  .fpanel { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* how it works: picture steps */
+#how { margin-bottom: 24px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.step { display: flex; gap: 10px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.step .pic { width: 64px; height: 52px; border-radius: 6px; background: #F7F8FA; color: var(--accent); display: flex; align-items: center; justify-content: center; flex: none; position: relative; }
+.step .pic i { position: absolute; top: -6px; left: -6px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff; font-style: normal; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.step b { display: block; font-size: 13px; }
+.step .s { display: block; font-size: 12px; }
+/* who it helps */
+.whog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.wc { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; align-items: center; }
+.wscene { height: 104px; border-radius: 8px; background-color: #F7F8FA; background-image: linear-gradient(90deg, rgba(20,23,31,.04) 1px, transparent 1px); background-size: 20px 20px; color: #5A6474; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.wscene svg { max-width: 100%; height: auto; }
+.wscene .a { stroke: var(--accent); } .wscene .r { stroke: #C2413B; } .wscene .af { fill: var(--accent); }
+.wtxt { display: flex; flex-direction: column; gap: 2px; }
+.wsit { margin: 0; font-size: 14px; line-height: 1.45; color: var(--text2); }
+.wsit b { color: var(--text); font-weight: 600; }
+.wlnk { font-weight: 600; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; min-height: 40px; align-self: flex-start; color: var(--accent); }
+.wlnk:hover { text-decoration: underline; }
+/* comparison */
+.cmp { display: flex; flex-direction: column; gap: 2px; }
+.cr { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
+.cr:nth-child(even) { background: #F7F8FA; }
+.cr.th { font-size: 12px; font-weight: 600; color: var(--text2); }
+.cr.us { box-shadow: inset 3px 0 0 var(--accent); background: var(--accent-soft) !important; }
+.cr em { display: none; font-style: normal; font-weight: 400; color: var(--text2); }
+.cr .y { color: var(--ok); font-weight: 700; } .cr .n { color: var(--err); font-weight: 700; } .cr .p { color: var(--warn); font-weight: 700; }
+/* faq chevron */
+.faq .chev { flex: none; margin-left: auto; color: var(--text2); transition: transform .2s; margin-top: 2px; }
+.faq .q[aria-expanded="true"] .chev { transform: rotate(180deg); }
+@media (max-width: 1023px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .whog { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .wc { grid-template-columns: 104px minmax(0, 1fr); gap: 10px; } .wscene { height: 88px; }
+  .cr { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; } .cr > b { grid-column: 1 / -1; }
+  .cr.th { display: none; } .cr em { display: inline; }
+}
+</style>
+</head>
+<body>
+
+<!-- === TOP BAR =================================================== -->
+<header class="top"><div class="wrap">
+  <a class="logo" href="/"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></span>Sound Test</a>
+  <nav aria-label="Main">
+    <a href="/" aria-current="page">Sound test</a>
+    <a href="/headphone-test">Headphone test</a>
+    <a href="/mic-test">Mic test</a>
+    <a href="/footstep-test">Footstep test</a>
+    <a href="/audio-delay">Audio delay</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<!-- === ROW 1: TEST | TOOLS + REPORT =============================== -->
+<div class="bento">
+  <section class="card dark" id="test" aria-labelledby="t-test">
+    <div class="ch">
+      <span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></svg></span>
+      <h1 id="t-test">Sound test</h1><span class="s sub">Left, right and both</span>
+      <button class="icbtn" id="resetIcon" aria-label="Reset the test"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+    </div>
+    <p class="s lead">A quick sound check for speakers and headphones. Free, nothing is recorded.</p>
+
+    <div class="stage paper">
+      <p class="instr" id="instr">Play the left speaker</p>
+      <p class="s" id="instrSub">You should hear two beeps from that side only.</p>
+      <div class="scene">
+        <div class="vmeter" aria-hidden="true"><i id="barL"></i></div>
+        <div class="spk" id="spkL">
+          <svg width="62" height="90" viewBox="0 0 64 92" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="4" y="4" width="56" height="84" rx="9"/><circle cx="32" cy="24" r="7"/><circle cx="32" cy="60" r="17"/><circle cx="32" cy="60" r="5"/></svg>
+          <b>Left</b><span class="st" id="stL" data-k="idle">Not tested</span>
+        </div>
+        <svg class="you" viewBox="0 0 140 110" aria-hidden="true"><path d="M70 78 L6 8 M70 78 L134 8" stroke="currentColor" stroke-dasharray="3 6" fill="none"/><circle cx="70" cy="86" r="12" fill="none" stroke="currentColor" stroke-width="2"/><text x="70" y="108" text-anchor="middle" font-size="13" fill="#9AA3B2">You</text></svg>
+        <div class="spk" id="spkR">
+          <svg width="62" height="90" viewBox="0 0 64 92" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><rect x="4" y="4" width="56" height="84" rx="9"/><circle cx="32" cy="24" r="7"/><circle cx="32" cy="60" r="17"/><circle cx="32" cy="60" r="5"/></svg>
+          <b>Right</b><span class="st" id="stR" data-k="idle">Not tested</span>
+        </div>
+        <div class="vmeter" aria-hidden="true"><i id="barR"></i></div>
+      </div>
+      <p class="s" style="margin-top: 8px">The bar on each side shows the signal leaving your browser, not what reaches your ears.</p>
+    </div>
+
+    <div class="plays" role="group" aria-label="Play a test tone">
+      <button class="play" id="pL" data-side="L"><b>Left</b><span>Left speaker · ←</span></button>
+      <button class="play" id="pB" data-side="B"><b>Both</b><span>Both together · Space</span></button>
+      <button class="play" id="pR" data-side="R"><b>Right</b><span>Right speaker · →</span></button>
+    </div>
+
+    <div class="answers" id="answers" hidden>
+      <h2 id="ansHead">Which speaker did you hear it from?</h2>
+      <div class="tiles" role="group" aria-labelledby="ansHead">
+        <button class="tile" data-heard="L"><svg width="46" height="24" viewBox="0 0 46 24" fill="none" stroke="#858E9C" stroke-width="2" aria-hidden="true"><rect class="lit" x="2" y="2" width="14" height="20" rx="3"/><rect x="30" y="2" width="14" height="20" rx="3"/></svg>Left only</button>
+        <button class="tile" data-heard="R"><svg width="46" height="24" viewBox="0 0 46 24" fill="none" stroke="#858E9C" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="14" height="20" rx="3"/><rect class="lit" x="30" y="2" width="14" height="20" rx="3"/></svg>Right only</button>
+        <button class="tile" data-heard="B"><svg width="46" height="24" viewBox="0 0 46 24" fill="none" stroke="#858E9C" stroke-width="2" aria-hidden="true"><rect class="lit" x="2" y="2" width="14" height="20" rx="3"/><rect class="lit" x="30" y="2" width="14" height="20" rx="3"/></svg>Both sides</button>
+        <button class="tile" data-heard="N"><svg width="46" height="24" viewBox="0 0 46 24" fill="none" stroke="#858E9C" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="14" height="20" rx="3"/><rect x="30" y="2" width="14" height="20" rx="3"/><path d="M4 22 L42 2" stroke="#9AA3B2"/></svg>Nothing</button>
+        <button class="tile" data-heard="Q"><svg width="46" height="24" viewBox="0 0 46 24" fill="none" stroke="#858E9C" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="14" height="20" rx="3"/><rect x="30" y="2" width="14" height="20" rx="3"/><path class="lit" d="M19 12h2l1-4 2 8 1-4h2" stroke="#2DD4BF" fill="none"/></svg>Quieter / crackly</button>
+      </div>
+    </div>
+
+    <div class="vol">
+      <label for="vol">Test volume</label>
+      <input id="vol" type="range" min="0" max="100" value="30">
+      <output id="volOut" for="vol">30%</output>
+      <button class="stopbtn" id="stop" disabled aria-keyshortcuts="Escape">■ Stop · Esc</button>
+    </div>
+    <div class="dev">
+      <label for="outSel" id="outLab">Output</label>
+      <select id="outSel"><option value="">Default output</option></select>
+      <span id="outNote" hidden>Choose the output in your device settings.</span>
+      <span class="badge" id="chan">Channels: press Left or Right</span>
+      <span class="push"><button class="tbtn" id="noSound">No sound?</button> <button class="tbtn" id="skipBoth" hidden>Skip step 3</button></span>
+    </div>
+
+    <div class="resbar">
+      <span class="s">Your result</span>
+      <span class="chip" id="resChip" data-k="idle"><span aria-hidden="true" id="resIcon">–</span><span id="resText">Not tested</span></span>
+      <span class="push"><button class="btn" id="seeFix" hidden>See the fix</button><button class="btn" id="reset">Reset</button></span>
+    </div>
+    <p class="s">A listening test finds faults; it does not measure speakers like lab equipment. Last updated <time datetime="2026-12-12">12 Dec 2026</time>.</p>
+  </section>
+
+  <aside class="side">
+    <nav class="tools" aria-label="More sound tests">
+      <a class="tool t-teal" href="/speaker-test"><svg viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="6" width="30" height="54" rx="5"/><circle cx="37" cy="20" r="5"/><circle cx="37" cy="42" r="11"/><rect x="68" y="6" width="30" height="54" rx="5"/><circle cx="83" cy="20" r="5"/><circle cx="83" cy="42" r="11"/></svg><span>Speaker test</span></a>
+      <a class="tool t-blue" href="/headphone-test"><svg viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 46V36a30 30 0 0 1 60 0v10"/><rect x="22" y="40" width="14" height="22" rx="5"/><rect x="84" y="40" width="14" height="22" rx="5"/></svg><span>Headphone test</span></a>
+      <a class="tool t-violet" href="/bass-test"><svg viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 33c13-30 26-30 36 0s23 30 36 0 23-30 36 0"/><path d="M6 33h108" stroke-dasharray="2 5" stroke-width="1.5"/></svg><span>Bass test</span></a>
+      <a class="tool t-amber" href="/surround-test"><svg viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="60" cy="34" r="8"/><circle cx="60" cy="7" r="4"/><circle cx="28" cy="18" r="4"/><circle cx="92" cy="18" r="4"/><circle cx="30" cy="56" r="4"/><circle cx="90" cy="56" r="4"/><path d="M60 25V12M52 30 33 20M68 30l19-10M53 39 34 52M67 39l19 13" stroke-dasharray="2 4" stroke-width="1.5"/></svg><span>Surround test</span></a>
+      <a class="tool t-rose" href="/mic-test"><svg viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="50" y="4" width="20" height="34" rx="10"/><path d="M40 28a20 20 0 0 0 40 0M60 48v10M48 60h24"/><path d="M18 26v12M27 20v24M93 20v24M102 26v12"/></svg><span>Mic test</span></a>
+      <a class="tool t-green" href="/tone-generator"><svg viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 33c4-16 8-16 12 0s8 16 12 0 8-16 12 0 8 16 12 0 8-16 12 0 8 16 12 0 8-16 12 0 8 16 12 0 8-16 12 0"/></svg><span>Tone generator</span></a>
+    </nav>
+    <section class="card" id="report" aria-labelledby="t-rep">
+      <div class="ch">
+        <span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></span>
+        <h2 id="t-rep">Sound report</h2>
+        <span class="badge" id="repBadge">0 of 3 done</span>
+      </div>
+      <div class="list" id="repList"></div>
+    </section>
+  </aside>
+</div>
+
+<dialog id="pop" aria-labelledby="popTitle">
+  <div class="pop">
+    <span class="big" id="popIcon" data-k="ok" aria-hidden="true">✓</span>
+    <h2 class="sec-title" id="popTitle">Your speakers work</h2>
+    <p id="popText" class="s"></p>
+    <div class="sides"><span class="chip" id="popL" data-k="idle">Left</span><span class="chip" id="popR" data-k="idle">Right</span></div>
+    <div class="acts">
+      <button class="btn pri" id="popMain">Show the fix</button>
+      <button class="btn" id="popAgain">Test again</button>
+      <button class="btn" id="popClose">Close</button>
+    </div>
+  </div>
+</dialog>
+
+
+<!-- === HOW IT WORKS (picture steps, features) ===================== -->
+<section class="card" id="how" aria-labelledby="t-how">
+  <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg></span><h2 id="t-how">How it works</h2><span class="badge">About 1 minute</span></div>
+  <p class="s">A one-minute audio test in four steps. Switch speakers or headphones any time with the output picker.</p>
+  <ol class="steps"><li class="step"><span class="pic"><i>1</i><svg width="40" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 11v2"/></svg></span><span><b>Set a low volume</b><span class="s">The page starts at 30%, so nothing is too loud.</span></span></li><li class="step"><span class="pic"><i>2</i><svg width="40" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="7" height="14" rx="2" fill="currentColor" fill-opacity=".15"/><rect x="14" y="5" width="7" height="14" rx="2"/></svg></span><span><b>Play Left, then Right</b><span class="s">Each tone plays on one channel only, a true stereo test.</span></span></li><li class="step"><span class="pic"><i>3</i><svg width="40" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" fill-opacity=".15"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span><span><b>Tap where you heard it</b><span class="s">Answer tiles and level bars show what each side did.</span></span></li><li class="step"><span class="pic"><i>4</i><svg width="40" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg></span><span><b>Read your result</b><span class="s">Get a plain verdict and the fix for your device.</span></span></li></ol>
+</section>
+
+<!-- === ROW 2: WHAT'S WRONG? (symptom cards) ======================= -->
+<section class="block" id="fixes" aria-labelledby="t-fix">
+  <div class="bhead">
+    <h2 class="sec-title" id="t-fix">What's wrong?</h2>
+    <div class="tabs" role="group" aria-label="Your device" id="osTabs">
+      <button data-os="win" aria-pressed="true">Windows</button>
+      <button data-os="mac" aria-pressed="false">macOS</button>
+      <button data-os="ios" aria-pressed="false">iPhone</button>
+      <button data-os="and" aria-pressed="false">Android</button>
+    </div>
+  </div>
+  <div class="sym" id="fixGrid"></div>
+  <div id="fixPanel"></div>
+</section>
+
+<!-- === ROW 3: FIXES + APPS + SAFETY | FAQ ======================== -->
+<div class="cols">
+  <div class="colmain">
+    <section class="card" id="fix-nosound" aria-labelledby="t-ns">
+      <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg></span><h2 id="t-ns">Hear nothing? Fix it in two clicks</h2><span class="badge">5 checks</span></div>
+      <div class="ns-top">
+        <p class="s">Left: what your screen shows now. Right: what to change. <span class="ns-res" id="nsRes" hidden>Your result: No sound</span></p>
+        <div class="tabs" role="group" aria-label="Your device" id="nsTabs"></div>
+      </div>
+      <div class="ns-rows" id="nsRows"></div>
+    </section>
+
+    <section class="card" id="who" aria-labelledby="t-who">
+      <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 5 5"/></svg></span><h2 id="t-who">Who it helps</h2><span class="badge">6 situations</span></div>
+      <div class="whog"><article class="wc"><div class="wscene"><svg width="140" height="88" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="44" y="12" width="72" height="46" rx="4"/><path d="M80 58v12M66 72h28"/><path d="M116 40c14 0 18 10 18 22v14" class="a" stroke-dasharray="3 4"/><rect x="128" y="76" width="12" height="8" rx="2" class="a"/><rect x="12" y="44" width="20" height="34" rx="4"/><circle cx="22" cy="54" r="3"/><circle cx="22" cy="68" r="6"/><path d="M8 34l28 52" class="r" stroke-width="2.4"/></svg></div><div class="wtxt"><p class="wsit">A <b>work-from-home accountant</b> plugs in a second monitor five minutes before a Teams call, and the desk speakers go completely silent.</p><a class="wlnk" href="#test">Run the sound test →</a></div></article><article class="wc"><div class="wscene"><svg width="140" height="88" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M44 46V38a36 36 0 0 1 72 0v8"/><rect x="34" y="42" width="16" height="26" rx="6"/><rect x="110" y="42" width="16" height="26" rx="6"/><ellipse cx="146" cy="78" rx="4" ry="6" class="r"/><ellipse cx="138" cy="90" rx="4" ry="6" class="r"/><path d="M14 74h22" class="a" stroke-dasharray="3 4"/><path d="M14 74l6-5M14 74l6 5" class="a"/><path d="M146 66l-14-10" class="r" stroke-dasharray="3 4"/></svg></div><div class="wtxt"><p class="wsit">A <b>Valorant player</b> hears footsteps on the left, turns to look, and the enemy was on the right all along.</p><a class="wlnk" href="#test">Check left and right →</a></div></article><article class="wc"><div class="wscene"><svg width="140" height="88" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="20" y="18" width="80" height="54" rx="4"/><rect x="28" y="26" width="30" height="20" rx="2"/><rect x="62" y="26" width="30" height="20" rx="2"/><rect x="28" y="50" width="30" height="16" rx="2"/><path d="M12 78h96"/><path d="M118 34c6-8 22-8 28 0"/><rect x="114" y="32" width="8" height="14" rx="3"/><rect x="142" y="32" width="8" height="14" rx="3"/><path d="M118 62q6-10 12 0t12 0" class="a"/><path d="M118 80h28" class="r"/></svg></div><div class="wtxt"><p class="wsit">A <b>college student</b> joins a Zoom lecture on a Windows laptop, and the AirPods suddenly sound like an old phone line.</p><a class="wlnk" href="#apps">See the headset fix →</a></div></article><article class="wc"><div class="wscene"><svg width="140" height="88" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="52" cy="46" r="14"/><path d="M58 58l6 26"/><circle cx="108" cy="46" r="14"/><path d="M102 58l-6 26"/><path d="M30 38a14 14 0 0 0 0 16" class="r"/><path d="M124 34a20 20 0 0 1 0 24M132 28a30 30 0 0 1 0 36M140 22a40 40 0 0 1 0 48" class="a"/><path d="M70 18l10-8 6 6-10 8z"/><path d="M80 10l6 6"/></svg></div><div class="wtxt"><p class="wsit">An <b>iPhone user</b> cleans their AirPods with a cotton bud, and the left one now plays much quieter than the right.</p><a class="wlnk" href="/headphone-test">Check both buds →</a></div></article><article class="wc"><div class="wscene"><svg width="140" height="88" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="18" y="14" width="86" height="58" rx="4"/><circle cx="61" cy="36" r="10"/><path d="M54 52q7 6 14 0"/><circle cx="130" cy="38" r="16" class="r"/><path d="M130 28v10l7 5" class="r"/><path d="M22 86q6-10 12 0t12 0 12 0"/><path d="M86 86q6-10 12 0t12 0 12 0" class="a"/><path d="M62 86h18" stroke-dasharray="3 4" class="r"/></svg></div><div class="wtxt"><p class="wsit">A <b>YouTuber</b> edits a vlog in Premiere Pro on Bluetooth headphones, and the voice lands a beat after the lips move.</p><a class="wlnk" href="/audio-delay">Test the delay →</a></div></article><article class="wc"><div class="wscene"><svg width="140" height="88" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="44" y="10" width="72" height="44" rx="5"/><path d="M74 22l16 10-16 10z" class="af" fill-opacity=".25"/><rect x="18" y="62" width="22" height="30" rx="4" class="a"/><circle cx="29" cy="72" r="3" class="a"/><circle cx="29" cy="83" r="5" class="a"/><rect x="120" y="62" width="22" height="30" rx="4" class="r"/><circle cx="131" cy="72" r="3" class="r"/><circle cx="131" cy="83" r="5" class="r"/><path d="M60 72h40" stroke-dasharray="3 4"/></svg></div><div class="wtxt"><p class="wsit">A <b>Spotify listener</b> with new budget earbuds plays a left/right test on YouTube, and the "left" sound comes from both ears.</p><a class="wlnk" href="#test">Test one side at a time →</a></div></article></div>
+    </section>
+
+    <section class="card" id="apps" aria-labelledby="t-apps">
+      <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><h2 id="t-apps">Works here, not in your app?</h2><span class="badge">4 apps</span></div>
+      <p class="s">Apps can use a different output. Pick the one that worked here.</p>
+      <div class="tbl" role="table" aria-label="Where to set the output in each app">
+        <div class="tr th" role="row"><span>App</span><span>Where to set it</span><span>Then</span></div>
+        <div class="tr"><span class="app-n"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg></span><b>Zoom</b></span><span class="path"><span>Settings</span><i aria-hidden="true">›</i><span>Audio</span><i aria-hidden="true">›</i><span>Speaker</span></span><span class="s">Press Test speaker</span></div>
+        <div class="tr"><span class="app-n"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7c3-1.5 7-1.5 10 0l2 9c-2 1.5-4 2-4 2l-1-2c-1.3.3-2.7.3-4 0l-1 2s-2-.5-4-2z"/><circle cx="9.5" cy="12" r="1"/><circle cx="14.5" cy="12" r="1"/></svg></span><b>Discord</b></span><span class="path"><span>User Settings</span><i aria-hidden="true">›</i><span>Voice &amp; Video</span><i aria-hidden="true">›</i><span>Output Device</span></span><span class="s">Raise Output Volume</span></div>
+        <div class="tr"><span class="app-n"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="12" height="14" rx="2"/><path d="M7 9h4M9 9v6"/><circle cx="18" cy="8" r="2.5"/></svg></span><b>Teams</b></span><span class="path"><span>Settings</span><i aria-hidden="true">›</i><span>Devices</span><i aria-hidden="true">›</i><span>Speaker</span></span><span class="s">Make a test call</span></div>
+        <div class="tr"><span class="app-n"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9h12a4 4 0 0 1 0 8l-2-2H8l-2 2a4 4 0 0 1 0-8z"/><path d="M8 12v2M7 13h2"/></svg></span><b>Games</b></span><span class="path"><span>Audio settings</span><i aria-hidden="true">›</i><span>Output device</span></span><span class="s">Wrong direction? Turn off virtual surround</span></div>
+      </div>
+    </section>
+
+    <section class="card" id="safe" aria-labelledby="t-safe">
+      <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><h2 id="t-safe">Is it safe?</h2><span class="badge">Yes</span></div>
+      <ul class="safechips">
+        <li><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 10a3 3 0 0 1 0 4"/></svg></span>Starts at 30% volume</li>
+        <li><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></span>Stop or Esc ends all sound</li>
+        <li><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16"/></svg></span>No microphone used</li>
+        <li><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/><path d="M4 4l16 16"/></svg></span>Nothing uploaded</li>
+        <li><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>Results stay in this browser</li>
+      </ul>
+      <p class="s">Turn your device volume down first, then raise it slowly.</p>
+    </section>
+  </div>
+
+</div>
+
+<!-- === ROW 4: FAQ (full width) ================================= -->
+<section class="card faqcard" id="faqs" aria-labelledby="t-faq">
+  <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></span><h2 id="t-faq">Questions</h2><span class="badge" id="faqCount">10</span></div>
+  <div class="faq" id="faq"></div>
+</section>
+</main>
+
+<!-- === FOOTER ===================================================== -->
+<footer><div class="wrap">
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <b>Sound Test</b>
+    <p class="s">A left and right sound test that finds a silent or swapped speaker in under a minute.</p>
+    <div class="chips"><span class="badge">Runs in your browser</span><span class="badge">Results stay in your browser</span><span class="badge">No sign-up</span></div>
+    <div class="flinks"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+    <p class="s">Last updated <time datetime="2026-12-12">12 December 2026</time> · Written and tested by <span id="author">[Author name]</span></p>
+  </div>
+  <div class="card" style="background: var(--surface-2); gap: 10px">
+    <h2>Your data</h2>
+    <p class="s" id="lastRun">No saved results yet.</p>
+    <button class="btn" id="clearSaved" style="background: var(--surface-3)">Clear saved results</button>
+  </div>
+</div></footer>
+<p class="sr" id="live" aria-live="polite"></p>
+
+<script>
+'use strict';
+/* =================================================================
+   === SCRIPT: DATA
+   ================================================================= */
+const FIX = {
+  nosound: { title: 'No sound at all', cause: 'Usually muted, or sound is going to another device.', icon: 'M4 9h4l5-4v14l-5-4H4zM16 9l5 6M21 9l-5 6',
+    also: ['Volume and mute', 'Output device', 'Cable or Bluetooth', 'Another device'],
+    link: ['/audio-delay', 'Sound plays but late? Audio delay test'],
+    os: { win: ['Click the speaker icon in the taskbar and pick your speakers.', 'Open Volume mixer and check the browser is not muted.', 'Run the sound troubleshooter in Settings > System > Sound.'],
+          mac: ['Open System Settings > Sound > Output and pick your speakers.', 'Press volume up and check that mute is off.', 'Right-click the browser tab and unmute the site.'],
+          ios: ['Turn off Silent mode with the side switch or Action button.', 'Turn off Bluetooth in case sound goes to earbuds or a car.', 'Press volume up while the tone plays.'],
+          and: ['Press volume up, open the slider menu and raise Media volume.', 'Turn off Bluetooth and Do Not Disturb.', 'Restart the phone if media volume does nothing.'] } },
+  oneside: { title: 'One side silent', cause: 'Balance, a mono setting or a loose cable.', icon: 'M3 5h7v14H3zM14 5h7v14h-7zM14 5l7 14',
+    link: ['/headphone-test', 'Earbuds too? Headphone test'],
+    os: { win: ['Settings > System > Sound > your speakers: set Left and Right to the same level.', 'Settings > Accessibility > Audio: turn off Mono audio.', 'Reseat the cable; if one side stays silent on another device, the speaker is faulty.'],
+          mac: ['System Settings > Sound > Output: drag Balance to the centre.', 'Accessibility > Audio: turn off playing stereo as mono.', 'Reseat the cable or try another port.'],
+          ios: ['Accessibility > Audio & Visual: centre the Balance slider.', 'In the same menu, turn off Mono Audio.', 'Check a case is not covering one speaker.'],
+          and: ['Accessibility > Audio adjustment: centre the balance.', 'Turn off Mono audio there.', 'Try another app or device to rule out the speaker.'] } },
+  swapped: { title: 'Left and right swapped', cause: 'Cables or a channel setting are reversed.', icon: 'M4 8h15l-4-4M20 16H5l4 4',
+    link: ['/footstep-test', 'Gaming? Confirm with the Footstep test'],
+    os: { win: ['Open speaker Properties and turn off enhancements or channel swaps.', 'Check the left speaker cable goes into the L socket.', 'Turn off spatial sound, then test again.'],
+          mac: ['Open Audio MIDI Setup > Configure Speakers and check left is channel 1.', 'Check the cables on the back of the speakers.', 'Centre Balance in Sound settings.'],
+          ios: ['Check earbuds are in the correct ears (L and R marks).', 'Forget the Bluetooth device and pair it again.', 'Turn off Spatial Audio in Control Center, then test.'],
+          and: ['Check the L and R marks on earbuds or speakers.', 'Forget the Bluetooth device and pair it again.', 'Turn off Dolby or sound effects, then test.'] } },
+  mono: { title: 'Every tone plays on both sides', cause: 'Mono audio is on, so direction is lost.', icon: 'M3 12q3-6 6 0t6 0 6 0',
+    link: ['/headphone-test', 'Check stereo on a headset: Headphone test'],
+    os: { win: ['Settings > Accessibility > Audio: turn off Mono audio.', 'Check the speaker is not set to one channel in Properties.', 'Turn off virtual surround or enhancements.'],
+          mac: ['Accessibility > Audio: turn off playing stereo as mono.', 'Check Audio MIDI Setup uses 2 channels.', 'Some one-box speakers are mono by design.'],
+          ios: ['Accessibility > Audio & Visual: turn off Mono Audio.', 'Hold the phone sideways; stereo needs both speakers.', 'Small phone speakers may still sound close together.'],
+          and: ['Accessibility > Audio adjustment: turn off Mono audio.', 'Hold the phone sideways; many have one main speaker.', 'Turn off Dolby or sound effects.'] } },
+  crackle: { title: 'Crackling or buzzing', cause: 'Overload, a driver or a worn speaker.', icon: 'M3 12h3l2-6 3 12 3-9 2 6 2-3h3',
+    link: ['/bass-test', 'Rattles on low notes? Bass test'],
+    os: { win: ['Lower the test volume; crackle at high volume often means overload.', 'Update or reinstall the audio driver in Device Manager.', 'Try another USB port or cable.'],
+          mac: ['Lower the volume and close heavy apps.', 'Remove USB hubs or adapters between the Mac and speakers.', 'Try another cable.'],
+          ios: ['Remove the case and gently clean the speaker grille.', 'Restart the phone.', 'Crackle at low volume may mean a damaged speaker.'],
+          and: ['Gently clean the speaker grille.', 'Turn off equaliser apps or sound effects.', 'Restart; if it stays, the speaker may be damaged.'] } },
+  quieter: { title: 'One side quieter', cause: 'Balance is off or a contact is dirty.', icon: 'M3 6h6v12H3zM15 9h4v6h-4z',
+    link: ['/frequency-sweep', 'Find where it fades: Frequency sweep'],
+    os: { win: ['Check Left and Right levels match in speaker properties.', 'Clean the jack and reseat the plug.', 'Swap the speakers to see if the quiet side moves.'],
+          mac: ['Centre Balance in Sound > Output.', 'Reseat the cable.', 'Swap the speakers to see if the problem moves.'],
+          ios: ['Centre the Balance slider in Accessibility > Audio & Visual.', 'Clean the earpiece and bottom grille.', 'Check a case is not covering one speaker.'],
+          and: ['Centre balance in Accessibility > Audio adjustment.', 'Clean the speaker grilles.', 'Check a case is not covering one speaker.'] } }
+};
+const RES = {
+  none:     { text: 'Not tested',          k: 'idle', icon: '–' },
+  progress: { text: 'In progress',         k: 'acc',  icon: '…' },
+  works:    { text: 'Speakers work',       k: 'ok',   icon: '✓', title: 'Your speakers work', line: 'Left and right each play on the correct side.' },
+  lsilent:  { text: 'Left silent',         k: 'bad',  icon: '✕', fix: 'oneside', title: 'Left speaker is silent', line: 'No sound reached you from the left side.' },
+  rsilent:  { text: 'Right silent',        k: 'bad',  icon: '✕', fix: 'oneside', title: 'Right speaker is silent', line: 'No sound reached you from the right side.' },
+  swapped:  { text: 'Swapped',             k: 'warn', icon: '!', fix: 'swapped', title: 'Left and right are swapped', line: 'Each tone arrived on the opposite side.' },
+  mono:     { text: 'Plays on both sides', k: 'warn', icon: '!', fix: 'mono',    title: 'Every tone plays on both sides', line: 'Your output is mono, so you lose direction.' },
+  weak:     { text: 'Quieter or crackly',  k: 'warn', icon: '!', fix: 'quieter', also: 'crackle', title: 'Quieter or crackly sound', line: 'Check the balance setting first. Crackling usually means a loose cable or volume set too high.' },
+  nosound:  { text: 'No sound',            k: 'bad',  icon: '✕', fix: 'nosound', title: 'No sound reached you', line: 'Neither speaker played. Start with mute and the output device.' }
+};
+const FAQ = [
+  ['How do I test my speakers left and right?', 'Press Left, then Right, then Both, and tap where you heard each tone. This left and right sound test then tells you if a side is silent, swapped or mixed to mono.'],
+  ['Is this sound test online free?', 'Yes. The sound test online is a free sound check that runs in your browser with no sign-up, no download and no ads.'],
+  ['Why is only one speaker working?', 'Run the speaker test above to see which side fails. Then check the balance slider and Mono audio setting, then reseat the cable. If the same side stays silent on another device, the speaker itself is faulty.'],
+  ['How can I tell if my speakers are swapped?', 'Play Left. If you hear it from the right, tap Right only and the page reports Swapped with steps to fix the cables or settings.'],
+  ['Why is there no sound from my speakers?', 'Most often the tab or device is muted, or sound goes to another output such as a monitor or Bluetooth. The No sound card above lists the checks for your device.'],
+  ['Does this audio test work on iPhone and Android?', 'Yes. Many phones have only one main speaker, so left and right may sound alike. A web page cannot play through the earpiece used for calls.'],
+  ['Can it measure how good my speakers are?', 'No. It finds faults like a silent or swapped side. Frequency response, room acoustics, sound enhancements and Bluetooth codec quality need lab gear or your device settings.'],
+  ['Does it record or upload anything?', 'No. This stereo test never uses your microphone and uploads nothing. Results are saved only in your own browser, and you can clear them at the bottom of the page.'],
+  ['Why does sound only come from one earbud?', 'Put both buds back in the case for 10 seconds, then reconnect. If one stays silent, check the balance slider and Mono audio, then clean the bud. The answer tiles above show which side fails.'],
+  ['Why does sound work here but not in Zoom or Discord?', 'The app is using a different output device. Open its audio settings and pick the same speakers or headset that worked here, then make a test call.']
+];
+
+/* =================================================================
+   === SCRIPT: AUDIO ENGINE
+   ================================================================= */
+const CAP = 0.35, FADE = 0.01, BEEP = 0.25;
+let ctx = null, master = null, analysers = [], meterRaf = 0, playingUntil = 0;
+const $ = (id) => document.getElementById(id);
+const volume = () => CAP * Number($('vol').value) / 100;
+
+/* Create or resume the context: only ever called from a click or key press. */
+function getCtx() {
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.channelCount = 2; master.channelCountMode = 'explicit'; master.channelInterpretation = 'discrete';
+    master.gain.value = volume();
+    const split = ctx.createChannelSplitter(2);
+    master.connect(ctx.destination); master.connect(split);
+    analysers = [0, 1].map((ch) => { const a = ctx.createAnalyser(); a.fftSize = 1024; split.connect(a, ch); return a; });
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  const n = ctx.destination.maxChannelCount;
+  $('chan').textContent = n === 1 ? '1 channel · mono' : n === 2 ? '2 channels · stereo' : n + ' channels';
+  return ctx;
+}
+
+/* Output picker: only where the browser can route Web Audio to a chosen device. */
+const canPick = typeof AudioContext !== 'undefined' && 'setSinkId' in AudioContext.prototype && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices;
+async function initOutputs() {
+  if (!canPick) { $('outSel').hidden = true; $('outLab').hidden = true; $('outNote').hidden = false; return; }
+  try {
+    const outs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audiooutput' && d.deviceId !== 'default');
+    $('outSel').innerHTML = '<option value="">Default output</option>' + outs.map((d, i) => '<option value="' + d.deviceId + '">' + (d.label || 'Output ' + (i + 1)) + '</option>').join('');
+  } catch (e) {}
+}
+async function pickOutput(id) {
+  const a = getCtx(); if (!a) return;
+  try { await a.setSinkId(id); say('Output changed. Press Left or Right to test it.'); } catch (e) { say('This output could not be selected.'); }
+}
+let mainSrcs = [];
+
+/* Two sine beeps hard-routed through a ChannelMerger to channel 0, 1 or both. Same envelope = equal loudness. */
+function scheduleBeeps(ac, out, side, t0, keep) {
+  const merger = ac.createChannelMerger(2);
+  merger.connect(out);
+  [0, 0.4].forEach((off) => {
+    const osc = ac.createOscillator(), env = ac.createGain(), s = t0 + off;
+    osc.type = 'sine'; osc.frequency.value = 440;
+    env.gain.setValueAtTime(0, s); env.gain.linearRampToValueAtTime(1, s + FADE);
+    env.gain.setValueAtTime(1, s + BEEP - FADE); env.gain.linearRampToValueAtTime(0, s + BEEP);
+    osc.connect(env);
+    if (side !== 'R') env.connect(merger, 0, 0);
+    if (side !== 'L') env.connect(merger, 0, 1);
+    osc.start(s); osc.stop(s + BEEP + 0.02);
+    if (keep) keep.push(osc);
+  });
+  return t0 + 0.4 + BEEP;
+}
+
+/* Vertical level bars beside each speaker: peak in dBFS mapped from -48 to 0 dB. */
+function startMeter() {
+  if (meterRaf) return;
+  const buf = new Float32Array(1024), bars = [$('barL'), $('barR')];
+  const tick = () => {
+    analysers.forEach((a, i) => {
+      a.getFloatTimeDomainData(buf);
+      let pk = 0; for (let j = 0; j < buf.length; j++) pk = Math.max(pk, Math.abs(buf[j]));
+      const db = pk > 0 ? 20 * Math.log10(pk) : -100;
+      bars[i].style.height = Math.max(0, Math.min(100, (db + 48) / 48 * 100)) + '%';
+      bars[i].dataset.level = pk >= 0.99 ? 'clip' : db > -6 ? 'hot' : 'ok';
+    });
+    if (ctx.currentTime < playingUntil + 0.1) meterRaf = requestAnimationFrame(tick);
+    else { meterRaf = 0; bars.forEach((b) => { b.style.height = '0'; }); }
+  };
+  meterRaf = requestAnimationFrame(tick);
+}
+
+/* =================================================================
+   === SCRIPT: MAIN TEST
+   ================================================================= */
+const main = { L: null, R: null, B: null, playing: null, pending: null };
+let playTimer = 0;
+const say = (m) => { $('live').textContent = ''; setTimeout(() => { $('live').textContent = m; }, 30); };
+
+/* The user reports where they heard it; the app judges. */
+function judge(played, heard) {
+  if (played === 'B' && heard === 'Q') return 'weak';
+  if (played === 'B') return heard === 'B' ? 'pass' : heard === 'L' ? 'rsilent' : heard === 'R' ? 'lsilent' : 'nosound';
+  const other = played === 'L' ? 'R' : 'L';
+  if (heard === 'Q') return 'weak';
+  return heard === played ? 'pass' : heard === other ? 'swapped' : heard === 'B' ? 'mono' : 'silent';
+}
+function overall() {
+  const { L, R, B } = main;
+  if (B === 'nosound' || (L === 'silent' && R === 'silent')) return 'nosound';
+  if (L === 'silent' || B === 'lsilent') return 'lsilent';
+  if (R === 'silent' || B === 'rsilent') return 'rsilent';
+  if (L === 'swapped' || R === 'swapped') return 'swapped';
+  if (L === 'mono' || R === 'mono') return 'mono';
+  if (L === 'weak' || R === 'weak' || B === 'weak') return 'weak';
+  if (L === 'pass' && R === 'pass') return 'works';
+  return (L || R || B) ? 'progress' : 'none';
+}
+function speakerLabel(side) {
+  const t = main[side], B = main.B;
+  if (B === 'nosound' || (side === 'L' && B === 'lsilent') || (side === 'R' && B === 'rsilent') || t === 'silent') return ['Silent', 'bad'];
+  if (t === 'pass') return ['Works', 'ok'];
+  if (t === 'swapped') return ['Plays on the other side', 'warn'];
+  if (t === 'mono') return ['Plays on both sides', 'warn'];
+  if (t === 'weak') return ['Quieter or crackly', 'warn'];
+  if (B === 'pass') return ['Works', 'ok'];
+  return ['Not tested', 'idle'];
+}
+const currentStep = () => !main.L ? 1 : !main.R ? 2 : !main.B ? 3 : 4;
+
+function play(side) {
+  const ac = getCtx();
+  if (!ac) { say('This browser cannot play test tones.'); return; }
+  clearTimeout(playTimer);
+  stopMainTone();
+  /* The beep pair repeats 4 times (about 4 s) so there is time to listen, answer or press Stop. */
+  let end = ac.currentTime + 0.03;
+  for (let k = 0; k < 4; k++) end = scheduleBeeps(ac, master, side, ac.currentTime + 0.03 + k * 1.1, mainSrcs);
+  playingUntil = end; main.playing = side; main.pending = side;
+  $('answers').hidden = false;
+  renderMain(); startMeter(); say('Playing. Tap where you hear it.');
+  playTimer = setTimeout(() => { main.playing = null; renderMain(); }, (end - ac.currentTime) * 1000 + 60);
+}
+function answer(heard) {
+  if (!main.pending) return;
+  const side = main.pending;
+  clearTimeout(playTimer); stopMainTone(); main.playing = null; playingUntil = 0;   // answering ends the tone
+  main[side] = judge(side, heard); main.pending = null;
+  $('answers').hidden = true;
+  renderAll(); save();
+  const key = overall(), r = RES[key];
+  say(r.text + '.');
+  if (r.fix || (key === 'works' && currentStep() === 4)) openPopup(key);   // popup on a fault, or once every step passes
+}
+function stopMainTone() { mainSrcs.forEach((s) => { try { s.stop(); } catch (e) {} }); mainSrcs = []; }
+/* Stop button and Esc: silence everything at once. */
+function stopAll() {
+  clearTimeout(playTimer); stopMainTone();
+  if (main.playing) { main.playing = null; }
+  playingUntil = 0; renderMain(); say('Stopped.');
+}
+const checksPlaying = () => typeof window.chkActive === 'function' && window.chkActive();
+function updateStop() { $('stop').disabled = !main.playing && !checksPlaying(); }
+function resetMain(quiet) {
+  clearTimeout(playTimer); stopMainTone();
+  Object.assign(main, { L: null, R: null, B: null, playing: null, pending: null });
+  $('answers').hidden = true;
+  fixOpen = null; nsOpen = -1;
+  renderAll(); save();
+  if (!quiet) say('Sound test reset.');
+}
+
+/* =================================================================
+   === SCRIPT: RESULT POPUP + FIX HIGHLIGHT
+   ================================================================= */
+function openPopup(key) {
+  const r = RES[key], d = $('pop');
+  $('popIcon').dataset.k = r.k; $('popIcon').textContent = r.icon;
+  $('popTitle').textContent = r.title; $('popText').textContent = r.line;
+  ['L', 'R'].forEach((k) => { const [t, kk] = speakerLabel(k); $('pop' + k).textContent = (k === 'L' ? 'Left: ' : 'Right: ') + t; $('pop' + k).dataset.k = kk; });
+  $('popMain').textContent = r.fix ? 'Show the fix' : 'See common questions';
+  $('popMain').dataset.go = r.fix ? 'fix-' + r.fix : 'faqs';
+  if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', '');
+}
+function closePopup() { const d = $('pop'); if (d.close) d.close(); else d.removeAttribute('open'); }
+function goTo(id) {
+  if (id.startsWith('fix-') && id !== 'fix-nosound') { fixOpen = id.slice(4); renderFixes(); id = 'fixes'; }
+  const el = $(id); if (!el) return;
+  el.scrollIntoView({ block: 'start' });
+  const f = el.querySelector('.symc.open, button, a'); if (f) f.focus({ preventScroll: true });
+}
+/* =================================================================
+   === SCRIPT: RENDERING
+   ================================================================= */
+function renderMain() {
+  const step = currentStep(), p = main.playing;
+  $('instr').textContent = p ? (p === 'B' ? 'Playing both speakers' : 'Playing the ' + (p === 'L' ? 'left' : 'right') + ' speaker')
+    : main.pending ? 'Which speaker did you hear it from?'
+    : ['', 'Play the left speaker', 'Play the right speaker', 'Play both speakers', 'All steps done'][step];
+  const side = p || main.pending || ['', 'L', 'R', 'B', null][step];
+  $('instrSub').textContent = !side ? 'See your result below. Press any button to check again.'
+    : side === 'B' ? 'You should hear both sides together.' : 'You should hear two beeps from that side only.';
+  $('spkL').classList.toggle('on', p === 'L' || p === 'B');
+  $('spkR').classList.toggle('on', p === 'R' || p === 'B');
+  ['L', 'B', 'R'].forEach((k) => {
+    $('p' + k).classList.toggle('is-on', p === k);
+    $('p' + k).classList.toggle('cur', !p && ((step === 1 && k === 'L') || (step === 2 && k === 'R') || (step === 3 && k === 'B')));
+  });
+  ['L', 'R'].forEach((k) => { const [t, kk] = speakerLabel(k); $('st' + k).textContent = t; $('st' + k).dataset.k = kk; });
+  const r = RES[overall()];
+  $('resChip').dataset.k = r.k; $('resIcon').textContent = r.icon; $('resText').textContent = r.text;
+  $('seeFix').hidden = !r.fix;
+  $('skipBoth').hidden = step !== 3 || !!p;
+  updateStop();
+}
+function renderReport() {
+  const map = { pass: ['Works', 'ok'], silent: ['Silent', 'bad'], swapped: ['Swapped', 'warn'], mono: ['Both sides', 'warn'], lsilent: ['Left silent', 'bad'], rsilent: ['Right silent', 'bad'], nosound: ['No sound', 'bad'], weak: ['Quieter or crackly', 'warn'], skipped: ['Skipped', 'idle'] };
+  const rows = [['L', 'Left speaker', 'Press Left, tap where you heard it.', 'test'], ['R', 'Right speaker', 'Press Right, tap where you heard it.', 'test'], ['B', 'Both together', 'Sound should come from both sides.', 'test']];
+  let done = 0, next = null;
+  $('repList').innerHTML = rows.map(([k, t, ins, target], i) => {
+    const st = main[k] ? map[main[k]] : null;
+    if (st) done++; else if (!next) next = k;
+    const show = st || (next === k ? ['Next', 'acc'] : ['Not tested', 'idle']);
+    return '<button class="li" data-go="' + target + '"><span class="n">' + (i + 1) + '</span><span class="grow"><b>' + t + '</b><br><span class="s">' + ins + '</span></span><span class="stat" data-k="' + show[1] + '">' + show[0] + '</span></button>';
+  }).join('');
+  $('repBadge').textContent = done + ' of 3 done';
+}
+let os = /iPhone|iPad/.test(navigator.userAgent) ? 'ios' : /Android/.test(navigator.userAgent) ? 'and' : /Mac/.test(navigator.userAgent) ? 'mac' : 'win';
+const SYM = {"nosound":"No sound at all","oneside":"One side silent","swapped":"Sides swapped","mono":"Plays as mono","quieter":"One side quieter","crackle":"Crackling or buzzing"};
+let fixOpen = null;
+function renderFixes() {
+  const key = overall(), R0 = RES[key], match = R0.fix, match2 = R0.also, tested = !['none', 'progress'].includes(key);
+  $('fixGrid').innerHTML = Object.keys(SYM).map((k) => {
+    const f = FIX[k], hit = match === k || match2 === k;
+    const chip = hit ? '<span class="chip" data-k="' + R0.k + '">Your result</span>' : tested ? '<span class="chip" data-k="ok">Not found</span>' : '<span class="chip" data-k="idle">Not tested</span>';
+    return '<button class="symc' + (hit ? ' match' : '') + (fixOpen === k ? ' open' : '') + '" id="fix-' + (k === 'nosound' ? 'card-nosound' : k) + '" data-fix="' + k + '" aria-expanded="' + (fixOpen === k) + '"><span class="pic2" aria-hidden="true"><svg width="40" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + f.icon + '"/></svg></span><b>' + SYM[k] + '</b>' + chip + '<span class="go">' + (k === 'nosound' ? '5 checks below ↓' : 'See the fix →') + '</span></button>';
+  }).join('');
+  const f = fixOpen && FIX[fixOpen];
+  $('fixPanel').innerHTML = f ? '<div class="fpanel" role="region" aria-label="' + SYM[fixOpen] + ' fix"><div><b>' + SYM[fixOpen] + '</b><p class="s">' + f.cause + '</p></div><button class="x" data-fixclose aria-label="Close the fix"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><ol>' + f.os[os].map((s) => '<li>' + s + '</li>').join('') + '</ol><a class="more" href="' + f.link[0] + '">' + f.link[1] + ' →</a></div>' : '';
+  document.querySelectorAll('#osTabs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.os === os)));
+}
+let faqOpen = -1;
+const FAQ_SHORT = ["Press Left, then Right","Yes, free","Check the balance","Play Left first","Check mute and output","Yes, both","No, faults only","No, never","Reset the buds","Pick the same output"];
+function renderFaq() {
+  $('faq').innerHTML = FAQ.map(([q, a], i) => '<div class="item"><button class="q" data-faq="' + i + '" aria-expanded="' + (faqOpen === i) + '" aria-controls="fa' + i + '"><span class="qm" aria-hidden="true">Q</span><span class="qt">' + q + '<span class="short">' + FAQ_SHORT[i] + '</span></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="a" id="fa' + i + '"' + (faqOpen === i ? '' : ' hidden') + '>' + a + '</div></div>').join('');
+  $('faqCount').textContent = FAQ.length;
+}
+/* =================================================================
+   === SCRIPT: NO SOUND FIX (Now vs. change to pictures)
+   ================================================================= */
+const NSV = (p, s) => '<svg width="' + (s || 22) + '" height="' + (s || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+const NG = {
+  spk: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',
+  mute: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/>',
+  mon: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  hp: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>',
+  phone: '<rect x="7" y="2" width="10" height="20" rx="3"/>',
+  tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6"/>',
+  car: '<path d="M5 16V11l2-5h10l2 5v5M5 16h14M7 16v2M17 16v2"/>',
+  bud: '<circle cx="9" cy="9" r="4"/><path d="M11 12l1 8"/>',
+  airplay: '<path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"/><path d="M12 15l5 6H7z"/>',
+  dots: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  tabs: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 4v16"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  arrow: '<path d="M9 6l6 6-6 6"/>',
+  lock: '<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/>',
+  plug: '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',
+  next: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+};
+const NICON = { tab: NSV(NG.mute), dev: NSV(NG.mon), vol: NSV(NG.spk), bt: NSV('<path d="M7 7l10 10-5 4V3l5 4L7 17"/>'), plug: NSV(NG.plug) };
+const nui = (g, s, c) => '<span class="ns-ui' + (c ? ' ' + c : '') + '">' + NSV(NG[g], s || 16) + '</span>';
+const NS = [
+  { k: 'tab', t: 'The browser tab is muted', n: 'A crossed speaker on the tab', ok: 'The test plays when you press Left.', d: {
+    win: ['Chrome', 'The tab is muted. Unmute it from the tab menu.', [['tab', 'Sound test', 1, 'Right-click the tab', { bad: 1 }], ['menu', 'Reload', 0, '', { only: 'fix' }], ['menu', 'Duplicate', 0, '', { only: 'fix' }], ['menu', 'Unmute site', 2, 'Click Unmute site', { only: 'fix' }]]],
+    mac: ['Safari', 'Safari muted this page. Turn it back on in the address bar.', [['addr', 'soundtest.io', 1, 'Click the crossed speaker', { bad: 1, now: 'mute', fix: 'spk' }], ['menu', 'Favourites', 0, '', {}]]],
+    ios: ['Safari tabs', 'Close the tab and open the test again.', [['icon', 'Sound test', 1, 'Tap × to close it', { icon: 'x', bad: 1 }], ['menu', 'Other tab', 0, '', {}], ['menu', '+ New tab', 2, 'Open the test again', {}]]],
+    and: ['Chrome tabs', 'Close the tab and open the test again.', [['icon', 'Sound test', 1, 'Tap × to close it', { icon: 'x', bad: 1 }], ['menu', 'Other tab', 0, '', {}], ['menu', '+ New tab', 2, 'Open the test again', {}]]] } },
+  { k: 'dev', t: 'Sound goes to the wrong device', n: 'The monitor, TV or earbuds play instead', ok: 'Left plays from the left side, Right from the right.', d: {
+    win: ['Quick settings', 'Sound is going to another device. Switch it to your speakers.', [['slider', '', 1, 'Click the arrow ›', { now: 60, icon: 'arrow' }], ['dev', 'Speakers (Realtek Audio)', 2, 'Pick your speakers', { icon: 'mon', now: 0, fix: 1 }], ['dev', 'Monitor (HDMI)', 0, '', { icon: 'mon', now: 1, fix: 0, bad: 1 }], ['dev', 'Headset (Hands-Free)', 0, '', { icon: 'hp' }]]],
+    mac: ['Control Center · Sound', 'Sound is going to another device. Switch it to your speakers.', [['slider', '', 1, 'Click Sound ›', { now: 60, icon: 'arrow' }], ['dev', 'MacBook Speakers', 2, 'Pick your speakers', { icon: 'mon', now: 0, fix: 1 }], ['dev', 'TV (AirPlay)', 0, '', { icon: 'tv', now: 1, fix: 0, bad: 1 }], ['dev', 'Monitor (HDMI)', 0, '', { icon: 'mon' }]]],
+    ios: ['Control Center', 'Sound is going to another device. Switch it back to iPhone.', [['icon', 'Now playing', 1, 'Tap AirPlay', { icon: 'airplay' }], ['dev', 'iPhone', 2, 'Pick iPhone', { icon: 'phone', now: 0, fix: 1 }], ['dev', 'Living room TV', 0, '', { icon: 'tv', now: 1, fix: 0, bad: 1 }], ['dev', 'Car audio', 0, '', { icon: 'car' }]]],
+    and: ['Volume panel', 'Sound is going to another device. Switch it back to this phone.', [['slider', '', 1, 'Tap the three dots', { now: 60, icon: 'dots' }], ['dev', 'This phone', 2, 'Pick this phone', { icon: 'phone', now: 0, fix: 1 }], ['dev', 'TV', 0, '', { icon: 'tv', now: 1, fix: 0, bad: 1 }], ['dev', 'Car audio', 0, '', { icon: 'car' }]]] } },
+  { k: 'vol', t: 'Volume is at zero or muted', n: 'The slider is empty or the mute light is on', ok: 'You hear the test at a normal level.', d: {
+    win: ['Volume mixer', 'The volume is too low. Turn up the main volume and your browser.', [['slider', 'Speakers', 1, 'Drag Speakers to 50', { now: 3, fix: 50, bad: 1 }], ['slider', 'Chrome', 2, 'Drag Chrome to 50', { now: 5, fix: 50, bad: 1 }], ['slider', 'Music', 0, '', { now: 70 }]]],
+    mac: ['Control Center · Sound', 'The volume is too low. Turn it up to half.', [['slider', '', 1, 'Drag the slider to half', { now: 3, fix: 50, bad: 1 }], ['dev', 'MacBook Speakers', 0, '', { icon: 'mon', now: 1 }]]],
+    ios: ['Control Center', 'Silent mode is on. Turn it off and raise the volume.', [['toggle', 'Silent mode', 1, 'Turn Silent mode off', { now: 1, fix: 0, bad: 1 }], ['slider', '', 2, 'Press volume up', { now: 8, fix: 50, bad: 1 }]]],
+    and: ['Volume panel', 'Media volume is too low. Turn it up.', [['slider', 'Media', 1, 'Drag Media past half', { now: 4, fix: 60, bad: 1 }], ['slider', 'Call', 0, '', { now: 70 }], ['slider', 'Alarm', 0, '', { now: 70 }]]] } },
+  { k: 'bt', t: 'Bluetooth is connected but silent', n: 'Earbuds say connected, or sound like a phone call', ok: 'Music sounds full, not like a phone call.', d: {
+    win: ['Quick settings', 'The earbuds are in call mode. Choose the Stereo one.', [['slider', '', 1, 'Click the arrow ›', { now: 60, icon: 'arrow' }], ['dev', 'Earbuds (Stereo)', 2, 'Pick Stereo', { icon: 'bud', now: 0, fix: 1 }], ['dev', 'Earbuds (Hands-Free)', 0, '', { icon: 'bud', now: 1, fix: 0, bad: 1 }], ['dev', 'Speakers (Realtek)', 0, '', { icon: 'mon' }]]],
+    mac: ['Control Center · Sound', 'Choose your earbuds as the output.', [['slider', '', 1, 'Click Sound ›', { now: 60, icon: 'arrow' }], ['dev', 'Your earbuds', 2, 'Pick your earbuds', { icon: 'bud', now: 0, fix: 1 }], ['dev', 'MacBook Speakers', 0, '', { icon: 'mon', now: 1, fix: 0, bad: 1 }]]],
+    ios: ['Settings · Bluetooth', 'Forget the earbuds, then pair them again.', [['icon', 'Your earbuds', 1, 'Tap the i', { icon: 'info', bad: 1 }], ['menu', 'Forget This Device', 2, 'Tap it, then pair again', { only: 'fix' }]]],
+    and: ['Settings · Bluetooth', 'Media audio is off for your earbuds. Turn it on.', [['icon', 'Your earbuds', 1, 'Tap the gear', { icon: 'gear' }], ['toggle', 'Calls', 0, '', { now: 1 }], ['toggle', 'Media audio', 2, 'Turn Media audio on', { now: 0, fix: 1, bad: 1 }]]] } },
+  { k: 'plug', t: 'Cable is loose or speakers are off', n: 'No power light, or the plug is half in', ok: 'The speaker light is on and the test plays.', d: {
+    win: ['Back of the computer', 'The plug is in the wrong hole. Use the green one.', [['port', 'Speakers', 1, 'Plug into the green hole', { c: '#3BA55C', now: 0, fix: 1 }], ['port', 'Microphone', 0, '', { c: '#E879A6', now: 1, fix: 0, bad: 1 }], ['led', 'Speaker light', 2, 'Switch the speakers on', { now: 0, fix: 1, bad: 1 }]]],
+    mac: ['Side of the Mac', 'Plug in firmly and switch the speakers on.', [['port', 'Headphone jack', 1, 'Push the plug fully in', { c: '#8A93A3', now: 0, fix: 1, bad: 1 }], ['led', 'Speaker light', 2, 'Switch the speakers on', { now: 0, fix: 1, bad: 1 }]]],
+    ios: ['Charging port', 'Plug the headphones in again, all the way.', [['port', 'Headphone plug', 1, 'Unplug, then push fully in', { c: '#8A93A3', now: 0, fix: 1, bad: 1 }]]],
+    and: ['USB-C port', 'Plug the headphones in again, all the way.', [['port', 'Headphone plug', 1, 'Unplug, then push fully in', { c: '#8A93A3', now: 0, fix: 1, bad: 1 }]]] } }
+];
+
+const OS_AUTO = /iPhone|iPad/.test(navigator.userAgent) ? 'ios' : /Android/.test(navigator.userAgent) ? 'and' : /Mac/.test(navigator.userAgent) ? 'mac' : 'win';
+let nsOpen = -1;
+function nsPiece(it, side) {
+  const [type, label, n, , x] = it;
+  if (x.only && x.only !== side) return '';
+  const st = side === 'fix' && x.fix !== undefined ? x.fix : x.now;
+  const on = side === 'fix' && n, bad = side === 'now' && x.bad;
+  let inner;
+  if (type === 'slider') { const v = st === undefined ? 60 : st; inner = nui('spk', 14) + (label ? '<span class="ns-lab">' + label + '</span>' : '') + '<span class="ns-sl"><u style="width:' + v + '%"></u><b style="left:' + v + '%"></b></span><span class="ns-val">' + v + '</span>' + (x.icon ? nui(x.icon, 14) : ''); }
+  else if (type === 'dev') inner = '<span class="ns-radio' + (st ? ' sel' : '') + '"></span>' + nui(x.icon, 14, 'dg') + '<span class="ns-g">' + label + '</span>';
+  else if (type === 'tab') inner = '<span class="ns-box">' + nui('mute', 13) + '<span class="ns-g">' + label + '</span>' + nui('x', 11) + '</span>';
+  else if (type === 'addr') inner = '<span class="ns-box">' + nui('lock', 12) + '<span class="ns-g">' + label + '</span>' + nui(st || 'mute', 14) + '</span>';
+  else if (type === 'toggle') inner = '<span class="ns-g">' + label + '</span><span class="ns-sw' + (st ? ' on' : '') + '"></span>';
+  else if (type === 'port') inner = '<span class="ns-jack" style="--c:' + x.c + '"></span><span class="ns-g">' + label + '</span>' + (st ? nui('plug', 14) : '');
+  else if (type === 'led') inner = '<span class="ns-led' + (st ? ' lit' : '') + '"></span><span class="ns-g">' + label + '</span>';
+  else if (type === 'icon') inner = '<span class="ns-g">' + label + '</span>' + nui(x.icon, 15);
+  else inner = '<span class="ns-g">' + label + '</span>';
+  return '<div class="ns-it' + (on ? ' on' : '') + (bad ? ' bad' : '') + '">' + inner + (on ? '<span class="ns-mk">' + n + '</span>' : '') + '</div>';
+}
+function nsPanel(d, side) {
+  const bar = '<div class="ns-bar">' + (os === 'mac' ? '<i></i><i></i><i></i>' : '') + d[0] + '</div>';
+  const tag = side === 'now' ? '<span class="ns-tag no">Now</span>' : '<span class="ns-tag yes">Change to</span>';
+  return '<div class="ns-side">' + tag + '<div class="ns-frame' + (os === 'ios' || os === 'and' ? ' ph' : '') + '" aria-hidden="true">' + bar + d[2].map((it) => nsPiece(it, side)).join('') + '</div></div>';
+}
+function renderNs() {
+  $('nsRes').hidden = overall() !== 'nosound';
+  $('nsTabs').innerHTML = [['win', 'Windows'], ['mac', 'macOS'], ['ios', 'iPhone'], ['and', 'Android']].map(([k, n]) => '<button data-os="' + k + '" aria-pressed="' + (k === os) + '">' + n + (k === OS_AUTO ? '<span class="ns-dot" title="Your device"></span>' : '') + '</button>').join('');
+  $('nsRows').innerHTML = NS.map((p, i) => {
+    const on = nsOpen === i, d = p.d[os];
+    return '<div class="ns-row' + (on ? ' open' : '') + '"><button class="ns-btn" aria-expanded="' + on + '" aria-controls="ns' + i + '" data-ns="' + i + '"><span class="ns-ic" aria-hidden="true">' + NICON[p.k] + '</span><span class="ns-t"><span class="ns-h">' + p.t + '</span><span class="s">' + p.n + '</span></span><svg class="ns-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
+      + '<div class="ns-body" id="ns' + i + '"' + (on ? '' : ' hidden') + '><p class="ns-line">' + d[1] + '</p>'
+      + '<div class="ns-pair">' + nsPanel(d, 'now') + '<span class="ns-arr" aria-hidden="true">' + NSV(NG.next, 20) + '</span>' + nsPanel(d, 'fix') + '</div>'
+      + '<ol class="ns-steps">' + d[2].filter((it) => it[2]).map((it) => '<li><i>' + it[2] + '</i>' + it[3] + '</li>').join('') + '</ol>'
+      + '<p class="ns-ok"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Fixed when: ' + p.ok + '</p></div></div>';
+  }).join('');
+}
+function renderAll() { renderMain(); renderReport(); renderFixes(); renderNs(); }
+
+/* =================================================================
+   === SCRIPT: PERSISTENCE (localStorage, safe if blocked)
+   ================================================================= */
+const KEY = 'soundtest.v1';
+function save() {
+  const data = { L: main.L, R: main.R, B: main.B, time: Date.now() };
+  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+  showLast(data.time);
+}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (d) { main.L = d.L || null; main.R = d.R || null; main.B = d.B || null; showLast(d.time); }
+  } catch (e) {}
+}
+function showLast(t) { $('lastRun').textContent = t ? 'Last run: ' + new Date(t).toLocaleString() : 'No saved results yet.'; }
+function clearSaved() {
+  resetMain(true);
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  showLast(null); say('Saved results cleared.');
+}
+
+/* =================================================================
+   === SCRIPT: WIRING
+   ================================================================= */
+document.querySelectorAll('.play').forEach((b) => b.addEventListener('click', () => play(b.dataset.side)));
+document.querySelectorAll('[data-heard]').forEach((b) => b.addEventListener('click', () => answer(b.dataset.heard)));
+$('reset').addEventListener('click', () => resetMain());
+$('resetIcon').addEventListener('click', () => resetMain());
+$('skipBoth').addEventListener('click', () => { main.B = 'skipped'; renderAll(); save(); if (overall() === 'works') openPopup('works'); });
+$('noSound').addEventListener('click', () => goTo('fix-nosound'));
+$('seeFix').addEventListener('click', () => { const f = RES[overall()].fix; if (f) goTo('fix-' + f); });
+$('vol').addEventListener('input', () => { $('volOut').textContent = $('vol').value + '%'; if (master) master.gain.setTargetAtTime(volume(), ctx.currentTime, FADE); });
+$('popMain').addEventListener('click', () => { const id = $('popMain').dataset.go; closePopup(); goTo(id); });
+$('popAgain').addEventListener('click', () => { closePopup(); resetMain(); goTo('test'); });
+$('popClose').addEventListener('click', closePopup);
+$('stop').addEventListener('click', stopAll);
+$('outSel').addEventListener('change', () => pickOutput($('outSel').value));
+$('repList').addEventListener('click', (e) => { const r = e.target.closest('[data-go]'); if (r) $(r.dataset.go).scrollIntoView(); });
+$('osTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-os]'); if (b) { os = b.dataset.os; renderFixes(); renderNs(); } });
+$('nsTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-os]'); if (b) { os = b.dataset.os; renderFixes(); renderNs(); } });
+$('nsRows').addEventListener('click', (e) => { const b = e.target.closest('[data-ns]'); if (!b) return; const i = Number(b.dataset.ns); nsOpen = nsOpen === i ? -1 : i; renderNs(); document.querySelector('[data-ns="' + i + '"]').focus(); });
+$('faq').addEventListener('click', (e) => { const b = e.target.closest('[data-faq]'); if (!b) return; const i = Number(b.dataset.faq); faqOpen = faqOpen === i ? -1 : i; renderFaq(); document.querySelector('[data-faq="' + i + '"]').focus(); });
+$('clearSaved').addEventListener('click', clearSaved);
+document.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (e.key === 'Escape' && !$('pop').open) { stopAll(); return; }
+  if ($('pop').open || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target !== document.body && !e.target.closest('#test')) return;   // shortcuts only from the page or the test card
+  if (e.key === ' ' && !e.target.closest('#test')) return;              // Space keeps scrolling the page
+  if (e.key === 'ArrowLeft') { e.preventDefault(); play('L'); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); play('R'); }
+  else if (e.key === ' ' && !['BUTTON', 'A', 'SUMMARY'].includes(tag)) { e.preventDefault(); play('B'); }
+});
+
+/* Start */
+$('fixGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-fix]'); if (!b) return; const k = b.dataset.fix; if (k === 'nosound') { goTo('fix-nosound'); return; } fixOpen = fixOpen === k ? null : k; renderFixes(); document.querySelector('[data-fix="' + k + '"]').focus(); });
+$('fixPanel').addEventListener('click', (e) => { if (e.target.closest('[data-fixclose]')) { const k = fixOpen; fixOpen = null; renderFixes(); const b = document.querySelector('[data-fix="' + k + '"]'); if (b) b.focus(); } });
+load(); renderAll(); renderFaq(); initOutputs();
+</script>
+</body>
+</html>

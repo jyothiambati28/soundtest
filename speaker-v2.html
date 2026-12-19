@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaker Test: Left, Right, Rattle and Wiring Check Online</title>
+<meta name="description" content="Free speaker test in your browser: check left and right, find rattles with a low-to-high sweep, check wiring, balance and 5.1 surround, then see what to fix.">
+<link rel="canonical" href="https://example.com/speaker-test">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"Speaker test","url":"https://example.com/speaker-test","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"How do I test my speakers online?","acceptedAnswer":{"@type":"Answer","text":"Press Left, then Right, and tap where you heard each tone. Then run Rattle, Wiring and Balance. Nothing to install."}},
+{"@type":"Question","name":"Why does game audio come from the wrong side when this check is fine?","acceptedAnswer":{"@type":"Answer","text":"The game or Windows is set to surround or virtual surround on a stereo pair. Set the output to Stereo in Windows sound settings and in the game, and turn off spatial sound."}},
+{"@type":"Question","name":"Are speakers or headphones better for competitive games?","acceptedAnswer":{"@type":"Answer","text":"Wired headphones. They place footsteps more precisely and keep sound out of the room. Speakers are fine for casual play."}}
+]}]}
+</script>
+<style>
+:root{
+  --bg:#121519;--panel:#181C21;--panel2:#1D2228;--edge:#262C33;--edge2:#2D343C;
+  --txt:#CDD2D8;--txt2:#9EA6AF;--txt3:#8A929C;
+  --acc:#6F9C96;--accD:#3D5F5B;--accS:rgba(111,156,150,.10);
+  --okD:#7FA88E;--badD:#C08A86;
+  --ink:#1F2937;--mut:#5A6474;--line:#E4E8EE;--soft:#F6F7F9;--ok:#2F7A4E;--bad:#A8473F;--accL:#2F6B64;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--soft)}
+a{color:var(--accL)}
+button{font:inherit;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.45}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ===== dark top ===== */
+.top{background:var(--bg);color:var(--txt);padding-bottom:40px}
+.nav{max-width:1040px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:16px;font-size:14px}
+.nav .brand{color:var(--txt);font-weight:700;font-size:16px;text-decoration:none;margin-right:auto}
+.menu{position:relative}
+.menu>button{min-height:40px;border:1px solid var(--edge2);background:transparent;color:var(--txt2);border-radius:10px;padding:0 12px}
+.menu ul{position:absolute;right:0;top:46px;list-style:none;margin:0;padding:6px;background:var(--panel2);border:1px solid var(--edge2);border-radius:12px;min-width:200px;z-index:20}
+.menu ul[hidden]{display:none}
+.menu a{display:block;padding:9px 12px;border-radius:8px;color:var(--txt);text-decoration:none}
+.menu a:hover,.menu a[aria-current]{background:var(--accS)}
+.hero{padding:16px 0 16px}
+.hero h1{font-size:34px;margin:0;letter-spacing:-.01em;color:var(--txt)}
+.hero p{margin:4px 0 0;color:var(--txt2)}
+
+.tool{background:var(--panel);border:1px solid var(--edge);border-radius:18px;overflow:hidden}
+.thead{display:flex;align-items:center;gap:10px;padding:14px 16px 0}
+.tabs{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--edge);background:transparent;font-size:14px;font-weight:600;color:var(--txt3);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.tabs button svg{width:16px;height:16px}
+.tabs button[aria-selected="true"]{background:var(--panel2);border-color:var(--edge2);color:var(--txt)}
+.tabs button .dot{width:7px;height:7px;border-radius:50%;background:transparent}
+.tabs button .dot.ok{background:var(--okD)}.tabs button .dot.bad{background:var(--badD)}
+.icbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--edge2);background:var(--panel2);display:inline-grid;place-items:center;color:var(--txt2);flex:none}
+.icbtn:hover{color:var(--txt)}
+.stage{position:relative;margin:14px 16px 0;border-radius:14px;overflow:hidden;border:1px solid var(--edge);background:linear-gradient(#151B21,#101418);min-height:180px}
+.stage svg.scene{display:block;width:100%;height:auto}
+.stage canvas{display:block;width:100%;height:240px}
+.pill{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(18,21,25,.8);border:1px solid var(--edge2);color:var(--txt2);font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;white-space:nowrap;display:flex;align-items:center;gap:8px;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--txt3);flex:none}
+.pill.live i{background:var(--acc);animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+.ctrl{padding:14px 16px 16px}
+.hint{margin:0 0 10px;color:var(--txt2);font-size:14px}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.big3 button,.play{min-height:60px;border-radius:14px;border:1px solid var(--edge2);background:var(--panel2);color:var(--txt);display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:17px}
+.big3 button small,.play small{display:block;font-size:12px;font-weight:500;color:var(--txt3)}
+.big3 .k{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:13px;color:var(--txt3);flex:none}
+.big3 button.on,.play.on{border-color:var(--accD);background:var(--accS)}
+.big3 button.on .k{color:var(--acc)}
+.big3 button .k.ok{color:var(--okD)}.big3 button .k.bad{color:var(--badD)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ask{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--panel2);border:1px solid var(--edge);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ask[hidden]{display:none}
+.ask b{margin-right:auto;font-size:16px;color:var(--txt)}
+.btn{min-height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--edge2);background:transparent;font-weight:600;color:var(--txt)}
+.btn:hover{background:rgba(255,255,255,.03)}
+.btn.pri{background:var(--accD);border-color:var(--accD);color:#E3E8E7}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.vol{display:flex;align-items:center;gap:10px;flex:1;min-width:220px;font-size:14px;color:var(--txt3)}
+.vol input{flex:1;accent-color:var(--acc)}
+.vol output{min-width:38px;text-align:right}
+.stop{min-height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--edge2);background:transparent;color:var(--txt);font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.stop i{width:10px;height:10px;border-radius:2px;background:currentColor}
+.note{font-size:13px;color:var(--txt3);margin:10px 0 0}
+.room{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:16px}
+.room button{min-height:64px;border-radius:12px;border:1px solid var(--edge2);background:var(--panel2);color:var(--txt);font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
+.room button small{font-weight:500;font-size:12px;color:var(--txt3)}
+.room button.on{border-color:var(--acc);background:var(--accS)}
+.room button.on::after{content:"";position:absolute;inset:-6px;border-radius:16px;border:2px solid var(--acc);opacity:0;animation:ring 1.2s ease-out infinite}
+@keyframes ring{0%{opacity:.5;transform:scale(.92)}100%{opacity:0;transform:scale(1.12)}}
+.room .you{display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--txt3);font-size:13px;border:1px dashed var(--edge2);border-radius:12px;min-height:64px}
+
+/* dashboard */
+.dash{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,4fr);gap:12px;grid-template-areas:"main side" "bal sur"}
+.p{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0;scroll-margin-top:14px}
+.p.flash{animation:pflash 1.4s ease-out 1}
+@keyframes pflash{0%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 3px transparent}}
+.main{grid-area:main}.side{grid-area:side;display:grid;gap:12px;grid-template-rows:auto auto;align-content:start}.bal{grid-area:bal}.sur{grid-area:sur}
+.ph{display:flex;align-items:center;gap:8px}
+.ph h2{margin:0;font-size:16px;color:var(--txt)}
+.ph .t{font-size:12px;color:var(--txt3);border:1px solid var(--edge);border-radius:999px;padding:1px 8px}
+.ph .sp{flex:1}
+.pst{font-size:12px;font-weight:600;color:var(--txt3)}
+.pst.ok{color:var(--okD)}.pst.bad{color:var(--badD)}
+.p .stage{margin:0;min-height:0}
+.p .stage.sm canvas{height:150px}
+.p .ctrl{padding:0}
+.p .hint{margin:0;font-size:13px}
+.p .row{margin-top:0}
+.p .note{margin:0}
+.p .ask{margin-top:8px;padding:10px 12px}
+.p .ask b{font-size:15px}
+.side .play,.bal .play{min-height:48px;font-size:15px}
+.sur .room{padding:0;gap:8px}
+.sur .room button{min-height:52px}
+/* results */
+.res{margin-top:12px;background:var(--panel);border:1px solid var(--edge);border-radius:18px;padding:16px}
+.rhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rhead h2{font-size:18px;margin:0 auto 0 0;color:var(--txt)}
+.sum{font-size:14px;font-weight:600;color:var(--txt2)}
+.sum.ok{color:var(--okD)}.sum.bad{color:var(--badD)}
+.prog{height:6px;border-radius:3px;background:var(--edge2);margin:12px 0 6px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--txt3);flex-wrap:wrap}
+.rgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:12px}
+.rrow{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px}
+.rrow:nth-child(odd){background:var(--panel2)}
+.rrow>span:first-child{flex:1;min-width:0}
+.rrow b{display:block;font-weight:600;color:var(--txt);font-size:14px}
+.rrow small{color:var(--txt3);font-size:12px}
+.st{font-size:13px;font-weight:600;white-space:nowrap;color:var(--txt3)}
+.st.ok{color:var(--okD)}.st.bad{color:var(--badD)}
+.rrow .go{border:0;background:none;color:var(--acc);font-weight:600;font-size:13px;padding:6px;min-height:32px}
+.next h3{font-size:14px;margin:4px 0 8px;color:var(--txt2);font-weight:600}
+.next a,.next button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;margin-bottom:8px;border-radius:12px;border:1px solid var(--edge2);background:var(--panel2);color:var(--txt);text-decoration:none;font-size:14px}
+.next a small,.next button small{display:block;color:var(--txt3);font-size:12px}
+.next .ar{margin-left:auto;color:var(--acc)}
+.next .fix{border-color:#5B3F3D;background:rgba(192,138,134,.08)}
+.clear{border:0;background:none;color:var(--txt3);font-size:13px;text-decoration:underline;padding:4px;min-height:32px}
+
+/* ===== light page ===== */
+main.below{padding:8px 0 40px}
+section{padding:28px 0 4px}
+section h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+.lead{margin:0 0 14px;color:var(--mut);max-width:720px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{font-size:17px;margin:10px 0 4px}
+.card p{margin:0;color:var(--mut);font-size:15px}
+.num{width:30px;height:30px;border-radius:9px;background:#E8F1EF;color:var(--accL);display:grid;place-items:center;font-weight:700}
+.feat{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.feat .card{padding:16px}
+.feat svg{width:100%;height:70px;display:block;background:#F2F5F7;border-radius:10px}
+.feat .finds{margin-top:8px;font-size:13px;color:var(--mut)}
+.feat .finds b{color:var(--ink)}
+.feat button{margin-top:10px;border:1px solid var(--line);background:#fff;border-radius:10px;min-height:40px;padding:0 12px;font-weight:600;color:var(--accL);width:100%}
+.aud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.aud .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accL)}
+.aud .sit{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px;color:var(--ink)}
+.aud .sit small{display:block;color:var(--mut);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.aud button{margin-top:12px;border:0;background:none;color:var(--accL);font-weight:700;padding:6px 0;min-height:40px}
+.whog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wc{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:14px;align-items:center}
+.wc p{margin:0;font-size:15px;line-height:1.5;color:var(--mut)}
+.wc p b{color:var(--ink);font-weight:600}
+.wscene{height:108px;border-radius:10px;background:#F7F8FA;background-image:linear-gradient(90deg,rgba(20,23,31,.04) 1px,transparent 1px),linear-gradient(rgba(20,23,31,.04) 1px,transparent 1px);background-size:20px 20px;color:#5A6474;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.wscene svg{display:block;max-width:100%;height:auto}
+.wscene .a{stroke:var(--accL)}.wscene .r{stroke:var(--bad)}
+.wscene .mv{animation:mv 2.2s ease-in-out infinite}
+.wscene .sh{animation:sh .25s linear infinite;transform-box:fill-box;transform-origin:center}
+.wscene .bl{animation:bl 1.6s ease-in-out infinite}
+@keyframes mv{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}
+@keyframes sh{0%{transform:translate(0,0)}25%{transform:translate(1px,-1px)}50%{transform:translate(-1px,1px)}75%{transform:translate(1px,1px)}}
+@keyframes bl{50%{opacity:.25}}
+.wlnk{border:0;background:none;padding:0;margin-top:4px;min-height:40px;font-weight:700;font-size:14px;color:var(--accL);cursor:pointer}
+.wlnk:hover{text-decoration:underline}
+.cmp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;font-size:15px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:#F2F5F7;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+tbody tr:last-child td{border-bottom:0}
+td.w{color:var(--ok);font-weight:600}
+.chart h3{margin:0 0 2px;font-size:17px}
+.chart .sub{margin:0 0 14px;color:var(--mut);font-size:14px}
+.bar{display:grid;grid-template-columns:132px minmax(0,1fr);gap:10px;align-items:center;margin:12px 0}
+.bar span{font-size:14px;font-weight:600}
+.bar span small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.bar .t{height:22px;border-radius:6px;background:#EEF1F4;position:relative}
+.bar .t i{position:absolute;top:0;bottom:0;border-radius:6px;background:#8DB3AD}
+.bar .t i.slow{background:#D7B4AF}
+.bar .t em{position:absolute;top:50%;transform:translateY(-50%);font-style:normal;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
+.axis{display:flex;justify-content:space-between;margin-left:142px;font-size:12px;color:var(--mut)}
+.fine{font-size:13px;color:var(--mut);margin:10px 0 0}
+.probs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.prob{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;scroll-margin-top:20px;transition:box-shadow .3s,border-color .3s}
+.prob.hit{border-color:var(--bad);box-shadow:0 0 0 3px rgba(168,71,63,.12)}
+.prob .badge{display:none;font-size:12px;font-weight:700;color:var(--bad);margin-bottom:6px}
+.prob.hit .badge{display:block}
+.prob svg{width:100%;height:64px;display:block;background:#F2F5F7;border-radius:10px;margin-bottom:10px}
+.prob h3{font-size:16px;margin:0 0 6px}
+.prob dl{margin:0;font-size:14px}
+.prob dt{font-weight:700;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-top:8px}
+.prob dd{margin:2px 0 0}
+.place{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;align-items:center}
+.place svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:16px}
+.tips{display:grid;gap:10px}
+.tips .card{padding:14px 16px}
+.tips .card h3{margin:0 0 2px;font-size:16px}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px}
+.flow .s{display:flex;align-items:center;gap:12px;padding:6px 10px;position:relative}
+.flow .s+.s::before{content:"";position:absolute;left:-14px;top:50%;width:28px;border-top:2px dashed #C9D1D9}
+.flow .ico{width:52px;height:52px;border-radius:14px;background:#E8F1EF;color:var(--accL);display:grid;place-items:center;flex:none}
+.flow b{display:block;font-size:15px}.flow small{color:var(--mut);font-size:13px}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pk{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.pk .lab{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.pk b{font-size:18px}
+.pk p{margin:0;font-size:14px;color:var(--mut)}
+.pk .why{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.pk.best{background:linear-gradient(#F3F8F7,#fff);border-color:#8DB3AD}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#E8F1EF;color:var(--accL)}
+.chip.g{background:#EEF1F4;color:var(--mut)}
+.chip.r{background:#F7ECEA;color:var(--bad)}
+.sym{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.symc{display:flex;flex-direction:column;gap:7px;align-items:flex-start;text-align:left;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff;min-height:140px;color:var(--ink);scroll-margin-top:20px}
+.symc:hover{border-color:#B9C0CA}
+.symc.open{background:#E8F1EF;border-color:var(--accL)}
+.symc.match{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.symc .pic2{width:100%;height:44px;border-radius:7px;background:#F2F5F7;display:flex;align-items:center;justify-content:center}
+.symc .pic2 svg{width:70px;height:34px}
+.symc b{font-size:14px;line-height:1.3}
+.symc .go{margin-top:auto;color:var(--accL);font-weight:600;font-size:13px}
+.fpanel{margin-top:10px;border:1px solid var(--accL);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;background:#fff}
+.fpanel[hidden]{display:none}
+.fpanel h3{margin:0 0 4px;font-size:17px}
+.fpanel p{margin:0;font-size:14px;color:var(--mut)}
+.fpanel ol{margin:0;padding-left:20px;font-size:15px}.fpanel li{margin:4px 0}
+details{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+summary{padding:14px 16px;font-weight:600;cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;font-size:20px;color:var(--mut)}
+details[open] summary::after{content:"–"}
+details>div{padding:0 16px 14px;color:var(--ink)}
+details>div p{margin:0 0 6px}
+details>div p:first-child{font-weight:600}
+footer{background:#fff;border-top:1px solid var(--line);padding:24px 0;font-size:14px;color:var(--mut)}
+footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+footer a{color:var(--mut)}
+
+/* motion */
+.cone{transform-box:fill-box;transform-origin:center}
+.pump .cone{animation:pump .45s ease-in-out infinite}
+.pump.rev .cone{animation-delay:-.225s}
+@keyframes pump{50%{transform:scale(1.07)}}
+.arc{fill:none;stroke:#6F9C96;stroke-width:3;stroke-linecap:round;opacity:0;animation:arc 1.9s ease-out infinite}
+.arc.d2{animation-delay:.63s}.arc.d3{animation-delay:1.26s}
+@keyframes arc{0%{opacity:0;transform:scale(.7)}15%{opacity:.4}100%{opacity:0;transform:scale(1.35)}}
+
+@media (max-width:900px){.dash{grid-template-columns:minmax(0,1fr);grid-template-areas:"main" "side" "bal" "sur"}.side{grid-template-columns:repeat(2,minmax(0,1fr))}.pick{grid-template-columns:minmax(0,1fr)}.fpanel{grid-template-columns:minmax(0,1fr)}.feat{grid-template-columns:repeat(2,minmax(0,1fr))}.probs,.aud{grid-template-columns:repeat(2,minmax(0,1fr))}.cmp,.place,.rgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.whog{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.side{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:minmax(0,1fr)}.flow .s+.s::before{display:none}.sym{grid-template-columns:repeat(2,minmax(0,1fr))}.wc{grid-template-columns:110px minmax(0,1fr)}.wscene{height:90px}
+  .hero h1{font-size:28px}
+  .thead{flex-wrap:wrap}.tabs{order:3;flex-basis:100%}
+  .main .stage svg.scene{width:150%;margin-left:-25%}
+  .stage canvas{height:210px}
+  .big3 button{flex-direction:column;gap:4px;font-size:15px}.big3 button small{display:none}
+  .steps,.feat,.probs,.aud{grid-template-columns:minmax(0,1fr)}
+  section h2{font-size:22px}
+  .bar{grid-template-columns:104px minmax(0,1fr)}.axis{margin-left:114px}
+  th,td{padding:10px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="top">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="/">Sound test</a>
+    <div class="menu"><button id="menuBtn" aria-expanded="false" aria-controls="menuList">All tools ▾</button>
+      <ul id="menuList" hidden>
+        <li><a href="/">Sound check</a></li>
+        <li><a href="/speaker-test" aria-current="page">Speakers</a></li>
+        <li><a href="/headphone-test">Headphones</a></li>
+        <li><a href="/mic-test">Microphone</a></li>
+        <li><a href="/footstep-test">Footstep direction</a></li>
+        <li><a href="/audio-delay">Audio delay</a></li>
+        <li><a href="/bass-test">Bass range</a></li>
+      </ul>
+    </div>
+  </nav>
+  <div class="wrap">
+    <div class="hero"><h1>Speaker test</h1><p>Five quick checks, about two minutes in all. Nothing is recorded.</p></div>
+
+    <div class="dash" id="tool">
+      <div class="p main" data-k="lr"><div class="ph"><h2>Left and right</h2><span class="t">10 s</span><span class="sp"></span><span class="pst" id="st-lr"></span><button class="icbtn" data-reset="lr" aria-label="Start Left and right again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+        <div class="stage" id="stage-lr" aria-hidden="true"></div>
+        <div id="ctrl-lr"></div>
+        <div class="row">
+          <label class="vol">Volume <input type="range" id="vol" min="0" max="100" value="40" aria-label="Volume"><output id="volOut">40%</output></label>
+          <button class="stop" id="stopBtn" disabled><i></i>Stop <span class="sr">(Esc)</span></button>
+        </div>
+        <p class="note">Start low. Volume and Stop work for every check, and Esc stops any sound.</p>
+      </div>
+      <div class="side">
+        <div class="p" data-k="rattle"><div class="ph"><h2>Rattle</h2><span class="t">15 s</span><span class="sp"></span><span class="pst" id="st-rattle"></span><button class="icbtn" data-reset="rattle" aria-label="Start Rattle again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="stage sm" id="stage-rattle" aria-hidden="true"><canvas id="rcv"></canvas></div><div id="ctrl-rattle"></div></div>
+        <div class="p" data-k="wire"><div class="ph"><h2>Wiring</h2><span class="t">10 s</span><span class="sp"></span><span class="pst" id="st-wire"></span><button class="icbtn" data-reset="wire" aria-label="Start Wiring again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="stage sm" id="stage-wire" aria-hidden="true"></div><div id="ctrl-wire"></div></div>
+      </div>
+      <div class="p bal" data-k="bal"><div class="ph"><h2>Balance</h2><span class="t">6 s</span><span class="sp"></span><span class="pst" id="st-bal"></span><button class="icbtn" data-reset="bal" aria-label="Start Balance again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="stage sm" id="stage-bal" aria-hidden="true"></div><div id="ctrl-bal"></div></div>
+      <div class="p sur" data-k="sur"><div class="ph"><h2>Surround</h2><span class="t">5.1 / 7.1</span><span class="sp"></span><span class="pst" id="st-sur"></span><button class="icbtn" data-reset="sur" aria-label="Start Surround again" title="Start again"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="stage-sur"></div><div id="ctrl-sur"></div></div>
+    </div>
+
+    <div class="res" id="results" aria-live="polite">
+      <div class="rhead"><h2>Your results</h2><span class="sum" id="sum">Not started</span></div>
+      <div class="prog"><i id="progBar"></i></div>
+      <div class="meta"><span id="progTxt">0 of 5 checks done</span><span id="lastTime"></span></div>
+      <div class="rgrid">
+        <div id="rows"></div>
+        <div class="next" id="next"></div>
+      </div>
+      <button class="clear" id="clearAll">Clear results</button>
+    </div>
+  </div>
+</div>
+
+<main class="below">
+  <div class="wrap">
+    <section id="how">
+      <h2>Two minutes, start to finish</h2>
+      <p class="lead">A left and right speaker test takes seconds, and most people stop at that speaker check. The other four find rattles, thin bass and sound that leans to one side.</p>
+      <div class="flow" id="how1"></div>
+    </section>
+
+    <section id="tabs-explained">
+      <h2>What each check listens for</h2>
+      <p class="lead">A plain stereo speaker test only tells you that each side makes a sound. These five checks turn it into a full speaker sound test: they also tell you whether the sound is clean, full and in the right place.</p>
+      <div class="feat" id="feat"></div>
+    </section>
+
+    <section id="who" aria-label="Real situations">
+      <div class="whog" id="aud"></div>
+    </section>
+
+    <section id="compare">
+      <h2>Headphones or a desk pair for gaming?</h2>
+      <p class="lead">Once your pair passes a stereo speaker test, the next question is what to play on. It depends on the game.</p>
+      <div class="pick" id="pick"></div>
+    </section>
+
+    <section id="problems">
+      <h2>What your result means</h2>
+      <p class="lead">Your results mark the card that matches your speaker check. Press a card to see the fix.</p>
+      <div class="sym" id="probs"></div>
+      <div class="fpanel" id="fpanel" hidden></div>
+    </section>
+
+    <section id="placement">
+      <h2>Set them up right</h2>
+      <p class="lead">Placement changes the sound as much as the speakers do. Set them up like this before you test your speakers with the Balance check.</p>
+      <div class="place">
+        <svg viewBox="0 0 360 260" role="img" aria-label="Two speakers and the listener form a triangle with equal sides; each speaker is turned toward the listener.">
+          <path d="M90 70 L270 70 L180 220 Z" fill="#EEF5F4" stroke="#8DB3AD" stroke-width="2" stroke-dasharray="6 6"/>
+          <g transform="translate(90 70) rotate(30)"><rect x="-18" y="-26" width="36" height="52" rx="7" fill="#2A313A"/><circle cy="10" r="11" fill="#4E5865"/><circle cy="-12" r="5" fill="#9AA3AE"/></g>
+          <g transform="translate(270 70) rotate(-30)"><rect x="-18" y="-26" width="36" height="52" rx="7" fill="#2A313A"/><circle cy="10" r="11" fill="#4E5865"/><circle cy="-12" r="5" fill="#9AA3AE"/></g>
+          <circle cx="180" cy="222" r="16" fill="#2F6B64"/><text x="180" y="252" text-anchor="middle" font-size="13" fill="#5A6474">You</text>
+          <text x="180" y="62" text-anchor="middle" font-size="12" fill="#5A6474">same distance</text>
+          <text x="104" y="152" text-anchor="end" font-size="12" fill="#5A6474">same</text><text x="256" y="152" font-size="12" fill="#5A6474">same</text>
+          <path d="M20 30 H340" stroke="#C9D1D9" stroke-width="3"/><text x="20" y="22" font-size="12" fill="#5A6474">Wall: leave about 30 cm (1 ft)</text>
+        </svg>
+        <div class="tips">
+          <div class="card"><h3>Make a triangle</h3><p>Your head and the two speakers sit at the corners of a triangle with equal sides. Sound meant for the middle then lands in the middle.</p></div>
+          <div class="card"><h3>Point them at you</h3><p>Turn each one in until it faces your head. The small top driver beams forward, so it sounds dull if it faces past you.</p></div>
+          <div class="card"><h3>Tweeters at ear height</h3><p>Raise desk speakers on stands or books. On a desk they often aim at your chest.</p></div>
+          <div class="card"><h3>Off the wall</h3><p>A wall or corner makes bass boom. If one low note booms in the Rattle check, move the speakers further out.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2>Questions people ask</h2>
+      <p class="lead">Short answer first, then the detail.</p>
+      <div id="faqList"></div>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap"><span>Your results are saved in this browser only. Use Clear results to remove them.</span><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div></footer>
+
+<script>
+(() => {
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---------- icons ---------- */
+const I = {
+  lr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="7" height="12" rx="2"/><rect x="15" y="6" width="7" height="12" rx="2"/></svg>',
+  rattle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V16M9 20V12M14 20V8M19 20V4"/></svg>',
+  wire: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h6l6 8h6M3 16h6l6-8h6"/></svg>',
+  bal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18M12 6v12"/><circle cx="12" cy="12" r="3"/></svg>',
+  sur: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="17" y="2" width="5" height="5" rx="1"/><rect x="2" y="17" width="5" height="5" rx="1"/><rect x="17" y="17" width="5" height="5" rx="1"/></svg>'
+};
+const TABS = [
+  { k: "lr", n: "Left and right" }, { k: "rattle", n: "Rattle" }, { k: "wire", n: "Wiring" },
+  { k: "bal", n: "Balance" }, { k: "sur", n: "Surround" }
+];
+
+/* ---------- state ---------- */
+const KEY = "spk-results-v2";
+let R = { left: null, right: null, both: null, rattle: null, wire: null, bal: null, sur: {} };
+let prev = null;
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) { prev = s.prev || null; if (s.cur) R = Object.assign(R, s.cur); } } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ cur: R, prev: prev })); } catch (e) {} }
+let pending = null, wirePlayed = { A: false, B: false };
+
+/* ---------- audio ---------- */
+let ctx = null, master = null, nodes = [], endTimer = null, playing = null, playStart = 0, playDur = 0;
+function vol() { const v = +$("vol").value / 100; return v * v * 0.9; }
+function ac() {
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { alert("This browser cannot play test sounds. Try Chrome, Edge, Firefox or Safari."); return null; }
+    ctx = new AC(); master = ctx.createGain(); master.gain.value = vol(); master.connect(ctx.destination);
+  }
+  if (ctx.state === "suspended") ctx.resume();
+  return ctx;
+}
+function track(n) { nodes.push(n); return n; }
+function stopAll(keepAsk) {
+  nodes.forEach((n) => { try { if (n.stop) n.stop(); } catch (e) {} try { n.disconnect(); } catch (e) {} });
+  nodes = []; clearTimeout(endTimer); playing = null; $("stopBtn").disabled = true; resetStereo();
+  if (!keepAsk) pending = pending; render();
+}
+function out(side) {
+  const m = track(ctx.createChannelMerger(2)); m.connect(master);
+  const g = track(ctx.createGain());
+  if (side !== "R") g.connect(m, 0, 0);
+  if (side !== "L") g.connect(m, 0, 1);
+  return g;
+}
+function chime(dest, t, f, len, peak) {
+  const o = track(ctx.createOscillator()), g = track(ctx.createGain());
+  o.type = "sine"; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  o.connect(g); g.connect(dest); o.start(t); o.stop(t + len + 0.05);
+}
+function begin(name, dur) {
+  playing = name; playStart = ctx.currentTime; playDur = dur; $("stopBtn").disabled = false;
+  clearTimeout(endTimer); endTimer = setTimeout(() => { playing = null; $("stopBtn").disabled = true; nodes = []; render(); }, dur * 1000 + 150);
+  render(); loop();
+}
+function playLR(side) {
+  if (!ac()) return; liveMsg = ""; stopAll(true);
+  const d = out(side), t = ctx.currentTime + 0.05;
+  for (let i = 0; i < 4; i++) { chime(d, t + i * 0.9, 660, 0.55, 0.6); chime(d, t + i * 0.9 + 0.13, 990, 0.45, 0.3); }
+  pending = side; begin("lr-" + side, 3.7);
+}
+function playSweep() {
+  if (!ac()) return; stopAll(true);
+  const t = ctx.currentTime + 0.05, D = 15, o = track(ctx.createOscillator()), g = track(ctx.createGain());
+  o.type = "sine"; o.frequency.setValueAtTime(40, t); o.frequency.exponentialRampToValueAtTime(16000, t + D);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.4); g.gain.setValueAtTime(0.5, t + D - 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + D);
+  o.connect(g); g.connect(out("B")); o.start(t); o.stop(t + D + 0.05);
+  pending = "rattle"; begin("rattle", D);
+}
+function playWire(which) {
+  if (!ac()) return; stopAll(true);
+  const t = ctx.currentTime + 0.05, D = 3.2, m = track(ctx.createChannelMerger(2)); m.connect(master);
+  const src = track(ctx.createGain()), gl = track(ctx.createGain()), gr = track(ctx.createGain());
+  gr.gain.value = which === "B" ? -1 : 1;
+  src.connect(gl); src.connect(gr); gl.connect(m, 0, 0); gr.connect(m, 0, 1);
+  [70, 140].forEach((f, i) => {
+    const o = track(ctx.createOscillator()), e = track(ctx.createGain());
+    o.frequency.value = f; e.gain.setValueAtTime(0.0001, t);
+    for (let k = 0; k < 4; k++) { const s = t + k * 0.8; e.gain.exponentialRampToValueAtTime(i ? 0.25 : 0.6, s + 0.05); e.gain.exponentialRampToValueAtTime(0.0001, s + 0.7); }
+    o.connect(e); e.connect(src); o.start(t); o.stop(t + D + 0.05);
+  });
+  wirePlayed[which] = true; pending = "wire"; begin("wire-" + which, D);
+}
+function playGlide() {
+  if (!ac()) return; stopAll(true);
+  const t = ctx.currentTime + 0.05, D = 6;
+  const p = track(ctx.createStereoPanner ? ctx.createStereoPanner() : ctx.createGain());
+  if (p.pan) { p.pan.setValueAtTime(-1, t); p.pan.linearRampToValueAtTime(1, t + D); }
+  p.connect(master);
+  for (let i = 0; i < 14; i++) chime(p, t + i * 0.42, i % 2 ? 784 : 660, 0.5, 0.5);
+  pending = "bal"; begin("bal", D);
+}
+/* surround */
+const CH8 = { FL: 0, FR: 1, C: 2, SW: 3, BL: 4, BR: 5, SL: 6, SR: 7 };
+const CH6 = { FL: 0, FR: 1, C: 2, SW: 3, SL: 4, SR: 5 };
+function chCount() { if (!ctx) ac(); return ctx ? ctx.destination.maxChannelCount : 2; }
+function playCh(code) {
+  if (!ac()) return; stopAll(true);
+  const n = ctx.destination.maxChannelCount >= 8 ? 8 : ctx.destination.maxChannelCount >= 6 ? 6 : 2;
+  const map = n === 8 ? CH8 : n === 6 ? CH6 : { FL: 0, FR: 1 };
+  if (!(code in map)) return;
+  try { ctx.destination.channelCount = n; ctx.destination.channelInterpretation = "discrete"; master.channelCount = n; master.channelCountMode = "explicit"; master.channelInterpretation = "discrete"; } catch (e) {}
+  const m = track(ctx.createChannelMerger(n)); m.connect(master);
+  const g = track(ctx.createGain()); g.connect(m, 0, map[code]);
+  const t = ctx.currentTime + 0.05;
+  if (code === "SW") { const o = track(ctx.createOscillator()), e = track(ctx.createGain()); o.frequency.value = 50; e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(0.8, t + 0.1); e.gain.setValueAtTime(0.8, t + 2); e.gain.exponentialRampToValueAtTime(0.0001, t + 2.4); o.connect(e); e.connect(g); o.start(t); o.stop(t + 2.5); }
+  else for (let i = 0; i < 3; i++) chime(g, t + i * 0.8, 660, 0.55, 0.6);
+  pending = "sur-" + code; begin("sur-" + code, 2.5);
+}
+function resetStereo() { if (!ctx) return; try { ctx.destination.channelCount = 2; ctx.destination.channelInterpretation = "speakers"; master.channelCountMode = "max"; master.channelInterpretation = "speakers"; } catch (e) {} }
+
+$("vol").addEventListener("input", () => { $("volOut").textContent = $("vol").value + "%"; if (master) master.gain.setTargetAtTime(vol(), ctx.currentTime, 0.03); });
+$("stopBtn").addEventListener("click", () => stopAll());
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { stopAll(); return; }
+  if (!e.target.closest || !e.target.closest(".p.main")) return;
+  if (e.target.matches("input")) return;
+  if (e.key === "ArrowLeft") { e.preventDefault(); playLR("L"); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); playLR("R"); }
+  else if (e.key === " " && !e.target.matches("button")) { e.preventDefault(); playLR("B"); }
+});
+
+/* ---------- answers ---------- */
+function answerLR(heard) {
+  const side = pending; if (!side || !/^[LRB]$/.test(side)) return;
+  let v;
+  if (side === "B") v = heard === "B" ? "ok" : heard === "N" ? "silent" : "one";
+  else if (heard === side) v = "ok";
+  else if (heard === "N") v = "silent";
+  else if (heard === "B") v = "mono";
+  else v = "swapped";
+  R[side === "L" ? "left" : side === "R" ? "right" : "both"] = v; liveMsg = "";
+  pending = null; stopAll(); commit();
+  if (side === "L" && !R.right) setTimeout(() => announce("Now press Right."), 50);
+}
+function answer(key, v) { R[key] = v; pending = null; stopAll(); commit(); }
+function commit() { save(); renderResults(); renderTabs(); }
+let liveMsg = "";
+function announce(m) { liveMsg = m; render(); }
+
+/* ---------- stage drawing ---------- */
+function defs(p) {
+  return '<defs><linearGradient id="' + p + 'cab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A313A"/><stop offset="1" stop-color="#1C2229"/></linearGradient>'
+    + '<radialGradient id="' + p + 'wf" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#4E5865"/><stop offset=".6" stop-color="#2C343E"/><stop offset="1" stop-color="#171C22"/></radialGradient>'
+    + '<radialGradient id="' + p + 'tw" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#9AA3AE"/><stop offset="1" stop-color="#4B5360"/></radialGradient>'
+    + '<radialGradient id="' + p + 'glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#6F9C96" stop-opacity=".16"/><stop offset="1" stop-color="#6F9C96" stop-opacity="0"/></radialGradient></defs>';
+}
+function spk(p, x, y, s, on, cls) {
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><g class="' + (cls || "") + '">'
+    + (on ? '<ellipse cx="50" cy="96" rx="72" ry="72" fill="url(#' + p + 'glow)"/>' : "")
+    + '<ellipse cx="50" cy="158" rx="46" ry="5" fill="rgba(0,0,0,.45)"/>'
+    + '<rect x="0" y="0" width="100" height="150" rx="14" fill="url(#' + p + 'cab)" stroke="' + (on ? "#4F7F79" : "#39424D") + '" stroke-width="2"/>'
+    + '<circle cx="50" cy="34" r="13" fill="#12161B"/><circle cx="50" cy="34" r="8" fill="url(#' + p + 'tw)"/>'
+    + '<g class="cone"><circle cx="50" cy="96" r="37" fill="#101418"/><circle cx="50" cy="96" r="31" fill="url(#' + p + 'wf)"/><circle cx="50" cy="96" r="12" fill="#0E1216"/><circle cx="45" cy="91" r="4" fill="rgba(255,255,255,.12)"/></g></g></g>';
+}
+function arcs(cx, cy, r0, step, a0, a1) {
+  let s = "";
+  for (let k = 0; k < 3; k++) {
+    const r = r0 + k * step, A = a0 * Math.PI / 180, B = a1 * Math.PI / 180;
+    s += '<path class="arc d' + (k + 1) + '" style="transform-origin:' + cx + 'px ' + cy + 'px" d="M' + (cx + r * Math.cos(A)).toFixed(1) + " " + (cy + r * Math.sin(A)).toFixed(1) + " A" + r + " " + r + " 0 0 1 " + (cx + r * Math.cos(B)).toFixed(1) + " " + (cy + r * Math.sin(B)).toFixed(1) + '"/>';
+  }
+  return s;
+}
+const lbl = (x, t, on) => '<text x="' + x + '" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="' + (on ? "#8FA9A5" : "#7D8692") + '">' + t + "</text>";
+const floor = '<path d="M0 232 H720" stroke="#222930"/>';
+function pill(text, live) { return '<span class="pill' + (live ? " live" : "") + '"><i></i>' + esc(text) + "</span>"; }
+
+function stageLR() {
+  const L = playing === "lr-L" || playing === "lr-B", Rr = playing === "lr-R" || playing === "lr-B";
+  const s = '<svg class="scene" viewBox="0 0 720 270">' + defs("s") + floor
+    + spk("s", 120, 52, 1.15, L, L ? "pump" : "") + spk("s", 485, 52, 1.15, Rr, Rr ? "pump" : "")
+    + (L ? arcs(177.5, 162, 95, 45, -35, 35) : "") + (Rr ? arcs(542.5, 162, 95, 45, 145, 215) : "")
+    + lbl(177, "LEFT", L) + lbl(542, "RIGHT", Rr) + "</svg>";
+  const t = playing === "lr-L" ? "Playing: left speaker" : playing === "lr-R" ? "Playing: right speaker" : playing === "lr-B" ? "Playing: both speakers" : pending ? "Where did you hear it?" : liveMsg || "Press Left to start";
+  return s + pill(t, !!playing);
+}
+function stageWire() {
+  const on = playing && playing.indexOf("wire") === 0, B = playing === "wire-B";
+  const t = playing === "wire-A" ? "A: both cones push together" : B ? "B: right cone pushes the other way" : "Play A, then B";
+  return '<svg class="scene" viewBox="0 0 720 270">' + defs("w") + floor
+    + spk("w", 150, 52, 1.1, on, on ? "pump" : "") + spk("w", 460, 52, 1.1, on, on ? "pump" + (B ? " rev" : "") : "")
+    + lbl(205, on ? "PUSH" : "LEFT", on) + lbl(515, on ? (B ? "PULL" : "PUSH") : "RIGHT", on) + "</svg>" + pill(t, on);
+}
+function stageBal() {
+  const on = playing === "bal";
+  return '<svg class="scene" viewBox="0 0 720 270">' + defs("b") + floor
+    + spk("b", 70, 62, 0.95, on, "") + spk("b", 555, 62, 0.95, on, "")
+    + '<path d="M170 150 Q360 40 550 150" fill="none" stroke="#2D343C" stroke-width="2" stroke-dasharray="4 6"/>'
+    + '<circle cx="360" cy="215" r="14" fill="#3D5F5B"/><text x="360" y="252" text-anchor="middle" font-size="13" fill="#8A929C">YOU</text>'
+    + '<g id="bnote" transform="translate(170 150)"><circle r="13" fill="#6F9C96" opacity=".9"/><path d="M-3 5 V-6 L5 -8 V3" stroke="#121519" stroke-width="2" fill="none"/><circle cx="-5" cy="5" r="3" fill="#121519"/><circle cx="3" cy="3" r="3" fill="#121519"/></g>'
+    + "</svg>" + pill(on ? "Follow the note from left to right" : "Press Play and listen to the middle", on);
+}
+function stageSur() {
+  const n = ctx ? ctx.destination.maxChannelCount : 0;
+  const ok6 = n >= 6, ok8 = n >= 8;
+  const b = (c, name, en) => '<button data-ch="' + c + '"' + (en ? "" : " disabled") + (playing === "sur-" + c ? ' class="on"' : "") + ">" + c + "<small>" + name + "</small></button>";
+  return '<div class="room">' + b("FL", "Front left", true) + b("C", "Centre", ok6) + b("FR", "Front right", true)
+    + b("SL", "Side left", ok6) + '<div class="you">You<small>on the sofa</small></div>' + b("SR", "Side right", ok6)
+    + b("BL", "Back left", ok8) + b("SW", "Subwoofer", ok6) + b("BR", "Back right", ok8) + "</div>";
+}
+/* rattle canvas */
+function fmt(f) { return f >= 1000 ? (f / 1000).toFixed(1) + " kHz" : Math.round(f) + " Hz"; }
+function zone(f) { return f < 250 ? "Low, like a drum" : f < 2000 ? "Middle, like a voice" : "High, like a whistle"; }
+function T(c, t, x, y, o) { o = o || {}; c.font = (o.w || 600) + " " + (o.s || 12) + 'px system-ui,-apple-system,"Segoe UI",sans-serif'; c.fillStyle = o.c || "#8A929C"; c.textAlign = o.a || "left"; c.textBaseline = "middle"; c.fillText(t, x, y); }
+function drawBars(cv, p, t, live) {
+  const b = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; if (!b.width) return;
+  if (cv.width !== Math.round(b.width * d)) { cv.width = Math.round(b.width * d); cv.height = Math.round(b.height * d); }
+  const c = cv.getContext("2d"), w = b.width, h = b.height; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h);
+  const f = 40 * Math.pow(400, p);
+  T(c, live ? "Now: " + zone(f) : "Press Play: the bars climb from low to high", 16, 22, { c: "#CDD2D8", w: 700, s: 14 });
+  if (live) T(c, fmt(f), w - 16, 22, { a: "right", c: "#6F9C96", w: 700, s: 14 });
+  const N = w < 500 ? 22 : 30, x0 = 16, x1 = w - 16, base = h - 52, top = 46, bw = (x1 - x0) / N;
+  const xs = [x0, x0 + (x1 - x0) * Math.log(250 / 40) / Math.log(400), x0 + (x1 - x0) * Math.log(2000 / 40) / Math.log(400), x1];
+  [["Low", "like a drum"], ["Middle", "like a voice"], ["High", "like a whistle"]].forEach((z, i) => {
+    const cx = (xs[i] + xs[i + 1]) / 2; T(c, z[0], cx, h - 30, { a: "center", c: "#9EA6AF", w: 700 }); T(c, z[1], cx, h - 15, { a: "center", w: 500, s: 11 });
+    if (i) { c.strokeStyle = "#2D343C"; c.setLineDash([3, 4]); c.beginPath(); c.moveTo(xs[i], 40); c.lineTo(xs[i], h - 42); c.stroke(); c.setLineDash([]); }
+  });
+  for (let i = 0; i < N; i++) {
+    const u = (i + 0.5) / N, hh = (base - top) * (0.12 + 0.88 * u), lit = live && u <= p, now = live && Math.abs(u - p) < 0.5 / N;
+    const bump = now ? 4 * Math.sin(t * 18) : 0;
+    c.fillStyle = now ? "#A9C4C0" : lit ? "#6F9C96" : "#2D343C";
+    const x = x0 + i * bw + 2, y = base - hh - bump;
+    c.beginPath(); if (c.roundRect) c.roundRect(x, y, bw - 4, hh + bump, 3); else c.rect(x, y, bw - 4, hh + bump); c.fill();
+  }
+}
+let rafId = 0;
+function loop() {
+  cancelAnimationFrame(rafId);
+  const step = () => {
+    const p = playing && ctx ? Math.min(1, (ctx.currentTime - playStart) / playDur) : 0;
+    { const cv = $("rcv"); if (cv) drawBars(cv, p, performance.now() / 1000, playing === "rattle"); }
+    { const g = $("bnote"); if (g) { const u = playing === "bal" ? p : 0, x = 170 + 380 * u, y = 150 - Math.sin(Math.PI * u) * 55; g.setAttribute("transform", "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ")"); } }
+    if (playing) rafId = requestAnimationFrame(step);
+  };
+  step();
+}
+
+/* ---------- controls per tab ---------- */
+function stLabel(v) { return v === "ok" ? ["ok", "✓"] : v ? ["bad", "!"] : ["", ""]; }
+function ctrlHTML(tab) {
+  if (tab === "lr") {
+    const bt = (s, n, sub, key, v) => { const st = stLabel(v); return '<button data-lr="' + s + '"' + (playing === "lr-" + s ? ' class="on"' : "") + '><span class="k ' + st[0] + '">' + (st[1] || key) + "</span><span>" + n + "<small>" + sub + "</small></span></button>"; };
+    return '<p class="hint">Press a side, then tap where you heard it. Keys: ← → and Space.</p><div class="big3">'
+      + bt("L", "Left", "Left speaker only", "←", R.left) + bt("B", "Both", "Both together", "␣", R.both) + bt("R", "Right", "Right speaker only", "→", R.right) + "</div>"
+      + '<div class="ask"' + (pending && /^[LRB]$/.test(pending) ? "" : " hidden") + '><b>Where did you hear it?</b>'
+      + [["L", "Left"], ["R", "Right"], ["B", "Both"], ["N", "Nothing"]].map((a) => '<button class="btn" data-heard="' + a[0] + '">' + a[1] + "</button>").join("") + "</div>";
+  }
+  if (tab === "rattle") return '<p class="hint">One tone climbs from deep bass to a high whistle. Listen for buzzing or a booming note.</p>'
+    + '<button class="play' + (playing === "rattle" ? " on" : "") + '" data-act="sweep" style="width:100%">▶ Play the climb<small>15 seconds, both speakers</small></button>'
+    + '<div class="ask"' + (pending === "rattle" || R.rattle ? "" : " hidden") + '><b>Did anything shake or buzz?</b><button class="btn" data-ans="rattle:ok">Sounded clean</button><button class="btn" data-ans="rattle:rattle">It rattled</button><button class="btn" data-ans="rattle:boom">One note boomed</button></div>';
+  if (tab === "wire") return '<p class="hint">Same bass twice. In B the right side is flipped on purpose. Correct wiring makes A fuller.</p>'
+    + '<div class="two"><button class="play' + (playing === "wire-A" ? " on" : "") + '" data-act="wA">▶ Play A<small>normal</small></button><button class="play' + (playing === "wire-B" ? " on" : "") + '" data-act="wB">▶ Play B<small>right side flipped</small></button></div>'
+    + '<div class="ask"' + (wirePlayed.A && wirePlayed.B || R.wire ? "" : " hidden") + '><b>Which one had more bass?</b><button class="btn" data-ans="wire:ok">A</button><button class="btn" data-ans="wire:phase">B</button><button class="btn" data-ans="wire:same">Sounded the same</button></div>';
+  if (tab === "bal") return '<p class="hint">A chime glides from left to right. It should pass smoothly through the middle, in front of you.</p>'
+    + '<button class="play' + (playing === "bal" ? " on" : "") + '" data-act="glide" style="width:100%">▶ Play the glide<small>6 seconds</small></button>'
+    + '<div class="ask"' + (pending === "bal" || R.bal ? "" : " hidden") + '><b>How did it move?</b><button class="btn" data-ans="bal:ok">Smoothly</button><button class="btn" data-ans="bal:lean">Pulled to one side</button><button class="btn" data-ans="bal:jump">Jumped across</button></div>';
+  /* surround */
+  const n = ctx ? ctx.destination.maxChannelCount : 0;
+  const msg = !ctx ? "Press FL to start. The page then checks how many channels your computer sends."
+    : n >= 8 ? "Your computer sends 8 channels (7.1). Press each speaker." : n >= 6 ? "Your computer sends 6 channels (5.1). Back left and right are for 7.1 only." : "Your computer is set to stereo, so only the front pair can play. Set it to 5.1 or 7.1 in sound settings, then reload.";
+  return '<p class="hint">Press a speaker on the map. Only that speaker should play. ' + esc(msg) + "</p>"
+    + '<div class="ask"' + (pending && pending.indexOf("sur-") === 0 ? "" : " hidden") + '><b>Did it come from that spot?</b><button class="btn" data-ans="sur:ok">Yes</button><button class="btn" data-ans="sur:wrong">Wrong place</button><button class="btn" data-ans="sur:silent">Nothing</button></div>';
+}
+function pst(k) {
+  const v = k === "lr" ? (R.left && R.right ? (R.left === "ok" && R.right === "ok" && (!R.both || R.both === "ok") ? "ok" : "bad") : (R.left || R.right ? "part" : "")) : k === "sur" ? (Object.keys(R.sur).length ? (Object.values(R.sur).every((x) => x === "ok") ? "ok" : "bad") : "") : (R[k] ? (R[k] === "ok" ? "ok" : "bad") : "");
+  const t = v === "ok" ? "Works" : v === "bad" ? "Problem found" : v === "part" ? "Half done" : "Not checked";
+  const el = $("st-" + k); el.textContent = t; el.className = "pst " + (v === "ok" ? "ok" : v === "bad" ? "bad" : "");
+}
+let balOn = null;
+function render() {
+  $("stage-lr").innerHTML = stageLR();
+  $("stage-wire").innerHTML = stageWire();
+  if (balOn !== (playing === "bal") || !$("bnote")) { $("stage-bal").innerHTML = stageBal(); balOn = playing === "bal"; }
+  $("stage-sur").innerHTML = stageSur();
+  ["lr", "rattle", "wire", "bal", "sur"].forEach((k) => { $("ctrl-" + k).innerHTML = ctrlHTML(k); pst(k); });
+  loop();
+}
+function renderTabs() {}
+function goTo(k) {
+  const el = document.querySelector('.p[data-k="' + k + '"]'); if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+  el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  const b = el.querySelector("button[data-lr], button[data-act], button[data-ch]"); if (b) setTimeout(() => b.focus({ preventScroll: true }), 400);
+}
+$("tool").addEventListener("click", (e) => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.lr) playLR(t.dataset.lr);
+  else if (t.dataset.heard) answerLR(t.dataset.heard);
+  else if (t.dataset.act === "sweep") playSweep();
+  else if (t.dataset.act === "wA") playWire("A");
+  else if (t.dataset.act === "wB") playWire("B");
+  else if (t.dataset.act === "glide") playGlide();
+  else if (t.dataset.ch) playCh(t.dataset.ch);
+  else if (t.dataset.ans) {
+    const [k, v] = t.dataset.ans.split(":");
+    if (k === "sur") { const code = (pending || "").slice(4); if (code) { R.sur[code] = v; pending = null; stopAll(); commit(); } }
+    else answer(k, v);
+  }
+});
+$("tool").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-reset]"); if (!b) return;
+  const k = b.dataset.reset; stopAll();
+  if (k === "lr") { R.left = R.right = R.both = null; } else if (k === "sur") R.sur = {}; else R[k] = null;
+  if (k === "wire") wirePlayed = { A: false, B: false };
+  pending = null; liveMsg = ""; commit(); render();
+});
+
+/* ---------- results ---------- */
+const NAMES = { left: "Left speaker", right: "Right speaker", rattle: "Rattle and buzz", wire: "Wiring", bal: "Balance" };
+const SUBS = { left: "Plays only on the left", right: "Plays only on the right", rattle: "Clean from low to high", wire: "Both speakers push together", bal: "The middle sits in front of you" };
+const TABOF = { left: "lr", right: "lr", rattle: "rattle", wire: "wire", bal: "bal" };
+const TXT = { ok: "Works", silent: "Silent", swapped: "Swapped", mono: "Plays on both", one: "One side only", rattle: "Rattles", boom: "One note booms", phase: "Wired backwards", same: "Unclear", lean: "Leans to one side", jump: "Jumps across" };
+function issues() {
+  const out = [];
+  if (R.left === "silent" || R.right === "silent" || R.both === "one" || R.both === "silent") out.push("silent");
+  if (R.left === "swapped" || R.right === "swapped") out.push("swapped");
+  if (R.left === "mono" || R.right === "mono") out.push("mono");
+  if (R.rattle === "rattle" || R.rattle === "boom") out.push("rattle");
+  if (R.wire === "phase" || R.wire === "same") out.push("phase");
+  if (R.bal === "lean" || R.bal === "jump") out.push("lean");
+  if (Object.values(R.sur).some((v) => v !== "ok")) out.push("surround");
+  return out;
+}
+const ISSUE_T = { silent: "One side is silent", swapped: "Left and right are swapped", mono: "Both sides play the same", rattle: "Rattle or boom", phase: "Thin bass from wiring", lean: "Sound leans to one side", surround: "A surround speaker is off" };
+function renderResults() {
+  const keys = ["left", "right", "rattle", "wire", "bal"], done = keys.filter((k) => R[k]).length, iss = issues();
+  $("progBar").style.width = (done / 5 * 100) + "%";
+  $("progTxt").textContent = done + " of 5 checks done";
+  const sum = $("sum");
+  if (!done) { sum.textContent = "Not started"; sum.className = "sum"; }
+  else if (iss.length) { sum.textContent = iss.length === 1 ? ISSUE_T[iss[0]] : iss.length + " problems found"; sum.className = "sum bad"; }
+  else { sum.textContent = done === 5 ? "All five checks passed" : "No problems so far"; sum.className = "sum ok"; }
+  $("rows").innerHTML = keys.map((k) => {
+    const v = R[k], cls = v === "ok" ? "ok" : v ? "bad" : "";
+    return '<div class="rrow"><span><b>' + NAMES[k] + "</b><small>" + SUBS[k] + '</small></span><span class="st ' + cls + '">' + (v ? TXT[v] : "Not checked") + "</span>"
+      + (v ? "" : '<button class="go" data-go="' + TABOF[k] + '">Check</button>') + "</div>";
+  }).join("");
+  /* next steps */
+  let h = "";
+  if (iss.length) { h += "<h3>Fix this first</h3>"; iss.slice(0, 2).forEach((k) => { h += '<a class="fix" href="#p-' + k + '" data-fix="' + k + '"><span><b>' + ISSUE_T[k] + "</b><small>Cause and fix</small></span><span class=\"ar\">→</span></a>"; }); }
+  const order = [["lr", !(R.left && R.right), "Left and right", "10 seconds"], ["rattle", !R.rattle, "Rattle", "15 seconds"], ["wire", !R.wire, "Wiring", "10 seconds"], ["bal", !R.bal, "Balance", "6 seconds"]];
+  const nx = order.find((o) => o[1]);
+  if (nx) h += "<h3>Next check</h3>" + '<button data-go="' + nx[0] + '"><span><b>' + nx[2] + "</b><small>" + nx[3] + '</small></span><span class="ar">→</span></button>';
+  if (R.left === "ok" && R.right === "ok") {
+    h += "<h3>For gaming</h3>"
+      + '<a href="/footstep-test"><span><b>Footstep direction</b><small>Can you place a sound in a game?</small></span><span class="ar">→</span></a>'
+      + '<a href="/audio-delay"><span><b>Audio delay</b><small>Is Bluetooth making you late?</small></span><span class="ar">→</span></a>';
+  }
+  if (!nx && !iss.length) h += '<a href="/bass-test"><span><b>Bass range</b><small>How low can your speakers go?</small></span><span class="ar">→</span></a>';
+  $("next").innerHTML = h;
+  /* problem highlight */
+  renderFixCards();
+  $("lastTime").textContent = prev ? "Last time: " + prev.passed + " of 5 passed, " + prev.date : "";
+}
+$("results").addEventListener("click", (e) => {
+  const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); goTo(g.dataset.go); return; }
+  const f = e.target.closest("[data-fix]"); if (f) { e.preventDefault(); openFix(f.dataset.fix, true); }
+});
+$("clearAll").addEventListener("click", () => {
+  const keys = ["left", "right", "rattle", "wire", "bal"], done = keys.filter((k) => R[k]).length;
+  if (done) prev = { passed: keys.filter((k) => R[k] === "ok").length, date: new Date().toLocaleDateString(undefined, { day: "numeric", month: "short" }) };
+  R = { left: null, right: null, both: null, rattle: null, wire: null, bal: null, sur: {} }; wirePlayed = { A: false, B: false };
+  stopAll(); commit(); render();
+});
+
+/* ---------- light sections ---------- */
+const mini = {
+  lr: '<svg viewBox="0 0 200 70"><rect x="30" y="16" width="26" height="38" rx="5" fill="#2A313A"/><rect x="144" y="16" width="26" height="38" rx="5" fill="#C9D1D9"/><path d="M64 35 q8 -10 0 -20 M72 40 q14 -15 0 -30" stroke="#2F6B64" stroke-width="3" fill="none" stroke-linecap="round" transform="translate(0 10)"/><text x="100" y="40" text-anchor="middle" font-size="12" fill="#5A6474">L only</text></svg>',
+  rattle: '<svg viewBox="0 0 200 70">' + Array.from({ length: 12 }, (_, i) => '<rect x="' + (18 + i * 14) + '" y="' + (58 - 6 - i * 3.6) + '" width="9" height="' + (6 + i * 3.6) + '" rx="2" fill="' + (i < 7 ? "#8DB3AD" : "#D5DCE2") + '"/>').join("") + "</svg>",
+  wire: '<svg viewBox="0 0 200 70"><path d="M20 35 q15 -24 30 0 t30 0 t30 0" stroke="#2F6B64" stroke-width="3" fill="none"/><path d="M110 35 q15 24 30 0 t30 0" stroke="#C08A86" stroke-width="3" fill="none"/><text x="100" y="64" text-anchor="middle" font-size="11" fill="#5A6474">push vs pull</text></svg>',
+  bal: '<svg viewBox="0 0 200 70"><path d="M24 50 Q100 0 176 50" stroke="#C9D1D9" stroke-width="2" fill="none" stroke-dasharray="4 5"/><circle cx="100" cy="26" r="9" fill="#2F6B64"/><circle cx="100" cy="60" r="6" fill="#5A6474"/></svg>',
+  sur: '<svg viewBox="0 0 200 70">' + [[40, 14], [100, 10], [160, 14], [30, 40], [170, 40], [60, 60], [140, 60]].map((p, i) => '<rect x="' + (p[0] - 7) + '" y="' + (p[1] - 6) + '" width="14" height="12" rx="3" fill="' + (i === 1 ? "#2F6B64" : "#AEB8C2") + '"/>').join("") + '<circle cx="100" cy="42" r="7" fill="#5A6474"/></svg>'
+};
+const FEAT = [
+  ["lr", "Left and right", "Each side plays alone, and you tap where you heard it.", "silent, swapped or mono speakers"],
+  ["rattle", "Rattle", "One tone climbs from deep bass to a high whistle.", "buzzing, loose parts, booming notes, dead tweeters"],
+  ["wire", "Wiring", "The same bass plays twice, once with one side flipped.", "a + and − wire mix-up that kills bass"],
+  ["bal", "Balance", "A chime glides from left to right past you.", "uneven placement or a balance slider off centre"],
+  ["sur", "Surround", "Each speaker of a 5.1 or 7.1 set plays on its own, like an audio channel test.", "rear or centre speakers in the wrong socket"]
+];
+$("feat").innerHTML = FEAT.map((f) => '<div class="card">' + mini[f[0]] + "<h3>" + f[1] + "</h3><p>" + f[2] + '</p><p class="finds"><b>Finds:</b> ' + f[3] + '</p><button data-go="' + f[0] + '">Go to this check</button></div>').join("");
+const SCN = {
+  gamer: '<svg width="150" height="94" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="46" y="14" width="68" height="44" rx="4"/><path d="M80 58v10M68 70h24"/><circle cx="80" cy="36" r="7" class="a"/><path d="M80 25v5M80 42v5M69 36h5M86 36h5" class="a"/><rect x="18" y="34" width="18" height="30" rx="3"/><circle cx="27" cy="54" r="5"/><rect x="124" y="34" width="18" height="30" rx="3"/><circle cx="133" cy="54" r="5"/><g class="mv"><path d="M150 78h-22M134 73l-5 5 5 5" class="r"/></g><path d="M10 78h22M27 73l5 5-5 5" class="a" stroke-dasharray="3 3"/><text x="80" y="97" text-anchor="middle" font-size="9" fill="currentColor" stroke="none">steps on the right, heard left</text></svg>',
+  console: '<svg width="150" height="94" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="44" y="8" width="72" height="40" rx="3"/><path d="M60 52h40"/><rect x="66" y="56" width="28" height="7" rx="2"/><rect x="20" y="16" width="12" height="22" rx="2" class="a"/><rect x="128" y="16" width="12" height="22" rx="2" class="a"/><path d="M60 80c0-6 9-10 20-10s20 4 20 10" /><rect x="56" y="80" width="48" height="8" rx="3"/><rect x="14" y="70" width="12" height="18" rx="2" class="r"/><rect x="134" y="70" width="12" height="18" rx="2" class="r"/><g class="bl"><path d="M10 64l20 28M30 64l-20 28" class="r" stroke-width="1.6"/><path d="M130 64l20 28M150 64l-20 28" class="r" stroke-width="1.6"/></g></svg>',
+  music: '<svg width="150" height="94" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 74h132M20 74v18M140 74v18"/><g class="sh"><rect x="56" y="18" width="40" height="56" rx="5"/><circle cx="76" cy="31" r="5"/><circle cx="76" cy="54" r="12"/><circle cx="76" cy="54" r="4"/></g><path d="M104 30q6 6 0 12M110 26q10 10 0 20" class="r"/><path d="M48 30q-6 6 0 12M42 26q-10 10 0 20" class="r"/><path d="M122 54V40l12-3v14" class="a"/><circle cx="119" cy="55" r="3" class="a"/><circle cx="131" cy="52" r="3" class="a"/><text x="30" y="60" font-size="9" fill="currentColor" stroke="none">bzz</text></svg>',
+  hifi: '<svg width="150" height="94" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="52" y="60" width="56" height="22" rx="3"/><circle cx="66" cy="71" r="4"/><path d="M78 71h20"/><rect x="12" y="12" width="26" height="40" rx="3"/><circle cx="25" cy="38" r="7"/><rect x="122" y="12" width="26" height="40" rx="3"/><circle cx="135" cy="38" r="7"/><path d="M38 44c14 0 18 20 24 20" class="a"/><path d="M38 48c10 0 14 18 22 20" class="a" stroke-dasharray="2 3"/><path d="M122 44c-14 0-18 20-24 20" class="r"/><path d="M122 48c-10 0-14 18-22 20" class="r" stroke-dasharray="2 3"/><text x="104" y="40" font-size="10" fill="currentColor" stroke="none" class="bl">+ −</text><text x="44" y="40" font-size="10" fill="currentColor" stroke="none">+ −</text><path d="M60 92h40" stroke-width="1"/><text x="80" y="98" text-anchor="middle" font-size="8" fill="currentColor" stroke="none">bass fades</text></svg>',
+  office: '<svg width="150" height="94" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="44" y="16" width="72" height="44" rx="4"/><path d="M80 60v10M66 72h28"/><circle cx="70" cy="34" r="6"/><path d="M60 50c2-6 6-8 10-8s8 2 10 8"/><rect x="88" y="26" width="20" height="14" rx="3" class="a"/><path d="M92 31h12M92 35h8" class="a" stroke-width="1.5"/><rect x="14" y="36" width="18" height="30" rx="3" class="a"/><circle cx="23" cy="56" r="5" class="a"/><rect x="128" y="36" width="18" height="30" rx="3"/><circle cx="137" cy="56" r="5"/><g class="bl"><path d="M36 44q6 6 0 12M40 40q10 10 0 20" class="a"/></g><path d="M80 86h-26M60 80l-6 6 6 6" class="r"/><text x="154" y="90" text-anchor="end" font-size="9" fill="currentColor" stroke="none">voice pulled left</text></svg>',
+  newpair: '<svg width="150" height="94" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 54l30-14 30 14v34H14z"/><path d="M14 54l30 14 30-14M44 68v20"/><path d="M14 54l-6-12 30-14 6 12M74 54l6-12-30-14"/><rect x="92" y="16" width="22" height="34" rx="3"/><circle cx="103" cy="38" r="6"/><rect x="122" y="16" width="22" height="34" rx="3"/><circle cx="133" cy="38" r="6"/><path d="M94 64l4 4 7-8" class="a"/><path d="M112 64l4 4 7-8" class="a"/><path d="M130 62l8 8M138 62l-8 8" class="r"/><text x="118" y="88" text-anchor="middle" font-size="9" fill="currentColor" stroke="none">30-day return</text></svg>'
+};
+const AUD2 = [
+  ["gamer", "<b>A Valorant player on Windows</b> turns left at enemy footsteps that came from the right, after switching on Windows Sonic for desk speakers.", "Left and right"],
+  ["console", "<b>A PS5 owner playing Call of Duty</b> on a 5.1 home cinema hears grenades only from the front, and the rear speakers stay silent.", "Surround"],
+  ["music", "<b>A bedroom producer mixing beats in FL Studio</b> hears one new studio monitor buzz on a single low bass note.", "Rattle"],
+  ["hifi", "<b>A vinyl fan who moved house</b> rewires the turntable amp, and the bass now sounds thin and the vocals vague.", "Wiring"],
+  ["office", "<b>A Microsoft Teams user</b> with a laptop docked to monitor speakers hears every colleague's voice from the left.", "Balance"],
+  ["newpair", "<b>An Amazon buyer with a new bookshelf pair</b> hears one speaker sound garbled on day one and wants proof before the return window closes.", "All five checks"]
+];
+const TABK = { "Left and right": "lr", Surround: "sur", Rattle: "rattle", Wiring: "wire", Balance: "bal", "All five checks": "lr" };
+$("aud").innerHTML = AUD2.map((g) => '<article class="wc"><div class="wscene" aria-hidden="true">' + SCN[g[0]] + '</div><div><p>' + g[1] + '</p><button class="wlnk" data-go="' + TABK[g[2]] + '">' + (g[2] === "All five checks" ? "Run all five checks" : "Run " + g[2]) + " →</button></div></article>").join("");
+const PSVG = {
+  silent: '<svg viewBox="0 0 200 64"><rect x="40" y="14" width="26" height="38" rx="5" fill="#2A313A"/><rect x="134" y="14" width="26" height="38" rx="5" fill="#D5DCE2"/><path d="M140 26l14 14M154 26l-14 14" stroke="#A8473F" stroke-width="3" stroke-linecap="round"/></svg>',
+  swapped: '<svg viewBox="0 0 200 64"><text x="53" y="40" text-anchor="middle" font-size="18" font-weight="700" fill="#2A313A">R</text><text x="147" y="40" text-anchor="middle" font-size="18" font-weight="700" fill="#2A313A">L</text><path d="M75 26 H125 M118 20l7 6-7 6 M125 40 H75 M82 34l-7 6 7 6" stroke="#A8473F" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
+  mono: '<svg viewBox="0 0 200 64"><rect x="40" y="8" width="24" height="34" rx="5" fill="#2A313A"/><rect x="136" y="8" width="24" height="34" rx="5" fill="#2A313A"/><path d="M70 25 H130" stroke="#A8473F" stroke-width="2" stroke-dasharray="3 4"/><text x="100" y="58" text-anchor="middle" font-size="12" fill="#A8473F" font-weight="700">same sound</text></svg>',
+  rattle: '<svg viewBox="0 0 200 64"><path d="M10 32 q10 -18 20 0 t20 0 t20 0 l4 -10 l4 20 l4 -16 l4 12 l4 -8 q10 -18 20 0 t20 0 t20 0 t20 0" stroke="#A8473F" stroke-width="2.5" fill="none"/></svg>',
+  phase: '<svg viewBox="0 0 200 64"><path d="M20 32 q20 -26 40 0 t40 0" stroke="#2F6B64" stroke-width="3" fill="none"/><path d="M20 32 q20 26 40 0 t40 0" stroke="#A8473F" stroke-width="3" fill="none"/><path d="M120 32 H180" stroke="#5A6474" stroke-width="3"/><text x="150" y="22" text-anchor="middle" font-size="11" fill="#5A6474">bass cancels</text></svg>',
+  lean: '<svg viewBox="0 0 200 64"><path d="M24 48 Q100 0 176 48" stroke="#C9D1D9" stroke-width="2" fill="none" stroke-dasharray="4 5"/><circle cx="62" cy="28" r="9" fill="#A8473F"/><circle cx="100" cy="56" r="6" fill="#5A6474"/></svg>',
+  game: '<svg viewBox="0 0 200 64"><circle cx="100" cy="34" r="8" fill="#5A6474"/><path d="M150 34 h-30 M126 28l-6 6 6 6" stroke="#A8473F" stroke-width="2.5" fill="none" stroke-linecap="round"/><text x="160" y="20" font-size="11" fill="#5A6474">steps</text><text x="30" y="20" font-size="11" fill="#5A6474">heard</text><path d="M50 34 h26 M70 28l6 6-6 6" stroke="#8DB3AD" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
+  bt: '<svg viewBox="0 0 200 64"><path d="M20 40 H180" stroke="#C9D1D9" stroke-width="2"/><circle cx="40" cy="40" r="6" fill="#2F6B64"/><circle cx="150" cy="40" r="6" fill="#A8473F"/><text x="95" y="28" text-anchor="middle" font-size="11" fill="#5A6474">up to 300 ms late</text></svg>',
+  surround: '<svg viewBox="0 0 200 64">' + [[50, 12], [100, 10], [150, 12], [40, 50], [160, 50]].map((p, i) => '<rect x="' + (p[0] - 8) + '" y="' + (p[1] - 6) + '" width="16" height="12" rx="3" fill="' + (i > 2 ? "#D5DCE2" : "#2A313A") + '"/>').join("") + '<path d="M34 44l12 12M46 44l-12 12M154 44l12 12M166 44l-12 12" stroke="#A8473F" stroke-width="2.5" stroke-linecap="round"/><circle cx="100" cy="38" r="6" fill="#5A6474"/></svg>'
+};
+const PROBS = [
+  ["silent", "One side is silent", "A loose cable between the two speakers, a dead amplifier side, or the balance slider pushed fully to one side.", "Reseat the cable that links the two speakers. Centre the balance in sound settings. If the same side stays silent with another cable, that speaker or its amp has failed."],
+  ["swapped", "Left and right are swapped", "The speakers are on the wrong sides, or their L and R plugs are swapped at the computer or amplifier.", "Swap the two speakers on the desk, or swap the red and white plugs. Run Left and right again."],
+  ["mono", "Both sides play the same", "Mono audio is turned on, or a single plug feeds both speakers.", "Turn off Mono audio in accessibility settings. Check the speaker's own stereo or mono switch."],
+  ["rattle", "Rattle, buzz or one note booms", "Volume or bass boost too high, a loose grille or object on the speaker, or a damaged driver. A booming note is usually the room or a wall.", "Turn down the volume and bass boost, remove anything on top, and pull the speakers away from the wall. If it still buzzes at low volume, the driver is damaged."],
+  ["phase", "Thin bass from wiring", "One speaker is wired + to −, so its cone pulls while the other pushes and the bass cancels.", "On one speaker only, swap its two wires so red goes to red and black to black. Then play A and B again."],
+  ["lean", "Sound leans to one side", "One speaker is closer or turned away, the balance slider is off centre, or one side is blocked by a monitor.", "Centre the balance, set up the triangle below, then play the glide again."],
+  ["game", "Footsteps come from the wrong side in games", "Fine here but wrong in the game: Windows or the game is set to 5.1, 7.1 or virtual surround on a stereo pair, so sound gets mixed into the wrong channels.", "Set the speakers to Stereo in Windows sound settings, turn off Spatial sound, and pick Stereo or Speakers in the game's audio menu."],
+  ["bt", "Bluetooth sounds late or muffled", "Standard Bluetooth adds delay, and the hands-free mode used for calls drops the sound to phone quality.", "For games, use a cable or a 2.4 GHz dongle. If it sounds muffled, pick the speaker's stereo output, not the one labelled hands-free."],
+  ["surround", "A surround channel is silent or in the wrong place", "The computer or console is set to stereo, or a cable is in the wrong colour-coded socket.", "Set the output to 5.1 or 7.1 in sound settings. Check the plugs: green front, orange centre and sub, black rear, grey side."]
+];
+const STEPS = {
+  silent: ["Push in the cable that links the two speakers, or try another.", "Centre the balance slider in sound settings.", "Run Left and right again. If the same side stays silent, that speaker has failed."],
+  swapped: ["Swap the two speakers on the desk.", "Or swap the red and white plugs at the computer or amp.", "Run Left and right again."],
+  mono: ["Turn off Mono audio in accessibility settings.", "Set the speaker's own switch to stereo, if it has one.", "Run Left and right again."],
+  rattle: ["Turn down the volume and any bass boost.", "Remove things on top and pull the speaker off the wall or shelf.", "Play the climb again. Still buzzing at low volume means a damaged driver."],
+  phase: ["Switch the amplifier off.", "On one speaker only, swap its two wires: red to red, black to black.", "Play A and B again. A should now have more bass."],
+  lean: ["Centre the balance slider in sound settings.", "Set up the triangle below and point both speakers at you.", "Play the glide again."],
+  game: ["Set the speakers to Stereo in Windows sound settings.", "Turn off Spatial sound (Windows Sonic, Dolby Atmos).", "Pick Stereo or Speakers in the game's audio menu."],
+  bt: ["For games, use a cable or a 2.4 GHz dongle.", "If it sounds muffled, pick the stereo output, not hands-free.", "Check the delay with the audio delay tool."],
+  surround: ["Set the output to 5.1 or 7.1 in sound settings.", "Match the plugs: green front, orange centre and sub, black rear, grey side.", "Press each speaker on the Surround map again."]
+};
+const SHORT = { silent: "One side silent", swapped: "Left and right swapped", mono: "Both sides the same", rattle: "Rattle or buzz", phase: "Thin bass", lean: "Leans to one side", game: "Wrong side in games", bt: "Bluetooth late or muffled", surround: "Rear speaker silent" };
+const CHK = { silent: () => R.left && R.right, swapped: () => R.left && R.right, mono: () => R.left && R.right, rattle: () => R.rattle, phase: () => R.wire, lean: () => R.bal, surround: () => Object.keys(R.sur).length };
+let openK = null;
+function renderFixCards() {
+  const iss = issues();
+  $("probs").innerHTML = PROBS.map((p) => {
+    const k = p[0], hit = iss.indexOf(k) > -1, chip = hit ? '<span class="chip r">Your result</span>' : CHK[k] ? (CHK[k]() ? '<span class="chip g">Not found</span>' : '<span class="chip g">Not tested</span>') : '<span class="chip g">Tip</span>';
+    return '<button class="symc' + (hit ? " match" : "") + (openK === k ? " open" : "") + '" id="p-' + k + '" data-open="' + k + '" aria-expanded="' + (openK === k) + '" aria-controls="fpanel"><span class="pic2" aria-hidden="true">' + PSVG[k] + "</span><b>" + SHORT[k] + "</b>" + chip + '<span class="go">See the fix →</span></button>';
+  }).join("");
+  const fp = $("fpanel");
+  if (!openK) { fp.hidden = true; return; }
+  const p = PROBS.find((x) => x[0] === openK);
+  fp.hidden = false;
+  fp.innerHTML = "<div><h3>" + p[1] + "</h3><p>" + p[2] + "</p></div><ol>" + STEPS[openK].map((x) => "<li>" + x + "</li>").join("") + "</ol>";
+}
+function openFix(k, scroll) {
+  openK = openK === k && !scroll ? null : k; renderFixCards();
+  if (scroll) { const el = $("p-" + k); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus({ preventScroll: true }); } }
+}
+$("probs").addEventListener("click", (e) => { const b = e.target.closest("[data-open]"); if (b) { openFix(b.dataset.open, false); $("p-" + b.dataset.open).focus(); } });
+renderFixCards();
+/* how + gaming */
+const HICO = { vol: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 10a3 3 0 0 1 0 4"/></svg>', play: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>', card: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9l2 2 3-3M8 15h8"/></svg>' };
+$("how1").innerHTML = [["vol", "Turn the volume low", "Do it before you test your speakers"], ["play", "Play, then answer", "One sound, one question"], ["card", "Read your results", "What passed, what to fix"]].map((x) => '<div class="s"><span class="ico">' + HICO[x[0]] + "</span><span><b>" + x[1] + "</b><small>" + x[2] + "</small></span></div>").join("");
+$("pick").innerHTML = [["Ranked shooters", "Wired headphones", "Valorant, CS2 or Apex: you need to place every footstep, including behind you.", ["Exact direction", "No delay", "No echo for your team"], 1], ["Casual and story games", "Desk speakers", "Long sessions and films sound open and roomy, with no pressure on your ears.", ["Comfort", "Room-filling", "Share with others"], 0], ["Couch console", "5.1 system or soundbar", "Explosions all around you on PS5 or Xbox. Check each speaker with Surround.", ["Surround", "Big bass", "Run Surround"], 0]].map((p) => '<div class="pk' + (p[4] ? " best" : "") + '"><span class="lab">' + p[0] + "</span><b>" + p[1] + "</b><p>" + p[2] + '</p><span class="why">' + p[3].map((w) => '<span class="chip' + (p[4] ? "" : " g") + '">' + w + "</span>").join("") + "</span></div>").join("");
+const FAQ = [
+  ["How do I test my speakers online?", "Press Left, then Right, and tap where each sound came from.", "Nothing to install: your browser makes the tones. Then run Rattle, Wiring and Balance to check the sound is clean, full and centred. It takes about two minutes."],
+  ["How do I do a left and right speaker test?", "Use the Left and right check.", "Press Left: only the left speaker should play. Press Right: only the right one. If you hear Right from the left side, the speakers or plugs are swapped. The ← and → keys also work."],
+  ["Why do footsteps come from the wrong side in games when this check is fine?", "The game or Windows is mixing for surround.", "On a stereo pair, set the output to Stereo in Windows sound settings, turn off Spatial sound, and choose Stereo in the game's audio menu. Then try the footstep direction tool."],
+  ["Are speakers or headphones better for competitive games?", "Wired headphones.", "They place footsteps more precisely, including behind you, and your mic will not pick up the game. Desk speakers are fine for casual play and longer comfort."],
+  ["Why is only one speaker working?", "Usually the cable between the two speakers.", "In most powered pairs one speaker holds the amplifier and feeds the other. Reseat or replace that cable, then check the balance slider in sound settings."],
+  ["Why do my speakers rattle or buzz?", "Too much volume or bass, or something loose.", "Run the Rattle check at a medium volume. If it buzzes only on one deep note, the room or a wall is the cause. If it buzzes at low volume on many notes, the driver may be damaged."],
+  ["How do I know if my speakers are wired out of phase?", "Play A and B in the Wiring check.", "Correct wiring makes A sound fuller. If B has more bass, swap the two wires on one speaker only. This speaker sound test check is the quickest way to find it without tools."],
+  ["Can I check 5.1 or 7.1 surround here?", "Yes, in the Surround check.", "Set your computer to 5.1 or 7.1 first. A browser only sends the channels your sound settings allow, so in stereo only the front pair can play. This audio channel test then plays each speaker on its own."],
+  ["Why does my Bluetooth speaker sound late or muffled?", "Bluetooth adds delay, and hands-free mode lowers quality.", "Standard Bluetooth is often 100 to 300 ms late, which is noticeable in games. Muffled sound means the hands-free output is selected: switch to the stereo one."],
+  ["Does this record anything?", "No.", "The page only plays sound and never uses your microphone. Results stay in this browser, and Clear results removes them."]
+];
+$("faqList").innerHTML = FAQ.map((q) => "<details><summary>" + q[0] + "</summary><div><p>" + q[1] + "</p><p>" + q[2] + "</p></div></details>").join("");
+document.querySelector("main").addEventListener("click", (e) => { const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); goTo(g.dataset.go); } });
+
+/* menu */
+$("menuBtn").addEventListener("click", () => { const l = $("menuList"), o = l.hidden; l.hidden = !o; $("menuBtn").setAttribute("aria-expanded", String(o)); });
+document.addEventListener("click", (e) => { if (!e.target.closest(".menu")) { $("menuList").hidden = true; $("menuBtn").setAttribute("aria-expanded", "false"); } });
+
+renderTabs(); render(); renderResults();
+window.__spk = { R: () => R, issues };
+})();
+</script>
+</body>
+</html>

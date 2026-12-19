@@ -1,0 +1,1170 @@
+<!doctype html>
+<!--
+  SOUND TEST: single-file tool page (card layout, no horizontal rules)
+  Sections (search for "=== "):
+    === TOKENS & BASE
+    === TOP BAR
+    === ABOVE THE FOLD: bento: test card | tool tiles + sound report → symptom cards → how it works → fixes + who it helps + apps + safety → FAQ
+    === RESULT POPUP (dialog)
+    === FIXES FOR YOUR RESULT (highlighted card, OS tabs, links to other tests)
+    === HOW IT WORKS (picture steps, features)
+    === WHO IT HELPS (situation cards) + COMPARED WITH OTHER WAYS
+    === FAQ
+    === FOOTER
+    === SCRIPT: data, audio engine, main test, popup, rendering, persistence, wiring
+  No frameworks, no external requests, no recorded audio, no microphone.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Headphone Test: Check Left and Right Earbuds Online</title>
+<meta name="description" content="Free headphone test online: play a tone in each ear, tap where you heard it, and get the fix for silent, swapped or quiet earbuds.">
+<!-- Structured data. Replace https://www.example.com/ with the live URL before launch. -->
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Headphone Test","url":"https://www.example.com/headphone-test","applicationCategory":"MultimediaApplication","operatingSystem":"Any","browserRequirements":"Requires a browser with Web Audio support","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"dateModified":"2026-12-15"},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is sound only coming from one earbud?","acceptedAnswer":{"@type":"Answer","text":"Put both buds in the case for 10 seconds, then reconnect. If one stays silent, centre the balance slider, turn off Mono audio and clean the mesh."}},{"@type":"Question","name":"Why are my left and right ears swapped?","acceptedAnswer":{"@type":"Answer","text":"Most often the headphones are on the wrong way round. Check the L and R marks, then turn off spatial or virtual surround sound."}},{"@type":"Question","name":"Why does my headset sound like a phone call?","acceptedAnswer":{"@type":"Answer","text":"The computer picked the Hands-Free output, which is built for calls. Pick the Stereo output instead."}}]}]</script>
+<style>
+/* === TOKENS & BASE ============================================== */
+:root {
+  color-scheme: light;
+  --bg: #FFFFFF; --surface: #F4F6F9; --surface-2: #E9ECF1; --surface-3: #DCE1E8; --stage: #FFFFFF;
+  --text: #14171F; --text2: #4F5866; --idle: #7C8594; --grid: rgba(20,23,31,.06);
+  --accent: #0F766E; --accent-soft: #DDF1EE; --on-accent: #FFFFFF;
+  --ok: #047857; --ok-soft: #E3F4EC; --warn: #96470A; --warn-soft: #FCEFDD; --err: #B91C1C; --err-soft: #FBE7E7;
+  --fs-s: 13px; --fs-m: 15px; --fs-l: 22px; --rc: 14px; --rk: 10px;
+}
+* { box-sizing: border-box; }
+/* The test cards stay dark on the white page */
+.dark { color-scheme: dark; --surface: #12161D; --surface-2: #1A1F29; --surface-3: #252B37; --stage: #0A0C11;
+  --text: #E8EAEE; --text2: #9AA3B2; --idle: #7C8594; --grid: rgba(232,234,238,.05);
+  --accent: #2DD4BF; --accent-soft: rgba(45,212,191,.12); --on-accent: #06201C;
+  --ok: #34D399; --ok-soft: rgba(52,211,153,.12); --warn: #FBBF24; --warn-soft: rgba(251,191,36,.12); --err: #F87171; --err-soft: rgba(248,113,113,.12); color: var(--text); }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: var(--fs-m)/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { margin: 0; font-size: var(--fs-m); line-height: 1.3; font-weight: 700; }
+.sec-title { font-size: var(--fs-l); }
+p { margin: 0; }
+.s { font-size: var(--fs-s); color: var(--text2); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Card pattern (icon chip + title + right badge) */
+.card { background: var(--surface); border-radius: var(--rc); padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; scroll-margin-top: 16px; }
+.ch { display: flex; align-items: center; gap: 10px; }
+.ic { flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--accent-soft); display: inline-flex; align-items: center; justify-content: center; color: var(--accent); }
+.ch .badge { margin-left: auto; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-s); font-weight: 600; color: var(--text2); background: var(--surface-2); border-radius: 999px; padding: 3px 10px; white-space: nowrap; text-decoration: none; }
+.badge.acc { background: var(--accent-soft); color: var(--accent); }
+a.badge { min-height: 32px; color: var(--accent); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--idle); flex: none; }
+.btn { min-height: 44px; padding: 0 16px; border-radius: var(--rk); background: var(--surface-2); font-weight: 600; }
+.btn.pri { background: var(--accent); color: var(--on-accent); }
+.btn:disabled { opacity: .45; }
+.tbtn { color: var(--accent); text-decoration: underline; min-height: 44px; padding: 0 2px; }
+.icbtn { width: 44px; height: 44px; border-radius: var(--rk); background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; color: var(--text2); }
+.chip { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: var(--fs-s); }
+.chip[data-k="idle"] { color: var(--text2); background: var(--surface-2); } .chip[data-k="acc"] { color: var(--accent); background: var(--accent-soft); }
+.chip[data-k="ok"] { color: var(--ok); background: var(--ok-soft); } .chip[data-k="warn"] { color: var(--warn); background: var(--warn-soft); } .chip[data-k="bad"] { color: var(--err); background: var(--err-soft); }
+
+/* === TOP BAR ==================================================== */
+.top { background: var(--surface); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; min-height: 58px; }
+.logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--text); text-decoration: none; }
+.top nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 0 18px; }
+.top nav a { color: var(--text2); text-decoration: none; padding: 12px 0; }
+.top nav a[aria-current="page"] { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 8px; }
+
+/* Layout rows */
+main { padding-top: 20px; }
+.row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; margin-bottom: 36px; align-items: start; }
+.col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.block { margin-bottom: 36px; display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 16px; }
+.block > header { display: flex; flex-direction: column; gap: 4px; max-width: 760px; }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 900px) { .row { grid-template-columns: minmax(0, 1fr); } .g3, .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .g3, .g4 { grid-template-columns: minmax(0, 1fr); } }
+
+/* === MAIN CARD ================================================== */
+/* Grid paper with vertical lines only (no horizontal lines anywhere) */
+.paper { background-color: var(--stage); background-image: linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 24px 24px; }
+.stage { border-radius: 12px; padding: 18px 16px 14px; text-align: center; }
+.instr { font-size: var(--fs-l); font-weight: 700; line-height: 1.25; }
+.scene { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin-top: 14px; }
+.vmeter { width: 8px; height: 92px; border-radius: 4px; background: var(--surface-2); display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; margin-bottom: 44px; flex: none; }
+.vmeter i { display: block; width: 100%; height: 0; background: var(--accent); }
+.vmeter i[data-level="hot"] { background: var(--warn); } .vmeter i[data-level="clip"] { background: var(--err); }
+.spk { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 116px; color: var(--idle); }
+.spk svg { display: block; }
+.spk .st { font-size: var(--fs-s); font-weight: 600; }
+.spk .st[data-k="idle"] { color: var(--text2); } .spk .st[data-k="ok"] { color: var(--ok); } .spk .st[data-k="warn"] { color: var(--warn); } .spk .st[data-k="bad"] { color: var(--err); }
+.spk b { color: var(--text); }
+.spk.on { color: var(--accent); }
+.spk.on svg { animation: pulse .5s ease-in-out infinite alternate; }
+@keyframes pulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+.you { color: var(--idle); width: 140px; flex: 0 1 140px; }
+.hpscene { display: grid; grid-template-columns: 8px minmax(0, 1fr) minmax(0, 360px) minmax(0, 1fr) 8px; align-items: center; gap: 12px; margin-top: 10px; }
+.hpscene .vmeter { margin-bottom: 0; height: 120px; }
+.hside { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+.hside.r { align-items: flex-end; text-align: right; }
+.hside b { font-size: 17px; }
+.hside .st { font-size: var(--fs-s); font-weight: 600; }
+.hside .st[data-k="idle"] { color: var(--text2); } .hside .st[data-k="ok"] { color: var(--ok); } .hside .st[data-k="warn"] { color: var(--warn); } .hside .st[data-k="bad"] { color: var(--err); }
+.hpbig { width: 100%; height: auto; display: block; }
+.hpbig .band { fill: none; stroke: #5A6474; stroke-width: 7; stroke-linecap: round; }
+.hpbig .cup { fill: #1A1F29; stroke: #5A6474; stroke-width: 2.5; transition: fill .2s, stroke .2s; }
+.hpbig .cush { fill: #0E1117; stroke: #3A4250; stroke-width: 2; }
+.hpbig .lbl { fill: #9AA3B2; font: 700 16px system-ui, sans-serif; }
+.hpbig .wv { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.hpbig .on .cup { stroke: var(--accent); fill: #13312E; }
+.hpbig .on .lbl { fill: var(--accent); }
+.hpbig .on .wv { animation: hpw 1.2s ease-out infinite; } .hpbig .on .wv.w2 { animation-delay: .4s; }
+@keyframes hpw { 0% { opacity: .9; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.3); } }
+@media (max-width: 520px) { .hpscene { grid-template-columns: 6px minmax(0, 1fr) minmax(0, 190px) minmax(0, 1fr) 6px; gap: 6px; } .hside b { font-size: 15px; } .hpscene .vmeter { height: 90px; } }
+@media (prefers-reduced-motion: reduce) { .hpbig .on .wv { animation: none; opacity: .7; } }
+.plays { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.play { min-height: 62px; border-radius: var(--rk); background: var(--surface-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.play span { font-size: var(--fs-s); color: var(--text2); }
+.play.cur { box-shadow: inset 0 0 0 2px var(--accent); }
+.play.is-on { background: var(--accent); color: var(--on-accent); }
+.play.is-on span { color: var(--on-accent); }
+.answers[hidden] { display: none; }
+.answers { background: var(--accent-soft); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.lead { margin-top: -6px; }
+.stopbtn { min-height: 40px; padding: 0 12px; border-radius: var(--rk); background: var(--surface-3); font-weight: 600; font-size: var(--fs-s); }
+.stopbtn:disabled { opacity: .45; }
+.dev { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: var(--fs-s); color: var(--text2); }
+.dev select { min-height: 40px; max-width: 240px; border-radius: var(--rk); border: 0; background: var(--surface-2); color: var(--text); padding: 0 10px; font: inherit; }
+.dev .push { margin-left: auto; }
+.tile { min-height: 76px; border-radius: var(--rk); background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-weight: 600; font-size: var(--fs-s); }
+.tile svg .lit { fill: var(--accent); stroke: var(--accent); }
+.vol { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; }
+.vol input { flex: 1 1 180px; min-height: 44px; accent-color: var(--accent); }
+.vol output { min-width: 40px; font-weight: 600; }
+.resbar { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.resbar .push { margin-left: auto; display: flex; gap: 8px; }
+.resbar .btn { background: var(--surface-3); }
+
+.seg, .tabs { display: flex; flex-wrap: wrap; gap: 4px; background: var(--surface-2); border-radius: var(--rk); padding: 3px; }
+.seg button, .tabs button { flex: 1; min-height: 44px; padding: 0 14px; border-radius: 8px; font-size: var(--fs-s); font-weight: 600; color: var(--text2); }
+.seg button[aria-pressed="true"], .tabs button[aria-pressed="true"] { background: var(--surface-3); color: var(--text); }
+.tabs { align-self: flex-start; background: var(--surface); }
+.tabs button { flex: none; }
+.pad { position: relative; border-radius: 12px; padding: 8px; display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+
+/* Zebra list rows (no lines) */
+.list { display: flex; flex-direction: column; gap: 4px; }
+.li { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: var(--rk); background: var(--surface-2); text-align: left; width: 100%; }
+.li:nth-child(even) { background: transparent; }
+.li .n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--surface); display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-s); font-weight: 700; color: var(--text2); }
+.li:nth-child(even) .n { background: var(--surface-2); }
+.li .grow { flex: 1; min-width: 0; }
+.li .stat { font-size: var(--fs-s); font-weight: 700; white-space: nowrap; }
+.li .stat[data-k="idle"] { color: var(--text2); } .li .stat[data-k="ok"] { color: var(--ok); } .li .stat[data-k="warn"] { color: var(--warn); } .li .stat[data-k="bad"] { color: var(--err); } .li .stat[data-k="acc"] { color: var(--accent); }
+
+/* === RESULT POPUP =============================================== */
+dialog { border: 0; border-radius: 16px; padding: 22px; width: min(440px, 92vw); color: var(--text); background: var(--surface); box-shadow: 0 20px 50px rgba(20,23,31,.2); }
+dialog::backdrop { background: rgba(20,23,31,.45); }
+.pop { display: flex; flex-direction: column; gap: 12px; text-align: center; align-items: center; }
+.pop .big { width: 56px; height: 56px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-l); font-weight: 700; }
+.pop .big[data-k="ok"] { background: var(--ok-soft); color: var(--ok); } .pop .big[data-k="warn"] { background: var(--warn-soft); color: var(--warn); } .pop .big[data-k="bad"] { background: var(--err-soft); color: var(--err); }
+.pop .sides { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pop .acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+/* === FIX CARDS ================================================== */
+.fix { gap: 10px; }
+.fix.match { box-shadow: 0 0 0 2px var(--accent); }
+.fix.flash { animation: flash 1.2s ease-out 1; }
+@keyframes flash { 0% { box-shadow: 0 0 0 8px rgba(45,212,191,.25); } 100% { box-shadow: 0 0 0 2px var(--accent); } }
+.fix ol { margin: 0; padding-left: 20px; }
+.fix ol li { margin: 3px 0; }
+.fix .more { margin-top: auto; font-size: var(--fs-s); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+.mini { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Feature / step / audience cards */
+.step { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; row-gap: 2px; padding: 14px; position: relative; align-content: start; }
+.step .pic { grid-row: 1 / 3; width: 64px; height: 64px; }
+.step .pic svg { width: 44px; }
+.step h3 { align-self: end; }
+.ch .icbtn { margin-left: auto; }
+.step .num { position: absolute; top: 8px; left: 8px; font-size: 12px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+.pic { height: 74px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--accent); }
+.aud .who { font-weight: 700; color: var(--accent); }
+.aud .when { margin-left: auto; }
+.aud .scene { height: 92px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--accent); }
+.aud .go { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--rk); background: var(--accent-soft); color: var(--accent); font-size: var(--fs-s); font-weight: 700; text-decoration: none; }
+
+/* FAQ accordion */
+.faq { display: flex; flex-direction: column; gap: 4px; }
+.faq .q { width: 100%; min-height: 50px; padding: 10px 14px; border-radius: var(--rk); display: flex; align-items: center; gap: 10px; text-align: left; font-weight: 600; }
+.faq .item:nth-child(odd) .q { background: var(--surface-2); }
+.faq .q[aria-expanded="true"] .dot { background: var(--accent); }
+.faq .a { padding: 4px 14px 12px 32px; color: var(--text2); }
+
+/* === FOOTER ===================================================== */
+footer { background: var(--surface); }
+footer .wrap { padding-top: 24px; padding-bottom: 32px; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 900px) { footer .wrap { grid-template-columns: minmax(0, 1fr); } }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.flinks { display: flex; gap: 18px; }
+.flinks a { color: var(--text2); padding: 12px 0; display: inline-block; }
+@media (max-width: 420px) { .spk { width: 92px; } .you { flex-basis: 90px; } .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 421px) and (max-width: 640px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.app ol { margin: 0; padding-left: 20px; } .app ol li { margin: 3px 0; }
+.morecard { text-decoration: none; color: var(--text); }
+.morecard:hover { background: var(--surface-2); }
+.morecard .go2 { margin-top: auto; color: var(--accent); font-weight: 700; font-size: var(--fs-s); }
+.g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 700px) { .g2 { grid-template-columns: minmax(0, 1fr); } }
+.safe ul { margin: 0; padding-left: 18px; } .safe li { margin: 3px 0; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+
+/* === NO SOUND FIX (Now vs. change to pictures) ================== */
+#fix-nosound { --nln: #C9D0DA; --nln2: #E4E8EE; --nmute: #8A93A3; --nbad-ln: #D97C7C; }
+.ns-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
+.ns-top header { display: flex; flex-direction: column; gap: 4px; max-width: 640px; }
+.ns-res { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; color: var(--err); font-weight: 600; font-size: var(--fs-s); padding: 2px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--nbad-ln); }
+.ns-res[hidden], .ns-body[hidden] { display: none; }
+.ns-res::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.ns-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-left: 6px; vertical-align: middle; }
+.ns-rows { display: flex; flex-direction: column; gap: 8px; }
+.ns-row { border-radius: 12px; box-shadow: inset 0 0 0 1px var(--nln2); }
+.ns-row.open { box-shadow: inset 0 0 0 1px var(--nln); }
+.ns-btn { width: 100%; display: flex; align-items: center; gap: 14px; padding: 10px 16px; min-height: 60px; text-align: left; }
+.ns-ic { width: 38px; height: 38px; border-radius: 10px; color: var(--accent); display: flex; align-items: center; justify-content: center; flex: none; box-shadow: inset 0 0 0 1px var(--nln2); }
+.ns-row.open .ns-ic { background: var(--accent-soft); box-shadow: none; }
+.ns-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ns-h { font-size: 16px; font-weight: 700; line-height: 1.3; }
+.ns-chev { transition: transform .2s; color: var(--text2); flex: none; }
+[aria-expanded="true"] .ns-chev { transform: rotate(180deg); }
+.ns-body { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "pair line" "pair steps" "pair ok"; grid-template-rows: auto auto 1fr; gap: 10px 28px; padding: 2px 16px 18px 68px; }
+.ns-line { grid-area: line; }
+.ns-pair { grid-area: pair; display: flex; align-items: flex-start; gap: 10px; }
+.ns-arr { color: var(--accent); align-self: center; flex: none; display: flex; }
+.ns-side { display: flex; flex-direction: column; gap: 6px; width: 240px; }
+.ns-tag { align-self: flex-start; font-size: 12px; font-weight: 600; padding: 1px 9px; border-radius: 999px; }
+.ns-tag.no { color: var(--err); box-shadow: inset 0 0 0 1px var(--nbad-ln); }
+.ns-tag.yes { color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.ns-steps { grid-area: steps; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ns-steps li { display: flex; align-items: center; gap: 9px; }
+.ns-ok { grid-area: ok; align-self: start; display: flex; align-items: center; gap: 7px; font-size: var(--fs-s); color: var(--ok); font-weight: 600; }
+.ns-frame { background: #fff; color: var(--text); font-size: 12px; border-radius: 8px; border: 1.5px solid var(--nln); padding-bottom: 4px; }
+.ns-frame.ph { border-radius: 14px; }
+.ns-bar { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; font-size: 11px; font-weight: 600; color: var(--text2); }
+.ns-bar i { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--nln); }
+.ns-it { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 9px; margin: 2px 5px; border-radius: 6px; }
+.ph .ns-it { box-shadow: inset 0 0 0 1.5px var(--nln2); margin: 4px 6px; border-radius: 9px; }
+.ns-it.on, .ph .ns-it.on { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent); font-weight: 600; }
+.ns-it.bad, .ph .ns-it.bad { box-shadow: inset 0 0 0 1.5px var(--nbad-ln); color: var(--err); }
+.ns-g { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ns-ui { color: var(--nmute); flex: none; display: flex; }
+.ns-it.on .ns-ui { color: var(--accent); } .ns-it.bad .ns-ui { color: var(--nbad-ln); }
+.ns-lab { width: 52px; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ns-sl { flex: 1; height: 3px; border-radius: 2px; background: var(--nln2); position: relative; min-width: 30px; }
+.ns-sl u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--nmute); }
+.ns-sl b { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px var(--nmute); transform: translate(-50%, -50%); }
+.ns-it.on .ns-sl u { background: var(--accent); } .ns-it.on .ns-sl b { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.ns-it.bad .ns-sl u { background: var(--nbad-ln); } .ns-it.bad .ns-sl b { box-shadow: inset 0 0 0 1.5px var(--nbad-ln); }
+.ns-val { width: 20px; text-align: right; }
+.ns-radio { width: 13px; height: 13px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--nln); flex: none; }
+.ns-radio.sel { box-shadow: inset 0 0 0 1.5px currentColor, inset 0 0 0 3.5px #fff, inset 0 0 0 7px currentColor; }
+.ns-box { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: 6px; box-shadow: inset 0 0 0 1.5px var(--nln2); }
+.ns-sw { width: 30px; height: 17px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px var(--nln); position: relative; flex: none; }
+.ns-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 11px; height: 11px; border-radius: 50%; background: var(--nmute); }
+.ns-sw.on { background: currentColor; box-shadow: none; } .ns-sw.on::after { left: 16px; background: #fff; }
+.ns-jack { width: 14px; height: 14px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 8px var(--c); }
+.ns-led { width: 10px; height: 10px; border-radius: 50%; flex: none; margin: 0 2px; box-shadow: inset 0 0 0 1.5px var(--nln); }
+.ns-led.lit { background: #22C55E; box-shadow: 0 0 0 3px rgba(34,197,94,.2); }
+.ns-mk, .ns-steps i { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff; font-style: normal; font-weight: 700; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+@media (max-width: 860px) {
+  .ns-top .tabs { width: 100%; } .ns-top .tabs button { flex: 1; padding: 0 6px; }
+  .ns-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "line" "pair" "steps" "ok"; grid-template-rows: none; padding: 0 12px 16px; }
+  .ns-pair { gap: 6px; } .ns-side { width: auto; flex: 1; min-width: 0; } .ns-arr { display: none; }
+  .ns-it { padding: 0 7px; gap: 6px; } .ns-it .ns-ui.dg { display: none; } .ns-lab { width: 40px; }
+}
+@media (max-width: 520px) { .ns-pair { flex-direction: column; align-items: stretch; gap: 10px; } .ns-side { width: 100%; } .ns-it .ns-ui.dg { display: flex; } .ns-lab { width: 56px; } }
+
+/* === BENTO LAYOUT (tool-first, compact cards) =================== */
+:root { --line: #DDE0E5; --fs-m: 14px; --fs-l: 20px; --rc: 8px; }
+body { font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1240px; }
+main { padding-top: 16px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; gap: 12px; }
+.card.dark { background: #12161D; border-color: #2A303B; }
+.ch { min-height: 28px; }
+.ch h1, .ch h2 { font-size: 16px; font-weight: 500; }
+.ch .ic { width: 28px; height: 28px; border-radius: 7px; }
+.ch .badge { margin-left: auto; }
+.ch .sub { margin-right: auto; }
+.block { margin-bottom: 24px; gap: 12px; }
+.bhead { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+.bhead .tabs { align-self: auto; }
+.top { background: #fff; box-shadow: inset 0 -1px 0 var(--line); }
+.top nav a { font-weight: 500; }
+.top nav a[aria-current="page"] { font-weight: 700; }
+
+.xchecks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: -12px 0 24px; }
+.ck { gap: 10px; }
+.ckh { display: flex; align-items: center; gap: 8px; }
+.ckh h2 { margin: 0; font-size: 17px; }
+.ckh .tb { font-size: 12px; color: var(--text2); border: 1px solid var(--surface-3); border-radius: 999px; padding: 1px 8px; }
+.cst { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--text2); }
+.cst[data-k="ok"] { color: var(--ok); } .cst[data-k="warn"] { color: var(--warn); } .cst[data-k="bad"] { color: var(--err); }
+.ck .viz { width: 100%; height: 84px; display: block; background: var(--stage); border-radius: 10px; }
+.ck .scl { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-top: -4px; }
+.ck .now { margin: 0; font-size: 14px; color: var(--text2); min-height: 42px; }
+.ck .now b { color: var(--accent); }
+.ckfix { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.ck .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.ck .row .btn { min-height: 40px; }
+@media (max-width: 1023px) { .xchecks { grid-template-columns: minmax(0, 1fr); } }
+.bento { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; margin-bottom: 24px; align-items: stretch; }
+.side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.side #report { flex: 1; }
+#test .lead { margin-top: -4px; }
+.stepchips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.stepchips li { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); background: var(--surface-2); border-radius: 999px; padding: 3px 10px 3px 4px; }
+.stepchips i { font-style: normal; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; }
+
+/* tool tiles */
+.tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tools.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tool { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 118px; padding: 12px; border-radius: 12px; text-decoration: none; color: var(--text); font-weight: 600; font-size: 13px; transition: transform .15s; }
+.tool:hover { transform: translateY(-2px); }
+.tool svg { width: 100%; max-width: 132px; height: 62px; align-self: center; }
+.tool { background: #F7F8FA; border: 1px solid var(--line); color: #5A6474; }
+.tool:hover { background: #fff; border-color: #B9C0CA; }
+.tool span { color: var(--text); }
+
+/* report, compact */
+#report .li { padding: 7px 10px; }
+#report .li .s { font-size: 12px; }
+
+/* symptom cards */
+.sym { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.symc { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; text-align: left; padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: 8px; min-height: 150px; }
+.symc:hover { border-color: #B9C0CA; }
+.symc.match { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.symc.open { background: var(--accent-soft); border-color: var(--accent); }
+.symc .pic2 { width: 100%; height: 44px; border-radius: 6px; background: var(--surface); color: var(--accent); display: flex; align-items: center; justify-content: center; }
+.symc b { font-size: 14px; line-height: 1.3; }
+.symc .chip { font-size: 12px; padding: 2px 9px; font-weight: 600; }
+.symc .go { margin-top: auto; color: var(--accent); font-weight: 600; font-size: 13px; }
+#fixPanel:empty { display: none; }
+.fpanel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; align-items: start; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; box-shadow: inset 3px 0 0 var(--accent); }
+.fpanel ol { margin: 0; padding-left: 20px; } .fpanel li { margin: 2px 0; }
+.fpanel .more { grid-column: 1 / -1; font-weight: 600; font-size: 13px; }
+.fpanel .x { width: 36px; height: 36px; border-radius: 8px; color: var(--text2); display: inline-flex; align-items: center; justify-content: center; }
+
+/* content + sticky FAQ */
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 24px; align-items: start; }
+.colmain { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.colside { position: sticky; top: 12px; min-width: 0; }
+#fix-nosound .ns-top { align-items: center; }
+#fix-nosound .ns-res { margin-left: 6px; }
+.tbl { display: flex; flex-direction: column; gap: 2px; }
+.tr { display: grid; grid-template-columns: 150px minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 10px; border-radius: 6px; }
+.tr:nth-child(even) { background: #F7F8FA; }
+.tr.th { font-size: 12px; font-weight: 600; color: var(--text2); padding-top: 0; padding-bottom: 2px; }
+.app-n { display: inline-flex; align-items: center; gap: 8px; }
+.path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.path span { font-size: 12px; font-weight: 600; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; }
+.path i { font-style: normal; color: var(--text2); }
+.safechips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.safechips li { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; padding: 4px 12px 4px 4px; border: 1px solid var(--line); border-radius: 999px; }
+.safechips .ic { width: 26px; height: 26px; border-radius: 50%; }
+.faqcard { gap: 8px; margin-bottom: 24px; }
+@media (min-width: 900px) { #faqs .faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; align-items: start; } #faqs .faq .item:nth-child(odd) { background: none; } #faqs .faq .item:nth-child(4n+1), #faqs .faq .item:nth-child(4n+2) { background: #F7F8FA; } }
+.faq { gap: 2px; }
+.faq .q { min-height: 44px; padding: 8px 10px; font-size: 14px; font-weight: 600; align-items: flex-start; }
+.faq .item:nth-child(odd) .q { background: none; }
+.faq .item { border-radius: 6px; }
+.faq .item:nth-child(odd) { background: #F7F8FA; }
+.faq .qm { flex: none; width: 20px; height: 20px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+.faq .qt { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.faq .short { font-size: 12px; font-weight: 600; color: var(--ok); background: var(--ok-soft); border-radius: 999px; padding: 1px 9px; }
+.faq .a { padding: 0 12px 10px 40px; font-size: 13px; }
+
+@media (min-width: 861px) { #fix-nosound .ns-body { padding-left: 16px; padding-right: 16px; } #fix-nosound .ns-side { width: 215px; } }
+@media (max-width: 1100px) { .sym { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1023px) {
+  .bento, .cols { grid-template-columns: minmax(0, 1fr); }
+  .tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .colside { position: static; }
+}
+@media (max-width: 640px) {
+  .tools, .tools.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sym { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+  .symc { flex: 0 0 150px; scroll-snap-align: start; }
+  .tr { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .tr.th { display: none; }
+  .bhead .tabs { width: 100%; } .bhead .tabs button { flex: 1; padding: 0 6px; }
+  .fpanel { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* how it works: picture steps */
+#how { margin-bottom: 24px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.step { display: flex; gap: 10px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.step .pic { width: 64px; height: 52px; border-radius: 6px; background: #F7F8FA; color: var(--accent); display: flex; align-items: center; justify-content: center; flex: none; position: relative; }
+.step .pic i { position: absolute; top: -6px; left: -6px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff; font-style: normal; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.step b { display: block; font-size: 13px; }
+.step .s { display: block; font-size: 12px; }
+/* who it helps */
+.whog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.wc { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; align-items: center; }
+.wscene { height: 104px; border-radius: 8px; background-color: #F7F8FA; background-image: linear-gradient(90deg, rgba(20,23,31,.04) 1px, transparent 1px); background-size: 20px 20px; color: #5A6474; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.wscene svg { max-width: 100%; height: auto; }
+.wscene .a { stroke: var(--accent); } .wscene .r { stroke: #C2413B; } .wscene .af { fill: var(--accent); }
+.wtxt { display: flex; flex-direction: column; gap: 2px; }
+.wsit { margin: 0; font-size: 14px; line-height: 1.45; color: var(--text2); }
+.wsit b { color: var(--text); font-weight: 600; }
+.wlnk { font-weight: 600; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; min-height: 40px; align-self: flex-start; color: var(--accent); }
+.wlnk:hover { text-decoration: underline; }
+/* comparison */
+.cmp { display: flex; flex-direction: column; gap: 2px; }
+.cr { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
+.cr:nth-child(even) { background: #F7F8FA; }
+.cr.th { font-size: 12px; font-weight: 600; color: var(--text2); }
+.cr.us { box-shadow: inset 3px 0 0 var(--accent); background: var(--accent-soft) !important; }
+.cr em { display: none; font-style: normal; font-weight: 400; color: var(--text2); }
+.cr .y { color: var(--ok); font-weight: 700; } .cr .n { color: var(--err); font-weight: 700; } .cr .p { color: var(--warn); font-weight: 700; }
+/* faq chevron */
+.faq .chev { flex: none; margin-left: auto; color: var(--text2); transition: transform .2s; margin-top: 2px; }
+.faq .q[aria-expanded="true"] .chev { transform: rotate(180deg); }
+@media (max-width: 1023px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .whog { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .wc { grid-template-columns: 104px minmax(0, 1fr); gap: 10px; } .wscene { height: 88px; }
+  .cr { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; } .cr > b { grid-column: 1 / -1; }
+  .cr.th { display: none; } .cr em { display: inline; }
+}
+</style>
+</head>
+<body>
+
+<!-- === TOP BAR =================================================== -->
+<header class="top"><div class="wrap">
+  <a class="logo" href="/"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></span>Sound Test</a>
+  <nav aria-label="Main">
+    <a href="/">Sound test</a>
+    <a href="/speaker-test">Speaker test</a>
+    <a href="/headphone-test" aria-current="page">Headphone test</a>
+    <a href="/mic-test">Mic test</a>
+    <a href="/bass-test">Bass test</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<!-- === ROW 1: TEST | TOOLS + REPORT =============================== -->
+<div class="bento">
+  <section class="card dark" id="test" aria-labelledby="t-test">
+    <div class="ch">
+      <span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></svg></span>
+      <h1 id="t-test">Headphone test</h1><span class="s sub">Left ear, right ear, centre</span>
+      <button class="icbtn" id="resetIcon" aria-label="Reset the test"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+    </div>
+    <p class="s lead">A quick headphone check for wired headphones, earbuds and gaming headsets. Free, nothing is recorded.</p>
+
+    <div class="stage paper">
+      <p class="instr" id="instr">Play the left ear</p>
+      <p class="s" id="instrSub">You should hear two beeps in that ear only.</p>
+      <div class="hpscene">
+        <div class="vmeter" aria-hidden="true"><i id="barL"></i></div>
+        <div class="hside"><b>Left</b><span class="st" id="stL" data-k="idle">Not tested</span></div>
+        <svg class="hpbig" viewBox="0 0 320 210" aria-hidden="true"><path class="band" d="M58 118 V96 a102 102 0 0 1 204 0 V118"/><g id="spkL" class="cupg"><path class="wv" d="M22 128 q-12 20 0 40"/><path class="wv w2" d="M12 116 q-20 32 0 64"/><rect class="cup" x="30" y="98" width="56" height="96" rx="24"/><rect class="cush" x="70" y="106" width="24" height="80" rx="11"/><text class="lbl" x="58" y="152" text-anchor="middle">L</text></g><g id="spkR" class="cupg"><path class="wv" d="M298 128 q12 20 0 40"/><path class="wv w2" d="M308 116 q20 32 0 64"/><rect class="cup" x="234" y="98" width="56" height="96" rx="24"/><rect class="cush" x="226" y="106" width="24" height="80" rx="11"/><text class="lbl" x="262" y="152" text-anchor="middle">R</text></g></svg>
+        <div class="hside r"><b>Right</b><span class="st" id="stR" data-k="idle">Not tested</span></div>
+        <div class="vmeter" aria-hidden="true"><i id="barR"></i></div>
+      </div>
+      <p class="s" style="margin-top: 8px">The bar on each side shows the signal leaving your browser, not what reaches your ears.</p>
+    </div>
+
+    <div class="plays" role="group" aria-label="Play a test tone">
+      <button class="play" id="pL" data-side="L"><b>Left</b><span>Left ear only · ←</span></button>
+      <button class="play" id="pB" data-side="B"><b>Both</b><span>Both ears · Space</span></button>
+      <button class="play" id="pR" data-side="R"><b>Right</b><span>Right ear only · →</span></button>
+    </div>
+
+    <div class="answers" id="answers" hidden>
+      <h2 id="ansHead">Which ear did you hear it in?</h2>
+      <div class="tiles" role="group" aria-labelledby="ansHead">
+        <button class="tile" data-heard="L"><svg width="46" height="24" viewBox="0 0 46 24" fill="none" stroke="#858E9C" stroke-width="2" aria-hidden="true"><rect class="lit" x="2" y="2" width="14" height="20" rx="3"/><rect x="30" y="2" width="14" height="20" rx="3"/></svg>Left ear</button>
+        <button class="tile" data-heard="R"><svg width="46" height="24" viewBox="0 0 46 24" fill="none" stroke="#858E9C" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="14" height="20" rx="3"/><rect class="lit" x="30" y="2" width="14" height="20" rx="3"/></svg>Right ear</button>
+        <button class="tile" data-heard="B"><svg width="46" height="24" viewBox="0 0 46 24" fill="none" stroke="#858E9C" stroke-width="2" aria-hidden="true"><rect class="lit" x="2" y="2" width="14" height="20" rx="3"/><rect class="lit" x="30" y="2" width="14" height="20" rx="3"/></svg>Both ears</button>
+        <button class="tile" data-heard="N"><svg width="46" height="24" viewBox="0 0 46 24" fill="none" stroke="#858E9C" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="14" height="20" rx="3"/><rect x="30" y="2" width="14" height="20" rx="3"/><path d="M4 22 L42 2" stroke="#9AA3B2"/></svg>Nothing</button>
+        <button class="tile" data-heard="Q"><svg width="46" height="24" viewBox="0 0 46 24" fill="none" stroke="#858E9C" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="14" height="20" rx="3"/><rect x="30" y="2" width="14" height="20" rx="3"/><path class="lit" d="M19 12h2l1-4 2 8 1-4h2" stroke="#2DD4BF" fill="none"/></svg>Quieter / crackly</button>
+      </div>
+    </div>
+
+    <div class="vol">
+      <label for="vol">Test volume</label>
+      <input id="vol" type="range" min="0" max="100" value="30">
+      <output id="volOut" for="vol">30%</output>
+      <button class="stopbtn" id="stop" disabled aria-keyshortcuts="Escape">■ Stop · Esc</button>
+    </div>
+    <div class="dev">
+      <span class="badge" id="chan">Channels: press Left or Right</span>
+      <span class="push"><button class="tbtn" id="noSound">No sound?</button> <button class="tbtn" id="skipBoth" hidden>Skip step 3</button></span>
+    </div>
+
+    <div class="resbar">
+      <span class="s">Your result</span>
+      <span class="chip" id="resChip" data-k="idle"><span aria-hidden="true" id="resIcon">–</span><span id="resText">Not tested</span></span>
+      <span class="push"><button class="btn" id="seeFix" hidden>See the fix</button><button class="btn" id="reset">Reset</button></span>
+    </div>
+    <p class="s">A listening check finds faults; it does not measure headphones like lab equipment. Last updated <time datetime="2026-12-15">15 Dec 2026</time>.</p>
+  </section>
+
+  <aside class="side">
+    <nav class="tools" aria-label="More sound tests">
+      <a class="tool t-teal" href="/speaker-test"><svg viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="6" width="30" height="54" rx="5"/><circle cx="37" cy="20" r="5"/><circle cx="37" cy="42" r="11"/><rect x="68" y="6" width="30" height="54" rx="5"/><circle cx="83" cy="20" r="5"/><circle cx="83" cy="42" r="11"/></svg><span>Speaker test</span></a>
+      <a class="tool t-blue" href="/"><svg viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 26h14l18-14v42L44 40H30z"/><path d="M74 24a14 14 0 0 1 0 18M82 16a26 26 0 0 1 0 34"/></svg><span>Sound test</span></a>
+      <a class="tool t-violet" href="/bass-test"><svg viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 33c13-30 26-30 36 0s23 30 36 0 23-30 36 0"/><path d="M6 33h108" stroke-dasharray="2 5" stroke-width="1.5"/></svg><span>Bass test</span></a>
+      <a class="tool t-amber" href="/surround-test"><svg viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="60" cy="34" r="8"/><circle cx="60" cy="7" r="4"/><circle cx="28" cy="18" r="4"/><circle cx="92" cy="18" r="4"/><circle cx="30" cy="56" r="4"/><circle cx="90" cy="56" r="4"/><path d="M60 25V12M52 30 33 20M68 30l19-10M53 39 34 52M67 39l19 13" stroke-dasharray="2 4" stroke-width="1.5"/></svg><span>Surround test</span></a>
+      <a class="tool t-rose" href="/mic-test"><svg viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="50" y="4" width="20" height="34" rx="10"/><path d="M40 28a20 20 0 0 0 40 0M60 48v10M48 60h24"/><path d="M18 26v12M27 20v24M93 20v24M102 26v12"/></svg><span>Mic test</span></a>
+      <a class="tool t-green" href="/tone-generator"><svg viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 33c4-16 8-16 12 0s8 16 12 0 8-16 12 0 8 16 12 0 8-16 12 0 8 16 12 0 8-16 12 0 8 16 12 0 8-16 12 0"/></svg><span>Tone generator</span></a>
+    </nav>
+    <section class="card" id="report" aria-labelledby="t-rep">
+      <div class="ch">
+        <span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg></span>
+        <h2 id="t-rep">Your ear report</h2>
+        <span class="badge" id="repBadge">0 of 3 done</span>
+      </div>
+      <div class="list" id="repList"></div>
+    </section>
+  </aside>
+</div>
+
+<div class="xchecks" id="checks">
+  <section class="card dark ck" id="ck-freq" aria-labelledby="h-freq"><div class="ckh"><h2 id="h-freq">Frequency</h2><span class="tb">20 s</span><span class="cst" id="cst-freq">Not tested</span><button class="icbtn" data-ckreset="freq" aria-label="Start Frequency again"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button></div>
+    <svg class="viz" viewBox="0 0 300 84" aria-hidden="true"><path id="fzBase" fill="none" stroke="#3A4250" stroke-width="2.5" pathLength="100"/><path id="fzOn" fill="none" stroke="#2DD4BF" stroke-width="2.5" pathLength="100" stroke-dasharray="0 100"/></svg>
+    <div class="scl" aria-hidden="true"><span>Low · drum</span><span>voice</span><span>High · whistle</span></div>
+    <p class="now" id="fzNow">One tone climbs from deep bass to a high whistle.</p>
+    <div class="row"><button class="btn pri" data-ck="freq">▶ Play the climb</button><button class="btn" data-ckans="freq:fade" hidden>It faded now</button><button class="btn" data-ckans="freq:all" hidden>I heard it to the end</button></div>
+  </section>
+  <section class="card dark ck" id="ck-bass" aria-labelledby="h-bass"><div class="ckh"><h2 id="h-bass">Bass</h2><span class="tb">10 s</span><span class="cst" id="cst-bass">Not tested</span><button class="icbtn" data-ckreset="bass" aria-label="Start Bass again"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button></div>
+    <svg class="viz" viewBox="0 0 300 84" aria-hidden="true"><path id="bzWave" fill="none" stroke="#2DD4BF" stroke-width="3"/></svg>
+    <div class="scl" aria-hidden="true"><span>20 Hz</span><span>60 Hz</span><span>120 Hz</span></div>
+    <p class="now" id="bzNow">Deep notes only, from 20 to 120 Hz. Listen for buzzing or rattling.</p>
+    <div class="row"><button class="btn pri" data-ck="bass">▶ Play bass</button><button class="btn" data-ckans="bass:ok" hidden>Clean</button><button class="btn" data-ckans="bass:buzz" hidden>Buzzed</button><button class="btn" data-ckans="bass:weak" hidden>Hardly heard it</button></div>
+  </section>
+  <section class="card dark ck" id="ck-phase" aria-labelledby="h-phase"><div class="ckh"><h2 id="h-phase">Phase</h2><span class="tb">10 s</span><span class="cst" id="cst-phase">Not tested</span><button class="icbtn" data-ckreset="phase" aria-label="Start Phase again"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button></div>
+    <svg class="viz" viewBox="0 0 300 84" aria-hidden="true"><circle cx="150" cy="42" r="28" fill="none" stroke="#5A6474" stroke-width="2"/><rect x="102" y="30" width="14" height="24" rx="5" fill="#1A1F29" stroke="#5A6474" stroke-width="2"/><rect x="184" y="30" width="14" height="24" rx="5" fill="#1A1F29" stroke="#5A6474" stroke-width="2"/><circle id="phDot" cx="150" cy="42" r="8" fill="#2DD4BF" opacity=".35"/></svg>
+    <div class="scl" aria-hidden="true"><span>A: in the middle</span><span>B: wide, hard to place</span></div>
+    <p class="now" id="phNow">Two versions of one sound. The correct one sits in the middle of your head.</p>
+    <div class="row"><button class="btn pri" data-ck="phA">▶ A</button><button class="btn pri" data-ck="phB">▶ B</button><button class="btn" data-ckans="phase:ok" hidden>A was centred</button><button class="btn" data-ckans="phase:flip" hidden>B was centred</button><button class="btn" data-ckans="phase:same" hidden>No difference</button></div>
+  </section>
+</div>
+
+<dialog id="pop" aria-labelledby="popTitle">
+  <div class="pop">
+    <span class="big" id="popIcon" data-k="ok" aria-hidden="true">✓</span>
+    <h2 class="sec-title" id="popTitle">Both ears work</h2>
+    <p id="popText" class="s"></p>
+    <div class="sides"><span class="chip" id="popL" data-k="idle">Left</span><span class="chip" id="popR" data-k="idle">Right</span></div>
+    <div class="acts">
+      <button class="btn pri" id="popMain">Show the fix</button>
+      <button class="btn" id="popAgain">Test again</button>
+      <button class="btn" id="popClose">Close</button>
+    </div>
+  </div>
+</dialog>
+
+
+<!-- === HOW IT WORKS (picture steps, features) ===================== -->
+<section class="card" id="how" aria-labelledby="t-how">
+  <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg></span><h2 id="t-how">Four steps, one minute</h2><span class="badge">About 1 minute</span></div>
+  <p class="s">A one-minute left and right headphone test in four steps. To try another pair, pick it in your sound settings, then press Left again.</p>
+  <ol class="steps"><li class="step"><span class="pic"><i>1</i><svg width="40" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 11v2"/></svg></span><span><b>Set the volume first</b><span class="s">It starts at 30%. Put the headphones on after that.</span></span></li><li class="step"><span class="pic"><i>2</i><svg width="40" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="7" height="14" rx="2" fill="currentColor" fill-opacity=".15"/><rect x="14" y="5" width="7" height="14" rx="2"/></svg></span><span><b>Play Left, then Right</b><span class="s">Each tone plays in one ear only, a true stereo audio test.</span></span></li><li class="step"><span class="pic"><i>3</i><svg width="40" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2" fill="currentColor" fill-opacity=".15"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></span><span><b>Tap the ear you heard</b><span class="s">Then play Both: it should sit in the middle of your head.</span></span></li><li class="step"><span class="pic"><i>4</i><svg width="40" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg></span><span><b>Read your result</b><span class="s">Get a plain verdict and the fix for your phone or computer.</span></span></li></ol>
+</section>
+
+<!-- === ROW 2: WHAT'S WRONG? (symptom cards) ======================= -->
+<section class="block" id="fixes" aria-labelledby="t-fix">
+  <div class="bhead">
+    <h2 class="sec-title" id="t-fix">Which problem did you find?</h2>
+    <div class="tabs" role="group" aria-label="Your device" id="osTabs">
+      <button data-os="win" aria-pressed="true">Windows</button>
+      <button data-os="mac" aria-pressed="false">macOS</button>
+      <button data-os="ios" aria-pressed="false">iPhone</button>
+      <button data-os="and" aria-pressed="false">Android</button>
+    </div>
+  </div>
+  <div class="sym" id="fixGrid"></div>
+  <div id="fixPanel"></div>
+</section>
+
+<!-- === ROW 3: FIXES + APPS + SAFETY | FAQ ======================== -->
+<div class="cols">
+  <div class="colmain">
+    <section class="card" id="fix-nosound" aria-labelledby="t-ns">
+      <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg></span><h2 id="t-ns">Nothing in your ears? Start here</h2><span class="badge">5 checks</span></div>
+      <div class="ns-top">
+        <p class="s">Left: what your screen shows now. Right: what to change. <span class="ns-res" id="nsRes" hidden>Your result: No sound</span></p>
+        <div class="tabs" role="group" aria-label="Your device" id="nsTabs"></div>
+      </div>
+      <div class="ns-rows" id="nsRows"></div>
+    </section>
+
+    <section class="card" id="who" aria-labelledby="t-who">
+      <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 5 5"/></svg></span><h2 id="t-who">Sound familiar?</h2><span class="badge">6 situations</span></div>
+      <div class="whog"><article class="wc"><div class="wscene"><svg width="140" height="88" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M44 46V38a36 36 0 0 1 72 0v8"/><rect x="34" y="42" width="16" height="26" rx="6"/><rect x="110" y="42" width="16" height="26" rx="6"/><path d="M146 54l-16 0" class="a" stroke-dasharray="3 4"/><path d="M146 54l-6-5M146 54l-6 5" class="a"/><path d="M14 54h16" class="r" stroke-dasharray="3 4"/><path d="M14 54l6-5M14 54l6 5" class="r"/><path d="M60 84h40l6 8H54z"/></svg></div><div class="wtxt"><p class="wsit">A <b>Fortnite player on PS5</b> with a wired headset hears a chest open on the right, but it was behind the wall on the left.</p><a class="wlnk" href="#test">Check left and right →</a></div></article>
+<article class="wc"><div class="wscene"><svg width="140" height="88" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="52" cy="46" r="14"/><path d="M58 58l6 26"/><circle cx="108" cy="46" r="14" class="r"/><path d="M102 58l-6 26" class="r"/><path d="M30 34a18 18 0 0 0 0 24M22 28a28 28 0 0 0 0 36" class="a"/><path d="M130 42a6 6 0 0 1 0 8" class="r"/></svg></div><div class="wtxt"><p class="wsit">A <b>Spotify listener on an Android phone</b> notices the right earbud getting quieter after a few weeks of gym sessions.</p><a class="wlnk" href="#fixes">Fix a quiet ear →</a></div></article>
+<article class="wc"><div class="wscene"><svg width="140" height="88" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="20" y="16" width="84" height="54" rx="4"/><circle cx="46" cy="38" r="8"/><circle cx="78" cy="38" r="8"/><path d="M12 78h100"/><path d="M118 34c6-8 22-8 28 0"/><rect x="114" y="32" width="8" height="14" rx="3"/><rect x="142" y="32" width="8" height="14" rx="3"/><path d="M118 66h4l3-6 4 12 3-9 3 3h7" class="r"/></svg></div><div class="wtxt"><p class="wsit">A <b>student on Google Meet</b> pairs a Bluetooth headset with a Windows laptop, and the lecture sounds like an old phone line.</p><a class="wlnk" href="#faqs">See why it sounds like a call →</a></div></article>
+<article class="wc"><div class="wscene"><svg width="140" height="88" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="20" y="10" width="38" height="78" rx="4"/><circle cx="39" cy="70" r="3" class="r"/><circle cx="49" cy="70" r="3"/><path d="M39 70c30 0 40-20 58-20" class="r" stroke-dasharray="3 4"/><path d="M96 40V34a24 24 0 0 1 48 0v6"/><rect x="90" y="38" width="12" height="20" rx="4"/><rect x="138" y="38" width="12" height="20" rx="4"/><path d="M104 76l12 12M116 76l-12 12" class="r"/></svg></div><div class="wtxt"><p class="wsit">A <b>Discord streamer</b> plugs a headset into the front jack of a new gaming PC and hears nothing at all.</p><a class="wlnk" href="#fix-nosound">Run the five checks →</a></div></article>
+<article class="wc"><div class="wscene"><svg width="140" height="88" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="20" width="96" height="56" rx="8"/><path d="M14 46h96M36 20v26M62 20v26M88 20v26"/><circle cx="34" cy="82" r="6"/><circle cx="90" cy="82" r="6"/><path d="M124 30v34"/><circle cx="124" cy="24" r="5"/><path d="M124 64l-8 10" class="r"/><path d="M138 50l4-6 4 12 4-9" class="r"/></svg></div><div class="wtxt"><p class="wsit">A <b>commuter with wired earphones</b> hears the left side cut out every time the cable moves on the bus.</p><a class="wlnk" href="#fixes">Find the crackle fix →</a></div></article>
+<article class="wc"><div class="wscene"><svg width="140" height="88" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="54" width="104" height="30" rx="3"/><path d="M26 54v30M40 54v30M54 54v30M68 54v30M82 54v30M96 54v30"/><path d="M50 30V24a18 18 0 0 1 36 0v6"/><rect x="44" y="28" width="10" height="16" rx="3" class="a"/><rect x="82" y="28" width="10" height="16" rx="3" class="a"/><path d="M128 40h22M128 50h22" class="r"/></svg></div><div class="wtxt"><p class="wsit">A <b>piano student practising with studio headphones</b> hears every note in both ears the same, and the stereo piano sounds flat.</p><a class="wlnk" href="#fixes">Turn off mono →</a></div></article></div>
+    </section>
+
+    <section class="card" id="safe" aria-labelledby="t-safe">
+      <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><h2 id="t-safe">Kind to your ears</h2><span class="badge">Yes</span></div>
+      <ul class="safechips">
+        <li><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 10a3 3 0 0 1 0 4"/></svg></span>Starts at 30% volume</li>
+        <li><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></span>Stop or Esc ends all sound</li>
+        <li><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16"/></svg></span>No microphone used</li>
+        <li><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/><path d="M4 4l16 16"/></svg></span>Nothing uploaded</li>
+        <li><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>Results stay in this browser</li>
+      </ul>
+      <p class="s">This earphone sound check starts quiet. Set the device volume low before you put them on, then raise it slowly.</p>
+    </section>
+  </div>
+
+</div>
+
+<!-- === ROW 4: FAQ (full width) ================================= -->
+<section class="card faqcard" id="faqs" aria-labelledby="t-faq">
+  <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></span><h2 id="t-faq">Asked about earbuds and headsets</h2><span class="badge" id="faqCount">10</span></div>
+  <div class="faq" id="faq"></div>
+</section>
+</main>
+
+<!-- === FOOTER ===================================================== -->
+<footer><div class="wrap">
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <b>Sound Test</b>
+    <p class="s">A left and right headphone test that finds a silent, swapped or quiet ear in under a minute.</p>
+    <div class="chips"><span class="badge">Runs in your browser</span><span class="badge">Results stay in your browser</span><span class="badge">No sign-up</span></div>
+    <div class="flinks"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+    <p class="s">Last updated <time datetime="2026-12-15">15 December 2026</time> · Written and tested by <span id="author">[Author name]</span></p>
+  </div>
+  <div class="card" style="background: var(--surface-2); gap: 10px">
+    <h2>Saved on this device</h2>
+    <p class="s" id="lastRun">No saved results yet.</p>
+    <button class="btn" id="clearSaved" style="background: var(--surface-3)">Clear saved results</button>
+  </div>
+</div></footer>
+<p class="sr" id="live" aria-live="polite"></p>
+
+<script>
+'use strict';
+/* =================================================================
+   === SCRIPT: DATA
+   ================================================================= */
+const FIX = {"nosound":{"title":"No sound in either ear","cause":"Usually sound goes to another device, or the plug is not fully in.","icon":"M4 9h4l5-4v14l-5-4H4zM16 9l5 6M21 9l-5 6","os":{"win":["Click the speaker icon in the taskbar and pick your headphones.","For a front-panel jack, push the plug in until it clicks.","Open Volume mixer and check the browser is not muted."],"mac":["System Settings > Sound > Output: pick your headphones.","Push the plug fully in, or reconnect Bluetooth.","Right-click the browser tab and unmute the site."],"ios":["Open Control Center, tap AirPlay and pick your headphones.","Put earbuds back in the case for 10 seconds, then reconnect.","Press volume up while the tone plays."],"and":["Swipe down, open the output switcher and pick your headphones.","Check Media audio is on in the Bluetooth device settings.","Press volume up and raise Media volume."]}},"oneside":{"title":"One ear silent","cause":"Balance, mono audio, a bud that dropped out, or a broken wire.","icon":"M3 5h7v14H3zM14 5h7v14h-7zM14 5l7 14","link":["/speaker-test","Speakers too? Speaker test"],"os":{"win":["Settings > System > Sound > your headphones: set Left and Right to the same level.","Settings > Accessibility > Audio: turn off Mono audio.","Wired: turn the plug slowly in the jack. Sound that comes and goes means a worn cable."],"mac":["System Settings > Sound > Output: drag Balance to the centre.","Accessibility > Audio: turn off playing stereo as mono.","Earbuds: close both in the case for 10 seconds, then reconnect."],"ios":["Accessibility > Audio & Visual: centre the Balance slider.","In the same menu, turn off Mono Audio.","Put both buds in the case for 10 seconds, then reconnect."],"and":["Accessibility > Audio adjustment: centre the balance.","Turn off Mono audio there.","Forget the earbuds in Bluetooth and pair them again."]}},"swapped":{"title":"Ears swapped","cause":"Worn the wrong way round, or a channel swap setting.","icon":"M4 8h15l-4-4M20 16H5l4 4","link":["#test","Run left and right again ↑"],"os":{"win":["Check the L and R marks: L goes on your left ear.","Turn off Spatial sound in the headphone properties.","Check the game or headset app has no left/right swap turned on."],"mac":["Check the L and R marks on the cups or buds.","Open Audio MIDI Setup and check left is channel 1.","Turn off Spatialise Stereo in Control Center."],"ios":["Check the L and R marks on each bud.","Turn off Spatial Audio in Control Center.","Forget the earbuds and pair them again."],"and":["Check the L and R marks on each bud.","Turn off Dolby Atmos or 360 audio.","Forget the earbuds and pair them again."]}},"mono":{"title":"Same in both ears","cause":"Mono audio is on, so you lose direction.","icon":"M3 12q3-6 6 0t6 0 6 0","link":["#test","Run left and right again ↑"],"os":{"win":["Settings > Accessibility > Audio: turn off Mono audio.","Turn off virtual surround in the headset app.","Pick the Stereo output, not Hands-Free."],"mac":["Accessibility > Audio: turn off playing stereo as mono.","Turn off Spatialise Stereo in Control Center.","Check Audio MIDI Setup uses 2 channels."],"ios":["Accessibility > Audio & Visual: turn off Mono Audio.","Turn off Spatial Audio for the current app.","Try again with a bud in each ear."],"and":["Accessibility > Audio adjustment: turn off Mono audio.","Turn off Dolby Atmos or 360 audio.","Try again with a bud in each ear."]}},"quieter":{"title":"One ear quieter","cause":"Balance is off, or earwax or dust blocks one side.","icon":"M3 6h6v12H3zM15 9h4v6h-4z","link":["/frequency-sweep","Find where it fades: Frequency sweep"],"os":{"win":["Check Left and Right levels match in the headphone properties.","Clean the mesh of the quiet side with a dry, soft brush.","Swap the buds between ears: if the quiet side moves, it is the bud."],"mac":["Centre Balance in Sound > Output.","Clean the mesh gently with a dry brush.","Swap ears to see if the quiet side moves."],"ios":["Centre the Balance slider in Accessibility > Audio & Visual.","Clean the mesh gently with a dry brush.","Check the ear tips fit both ears."],"and":["Centre balance in Accessibility > Audio adjustment.","Clean the mesh gently with a dry brush.","Check the ear tips fit both ears."]}},"crackle":{"title":"Crackles when the cable moves","cause":"A worn cable, a dirty jack or a weak Bluetooth signal.","icon":"M3 12h3l2-6 3 12 3-9 2 6 2-3h3","link":["/bass-test","Buzz on deep notes? Bass test"],"os":{"win":["Bend the cable near the plug while a tone plays. Crackle there means a worn wire.","Clean the plug with a dry cloth and push it fully in.","For a USB headset, try another port without a hub."],"mac":["Lower the volume and close heavy apps.","Move closer to the Mac; walls weaken Bluetooth.","Try another cable or adapter."],"ios":["Keep the phone close, on the same side as the buds.","Turn Bluetooth off and on.","Crackle at low volume may mean a damaged driver."],"and":["Keep the phone close, on the same side as the buds.","Turn off battery saver; it can weaken Bluetooth.","Forget the earbuds and pair them again."]}}};
+Object.assign(FIX, {"hifade":{"title":"High notes fade early","cause":"The climb faded below 8 kHz. Often the volume, a blocked mesh, or the headphones themselves.","icon":"M3 6h4l4 5 4 3 6 4","link":["#ck-freq","Play the climb again ↑"],"os":{"win":["Raise the volume a little and play the climb again. Very quiet tones fade sooner.","Clean the mesh or ear tips with a dry brush: wax and dust block high notes first.","Try another pair on the same device. If that one goes higher, these headphones are weak at the top.","If every pair fades early in both ears, it may be your hearing. A hearing check with a doctor tells you for sure."],"mac":["Raise the volume a little and play the climb again. Very quiet tones fade sooner.","Clean the mesh or ear tips with a dry brush: wax and dust block high notes first.","Try another pair on the same device. If that one goes higher, these headphones are weak at the top.","If every pair fades early in both ears, it may be your hearing. A hearing check with a doctor tells you for sure."],"ios":["Raise the volume a little and play the climb again. Very quiet tones fade sooner.","Clean the mesh or ear tips with a dry brush: wax and dust block high notes first.","Try another pair on the same device. If that one goes higher, these headphones are weak at the top.","If every pair fades early in both ears, it may be your hearing. A hearing check with a doctor tells you for sure."],"and":["Raise the volume a little and play the climb again. Very quiet tones fade sooner.","Clean the mesh or ear tips with a dry brush: wax and dust block high notes first.","Try another pair on the same device. If that one goes higher, these headphones are weak at the top.","If every pair fades early in both ears, it may be your hearing. A hearing check with a doctor tells you for sure."]}},"bass":{"title":"Bass buzzes or sounds weak","cause":"A loose part, dust on the driver, a damaged driver, or ear tips that do not seal.","icon":"M3 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0","link":["#ck-bass","Play bass again ↑"],"os":{"win":["Turn off bass boost and any equaliser, lower the volume, and play bass again.","Still buzzing? Take off the ear pads and look for a hair or dust on the driver, or a loose grille.","Weak bass on earbuds: try bigger ear tips, or press the cups closer to your ears.","A buzz at low volume that stays in one ear usually means a damaged driver: use the warranty."],"mac":["Turn off bass boost and any equaliser, lower the volume, and play bass again.","Still buzzing? Take off the ear pads and look for a hair or dust on the driver, or a loose grille.","Weak bass on earbuds: try bigger ear tips, or press the cups closer to your ears.","A buzz at low volume that stays in one ear usually means a damaged driver: use the warranty."],"ios":["Turn off bass boost and any equaliser, lower the volume, and play bass again.","Still buzzing? Take off the ear pads and look for a hair or dust on the driver, or a loose grille.","Weak bass on earbuds: try bigger ear tips, or press the cups closer to your ears.","A buzz at low volume that stays in one ear usually means a damaged driver: use the warranty."],"and":["Turn off bass boost and any equaliser, lower the volume, and play bass again.","Still buzzing? Take off the ear pads and look for a hair or dust on the driver, or a loose grille.","Weak bass on earbuds: try bigger ear tips, or press the cups closer to your ears.","A buzz at low volume that stays in one ear usually means a damaged driver: use the warranty."]}},"phase":{"title":"Sound not centred","cause":"One side is wired the wrong way round, or a sound effect or mono audio is changing the sound.","icon":"M12 4v16M5 9l-3 3 3 3M19 9l3 3-3 3","link":["#ck-phase","Play A and B again ↑"],"os":{"win":["Run Left and right first: a silent ear or mono audio makes A and B sound the same.","Turn off spatial sound, virtual 7.1 and sound effects, then play A and B again.","Detachable cable? Try another one. If B still sounds centred, a driver is wired backwards: use the warranty."],"mac":["Run Left and right first: a silent ear or mono audio makes A and B sound the same.","Turn off spatial sound, virtual 7.1 and sound effects, then play A and B again.","Detachable cable? Try another one. If B still sounds centred, a driver is wired backwards: use the warranty."],"ios":["Run Left and right first: a silent ear or mono audio makes A and B sound the same.","Turn off spatial sound, virtual 7.1 and sound effects, then play A and B again.","Detachable cable? Try another one. If B still sounds centred, a driver is wired backwards: use the warranty."],"and":["Run Left and right first: a silent ear or mono audio makes A and B sound the same.","Turn off spatial sound, virtual 7.1 and sound effects, then play A and B again.","Detachable cable? Try another one. If B still sounds centred, a driver is wired backwards: use the warranty."]}}});
+const RES = {"none":{"text":"Not tested","k":"idle","icon":"–"},"progress":{"text":"In progress","k":"acc","icon":"…"},"works":{"text":"Both ears work","k":"ok","icon":"✓","title":"Both ears work","line":"Left and right each play in the correct ear, and Both sits in the middle."},"lsilent":{"text":"Left ear silent","k":"bad","icon":"✕","fix":"oneside","title":"Left ear is silent","line":"No sound reached your left ear."},"rsilent":{"text":"Right ear silent","k":"bad","icon":"✕","fix":"oneside","title":"Right ear is silent","line":"No sound reached your right ear."},"swapped":{"text":"Ears swapped","k":"warn","icon":"!","fix":"swapped","title":"Left and right ears are swapped","line":"Each tone arrived in the opposite ear."},"mono":{"text":"Same in both ears","k":"warn","icon":"!","fix":"mono","title":"Every tone plays in both ears","line":"Your output is mono, so you lose direction."},"weak":{"text":"Quieter or crackly","k":"warn","icon":"!","fix":"quieter","also":"crackle","title":"One ear quieter or crackly","line":"Centre the balance first. Crackle usually means a worn cable or weak Bluetooth."},"nosound":{"text":"No sound","k":"bad","icon":"✕","fix":"nosound","title":"No sound in either ear","line":"Neither ear played. Start with the output device and the plug."}};
+const FAQ = [["How do I check my headphones left and right?","Press Left, then Right, then Both, and tap which ear heard each tone. This stereo audio test then tells you if an ear is silent, swapped or mixed to mono."],["What does the frequency check show?","One tone climbs from 20 Hz (a deep rumble) to 20 kHz (a thin whistle) in 20 seconds. Press It faded now when you stop hearing it. If one pair fades much earlier than another pair on the same device, the first pair is weak at the top."],["Is it normal not to hear the highest tones?","Yes. Most adults stop hearing somewhere above 14 to 16 kHz, and the limit drops with age and loud noise. Do not turn the volume up to chase the top tone: it can hurt your ears and the drivers."],["What does the bass check listen for?","It plays only deep notes, from 20 to 120 Hz. A clean, smooth rumble is good. A buzz or rattle usually means a loose grille, a hair or dust on the driver, or a driver damaged by too much volume or bass boost. Weak bass on earbuds usually means the tips do not seal."],["What does the phase check mean?","Version A plays the same sound in both ears, so it should sit in the middle of your head. Version B flips one side on purpose, so it sounds wide and hard to place. If B sounds centred instead, one driver or the cable is wired the wrong way round, which makes bass thin and game sounds hard to place."],["Does it work with earbuds and gaming headsets?","Yes. Wireless buds, wired earphones and USB or Bluetooth gaming headsets all work. For an earbud test, put both buds in first, then press Left."],["Why is sound only coming from one earbud?","Put both buds in the case for 10 seconds, then reconnect. If one stays silent, centre the balance slider, turn off Mono audio and clean the mesh. The earbud test above shows which side fails."],["Why is one side quieter than the other?","The usual causes are earwax on the mesh, the balance slider, a plug that is not fully in, or a wire bent near the plug. Try the pair on a second device: if the same side stays quiet, the headphones are at fault; if it changes, check the settings."],["Why are my left and right ears swapped?","Most often the headphones are on the wrong way round, so check the L and R marks. If those are right, turn off spatial or virtual surround sound and try again."],["Why does my Bluetooth headset sound like a phone call?","When an app turns on the headset mic, Windows switches it to Hands-Free mode, which has room for only low-quality sound. Pick the Stereo output and use your laptop mic, or use a wired or USB-dongle headset, then run the headphone check again."],["Why does sound work here but not in Discord or Zoom?","The app is using a different output. Open its audio settings and pick the same headphones that worked here."],["Why can I hear nothing at all?","Sound is usually going to another device, or the plug is not fully in. The five checks above walk you through it for your phone or computer."],["Is this useful before a game?","Yes. Test your headphones here first: left, right and centre must be right before you can place footsteps. If sounds still feel wrong, turn off virtual 7.1, then run the phase check."],["Does it record or upload anything?","No. This earphone sound check never uses your microphone and uploads nothing. Results are saved only in your own browser, and you can clear them at the bottom of the page."],["Is it safe for my ears?","Yes. Tones start at 30% of a capped level, and Stop or Esc ends them at once. Turn the device volume down before you test your headphones, then raise it slowly."]];
+
+/* =================================================================
+   === SCRIPT: AUDIO ENGINE
+   ================================================================= */
+const CAP = 0.35, FADE = 0.01, BEEP = 0.25;
+let ctx = null, master = null, analysers = [], meterRaf = 0, playingUntil = 0;
+const $ = (id) => document.getElementById(id);
+const volume = () => CAP * Number($('vol').value) / 100;
+
+/* Create or resume the context: only ever called from a click or key press. */
+function getCtx() {
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.channelCount = 2; master.channelCountMode = 'explicit'; master.channelInterpretation = 'discrete';
+    master.gain.value = volume();
+    const split = ctx.createChannelSplitter(2);
+    master.connect(ctx.destination); master.connect(split);
+    analysers = [0, 1].map((ch) => { const a = ctx.createAnalyser(); a.fftSize = 1024; split.connect(a, ch); return a; });
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  const n = ctx.destination.maxChannelCount;
+  $('chan').textContent = n === 1 ? '1 channel · mono' : n === 2 ? '2 channels · stereo' : n + ' channels';
+  return ctx;
+}
+
+/* Output picker: only where the browser can route Web Audio to a chosen device. */
+const canPick = typeof AudioContext !== 'undefined' && 'setSinkId' in AudioContext.prototype && navigator.mediaDevices && navigator.mediaDevices.enumerateDevices;
+async function initOutputs() {
+  if (!canPick) { $('outSel').hidden = true; $('outLab').hidden = true; $('outNote').hidden = false; return; }
+  try {
+    const outs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audiooutput' && d.deviceId !== 'default');
+    $('outSel').innerHTML = '<option value="">Default output</option>' + outs.map((d, i) => '<option value="' + d.deviceId + '">' + (d.label || 'Output ' + (i + 1)) + '</option>').join('');
+  } catch (e) {}
+}
+async function pickOutput(id) {
+  const a = getCtx(); if (!a) return;
+  try { await a.setSinkId(id); say('Output changed. Press Left or Right to test it.'); } catch (e) { say('This output could not be selected.'); }
+}
+let mainSrcs = [];
+
+/* Two sine beeps hard-routed through a ChannelMerger to channel 0, 1 or both. Same envelope = equal loudness. */
+function scheduleBeeps(ac, out, side, t0, keep) {
+  const merger = ac.createChannelMerger(2);
+  merger.connect(out);
+  [0, 0.4].forEach((off) => {
+    const osc = ac.createOscillator(), env = ac.createGain(), s = t0 + off;
+    osc.type = 'sine'; osc.frequency.value = 440;
+    env.gain.setValueAtTime(0, s); env.gain.linearRampToValueAtTime(1, s + FADE);
+    env.gain.setValueAtTime(1, s + BEEP - FADE); env.gain.linearRampToValueAtTime(0, s + BEEP);
+    osc.connect(env);
+    if (side !== 'R') env.connect(merger, 0, 0);
+    if (side !== 'L') env.connect(merger, 0, 1);
+    osc.start(s); osc.stop(s + BEEP + 0.02);
+    if (keep) keep.push(osc);
+  });
+  return t0 + 0.4 + BEEP;
+}
+
+/* Vertical level bars beside each speaker: peak in dBFS mapped from -48 to 0 dB. */
+function startMeter() {
+  if (meterRaf) return;
+  const buf = new Float32Array(1024), bars = [$('barL'), $('barR')];
+  const tick = () => {
+    analysers.forEach((a, i) => {
+      a.getFloatTimeDomainData(buf);
+      let pk = 0; for (let j = 0; j < buf.length; j++) pk = Math.max(pk, Math.abs(buf[j]));
+      const db = pk > 0 ? 20 * Math.log10(pk) : -100;
+      bars[i].style.height = Math.max(0, Math.min(100, (db + 48) / 48 * 100)) + '%';
+      bars[i].dataset.level = pk >= 0.99 ? 'clip' : db > -6 ? 'hot' : 'ok';
+    });
+    if (ctx.currentTime < playingUntil + 0.1) meterRaf = requestAnimationFrame(tick);
+    else { meterRaf = 0; bars.forEach((b) => { b.style.height = '0'; }); }
+  };
+  meterRaf = requestAnimationFrame(tick);
+}
+
+/* =================================================================
+   === SCRIPT: MAIN TEST
+   ================================================================= */
+const main = { L: null, R: null, B: null, playing: null, pending: null };
+let playTimer = 0;
+const say = (m) => { $('live').textContent = ''; setTimeout(() => { $('live').textContent = m; }, 30); };
+
+/* The user reports where they heard it; the app judges. */
+function judge(played, heard) {
+  if (played === 'B' && heard === 'Q') return 'weak';
+  if (played === 'B') return heard === 'B' ? 'pass' : heard === 'L' ? 'rsilent' : heard === 'R' ? 'lsilent' : 'nosound';
+  const other = played === 'L' ? 'R' : 'L';
+  if (heard === 'Q') return 'weak';
+  return heard === played ? 'pass' : heard === other ? 'swapped' : heard === 'B' ? 'mono' : 'silent';
+}
+function overall() {
+  const { L, R, B } = main;
+  if (B === 'nosound' || (L === 'silent' && R === 'silent')) return 'nosound';
+  if (L === 'silent' || B === 'lsilent') return 'lsilent';
+  if (R === 'silent' || B === 'rsilent') return 'rsilent';
+  if (L === 'swapped' || R === 'swapped') return 'swapped';
+  if (L === 'mono' || R === 'mono') return 'mono';
+  if (L === 'weak' || R === 'weak' || B === 'weak') return 'weak';
+  if (L === 'pass' && R === 'pass') return 'works';
+  return (L || R || B) ? 'progress' : 'none';
+}
+function speakerLabel(side) {
+  const t = main[side], B = main.B;
+  if (B === 'nosound' || (side === 'L' && B === 'lsilent') || (side === 'R' && B === 'rsilent') || t === 'silent') return ['Silent', 'bad'];
+  if (t === 'pass') return ['Works', 'ok'];
+  if (t === 'swapped') return ['Plays in the other ear', 'warn'];
+  if (t === 'mono') return ['Plays in both ears', 'warn'];
+  if (t === 'weak') return ['Quieter or crackly', 'warn'];
+  if (B === 'pass') return ['Works', 'ok'];
+  return ['Not tested', 'idle'];
+}
+const currentStep = () => !main.L ? 1 : !main.R ? 2 : !main.B ? 3 : 4;
+
+function play(side) {
+  const ac = getCtx();
+  if (!ac) { say('This browser cannot play test tones.'); return; }
+  clearTimeout(playTimer);
+  stopMainTone(); if (window.chkStop) window.chkStop();
+  /* The beep pair repeats 4 times (about 4 s) so there is time to listen, answer or press Stop. */
+  let end = ac.currentTime + 0.03;
+  for (let k = 0; k < 4; k++) end = scheduleBeeps(ac, master, side, ac.currentTime + 0.03 + k * 1.1, mainSrcs);
+  playingUntil = end; main.playing = side; main.pending = side;
+  $('answers').hidden = false;
+  renderMain(); startMeter(); say('Playing. Tap where you hear it.');
+  playTimer = setTimeout(() => { main.playing = null; renderMain(); }, (end - ac.currentTime) * 1000 + 60);
+}
+function answer(heard) {
+  if (!main.pending) return;
+  const side = main.pending;
+  clearTimeout(playTimer); stopMainTone(); main.playing = null; playingUntil = 0;   // answering ends the tone
+  main[side] = judge(side, heard); main.pending = null;
+  $('answers').hidden = true;
+  renderAll(); save();
+  const key = overall(), r = RES[key];
+  say(r.text + '.');
+  if (r.fix || (key === 'works' && currentStep() === 4)) openPopup(key);   // popup on a fault, or once every step passes
+}
+function stopMainTone() { mainSrcs.forEach((s) => { try { s.stop(); } catch (e) {} }); mainSrcs = []; }
+/* Stop button and Esc: silence everything at once. */
+function stopAll() {
+  if (window.chkStop) window.chkStop();
+  clearTimeout(playTimer); stopMainTone();
+  if (main.playing) { main.playing = null; }
+  playingUntil = 0; renderMain(); say('Stopped.');
+}
+const checksPlaying = () => typeof window.chkActive === 'function' && window.chkActive();
+function updateStop() { $('stop').disabled = !main.playing && !checksPlaying(); }
+function resetMain(quiet) {
+  clearTimeout(playTimer); stopMainTone();
+  Object.assign(main, { L: null, R: null, B: null, playing: null, pending: null });
+  $('answers').hidden = true;
+  fixOpen = null; nsOpen = -1;
+  renderAll(); save();
+  if (!quiet) say('Reset. Start with the left ear.');
+}
+
+/* =================================================================
+   === SCRIPT: RESULT POPUP + FIX HIGHLIGHT
+   ================================================================= */
+function openPopup(key) {
+  const r = RES[key], d = $('pop');
+  $('popIcon').dataset.k = r.k; $('popIcon').textContent = r.icon;
+  $('popTitle').textContent = r.title; $('popText').textContent = r.line;
+  ['L', 'R'].forEach((k) => { const [t, kk] = speakerLabel(k); $('pop' + k).textContent = (k === 'L' ? 'Left: ' : 'Right: ') + t; $('pop' + k).dataset.k = kk; });
+  $('popMain').textContent = r.fix ? 'Show the fix' : 'Next: frequency, bass and phase';
+  $('popMain').dataset.go = r.fix ? 'fix-' + r.fix : 'checks';
+  if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute('open', '');
+}
+function closePopup() { const d = $('pop'); if (d.close) d.close(); else d.removeAttribute('open'); }
+function goTo(id) {
+  if (id.startsWith('fix-') && id !== 'fix-nosound') { fixOpen = id.slice(4); renderFixes(); id = 'fixes'; }
+  const el = $(id); if (!el) return;
+  el.scrollIntoView({ block: 'start' });
+  const f = el.querySelector('.symc.open, button, a'); if (f) f.focus({ preventScroll: true });
+}
+/* =================================================================
+   === SCRIPT: RENDERING
+   ================================================================= */
+function renderMain() {
+  const step = currentStep(), p = main.playing;
+  $('instr').textContent = p ? (p === 'B' ? 'Playing in both ears' : 'Playing in your ' + (p === 'L' ? 'left' : 'right') + ' ear')
+    : main.pending ? 'Which ear did you hear it in?'
+    : ['', 'Play the left ear', 'Play the right ear', 'Play both ears', 'All steps done'][step];
+  const side = p || main.pending || ['', 'L', 'R', 'B', null][step];
+  $('instrSub').textContent = !side ? 'See your result below. Press any button to check again.'
+    : side === 'B' ? 'You should hear it in the middle of your head.' : 'You should hear two beeps in that ear only.';
+  $('spkL').classList.toggle('on', p === 'L' || p === 'B');
+  $('spkR').classList.toggle('on', p === 'R' || p === 'B');
+  ['L', 'B', 'R'].forEach((k) => {
+    $('p' + k).classList.toggle('is-on', p === k);
+    $('p' + k).classList.toggle('cur', !p && ((step === 1 && k === 'L') || (step === 2 && k === 'R') || (step === 3 && k === 'B')));
+  });
+  ['L', 'R'].forEach((k) => { const [t, kk] = speakerLabel(k); $('st' + k).textContent = t; $('st' + k).dataset.k = kk; });
+  const r = RES[overall()];
+  $('resChip').dataset.k = r.k; $('resIcon').textContent = r.icon; $('resText').textContent = r.text;
+  $('seeFix').hidden = !r.fix;
+  $('skipBoth').hidden = step !== 3 || !!p;
+  updateStop();
+}
+function renderReport() {
+  const map = { pass: ['Works', 'ok'], silent: ['Silent', 'bad'], swapped: ['Swapped', 'warn'], mono: ['Both ears', 'warn'], lsilent: ['Left silent', 'bad'], rsilent: ['Right silent', 'bad'], nosound: ['No sound', 'bad'], weak: ['Quieter or crackly', 'warn'], skipped: ['Skipped', 'idle'] };
+  const rows = [['L', 'Left ear', 'Press Left, tap the ear you heard.', 'test'], ['R', 'Right ear', 'Press Right, tap the ear you heard.', 'test'], ['B', 'Both ears', 'It should sit in the middle of your head.', 'test']];
+  let done = 0, next = null;
+  $('repList').innerHTML = rows.map(([k, t, ins, target], i) => {
+    const st = main[k] ? map[main[k]] : null;
+    if (st) done++; else if (!next) next = k;
+    const show = st || (next === k ? ['Next', 'acc'] : ['Not tested', 'idle']);
+    return '<button class="li" data-go="' + target + '"><span class="n">' + (i + 1) + '</span><span class="grow"><b>' + t + '</b><br><span class="s">' + ins + '</span></span><span class="stat" data-k="' + show[1] + '">' + show[0] + '</span></button>';
+  }).join('');
+  $('repBadge').textContent = done + ' of 3 done';
+  if (typeof CK !== 'undefined') {
+    const n = ['freq', 'bass', 'phase'].filter((k) => CK[k]).length, bad = Object.keys(CKFIX).filter((k) => CKFIX[k].hit()).length;
+    $('repList').insertAdjacentHTML('beforeend', '<button class="li" data-go="checks"><span class="n">4</span><span class="grow"><b>Frequency, bass and phase</b><br><span class="s">' + (bad ? 'See the fix in the problem cards below.' : 'Three extra checks under the test.') + '</span></span><span class="stat" data-k="' + (bad ? 'warn' : n === 3 ? 'ok' : n ? 'acc' : 'idle') + '">' + (bad ? bad + (bad > 1 ? ' problems' : ' problem') : n + ' of 3') + '</span></button>');
+  }
+}
+let os = /iPhone|iPad/.test(navigator.userAgent) ? 'ios' : /Android/.test(navigator.userAgent) ? 'and' : /Mac/.test(navigator.userAgent) ? 'mac' : 'win';
+const SYM = {"nosound":"No sound in either ear","oneside":"One ear silent","swapped":"Ears swapped","mono":"Same in both ears","quieter":"One ear quieter","crackle":"Crackles when the cable moves","hifade":"High notes fade early","bass":"Bass buzzes or sounds weak","phase":"Sound not centred"};
+let fixOpen = null;
+function renderFixes() {
+  const key = overall(), R0 = RES[key], match = R0.fix, match2 = R0.also, tested = !['none', 'progress'].includes(key);
+  $('fixGrid').innerHTML = Object.keys(SYM).map((k) => {
+    const f = FIX[k], ckk = CKFIX[k], hit = ckk ? ckk.hit() : (match === k || match2 === k), done = ckk ? ckk.done() : tested;
+    const chip = hit ? '<span class="chip" data-k="' + (ckk ? 'warn' : R0.k) + '">Your result</span>' : done ? '<span class="chip" data-k="ok">Not found</span>' : '<span class="chip" data-k="idle">Not tested</span>';
+    return '<button class="symc' + (hit ? ' match' : '') + (fixOpen === k ? ' open' : '') + '" id="fix-' + (k === 'nosound' ? 'card-nosound' : k) + '" data-fix="' + k + '" aria-expanded="' + (fixOpen === k) + '"><span class="pic2" aria-hidden="true"><svg width="40" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + f.icon + '"/></svg></span><b>' + SYM[k] + '</b>' + chip + '<span class="go">' + (k === 'nosound' ? '5 checks below ↓' : 'See the fix →') + '</span></button>';
+  }).join('');
+  const f = fixOpen && FIX[fixOpen];
+  $('fixPanel').innerHTML = f ? '<div class="fpanel" role="region" aria-label="' + SYM[fixOpen] + ' fix"><div><b>' + SYM[fixOpen] + '</b><p class="s">' + f.cause + '</p></div><button class="x" data-fixclose aria-label="Close the fix"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><ol>' + f.os[os].map((s) => '<li>' + s + '</li>').join('') + '</ol><a class="more" href="' + f.link[0] + '">' + f.link[1] + ' →</a></div>' : '';
+  document.querySelectorAll('#osTabs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.os === os)));
+}
+let faqOpen = -1;
+const FAQ_SHORT = ["Left, Right, Both","Where sound fades","Yes, very common","Buzz or weak bass","Is sound centred?","Yes, all types","Reset the buds","Wax, balance, cable","Check L and R","Hands-Free mode","Pick the output","Check the output","Yes, for direction","No, never","Yes, starts quiet"];
+function renderFaq() {
+  $('faq').innerHTML = FAQ.map(([q, a], i) => '<div class="item"><button class="q" data-faq="' + i + '" aria-expanded="' + (faqOpen === i) + '" aria-controls="fa' + i + '"><span class="qm" aria-hidden="true">Q</span><span class="qt">' + q + '<span class="short">' + FAQ_SHORT[i] + '</span></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="a" id="fa' + i + '"' + (faqOpen === i ? '' : ' hidden') + '>' + a + '</div></div>').join('');
+  $('faqCount').textContent = FAQ.length;
+}
+/* =================================================================
+   === SCRIPT: NO SOUND FIX (Now vs. change to pictures)
+   ================================================================= */
+const NSV = (p, s) => '<svg width="' + (s || 22) + '" height="' + (s || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+const NG = {
+  spk: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',
+  mute: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/>',
+  mon: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  hp: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>',
+  phone: '<rect x="7" y="2" width="10" height="20" rx="3"/>',
+  tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6"/>',
+  car: '<path d="M5 16V11l2-5h10l2 5v5M5 16h14M7 16v2M17 16v2"/>',
+  bud: '<circle cx="9" cy="9" r="4"/><path d="M11 12l1 8"/>',
+  airplay: '<path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"/><path d="M12 15l5 6H7z"/>',
+  dots: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  tabs: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 4v16"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  arrow: '<path d="M9 6l6 6-6 6"/>',
+  lock: '<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/>',
+  plug: '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',
+  next: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+};
+const NICON = { tab: NSV(NG.mute), dev: NSV(NG.mon), vol: NSV(NG.spk), bt: NSV('<path d="M7 7l10 10-5 4V3l5 4L7 17"/>'), plug: NSV(NG.plug) };
+const nui = (g, s, c) => '<span class="ns-ui' + (c ? ' ' + c : '') + '">' + NSV(NG[g], s || 16) + '</span>';
+const NS = [
+  { k: 'tab', t: 'The browser tab is muted', n: 'A crossed-out sound icon on the tab', ok: 'The test plays when you press Left.', d: {
+    win: ['Chrome', 'The tab is muted. Unmute it from the tab menu.', [['tab', 'Sound test', 1, 'Right-click the tab', { bad: 1 }], ['menu', 'Reload', 0, '', { only: 'fix' }], ['menu', 'Duplicate', 0, '', { only: 'fix' }], ['menu', 'Unmute site', 2, 'Click Unmute site', { only: 'fix' }]]],
+    mac: ['Safari', 'Safari muted this page. Turn it back on in the address bar.', [['addr', 'soundtest.io', 1, 'Click the crossed speaker', { bad: 1, now: 'mute', fix: 'spk' }], ['menu', 'Favourites', 0, '', {}]]],
+    ios: ['Safari tabs', 'Close the tab and open the test again.', [['icon', 'Sound test', 1, 'Tap × to close it', { icon: 'x', bad: 1 }], ['menu', 'Other tab', 0, '', {}], ['menu', '+ New tab', 2, 'Open the test again', {}]]],
+    and: ['Chrome tabs', 'Close the tab and open the test again.', [['icon', 'Sound test', 1, 'Tap × to close it', { icon: 'x', bad: 1 }], ['menu', 'Other tab', 0, '', {}], ['menu', '+ New tab', 2, 'Open the test again', {}]]] } },
+  { k: 'dev', t: 'Sound goes to the wrong device', n: 'Speakers, the monitor or a TV play instead', ok: 'Left plays in your left ear, Right in your right.', d: {
+    win: ['Quick settings', 'Sound is going to another device. Switch it to your headphones.', [['slider', '', 1, 'Click the arrow ›', { now: 60, icon: 'arrow' }], ['dev', 'Headphones (Realtek Audio)', 2, 'Pick your headphones', { icon: 'hp', now: 0, fix: 1 }], ['dev', 'Speakers (Realtek Audio)', 0, '', { icon: 'mon', now: 1, fix: 0, bad: 1 }], ['dev', 'Monitor (HDMI)', 0, '', { icon: 'mon' }]]],
+    mac: ['Control Center · Sound', 'Sound is going to the Mac speakers. Switch it to your headphones.', [['slider', '', 1, 'Click Sound ›', { now: 60, icon: 'arrow' }], ['dev', 'Your headphones', 2, 'Pick your headphones', { icon: 'hp', now: 0, fix: 1 }], ['dev', 'MacBook Speakers', 0, '', { icon: 'mon', now: 1, fix: 0, bad: 1 }], ['dev', 'TV (AirPlay)', 0, '', { icon: 'tv' }]]],
+    ios: ['Control Center', 'Sound is going to another device. Switch it to your headphones.', [['icon', 'Now playing', 1, 'Tap AirPlay', { icon: 'airplay' }], ['dev', 'Your headphones', 2, 'Pick your headphones', { icon: 'hp', now: 0, fix: 1 }], ['dev', 'iPhone', 0, '', { icon: 'phone', now: 1, fix: 0, bad: 1 }], ['dev', 'Car audio', 0, '', { icon: 'car' }]]],
+    and: ['Volume panel', 'Sound is going to the phone speaker. Switch it to your headphones.', [['slider', '', 1, 'Tap the three dots', { now: 60, icon: 'dots' }], ['dev', 'Your headphones', 2, 'Pick your headphones', { icon: 'hp', now: 0, fix: 1 }], ['dev', 'This phone', 0, '', { icon: 'phone', now: 1, fix: 0, bad: 1 }], ['dev', 'TV', 0, '', { icon: 'tv' }]]] } },
+  { k: 'vol', t: 'Volume is at zero or muted', n: 'The slider is empty or the mute light is on', ok: 'You hear the tones at a comfortable level.', d: {
+    win: ['Volume mixer', 'The volume is too low. Turn up the main volume and your browser.', [['slider', 'Headphones', 1, 'Drag Headphones to 50', { now: 3, fix: 50, bad: 1 }], ['slider', 'Chrome', 2, 'Drag Chrome to 50', { now: 5, fix: 50, bad: 1 }], ['slider', 'Music', 0, '', { now: 70 }]]],
+    mac: ['Control Center · Sound', 'The volume is too low. Turn it up to half.', [['slider', '', 1, 'Drag the slider to half', { now: 3, fix: 50, bad: 1 }], ['dev', 'MacBook Speakers', 0, '', { icon: 'mon', now: 1 }]]],
+    ios: ['Control Center', 'Silent mode is on. Turn it off and raise the volume.', [['toggle', 'Silent mode', 1, 'Turn Silent mode off', { now: 1, fix: 0, bad: 1 }], ['slider', '', 2, 'Press volume up', { now: 8, fix: 50, bad: 1 }]]],
+    and: ['Volume panel', 'Media volume is too low. Turn it up.', [['slider', 'Media', 1, 'Drag Media past half', { now: 4, fix: 60, bad: 1 }], ['slider', 'Call', 0, '', { now: 70 }], ['slider', 'Alarm', 0, '', { now: 70 }]]] } },
+  { k: 'bt', t: 'Bluetooth is connected but silent', n: 'Earbuds say connected, or sound like a phone call', ok: 'Music sounds full, not like a phone call.', d: {
+    win: ['Quick settings', 'The earbuds are in call mode. Choose the Stereo one.', [['slider', '', 1, 'Click the arrow ›', { now: 60, icon: 'arrow' }], ['dev', 'Earbuds (Stereo)', 2, 'Pick Stereo', { icon: 'bud', now: 0, fix: 1 }], ['dev', 'Earbuds (Hands-Free)', 0, '', { icon: 'bud', now: 1, fix: 0, bad: 1 }], ['dev', 'Speakers (Realtek)', 0, '', { icon: 'mon' }]]],
+    mac: ['Control Center · Sound', 'Choose your earbuds as the output.', [['slider', '', 1, 'Click Sound ›', { now: 60, icon: 'arrow' }], ['dev', 'Your earbuds', 2, 'Pick your earbuds', { icon: 'bud', now: 0, fix: 1 }], ['dev', 'MacBook Speakers', 0, '', { icon: 'mon', now: 1, fix: 0, bad: 1 }]]],
+    ios: ['Settings · Bluetooth', 'Forget the earbuds, then pair them again.', [['icon', 'Your earbuds', 1, 'Tap the i', { icon: 'info', bad: 1 }], ['menu', 'Forget This Device', 2, 'Tap it, then pair again', { only: 'fix' }]]],
+    and: ['Settings · Bluetooth', 'Media audio is off for your earbuds. Turn it on.', [['icon', 'Your earbuds', 1, 'Tap the gear', { icon: 'gear' }], ['toggle', 'Calls', 0, '', { now: 1 }], ['toggle', 'Media audio', 2, 'Turn Media audio on', { now: 0, fix: 1, bad: 1 }]]] } },
+  { k: 'plug', t: 'Plug is loose or in the wrong jack', n: 'The plug is half in, or in the pink mic jack', ok: 'The plug is fully in and the tones play.', d: {
+    win: ['Front of the PC', 'The plug is in the mic jack. Move it to the green headphone jack.', [['port', 'Headphones', 1, 'Plug into the green jack', { c: '#3BA55C', now: 0, fix: 1 }], ['port', 'Microphone', 0, '', { c: '#E879A6', now: 1, fix: 0, bad: 1 }], ['led', 'Headset light (USB or wireless)', 2, 'Switch the headset on', { now: 0, fix: 1, bad: 1 }]]],
+    mac: ['Side of the Mac', 'Push the plug fully in, or switch the headset on.', [['port', 'Headphone jack', 1, 'Push the plug fully in', { c: '#8A93A3', now: 0, fix: 1, bad: 1 }], ['led', 'Headset light', 2, 'Switch the headset on', { now: 0, fix: 1, bad: 1 }]]],
+    ios: ['Charging port', 'Plug the adapter and headphones in again, all the way.', [['port', 'Headphone plug', 1, 'Unplug, then push fully in', { c: '#8A93A3', now: 0, fix: 1, bad: 1 }]]],
+    and: ['USB-C port', 'Plug the headphones in again, all the way.', [['port', 'Headphone plug', 1, 'Unplug, then push fully in', { c: '#8A93A3', now: 0, fix: 1, bad: 1 }]]] } }
+];
+
+const OS_AUTO = /iPhone|iPad/.test(navigator.userAgent) ? 'ios' : /Android/.test(navigator.userAgent) ? 'and' : /Mac/.test(navigator.userAgent) ? 'mac' : 'win';
+let nsOpen = -1;
+function nsPiece(it, side) {
+  const [type, label, n, , x] = it;
+  if (x.only && x.only !== side) return '';
+  const st = side === 'fix' && x.fix !== undefined ? x.fix : x.now;
+  const on = side === 'fix' && n, bad = side === 'now' && x.bad;
+  let inner;
+  if (type === 'slider') { const v = st === undefined ? 60 : st; inner = nui('spk', 14) + (label ? '<span class="ns-lab">' + label + '</span>' : '') + '<span class="ns-sl"><u style="width:' + v + '%"></u><b style="left:' + v + '%"></b></span><span class="ns-val">' + v + '</span>' + (x.icon ? nui(x.icon, 14) : ''); }
+  else if (type === 'dev') inner = '<span class="ns-radio' + (st ? ' sel' : '') + '"></span>' + nui(x.icon, 14, 'dg') + '<span class="ns-g">' + label + '</span>';
+  else if (type === 'tab') inner = '<span class="ns-box">' + nui('mute', 13) + '<span class="ns-g">' + label + '</span>' + nui('x', 11) + '</span>';
+  else if (type === 'addr') inner = '<span class="ns-box">' + nui('lock', 12) + '<span class="ns-g">' + label + '</span>' + nui(st || 'mute', 14) + '</span>';
+  else if (type === 'toggle') inner = '<span class="ns-g">' + label + '</span><span class="ns-sw' + (st ? ' on' : '') + '"></span>';
+  else if (type === 'port') inner = '<span class="ns-jack" style="--c:' + x.c + '"></span><span class="ns-g">' + label + '</span>' + (st ? nui('plug', 14) : '');
+  else if (type === 'led') inner = '<span class="ns-led' + (st ? ' lit' : '') + '"></span><span class="ns-g">' + label + '</span>';
+  else if (type === 'icon') inner = '<span class="ns-g">' + label + '</span>' + nui(x.icon, 15);
+  else inner = '<span class="ns-g">' + label + '</span>';
+  return '<div class="ns-it' + (on ? ' on' : '') + (bad ? ' bad' : '') + '">' + inner + (on ? '<span class="ns-mk">' + n + '</span>' : '') + '</div>';
+}
+function nsPanel(d, side) {
+  const bar = '<div class="ns-bar">' + (os === 'mac' ? '<i></i><i></i><i></i>' : '') + d[0] + '</div>';
+  const tag = side === 'now' ? '<span class="ns-tag no">Now</span>' : '<span class="ns-tag yes">Change to</span>';
+  return '<div class="ns-side">' + tag + '<div class="ns-frame' + (os === 'ios' || os === 'and' ? ' ph' : '') + '" aria-hidden="true">' + bar + d[2].map((it) => nsPiece(it, side)).join('') + '</div></div>';
+}
+function renderNs() {
+  $('nsRes').hidden = overall() !== 'nosound';
+  $('nsTabs').innerHTML = [['win', 'Windows'], ['mac', 'macOS'], ['ios', 'iPhone'], ['and', 'Android']].map(([k, n]) => '<button data-os="' + k + '" aria-pressed="' + (k === os) + '">' + n + (k === OS_AUTO ? '<span class="ns-dot" title="Your device"></span>' : '') + '</button>').join('');
+  $('nsRows').innerHTML = NS.map((p, i) => {
+    const on = nsOpen === i, d = p.d[os];
+    return '<div class="ns-row' + (on ? ' open' : '') + '"><button class="ns-btn" aria-expanded="' + on + '" aria-controls="ns' + i + '" data-ns="' + i + '"><span class="ns-ic" aria-hidden="true">' + NICON[p.k] + '</span><span class="ns-t"><span class="ns-h">' + p.t + '</span><span class="s">' + p.n + '</span></span><svg class="ns-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
+      + '<div class="ns-body" id="ns' + i + '"' + (on ? '' : ' hidden') + '><p class="ns-line">' + d[1] + '</p>'
+      + '<div class="ns-pair">' + nsPanel(d, 'now') + '<span class="ns-arr" aria-hidden="true">' + NSV(NG.next, 20) + '</span>' + nsPanel(d, 'fix') + '</div>'
+      + '<ol class="ns-steps">' + d[2].filter((it) => it[2]).map((it) => '<li><i>' + it[2] + '</i>' + it[3] + '</li>').join('') + '</ol>'
+      + '<p class="ns-ok"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Fixed when: ' + p.ok + '</p></div></div>';
+  }).join('');
+}
+function renderAll() { renderMain(); renderReport(); renderFixes(); renderNs(); }
+
+/* =================================================================
+   === SCRIPT: PERSISTENCE (localStorage, safe if blocked)
+   ================================================================= */
+const KEY = 'headphonetest.v1';
+function save() {
+  const data = { L: main.L, R: main.R, B: main.B, time: Date.now() };
+  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+  showLast(data.time);
+}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (d) { main.L = d.L || null; main.R = d.R || null; main.B = d.B || null; showLast(d.time); }
+  } catch (e) {}
+}
+function showLast(t) { $('lastRun').textContent = t ? 'Last run: ' + new Date(t).toLocaleString() : 'No saved results yet.'; }
+function clearSaved() {
+  resetMain(true);
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  showLast(null); say('Saved results cleared.');
+}
+
+/* =================================================================
+   === SCRIPT: WIRING
+   ================================================================= */
+document.querySelectorAll('.play').forEach((b) => b.addEventListener('click', () => play(b.dataset.side)));
+document.querySelectorAll('[data-heard]').forEach((b) => b.addEventListener('click', () => answer(b.dataset.heard)));
+$('reset').addEventListener('click', () => resetMain());
+$('resetIcon').addEventListener('click', () => resetMain());
+$('skipBoth').addEventListener('click', () => { main.B = 'skipped'; renderAll(); save(); if (overall() === 'works') openPopup('works'); });
+$('noSound').addEventListener('click', () => goTo('fix-nosound'));
+$('seeFix').addEventListener('click', () => { const f = RES[overall()].fix; if (f) goTo('fix-' + f); });
+$('vol').addEventListener('input', () => { $('volOut').textContent = $('vol').value + '%'; if (master) master.gain.setTargetAtTime(volume(), ctx.currentTime, FADE); });
+$('popMain').addEventListener('click', () => { const id = $('popMain').dataset.go; closePopup(); goTo(id); });
+$('popAgain').addEventListener('click', () => { closePopup(); resetMain(); goTo('test'); });
+$('popClose').addEventListener('click', closePopup);
+$('stop').addEventListener('click', stopAll);
+
+$('repList').addEventListener('click', (e) => { const r = e.target.closest('[data-go]'); if (r) $(r.dataset.go).scrollIntoView(); });
+$('osTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-os]'); if (b) { os = b.dataset.os; renderFixes(); renderNs(); } });
+$('nsTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-os]'); if (b) { os = b.dataset.os; renderFixes(); renderNs(); } });
+$('nsRows').addEventListener('click', (e) => { const b = e.target.closest('[data-ns]'); if (!b) return; const i = Number(b.dataset.ns); nsOpen = nsOpen === i ? -1 : i; renderNs(); document.querySelector('[data-ns="' + i + '"]').focus(); });
+$('faq').addEventListener('click', (e) => { const b = e.target.closest('[data-faq]'); if (!b) return; const i = Number(b.dataset.faq); faqOpen = faqOpen === i ? -1 : i; renderFaq(); document.querySelector('[data-faq="' + i + '"]').focus(); });
+$('clearSaved').addEventListener('click', clearSaved);
+document.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (e.key === 'Escape' && !$('pop').open) { stopAll(); return; }
+  if ($('pop').open || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target !== document.body && !e.target.closest('#test')) return;   // shortcuts only from the page or the test card
+  if (e.key === ' ' && !e.target.closest('#test')) return;              // Space keeps scrolling the page
+  if (e.key === 'ArrowLeft') { e.preventDefault(); play('L'); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); play('R'); }
+  else if (e.key === ' ' && !['BUTTON', 'A', 'SUMMARY'].includes(tag)) { e.preventDefault(); play('B'); }
+});
+
+/* =================================================================
+   === SCRIPT: FREQUENCY, BASS AND PHASE CHECKS
+   ================================================================= */
+const CK = { freq: null, bass: null, phase: null, freqAt: null };
+const CKFIX = {
+  hifade: { hit: () => CK.freq === 'fade' && !!CK.freqAt && CK.freqAt < 8000, done: () => !!CK.freq },
+  bass: { hit: () => CK.bass === 'buzz' || CK.bass === 'weak', done: () => !!CK.bass },
+  phase: { hit: () => CK.phase === 'flip' || CK.phase === 'same', done: () => !!CK.phase }
+};
+const fixBtn = (k) => ' <button class="ckfix" data-fixgo="' + k + '">See the fix ↓</button>';
+const CKKEY = 'headphonetest.checks.v1';
+let ckNodes = [], ckOn = null, ckT0 = 0, ckDur = 0, ckTimer = 0, ckRaf = 0;
+const hzAt = (p) => 20 * Math.pow(1000, p);
+const fmtHz = (f) => f >= 1000 ? (f / 1000).toFixed(1) + ' kHz' : Math.round(f) + ' Hz';
+const like = (f) => f < 250 ? 'like a drum' : f < 4000 ? 'like a voice' : 'like a whistle';
+window.chkActive = () => !!ckOn;
+window.chkStop = () => { clearTimeout(ckTimer); ckNodes.forEach((n) => { try { n.stop(); } catch (e) {} }); ckNodes = []; const was = ckOn; ckOn = null; if (was) { playingUntil = 0; ckRender(); } };
+function ckStart(kind) {
+  const ac = getCtx(); if (!ac) { say('This browser cannot play test tones.'); return; }
+  clearTimeout(playTimer); stopMainTone(); main.playing = null; window.chkStop();
+  const t = ac.currentTime + 0.03, g = ac.createGain(), m = ac.createChannelMerger(2);
+  g.gain.setValueAtTime(0, t); g.connect(m, 0, 0); m.connect(master);
+  let dur;
+  if (kind === 'freq' || kind === 'bass') {
+    dur = kind === 'freq' ? 20 : 10;
+    const o = ac.createOscillator(); o.type = 'sine';
+    if (kind === 'freq') { o.frequency.setValueAtTime(20, t); o.frequency.exponentialRampToValueAtTime(20000, t + dur); }
+    else { o.frequency.setValueAtTime(20, t); o.frequency.linearRampToValueAtTime(120, t + dur); }
+    g.connect(m, 0, 1);
+    g.gain.linearRampToValueAtTime(kind === 'bass' ? 0.9 : 0.6, t + 0.15); g.gain.setValueAtTime(kind === 'bass' ? 0.9 : 0.6, t + dur - 0.15); g.gain.linearRampToValueAtTime(0, t + dur);
+    o.connect(g); o.start(t); o.stop(t + dur + 0.05); ckNodes.push(o);
+  } else {
+    /* phase: band-limited noise; B flips the right channel */
+    dur = 4;
+    const len = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(), bp = ac.createBiquadFilter(); src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 400; bp.Q.value = 0.8;
+    src.connect(bp); bp.connect(g);
+    if (kind === 'phB') { const inv = ac.createGain(); inv.gain.value = -1; g.connect(inv); inv.connect(m, 0, 1); } else g.connect(m, 0, 1);
+    g.gain.linearRampToValueAtTime(0.8, t + 0.1); g.gain.setValueAtTime(0.8, t + dur - 0.1); g.gain.linearRampToValueAtTime(0, t + dur);
+    src.start(t); src.stop(t + dur + 0.05); ckNodes.push(src);
+    CK['played' + kind] = true;
+  }
+  ckOn = kind; ckT0 = t; ckDur = dur; playingUntil = t + dur;
+  renderMain(); startMeter(); ckRender(); ckLoop();
+  say(kind === 'freq' ? 'Playing the climb. Press It faded now when you stop hearing it.' : kind === 'bass' ? 'Playing bass.' : 'Playing version ' + kind.slice(2) + '.');
+  ckTimer = setTimeout(() => { ckOn = null; ckRender(); updateStop(); }, dur * 1000 + 80);
+}
+function ckAnswer(k, v) {
+  if (k === 'freq') { if (v === 'fade') { CK.freqAt = ckOn === 'freq' ? hzAt(Math.min(1, (ctx.currentTime - ckT0) / ckDur)) : CK.freqAt; CK.freq = 'fade'; } else CK.freq = 'all'; }
+  else CK[k] = v;
+  window.chkStop(); updateStop(); ckSave(); ckRender(); renderReport(); renderFixes();
+}
+const CKST = {
+  freq: (v) => v === 'all' ? ['Heard it all', 'ok'] : v === 'fade' ? ['Faded at ' + fmtHz(CK.freqAt || 20), CK.freqAt && CK.freqAt < 8000 ? 'warn' : 'ok'] : ['Not tested', 'idle'],
+  bass: (v) => v === 'ok' ? ['Clean', 'ok'] : v === 'buzz' ? ['Buzzed', 'bad'] : v === 'weak' ? ['Weak bass', 'warn'] : ['Not tested', 'idle'],
+  phase: (v) => v === 'ok' ? ['In phase', 'ok'] : v === 'flip' ? ['Wired out of phase', 'bad'] : v === 'same' ? ['No difference', 'warn'] : ['Not tested', 'idle']
+};
+const CKLINE = {
+  freq: { all: 'You heard the full range. Most adults stop hearing it somewhere above 14 kHz, so this is great.', fade: (f) => f < 8000 ? 'It faded early, at ' + fmtHz(f) + '.' : 'It faded at ' + fmtHz(f) + '. Fading above 8 kHz is normal, and very common above 14 kHz.' },
+  bass: { ok: 'Deep notes play cleanly. Nothing is rattling.', buzz: 'Deep notes buzzed.', weak: 'The bass was hard to hear.' },
+  phase: { ok: 'Your headphones are in phase: the sound sits in the middle of your head.', flip: 'B sounded centred, so one side may be wired the wrong way round.', same: 'A and B sounded the same.' }
+};
+function ckRender() {
+  ['freq', 'bass', 'phase'].forEach((k) => { const [t, kk] = CKST[k](CK[k]); const el = $('cst-' + k); el.textContent = t; el.dataset.k = kk; });
+  const fr = ckOn === 'freq', ba = ckOn === 'bass', ph = ckOn === 'phA' || ckOn === 'phB';
+  document.querySelectorAll('[data-ck]').forEach((b) => { b.classList.toggle('is-on', b.dataset.ck === ckOn); });
+  $('ck-freq').querySelector('[data-ckans="freq:fade"]').hidden = !fr;
+  $('ck-freq').querySelector('[data-ckans="freq:all"]').hidden = fr || !(CK.playedfreq);
+  $('ck-bass').querySelectorAll('[data-ckans]').forEach((b) => { b.hidden = !(ba || CK.playedbass) || !!CK.bass && !ba; });
+  $('ck-phase').querySelectorAll('[data-ckans]').forEach((b) => { b.hidden = !(CK.playedphA && CK.playedphB) || (!!CK.phase && !ph); });
+  if (!fr) $('fzNow').innerHTML = CK.freq ? (CK.freq === 'all' ? CKLINE.freq.all : CKLINE.freq.fade(CK.freqAt || 20) + (CKFIX.hifade.hit() ? fixBtn('hifade') : '')) : 'One tone climbs from deep bass to a high whistle. Press It faded now when it goes quiet.';
+  if (!ba) $('bzNow').innerHTML = CK.bass ? CKLINE.bass[CK.bass] + (CKFIX.bass.hit() ? fixBtn('bass') : '') : 'Deep notes only, from 20 to 120 Hz. Listen for buzzing or rattling.';
+  if (!ph) $('phNow').innerHTML = CK.phase ? CKLINE.phase[CK.phase] + (CKFIX.phase.hit() ? fixBtn('phase') : '') : (CK.playedphA && CK.playedphB ? 'Which one sat in the middle of your head?' : 'Two versions of one sound. Play A, then B. The correct one sits in the middle of your head.');
+  ckDraw(fr || ba || ph ? Math.min(1, (ctx.currentTime - ckT0) / ckDur) : (CK.freq ? 1 : 0), performance.now());
+  updateStop();
+}
+function ckDraw(p, now) {
+  const fp = ckOn === 'freq' ? p : (CK.freq ? 1 : 0);
+  $('fzOn').setAttribute('stroke-dasharray', (fp * 100).toFixed(1) + ' 100');
+  const bf = ckOn === 'bass' ? 20 + 100 * p : 40, amp = ckOn === 'bass' ? 30 : 14;
+  let d = ''; for (let x = 0; x <= 300; x += 4) d += (x ? ' L' : 'M') + x + ' ' + (42 + amp * Math.sin(x / 300 * Math.PI * 2 * (bf / 25) - (ckOn === 'bass' ? now / 110 : 0))).toFixed(1);
+  $('bzWave').setAttribute('d', d);
+  const dot = $('phDot');
+  if (ckOn === 'phB') { dot.setAttribute('r', (20 + 4 * Math.sin(now / 160)).toFixed(1)); dot.setAttribute('opacity', '.3'); }
+  else if (ckOn === 'phA') { dot.setAttribute('r', '9'); dot.setAttribute('opacity', '1'); }
+  else { dot.setAttribute('r', '8'); dot.setAttribute('opacity', '.35'); }
+  if (ckOn === 'freq') { const f = hzAt(p); $('fzNow').innerHTML = 'Now <b>' + fmtHz(f) + '</b>, ' + like(f) + '. Press It faded now when it goes quiet.'; }
+  if (ckOn === 'bass') { $('bzNow').innerHTML = 'Now <b>' + Math.round(20 + 100 * p) + ' Hz</b>. Listen for buzzing or rattling.'; }
+  if (ckOn === 'phA' || ckOn === 'phB') { $('phNow').innerHTML = ckOn === 'phA' ? 'Playing <b>A</b>. It should sit in the middle of your head.' : 'Playing <b>B</b>. Correct headphones make this one sound wide and hard to place.'; }
+}
+function ckLoop() { cancelAnimationFrame(ckRaf); const step = (now) => { if (!ckOn) return; ckDraw(Math.min(1, (ctx.currentTime - ckT0) / ckDur), now); ckRaf = requestAnimationFrame(step); }; ckRaf = requestAnimationFrame(step); }
+function ckSave() { try { localStorage.setItem(CKKEY, JSON.stringify({ freq: CK.freq, freqAt: CK.freqAt, bass: CK.bass, phase: CK.phase })); } catch (e) {} }
+function chkInit() {
+  let d = ''; for (let x = 0; x <= 300; x += 2) { const q = x / 300; d += (x ? ' L' : 'M') + x + ' ' + (42 + 28 * Math.sin(Math.PI * 2 * (2 * q + 14 * q * q))).toFixed(1); }
+  $('fzBase').setAttribute('d', d); $('fzOn').setAttribute('d', d);
+  try { const v = JSON.parse(localStorage.getItem(CKKEY) || 'null'); if (v) Object.assign(CK, v); } catch (e) {}
+  ckRender(); renderReport(); renderFixes();
+}
+$('checks').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.fixgo) { goTo('fix-' + b.dataset.fixgo); return; }
+  if (b.dataset.ck) { CK['played' + b.dataset.ck] = true; ckStart(b.dataset.ck); }
+  else if (b.dataset.ckans) { const [k, v] = b.dataset.ckans.split(':'); ckAnswer(k, v); }
+  else if (b.dataset.ckreset) { const k = b.dataset.ckreset; window.chkStop(); CK[k] = null; if (k === 'freq') { CK.freqAt = null; CK.playedfreq = false; } if (k === 'bass') CK.playedbass = false; if (k === 'phase') { CK.playedphA = CK.playedphB = false; } ckSave(); ckRender(); renderReport(); renderFixes(); }
+});
+
+/* Start */
+$('fixGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-fix]'); if (!b) return; const k = b.dataset.fix; if (k === 'nosound') { goTo('fix-nosound'); return; } fixOpen = fixOpen === k ? null : k; renderFixes(); document.querySelector('[data-fix="' + k + '"]').focus(); });
+$('fixPanel').addEventListener('click', (e) => { if (e.target.closest('[data-fixclose]')) { const k = fixOpen; fixOpen = null; renderFixes(); const b = document.querySelector('[data-fix="' + k + '"]'); if (b) b.focus(); } });
+load(); renderAll(); renderFaq(); chkInit();
+</script>
+</body>
+</html>

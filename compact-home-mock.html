@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homepage: full page mock</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#F4F6F8;color:#1B2430}
+button{font:inherit;cursor:pointer}
+a{color:#0F7A6C}
+.note{max-width:1180px;margin:12px auto 0;padding:8px 14px;background:#FFF7E0;border:1px solid #F0DDA0;border-radius:8px;font-size:13px;color:#5A4A10}
+header{background:#fff;border-bottom:1px solid #E3E7EC}
+.hd{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:22px;padding:0 16px;height:52px}
+.logo{white-space:nowrap;display:flex;align-items:center;gap:8px;font-weight:700;color:#0F7A6C}
+.logo i{width:22px;height:22px;border-radius:6px;background:#14B8A6;display:inline-block}
+nav.main{display:flex;gap:4px;overflow-x:auto}
+nav.main a{padding:15px 10px;color:#4B5563;text-decoration:none;white-space:nowrap;border-bottom:2px solid transparent}
+nav.main a.on{color:#0F7A6C;border-color:#14B8A6;font-weight:600}
+main{max-width:1180px;margin:14px auto;padding:0 16px}
+.top{display:grid;grid-template-columns:7fr 3fr;gap:14px;align-items:stretch}
+.top>*{min-width:0}
+.tool{display:flex;flex-direction:column;background:#12161C;color:#E6EAF0;border-radius:14px;padding:14px 16px 12px;border:1px solid #232A33}
+.th{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.th h1{font-size:18px}
+.th .sub{color:#9AA4B2;font-size:13px}
+.chip{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:3px 10px;border-radius:99px;background:#1E252E;color:#9AA4B2}
+.chip b{width:7px;height:7px;border-radius:50%;background:#5B6573}
+.chip.live b{background:#2DD4BF}
+.ic{width:32px;height:32px;border-radius:8px;border:1px solid #2A323C;background:#171C23;color:#9AA4B2;display:grid;place-items:center}
+.stage{margin-top:10px;flex:1;min-height:196px;border-radius:10px;background:#0D1116;border:1px solid #1F262F;position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center}
+.side{display:flex;flex-direction:column;align-items:center;gap:6px}
+.spk{width:58px;height:84px;border:2px solid #3A4450;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.spk i{border:2px solid #3A4450;border-radius:50%;display:block}
+.spk i:first-child{width:14px;height:14px}.spk i:last-child{width:28px;height:28px}
+.side.play .spk,.side.play .spk i{border-color:#2DD4BF}
+.side.play .spk{box-shadow:0 0 0 6px rgba(45,212,191,.08);animation:pump .22s infinite alternate}
+@keyframes pump{to{transform:scale(1.04)}}
+.sn{font-weight:600;font-size:13px}
+.st{font-size:12px;color:#7D8794;height:16px}
+.st.ok{color:#34D399}.st.bad{color:#F87171}
+.you{display:flex;flex-direction:column;align-items:center;gap:6px;color:#7D8794;font-size:12px}
+.you span{width:30px;height:30px;border-radius:50%;border:2px solid #3A4450}
+.msg{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:13px;color:#9AA4B2}
+.msg b{color:#E6EAF0}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.pick button{background:#171C23;border:1px solid #2A323C;color:#E6EAF0;border-radius:10px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;text-align:left}
+.pick button small{display:block;color:#7D8794;font-size:12px}
+.pick kbd{font:11px system-ui;color:#9AA4B2;border:1px solid #333C47;border-radius:5px;padding:1px 6px}
+.pick button.on{background:#123B37;border-color:#2DD4BF}
+.ans{margin-top:8px;height:42px;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:10px;background:#171C23;border:1px solid #232A33}
+.ans .q{font-size:13px;color:#9AA4B2;margin-right:auto;white-space:nowrap}
+.ans button{background:#1E252E;border:1px solid #2F3843;color:#E6EAF0;border-radius:8px;padding:4px 10px;font-size:13px}
+.ans button:disabled{opacity:.35;cursor:default}
+.row{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:13px;color:#9AA4B2}
+.row input{flex:0 1 220px;accent-color:#2DD4BF}
+.row a{margin-left:auto;color:#5EEAD4;white-space:nowrap}
+.rep{background:#fff;border:1px solid #E3E7EC;border-radius:14px;padding:14px}
+.rep h2{font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.rep h2 small{font-size:12px;font-weight:500;color:#6B7280;background:#F1F4F7;padding:2px 8px;border-radius:99px}
+.ri{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #EEF1F4;font-size:13px}
+.ri span:last-child{font-weight:600;color:#9AA4B2}
+.ok{color:#059669!important}.bad{color:#DC2626!important}
+.res{margin-top:8px;padding:9px 10px;border-radius:10px;background:#F4F6F8;font-size:13px;min-height:58px}
+.res b{display:block;font-size:14px}
+.more-t{margin-top:10px;border-top:1px solid #EEF1F4;padding-top:10px}
+.more-t p{font-size:12px;font-weight:600;color:#6B7280;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.lt{display:flex;align-items:center;gap:10px;padding:4px 6px;margin:0 -6px;border-radius:8px;text-decoration:none;color:inherit}
+.lt:hover{background:#F1F7F6}
+.lt .ti{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#E6F7F4;color:#0F7A6C}
+.lt b{display:block;font-size:13px}.lt small{display:block;color:#6B7280;font-size:12px;line-height:1.3}
+.lt .ar{margin-left:auto;color:#9AA4B2}
+.sec{margin-top:28px}
+.sec>h2{font-size:18px;margin-bottom:2px}
+.sec>.lead{color:#6B7280;font-size:13.5px;margin-bottom:12px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.step{background:#fff;border:1px solid #E3E7EC;border-radius:12px;overflow:hidden}
+.step .art{height:92px;background:#12161C;display:grid;place-items:center}
+.step .tx{padding:10px 12px}
+.step .tx b{display:flex;gap:8px;align-items:center;font-size:14px}
+.step .tx b i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#14B8A6;color:#fff;font-size:11px;display:grid;place-items:center}
+.step .tx span{color:#6B7280;font-size:13px}
+.ft{background:#fff;border:1px solid #E3E7EC;border-radius:14px;overflow:hidden}
+.fh{display:grid;grid-template-columns:1fr 90px 110px 28px;gap:12px;padding:8px 14px;font-size:11px;font-weight:700;letter-spacing:.06em;color:#6B7280;background:#F8FAFB;border-bottom:1px solid #EEF1F4}
+.fr{border-bottom:1px solid #EEF1F4}.fr:last-child{border:0}
+.fr>button{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:1fr 90px 110px 28px;gap:12px;align-items:center;padding:12px 14px;cursor:pointer}
+.fr>button:hover{background:#FAFBFC}
+.fr>button:focus-visible{outline:2px solid #14B8A6;outline-offset:-2px}
+.fr .sy b{display:block;font-size:14px}.fr .sy small{color:#6B7280;font-size:12.5px}
+.sig{display:flex;gap:6px;align-items:flex-end;height:26px}
+.sig span{width:12px;border-radius:3px;background:#14B8A6}
+.sig span.off{background:#E3E7EC}
+.sig em{font-style:normal;font-size:12px;font-weight:600;color:#6B7280}
+.stc{justify-self:start;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:#F1F4F7;color:#6B7280;white-space:nowrap}
+.stc.you{background:#FEE2E2;color:#B91C1C}.stc.none{background:#DCFCE7;color:#047857}
+.chev{color:#9AA4B2;transition:transform .2s}
+.fr.open .chev{transform:rotate(180deg)}
+.fb{display:none;padding:0 14px 14px;background:#FAFBFC}
+.fr.open .fb{display:block}
+.fsteps{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;padding-top:4px}
+.fc{background:#fff;border:1px solid #E3E7EC;border-radius:10px;padding:10px 12px;font-size:13px;color:#374151;display:flex;flex-direction:column;gap:4px}
+.fc b{font-size:13.5px;color:#1B2430;display:flex;gap:8px;align-items:center}
+.fc b i{font-style:normal;width:20px;height:20px;border-radius:6px;background:#E6F7F4;color:#0F7A6C;font-size:11px;display:grid;place-items:center;flex:none}
+.fc .when{font-size:12px;font-weight:600;color:#B45309}
+.fc .t{margin-top:auto;font-size:11.5px;color:#9AA4B2}
+.fb .go{display:inline-block;margin-top:10px;font-size:13px;font-weight:600;text-decoration:none}
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wc{background:#fff;border:1px solid #E3E7EC;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;color:#374151}
+.wh{display:flex;gap:10px;align-items:center}
+.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff}
+.wh b{display:block;font-size:14px;color:#1B2430}
+.wh small{display:block;font-size:12px;color:#6B7280}
+.wc .act{margin-top:auto;display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.wc .act a{font-weight:600;text-decoration:none}
+.wc .act a.th2{font-weight:400;color:#6B7280}
+.tbl{width:100%;border-collapse:collapse;background:#fff;border:1px solid #E3E7EC;font-size:13.5px}
+.tbl th,.tbl td{text-align:left;padding:9px 12px;border-bottom:1px solid #EEF1F4}
+.tbl th{background:#F8FAFB;font-size:12.5px;color:#6B7280}
+.mini{margin-top:8px;font-size:13px;color:#4B5563}.mini a{font-weight:600}
+.safe{display:flex;flex-wrap:wrap;gap:8px}
+.safe span{background:#fff;border:1px solid #E3E7EC;border-radius:99px;padding:6px 12px;font-size:13px}
+.safe span:before{content:"✓ ";color:#059669;font-weight:700}
+.faq{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+.fq{background:#fff;border:1px solid #E3E7EC;border-radius:12px}
+.fq summary{list-style:none;cursor:pointer;padding:11px 14px;display:grid;grid-template-columns:1fr 20px;gap:2px 10px}
+.fq summary::-webkit-details-marker{display:none}
+.fq summary b{font-size:14px}
+.fq summary small{grid-column:1;font-size:12.5px;color:#4B5563;display:flex;align-items:center;gap:6px}
+.fq summary small:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--d,#10B981)}
+.fq summary:after{content:"⌄";grid-row:1/3;grid-column:2;color:#9AA4B2;align-self:center}
+.fq[open] summary:after{transform:rotate(180deg)}
+.fq p{padding:0 14px 12px;font-size:13.5px;color:#374151}
+.fq p a{font-weight:600}
+footer{margin-top:34px;background:#12161C;color:#9AA4B2}
+.fo{max-width:1180px;margin:0 auto;padding:22px 16px;display:flex;flex-wrap:wrap;gap:18px 40px;font-size:13px}
+.fo b{color:#E6EAF0;display:block;margin-bottom:6px}
+.fo a{display:block;color:#9AA4B2;text-decoration:none;margin:3px 0}
+@media (max-width:900px){.steps{grid-template-columns:1fr 1fr}.who{grid-template-columns:1fr 1fr}.faq{grid-template-columns:1fr}}
+@media (max-width:820px){.top{grid-template-columns:1fr}.stage{min-height:180px;padding-top:26px}.msg{font-size:12px;top:8px;padding:0 8px}.th .sub{display:none}.pick kbd{display:none}.pick button{padding:8px}.ans .q{display:none}.ans{justify-content:space-between}.ans button{padding:4px 8px}.row input{flex:1 1 80px}}
+@media (max-width:600px){.who{grid-template-columns:1fr}.fh{display:none}.fr>button{grid-template-columns:1fr auto 20px}.fr .sig{display:none}.tbl th:nth-child(3),.tbl td:nth-child(3){display:none}}
+
+.optl{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#1B2430;border-radius:6px;padding:2px 8px;margin:18px 0 8px}
+.ga{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:#EEF2FF;color:#3730A3}
+.ga.g{background:#FCE7E9;color:#B4232C}.ga.a{background:#E6F7F4;color:#0F7A6C}
+.wa{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ca{background:#fff;border:1px solid #E3E7EC;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.ca .pic{background:#12161C;height:104px;display:grid;place-items:center}
+.ca .bd{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1;font-size:13.5px;color:#374151}
+.ca .bd a,.cb a,.cc a{margin-top:auto;font-weight:600;font-size:13px;text-decoration:none}
+.wb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cb{background:#fff;border:1px solid #E3E7EC;border-radius:12px;padding:10px;display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:stretch}
+.cb .pic{background:#12161C;border-radius:9px;display:grid;place-items:center}
+.cb .pic svg{width:110px;height:auto}
+.cb .tx{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:#374151}
+.wc3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cc{background:#fff;border:1px solid #E3E7EC;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;color:#374151}
+.cc .top2{display:flex;gap:10px;align-items:center}
+.cc .pic{flex:none;width:76px;height:52px;background:#12161C;border-radius:8px;display:grid;place-items:center}
+.cc .pic svg{width:72px;height:auto}
+.cc .pr{border-left:3px solid #E5484D;padding-left:8px}
+.cc .fx2{border-left:3px solid #10B981;padding-left:8px;color:#065F46}
+@media (max-width:900px){.wa,.wc3{grid-template-columns:1fr 1fr}.wb{grid-template-columns:1fr}}
+@media (max-width:600px){.wa,.wc3{grid-template-columns:1fr}.cb{grid-template-columns:96px 1fr}.cb .pic svg{width:90px}}
+
+.flow{display:flex;align-items:stretch;gap:8px;margin-bottom:10px}
+.fl{flex:1;display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #E3E7EC;border-radius:12px;padding:10px 12px;font-size:13px;color:#4B5563}
+.fl b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:14px}
+.fl strong{display:block;color:#1B2430;font-size:13.5px}
+.fl.ok b{background:#10B981}.fl.no b{background:#E5484D}.fl.fx b{background:#14B8A6}
+.arr{align-self:center;color:#9AA4B2;font-style:normal;font-size:18px}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ap{background:#fff;border:1px solid #E3E7EC;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.aph{display:flex;align-items:center;gap:8px}.aph b{font-size:14px}
+.api{width:30px;height:30px;border-radius:8px;background:#EEF2FF;color:#3730A3;display:grid;place-items:center}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px}
+.crumbs span{background:#F1F4F7;border-radius:6px;padding:2px 7px;color:#374151}
+.crumbs i{font-style:normal;color:#9AA4B2}
+.dd{background:#12161C;border-radius:8px;padding:7px 10px;display:flex;justify-content:space-between;align-items:center;font-size:12.5px}
+.dd small{color:#9AA4B2}.dd span{color:#5EEAD4;font-weight:600}
+.ap p{font-size:13px;color:#4B5563;margin-top:auto}
+@media (max-width:900px){.apps{grid-template-columns:1fr 1fr}.flow{flex-direction:column}.arr{transform:rotate(90deg)}}
+@media (max-width:600px){.flow{flex-direction:row;gap:6px}.arr{display:none}.fl{flex-direction:column;text-align:center;padding:8px 6px;gap:4px;font-size:11.5px}.fl strong{font-size:12px}}@media (max-width:480px){.apps{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="hd"><span class="logo"><i></i>Sound Test</span>
+<nav class="main" aria-label="Main"><a class="on" href="/">Sound test</a><a href="/speaker-test">Speaker test</a><a href="/headphone-test">Headphone test</a><a href="/mic-test">Mic test</a><a href="/bass-test">Bass test</a></nav></div></header>
+<p class="note">Mock only. The buttons play real beeps. </p>
+<main>
+<div class="top">
+ <section class="tool" id="test" aria-labelledby="h1">
+  <div class="th"><h1 id="h1">Sound test</h1><span class="sub">Left, right and both</span>
+   <span class="chip" id="chip"><b></b><span id="chipT">Not started</span></span>
+   <button class="ic" id="reset" aria-label="Reset"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+  </div>
+  <div class="stage">
+   <p class="msg" id="msg">Press <b>Left</b>, <b>Both</b> or <b>Right</b>. You'll hear two beeps.</p>
+   <div class="side" id="sL"><div class="spk"><i></i><i></i></div><span class="sn">Left</span><span class="st" id="stL">Not played</span></div>
+   <div class="you"><span></span>You</div>
+   <div class="side" id="sR"><div class="spk"><i></i><i></i></div><span class="sn">Right</span><span class="st" id="stR">Not played</span></div>
+  </div>
+  <div class="pick">
+   <button data-p="L"><span>Left<small>Left speaker only</small></span><kbd>←</kbd></button>
+   <button data-p="B"><span>Both<small>Both speakers</small></span><kbd>Space</kbd></button>
+   <button data-p="R"><span>Right<small>Right speaker only</small></span><kbd>→</kbd></button>
+  </div>
+  <div class="ans"><span class="q" id="q">Play a sound first, then tell us where you heard it.</span>
+   <button data-a="L" disabled>Left</button><button data-a="B" disabled>Both</button><button data-a="R" disabled>Right</button><button data-a="N" disabled>Nothing</button>
+  </div>
+  <div class="row"><span>Volume</span><input type="range" min="0" max="100" value="30" id="vol" aria-label="Volume"><span id="vv">30%</span><a href="#fix" data-open="nosound">No sound?</a></div>
+ </section>
+ <aside class="rep">
+  <h2>Your result <small id="cnt">0 of 3</small></h2>
+  <div class="ri"><span>Left speaker</span><span id="rL">Not tested</span></div>
+  <div class="ri"><span>Right speaker</span><span id="rR">Not tested</span></div>
+  <div class="ri"><span>Both together</span><span id="rB">Not tested</span></div>
+  <div class="res" id="res"><b>Start with Left</b>It takes about 30 seconds.</div>
+  <div class="more-t"><p>More tests</p>
+   <a class="lt" href="/speaker-test"><span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="14" r="4"/><circle cx="12" cy="6.5" r="1.2"/></svg></span><span><b>Speaker test</b><small>Surround, wiring, rattle</small></span><span class="ar">→</span></a>
+   <a class="lt" href="/headphone-test"><span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg></span><span><b>Headphone test</b><small>Each ear, bass, phase</small></span><span class="ar">→</span></a>
+   <a class="lt" href="/mic-test"><span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b>Mic test</b><small>Can others hear you?</small></span><span class="ar">→</span></a>
+   <a class="lt" href="/bass-test"><span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12c2.5-7 5-7 7.5 0s5 7 7.5 0 3.5-4 5-4"/></svg></span><span><b>Bass test</b><small>Deep notes, buzz</small></span><span class="ar">→</span></a>
+  </div>
+ </aside>
+</div>
+
+<section class="sec" id="how"><h2>How it works</h2><p class="lead">About 30 seconds. No sign-up, nothing recorded.</p>
+ <div class="steps">
+  <div class="step"><div class="art"><svg width="150" height="60" viewBox="0 0 150 60"><rect x="10" y="27" width="130" height="6" rx="3" fill="#2A323C"/><rect x="10" y="27" width="40" height="6" rx="3" fill="#2DD4BF"/><circle cx="50" cy="30" r="9" fill="#E6EAF0"/><text x="50" y="14" fill="#9AA4B2" font-size="11" text-anchor="middle" font-family="system-ui">30%</text></svg></div><div class="tx"><b><i>1</i>Start quiet</b><span>The volume starts at 30%, so nothing blasts.</span></div></div>
+  <div class="step"><div class="art"><svg width="150" height="70" viewBox="0 0 150 70"><rect x="22" y="14" width="30" height="44" rx="6" fill="none" stroke="#2DD4BF" stroke-width="2.5"/><circle cx="37" cy="44" r="8" fill="none" stroke="#2DD4BF" stroke-width="2.5"/><path d="M60 26q8 10 0 20M68 20q13 16 0 32" fill="none" stroke="#2DD4BF" stroke-width="2.5" stroke-linecap="round"/><rect x="98" y="14" width="30" height="44" rx="6" fill="none" stroke="#3A4450" stroke-width="2.5"/><circle cx="113" cy="44" r="8" fill="none" stroke="#3A4450" stroke-width="2.5"/></svg></div><div class="tx"><b><i>2</i>Press Left</b><span>Two beeps play from the left side only.</span></div></div>
+  <div class="step"><div class="art"><svg width="150" height="60" viewBox="0 0 150 60" font-family="system-ui" font-size="11"><rect x="6" y="18" width="40" height="24" rx="6" fill="#123B37" stroke="#2DD4BF"/><text x="26" y="34" fill="#E6EAF0" text-anchor="middle">Left</text><rect x="52" y="18" width="40" height="24" rx="6" fill="#1E252E" stroke="#2F3843"/><text x="72" y="34" fill="#9AA4B2" text-anchor="middle">Both</text><rect x="98" y="18" width="46" height="24" rx="6" fill="#1E252E" stroke="#2F3843"/><text x="121" y="34" fill="#9AA4B2" text-anchor="middle">Right</text><path d="M30 40l4 14 3-5 6 5 2-2-6-5 5-3z" fill="#E6EAF0"/></svg></div><div class="tx"><b><i>3</i>Tap where you heard it</b><span>Left, Both, Right or Nothing.</span></div></div>
+  <div class="step"><div class="art"><svg width="150" height="64" viewBox="0 0 150 64" font-family="system-ui" font-size="11"><rect x="20" y="8" width="110" height="48" rx="8" fill="#1E252E"/><circle cx="40" cy="32" r="11" fill="#059669"/><path d="M35 32l4 4 7-8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><text x="58" y="29" fill="#E6EAF0" font-weight="700">Works</text><text x="58" y="44" fill="#9AA4B2">Left speaker</text></svg></div><div class="tx"><b><i>4</i>Get your result</b><span>Repeat for Right and Both. A problem marks its fix.</span></div></div>
+ </div>
+</section>
+
+<section class="sec" id="fix"><h2>Find your fault</h2><p class="lead">Your test marks the row that matches. Open a row for the steps, in order.</p>
+ <div class="ft" id="ft"><div class="fh"><span>SYMPTOM</span><span>SIGNAL</span><span>STATUS</span><span></span></div></div>
+</section>
+
+<section class="sec" id="who"><h2>Who it helps</h2><p class="lead">Common situations, and the check that solves each one.</p>
+ <div class="wb" id="whoB"></div>
+</section>
+
+<section class="sec" id="apps"><h2>Works here, not in your app?</h2><p class="lead">Your speakers are fine. The app is just sending sound somewhere else.</p>
+ <div class="flow">
+  <div class="fl ok"><b>✓</b><span><strong>This test</strong>plays on your speakers</span></div><i class="arr">→</i>
+  <div class="fl no"><b>✕</b><span><strong>Your app</strong>is set to another output</span></div><i class="arr">→</i>
+  <div class="fl fx"><b>⇄</b><span><strong>Pick the same output</strong>in the app's settings</span></div>
+ </div>
+ <div class="apps">
+  <div class="ap"><div class="aph"><span class="api"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/></svg></span><b>Zoom</b></div><div class="crumbs"><span>Settings</span><i>›</i><span>Audio</span><i>›</i><span>Speaker</span></div><div class="dd"><small>Speaker</small><span>Same as this test ▾</span></div><p>Then press Test speaker.</p></div>
+  <div class="ap"><div class="aph"><span class="api"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/></svg></span><b>Discord</b></div><div class="crumbs"><span>User Settings</span><i>›</i><span>Voice &amp; Video</span><i>›</i><span>Output device</span></div><div class="dd"><small>Speaker</small><span>Same as this test ▾</span></div><p>Then raise Output volume.</p></div>
+  <div class="ap"><div class="aph"><span class="api"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 15c3 0 6 1.5 6 5"/></svg></span><b>Teams</b></div><div class="crumbs"><span>Settings</span><i>›</i><span>Devices</span><i>›</i><span>Speaker</span></div><div class="dd"><small>Speaker</small><span>Same as this test ▾</span></div><p>Then make a test call.</p></div>
+  <div class="ap"><div class="aph"><span class="api"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/></svg></span><b>Games</b></div><div class="crumbs"><span>Audio settings</span><i>›</i><span>Output device</span></div><div class="dd"><small>Speaker</small><span>Same as this test ▾</span></div><p>Sides swapped? Turn off virtual surround.</p></div>
+ </div>
+ <p class="mini">Others can't hear <em>you</em>? <a href="/mic-test">Test your mic →</a></p>
+</section>
+
+<section class="sec" id="safe"><h2>Is it safe?</h2>
+ <div class="safe"><span>Starts at 30% volume</span><span>Each sound stops by itself in under a second</span><span>No microphone used</span><span>Nothing uploaded</span><span>Results stay in this browser</span></div>
+</section>
+
+<section class="sec" id="faq"><h2>Frequently asked questions</h2><p class="lead">Questions people ask on forums, plus how this test works.</p>
+ <div class="faq" id="faqG"></div>
+</section>
+</main>
+<footer><div class="fo">
+ <div><b>Sound Test</b>A quick left and right sound check.<br>Free, nothing is recorded.</div>
+ <div><b>Tests</b><a href="/">Sound test</a><a href="/speaker-test">Speaker test</a><a href="/headphone-test">Headphone test</a><a href="/mic-test">Mic test</a><a href="/bass-test">Bass test</a></div>
+ <div><b>Site</b><a href="#">About</a><a href="#">Privacy</a><a href="#">Terms</a></div>
+</div></footer>
+<script>
+const $=id=>document.getElementById(id);
+const sig={nosound:[0,0],silent:[1,0],swapped:'swap',mono:'mono',crackle:'wave',quieter:[1,.45]};
+const F=[
+ {k:'nosound',t:'No sound at all',c:'Tab muted, wrong output or volume at zero',s:[
+  ['Unmute the tab','The tab shows a crossed speaker','Right-click the tab, then Unmute site.','10 s'],
+  ['Pick the right output','Sound goes to a monitor or TV','Sound settings › Output › choose your speakers or headphones.','30 s'],
+  ['Turn the volume up','The volume icon is crossed','Raise it, and press the mute key once.','10 s'],
+  ['Reconnect Bluetooth','Connected, but silent','Turn Bluetooth off and on, then reconnect.','1 min'],
+  ['Check the cable','Wired speakers','Push the plug fully into the green port. Switch the speakers on.','1 min']]},
+ {k:'silent',t:'One side is silent',c:'Balance, a loose cable or a dead speaker',s:[
+  ['Center the balance','First thing to check','Sound settings › your device › set left and right to the same level.','30 s'],
+  ['Turn off Mono audio','It can mute one side','Windows: Settings › Accessibility › Audio. Mac: Accessibility › Audio.','30 s'],
+  ['Push the cable in','Wired speakers','Unplug the silent side and plug it back in firmly.','30 s'],
+  ['Swap the two speakers','Still silent','If the silence moves with the speaker, the speaker is faulty. If not, it’s the cable or port.','2 min']],go:['/headphone-test','On headphones? Check each ear']},
+ {k:'swapped',t:'Left and right are swapped',c:'Plugs on the wrong sides, or a game setting',s:[
+  ['Swap the plugs','Red and white cables','Swapping red and white is safe and won’t damage anything.','1 min'],
+  ['Check the L and R marks','Headphones','Wear the side marked L on your left ear.','10 s'],
+  ['Check the game','Swapped only in one game','Set its speaker mode to Headphones or Stereo and turn off virtual surround.','1 min'],
+  ['No swap switch in Windows','Can’t move the plugs','Windows has balance, not swap. Use an equaliser app such as Equalizer APO.','5 min']],go:['/speaker-test','Check the wiring of each speaker']},
+ {k:'mono',t:'Every beep plays on both sides',c:'Mono audio or Bluetooth Hands-Free mode',s:[
+  ['Turn off Mono audio','Both sides always equal','Windows: Settings › Accessibility › Audio. iPhone: Accessibility › Audio/Visual.','30 s'],
+  ['Pick Stereo, not Hands-Free','Bluetooth headset','Choose the output named Stereo or Headphones in sound settings.','30 s'],
+  ['Close the call app','Sounds like a phone line','A call app holding the mic forces Hands-Free mode.','30 s']],go:['/headphone-test','Test your headphones']},
+ {k:'crackle',t:'Crackling or buzzing',c:'Too loud, a bad cable or sound effects',s:[
+  ['Lower the volume','Crackles at high volume','Turn down the speakers, then test again.','10 s'],
+  ['Try another cable or port','Crackles when you touch it','A worn cable or loose port is the usual cause.','2 min'],
+  ['Turn off enhancements','Windows','Sound settings › your device › turn off Audio enhancements.','30 s'],
+  ['Move closer','Bluetooth','Walls and distance break up the signal.','10 s']],go:['/bass-test','Buzz on deep notes? Run the bass test']},
+ {k:'quieter',t:'One side is quieter',c:'Balance, dirt in the mesh or a hearing setting',s:[
+  ['Center the balance','First thing to check','Make left and right the same level in sound settings.','30 s'],
+  ['Clean the mesh','Earbuds','Wipe the speaker mesh with a dry, soft brush or cloth.','2 min'],
+  ['Turn off hearing settings','iPhone','Accessibility › Audio/Visual › check Headphone Accommodations and Balance.','1 min']],go:['/headphone-test','Compare each ear']}
+];
+function sigHTML(k){const v=sig[k];if(v==='swap')return '<em>L ⇄ R</em>';if(v==='mono')return '<span style="height:18px"></span><span style="height:18px"></span><em>same</em>';if(v==='wave')return '<svg width="44" height="20"><path d="M0 10l5-6 4 12 5-14 4 16 5-12 4 8 5-10 4 8 4-4" fill="none" stroke="#14B8A6" stroke-width="2"/></svg>';return v.map(x=>`<span class="${x?'':'off'}" style="height:${x?Math.round(8+18*x):24}px"></span>`).join('');}
+$('ft').insertAdjacentHTML('beforeend',F.map(f=>`<div class="fr" id="fr-${f.k}"><button aria-expanded="false"><span class="sy"><b>${f.t}</b><small>${f.c}</small></span><span class="sig">${sigHTML(f.k)}</span><span class="stc" id="sc-${f.k}">Not tested</span><span class="chev">⌄</span></button><div class="fb"><div class="fsteps">${f.s.map((s,i)=>`<div class="fc"><b><i>${i+1}</i>${s[0]}</b><span class="when">${s[1]}</span><span>${s[2]}</span><span class="t">${s[3]}</span></div>`).join('')}</div>${f.go?`<a class="go" href="${f.go[0]}">${f.go[1]} →</a>`:''}</div></div>`).join(''));
+function openRow(k,scroll){const r=$('fr-'+k);r.classList.add('open');r.querySelector('button').setAttribute('aria-expanded','true');if(scroll)r.scrollIntoView({behavior:'smooth',block:'center'});}
+document.querySelectorAll('.fr>button').forEach(b=>b.onclick=()=>{const r=b.parentNode,o=!r.classList.contains('open');r.classList.toggle('open',o);b.setAttribute('aria-expanded',o)});
+document.querySelector('[data-open]').onclick=e=>{e.preventDefault();openRow('nosound',true)};
+const T='font-family="system-ui" font-size="10"';
+const IMG={
+val:'<svg width="150" height="86" viewBox="0 0 150 86"><rect x="8" y="6" width="134" height="62" rx="5" fill="#1E252E" stroke="#3A4450"/><circle cx="34" cy="30" r="6" fill="#E5484D"/><rect x="29" y="37" width="10" height="16" rx="3" fill="#E5484D"/><text x="34" y="64" fill="#F87171" text-anchor="middle" '+T+'>enemy</text><circle cx="75" cy="54" r="5" fill="#2DD4BF"/><text x="75" y="80" fill="#9AA4B2" text-anchor="middle" '+T+'>you</text><path d="M128 28q6 8 0 16M122 24q10 12 0 24" fill="none" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round"/><path d="M112 36H86" stroke="#FBBF24" stroke-width="2" stroke-dasharray="3 3"/><path d="M90 32l-5 4 5 4" fill="none" stroke="#FBBF24" stroke-width="2"/><text x="125" y="62" fill="#FBBF24" text-anchor="middle" '+T+'>shots</text></svg>',
+cs:'<svg width="150" height="86" viewBox="0 0 150 86"><path d="M42 54V40a33 33 0 0 1 66 0v14" fill="none" stroke="#9AA4B2" stroke-width="5"/><rect x="30" y="48" width="22" height="30" rx="7" fill="#1E252E" stroke="#F87171" stroke-width="2"/><rect x="98" y="48" width="22" height="30" rx="7" fill="#1E252E" stroke="#F87171" stroke-width="2"/><text x="41" y="67" fill="#F87171" text-anchor="middle" font-family="system-ui" font-size="12" font-weight="700">R</text><text x="109" y="67" fill="#F87171" text-anchor="middle" font-family="system-ui" font-size="12" font-weight="700">L</text><path d="M58 18h34M88 13l5 5-5 5M62 13l-5 5 5 5" fill="none" stroke="#FBBF24" stroke-width="2"/></svg>',
+bar:'<svg width="150" height="86" viewBox="0 0 150 86"><rect x="18" y="8" width="114" height="18" rx="5" fill="#1E252E" stroke="#3A4450"/><text x="30" y="21" fill="#F87171" '+T+' font-weight="700">R</text><text x="114" y="21" fill="#F87171" '+T+' font-weight="700">L</text><path d="M48 17h54M98 13l4 4-4 4M52 13l-4 4 4 4" fill="none" stroke="#FBBF24" stroke-width="1.8"/><circle cx="75" cy="52" r="5" fill="#2DD4BF"/><rect x="18" y="62" width="18" height="16" rx="3" fill="#1E252E" stroke="#34D399"/><rect x="114" y="62" width="18" height="16" rx="3" fill="#1E252E" stroke="#34D399"/><text x="27" y="58" fill="#34D399" text-anchor="middle" '+T+'>✓</text><text x="123" y="58" fill="#34D399" text-anchor="middle" '+T+'>✓</text></svg>',
+rca:'<svg width="150" height="86" viewBox="0 0 150 86"><rect x="14" y="12" width="28" height="44" rx="5" fill="#1E252E" stroke="#9AA4B2" stroke-width="1.5"/><circle cx="28" cy="40" r="8" fill="none" stroke="#9AA4B2" stroke-width="1.5"/><rect x="108" y="12" width="28" height="44" rx="5" fill="#1E252E" stroke="#9AA4B2" stroke-width="1.5"/><circle cx="122" cy="40" r="8" fill="none" stroke="#9AA4B2" stroke-width="1.5"/><path d="M28 58C40 80 100 64 120 76" fill="none" stroke="#E5484D" stroke-width="2.5"/><path d="M122 58C110 80 50 64 30 76" fill="none" stroke="#E6EAF0" stroke-width="2.5"/><text x="28" y="8" fill="#9AA4B2" text-anchor="middle" '+T+'>R</text><text x="122" y="8" fill="#9AA4B2" text-anchor="middle" '+T+'>L</text></svg>',
+lap:'<svg width="150" height="86" viewBox="0 0 150 86"><rect x="30" y="8" width="90" height="54" rx="4" fill="#1E252E" stroke="#3A4450"/><path d="M20 64h110l-8 10H28z" fill="#2A323C"/><g stroke="#F87171" stroke-width="2.4" stroke-linecap="round"><path d="M12 22l14 14M26 22L12 36"/></g><path d="M128 24q6 6 0 12M134 20q10 10 0 20" fill="none" stroke="#2DD4BF" stroke-width="2.2" stroke-linecap="round"/><text x="19" y="50" fill="#F87171" text-anchor="middle" '+T+'>left</text><text x="133" y="52" fill="#2DD4BF" text-anchor="middle" '+T+'>right</text></svg>',
+bt:'<svg width="150" height="86" viewBox="0 0 150 86"><path d="M42 54V40a33 33 0 0 1 66 0v14" fill="none" stroke="#9AA4B2" stroke-width="5"/><rect x="30" y="48" width="22" height="30" rx="7" fill="#1E252E" stroke="#9AA4B2" stroke-width="2"/><rect x="98" y="48" width="22" height="30" rx="7" fill="#1E252E" stroke="#9AA4B2" stroke-width="2"/><path d="M70 14l10 8-10 8V6l10 8-10 8" fill="none" stroke="#60A5FA" stroke-width="2"/><rect x="56" y="56" width="38" height="16" rx="8" fill="#3A2A12"/><text x="75" y="68" fill="#FBBF24" text-anchor="middle" '+T+' font-weight="700">MONO</text></svg>'};
+const P=[
+ {img:'val',tag:['Valorant','g'],t:'You’re streaming Valorant. The enemy is on your left, but your viewers hear the shots from the right.',fix:'Left and right are swapped in your stream audio.',go:'swapped',l:'Check left and right'},
+ {img:'cs',tag:['CS2','g'],t:'You plug in a new gaming headset for CS2. Footsteps on your right now come from your left ear.',fix:'The game or headset swaps the sides.',go:'swapped',l:'See the swap fix'},
+ {img:'bar',tag:['Netflix · soundbar','a'],t:'You set up a soundbar with rear speakers. In a movie, a car passing left to right sounds backwards at the front.',fix:'The front left and right are reversed.',go:'/speaker-test',l:'Test each surround speaker'},
+ {img:'rca',tag:['Desk speakers','a'],t:'Short cables force you to put the right speaker on the left. You wonder if swapping the red and white plugs is safe.',fix:'It’s safe. Swap them, then test.',go:'swapped',l:'Swap, then test again'},
+ {img:'lap',tag:['Laptop','a'],t:'One day your laptop’s left speaker goes quiet, while the right one still plays.',fix:'One side is silent.',go:'silent',l:'Check one silent side'},
+ {img:'bt',tag:['Bluetooth headset','a'],t:'After reinstalling Windows, your Bluetooth headset sounds flat, like a phone call, with no left or right.',fix:'It’s stuck in mono Hands-Free mode.',go:'mono',l:'Fix mono sound'}];
+const L=p=>p.go.startsWith('/')?'<a href="'+p.go+'">'+p.l+' →</a>':'<a href="#fix" data-row="'+p.go+'">'+p.l+' →</a>';
+const G=p=>'<span class="ga '+p.tag[1]+'">'+p.tag[0]+'</span>';
+if($('whoA'))$('whoA').innerHTML=P.map(p=>'<div class="ca"><div class="pic">'+IMG[p.img]+'</div><div class="bd">'+G(p)+'<span>'+p.t+'</span>'+L(p)+'</div></div>').join('');
+$('whoB').innerHTML=P.map(p=>'<div class="cb"><div class="pic">'+IMG[p.img]+'</div><div class="tx">'+G(p)+'<span>'+p.t+'</span>'+L(p)+'</div></div>').join('');
+if($('whoC'))$('whoC').innerHTML=P.map(p=>'<div class="cc"><div class="top2"><div class="pic">'+IMG[p.img]+'</div>'+G(p)+'</div><span class="pr">'+p.t+'</span><span class="fx2">'+p.fix+'</span>'+L(p)+'</div>').join('');
+document.querySelectorAll('[data-row]').forEach(a=>a.onclick=e=>{e.preventDefault();openRow(a.dataset.row,true)});
+const Q=[
+ ['How do I test my left and right speakers?','Press Left, then Right · about 30 s','#10B981','Press Left and tap where you heard the two beeps. Do the same for Right, then Both. Each answer fills in Your result.'],
+ ['What do the Left, Both and Right buttons do?','Each plays on one channel','#10B981','Left plays only on the left channel, Right only on the right, and Both on both at once. That’s how the test tells a silent, swapped or mono side.'],
+ ['What do “Works”, “Swapped” and “Silent” mean?','How your answer matched','#10B981','Works: you heard it where it played. Swapped: you heard Left on the right. Silent: you heard nothing. Each problem marks its row in Find your fault.'],
+ ['Why is only one speaker working?','Check the balance first','#E59A2F','Usually the balance is set to one side, Mono audio is on, or a cable is loose. Follow “One side is silent” above, in order.'],
+ ['Can swapping the red and white cables damage my speakers?','No, it’s safe','#10B981','Swapping red and white RCA plugs only swaps the channels. It can’t damage anything. Test again afterwards to confirm left is left.'],
+ ['Can I swap left and right in Windows?','Not built in','#E59A2F','Windows lets you change the balance, but it has no swap switch. Swap the plugs, or use an equaliser app such as Equalizer APO.'],
+ ['Why is the sound swapped in a game but fine on YouTube?','A game setting','#E59A2F','The game uses its own speaker mode. Set it to Headphones or Stereo and turn off virtual surround. If this test shows Works, your speakers are fine.'],
+ ['Why does my Bluetooth headset sound mono?','Hands-Free mode','#E59A2F','When an app uses the headset mic, Bluetooth drops to a phone-call mode. Pick the Stereo output and close the call app.'],
+ ['Why can’t I hear anything?','Usually the wrong output','#E5484D','The tab may be muted or the sound is going to another device. Open “No sound at all” above and follow the 5 steps.'],
+ ['Does it work on iPhone and Android?','Yes, use headphones','#10B981','It runs in any modern browser. A phone speaker is too small to separate left and right, so use headphones.'],
+ ['Can it tell how good my speakers are?','No, it finds faults','#E59A2F','It finds a silent, swapped, mono or quieter side. It isn’t lab equipment. For deep notes, try the <a href="/bass-test">Bass test</a>.'],
+ ['Does it record or upload anything?','No','#10B981','It only plays sound. It never uses your mic, and your result stays in this browser.']
+];
+$('faqG').innerHTML=Q.map(q=>`<details class="fq"><summary><b>${q[0]}</b><small style="--d:${q[2]}">${q[1]}</small></summary><p>${q[3]}</p></details>`).join('');
+let ac,cur=null,res={L:null,R:null,B:null},faults=new Set(),tm;
+const label={L:'left speaker',R:'right speaker',B:'both speakers'},Nm={L:'Left',R:'Right',B:'Both'};
+function quiet(){clearTimeout(tm);if(ac){ac.close();ac=null}$('sL').classList.remove('play');$('sR').classList.remove('play');$('chip').classList.remove('live');$('chipT').textContent=cur?'Waiting for your answer':'Not started';}
+function play(p){quiet();cur=p;ac=new AudioContext();const v=$('vol').value/100*.4;
+ [0,.45].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain(),pn=ac.createStereoPanner();o.frequency.value=880;pn.pan.value=p==='L'?-1:p==='R'?1:0;g.gain.setValueAtTime(0,ac.currentTime+t);g.gain.linearRampToValueAtTime(v,ac.currentTime+t+.02);g.gain.linearRampToValueAtTime(0,ac.currentTime+t+.3);o.connect(g).connect(pn).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.32)});
+ if(p!=='R')$('sL').classList.add('play');if(p!=='L')$('sR').classList.add('play');
+ $('chip').classList.add('live');$('chipT').textContent='Playing';
+ $('msg').innerHTML='Playing the <b>'+label[p]+'</b>. Where did you hear it?';
+ document.querySelectorAll('.pick button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+ $('q').textContent='Where did you hear it?';document.querySelectorAll('.ans button').forEach(b=>b.disabled=false);
+ tm=setTimeout(()=>{$('sL').classList.remove('play');$('sR').classList.remove('play');$('chip').classList.remove('live');$('chipT').textContent='Waiting for your answer'},900);}
+function markFaults(){const any=Object.values(res).every(x=>x!==null);
+ F.forEach(f=>{const c=$('sc-'+f.k);c.className='stc';c.textContent='Not tested';if(faults.has(f.k)){c.className='stc you';c.textContent='Your result'}else if(any&&['silent','swapped','mono','nosound'].includes(f.k)){c.className='stc none';c.textContent='Not found'}});}
+function answer(a){if(!cur)return;const ok=a===cur;res[cur]=ok;let w='Works';
+ if(!ok){if(a==='N'){w='Silent';faults.add(cur==='B'?'nosound':'silent')}else if(cur!=='B'&&a!=='B'){w='Swapped';faults.add('swapped')}else if(cur!=='B'&&a==='B'){w='Both sides';faults.add('mono')}else{w='One side';faults.add('silent')}}
+ const r=$('r'+cur);r.textContent=w;r.className=ok?'ok':'bad';
+ if(cur!=='B'){$('st'+cur).textContent=w;$('st'+cur).className='st '+(ok?'ok':'bad')}
+ const done=Object.values(res).filter(x=>x!==null).length;$('cnt').textContent=done+' of 3';
+ const next=['L','R','B'].find(k=>res[k]===null),bad=faults.size>0;
+ $('res').innerHTML=bad?'<b>Something is wrong</b><a href="#fix" id="seeFix">See the fix ↓</a>':next?'<b>Next: '+Nm[next]+'</b>Press it in the test.':'<b>Your speakers work</b>Left, right and both are fine.';
+ if(bad)$('seeFix').onclick=e=>{e.preventDefault();openRow([...faults][0],true)};
+ $('msg').innerHTML=next?'Now press <b>'+Nm[next]+'</b>.':'All done.';
+ markFaults();cur=null;document.querySelectorAll('.ans button').forEach(b=>b.disabled=true);$('q').textContent='Play a sound first, then tell us where you heard it.';document.querySelectorAll('.pick button').forEach(b=>b.classList.remove('on'));quiet();}
+document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>play(b.dataset.p));
+document.querySelectorAll('.ans button').forEach(b=>b.onclick=()=>answer(b.dataset.a));
+$('reset').onclick=()=>{cur=null;quiet();res={L:null,R:null,B:null};faults.clear();markFaults();['L','R','B'].forEach(k=>{$('r'+k).textContent='Not tested';$('r'+k).className=''});['L','R'].forEach(k=>{$('st'+k).textContent='Not played';$('st'+k).className='st'});$('cnt').textContent='0 of 3';$('res').innerHTML='<b>Start with Left</b>It takes about 30 seconds.';$('msg').innerHTML='Press <b>Left</b>, <b>Both</b> or <b>Right</b>. You\'ll hear two beeps.'};
+$('vol').oninput=e=>$('vv').textContent=e.target.value+'%';
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')play('L');else if(e.key==='ArrowRight')play('R');else if(e.key===' '&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='SUMMARY'){e.preventDefault();play('B')}else if(e.key==='Escape')quiet()});
+</script>
+</body>
+</html>

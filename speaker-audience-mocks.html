@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaker page: audience cards, style A</title>
+<style>
+:root{--ink:#1F2937;--mut:#5A6474;--line:#E4E8EE;--soft:#F6F7F9;--acc:#2F6B64;--accS:#E8F1EF;--bad:#A8473F;--badS:#F7ECEA;--warn:#9A6B1F}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--soft)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.intro{padding:28px 0 6px}
+.intro h1{font-size:24px;margin:0 0 4px}
+.intro p{margin:0;color:var(--mut);font-size:15px;max-width:760px}
+.mock{margin:34px 0 10px}
+.mlbl{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#3D5F5B;padding:4px 10px;border-radius:999px}
+.mdesc{margin:8px 0 16px;color:var(--mut);font-size:14px}
+section.sec{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}
+section.sec h2{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
+section.sec .lead{margin:0 0 18px;color:var(--mut);max-width:700px}
+.go{display:inline-flex;align-items:center;gap:6px;min-height:40px;font-weight:700;font-size:14px;color:var(--acc);text-decoration:none;border:0;background:none;padding:0;cursor:pointer}
+.go:hover{text-decoration:underline}
+.tab{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--acc);background:var(--accS);border-radius:999px;padding:3px 10px}
+.who{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--acc)}
+/* scenes */
+.scene{border-radius:12px;background:#F7F8FA;background-image:linear-gradient(90deg,rgba(20,23,31,.04) 1px,transparent 1px),linear-gradient(rgba(20,23,31,.04) 1px,transparent 1px);background-size:20px 20px;color:#5A6474;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.scene svg{display:block;max-width:100%;height:auto}
+.scene .a{stroke:var(--acc)}.scene .r{stroke:var(--bad)}.scene .af{fill:var(--acc)}.scene .rf{fill:var(--bad)}
+.scene .mv{animation:mv 2.2s ease-in-out infinite}
+.scene .sh{animation:sh .25s linear infinite;transform-box:fill-box;transform-origin:center}
+.scene .bl{animation:bl 1.6s ease-in-out infinite}
+@keyframes mv{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}
+@keyframes sh{0%{transform:translate(0,0)}25%{transform:translate(1px,-1px)}50%{transform:translate(-1px,1px)}75%{transform:translate(1px,1px)}}
+@keyframes bl{50%{opacity:.25}}
+
+/* A: homepage style */
+.ga{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ca{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding:12px;border:1px solid var(--line);border-radius:12px;align-items:center}
+.ca .scene{height:108px}
+.ca p{margin:0;font-size:15px;line-height:1.5;color:var(--mut)}
+.ca p b{color:var(--ink);font-weight:600}
+
+/* B: story cards */
+.gb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.cb{border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;background:#fff;transition:transform .2s,box-shadow .2s}
+.cb:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(20,23,31,.07)}
+.cb .scene{height:136px;border-radius:0;border-bottom:1px solid var(--line)}
+.cb .body{padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cb h3{margin:0;font-size:17px}
+.cb .sym{margin:0;font-size:14px;color:var(--ink)}
+.cb .flow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;font-size:13px;color:var(--mut);margin-top:2px}
+.cb .flow i{font-style:normal;font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase;padding-top:1px}
+.cb .flow i.c{color:var(--bad)}.cb .flow i.f{color:var(--acc)}
+.cb .foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:8px;border-top:1px dashed var(--line)}
+
+/* C: symptom to check strip */
+.gc{display:grid;gap:12px}
+.cc{display:grid;grid-template-columns:200px minmax(0,1fr);border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.cc .side{background:#FBFCFD;border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:8px}
+.cc .side .scene{height:100px}
+.cc .side h3{margin:0;font-size:16px}
+.cc .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.cc .st{padding:14px 16px;position:relative;display:flex;flex-direction:column;gap:6px}
+.cc .st+.st{border-left:1px solid var(--line)}
+.cc .st+.st::before{content:"";position:absolute;left:-7px;top:24px;width:12px;height:12px;background:#fff;border-top:1px solid var(--line);border-right:1px solid var(--line);transform:rotate(45deg)}
+.cc .k{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.cc .k span{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:12px}
+.cc .k.s{color:var(--bad)}.cc .k.s span{background:var(--badS)}
+.cc .k.t{color:var(--acc)}.cc .k.t span{background:var(--accS)}
+.cc .k.u{color:var(--warn)}.cc .k.u span{background:#F6EEDF}
+.cc .st p{margin:0;font-size:14px;color:var(--ink)}
+.cc .st small{color:var(--mut);font-size:13px}
+.src{font-size:13px;color:var(--mut);margin:12px 0 0}
+
+@media (max-width:900px){.gb{grid-template-columns:repeat(2,minmax(0,1fr))}.cc{grid-template-columns:minmax(0,1fr)}.cc .side{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;align-items:center}.cc .side .scene{width:130px;flex:none;height:84px}}
+@media (max-width:640px){.ga,.gb{grid-template-columns:minmax(0,1fr)}.ca{grid-template-columns:110px minmax(0,1fr)}.ca .scene{height:90px}.cc .steps{grid-template-columns:minmax(0,1fr)}.cc .st+.st{border-left:0;border-top:1px solid var(--line)}.cc .st+.st::before{display:none}section.sec{padding:16px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="intro"><h1>Audience cards: style A</h1><p>Homepage layout. No group labels: each card starts with a real person and the game, app or gear they use, then what went wrong and the tab that fixes it.</p></div>
+  <div class="mock"><div id="A"></div></div>
+  <p class="src" style="padding-bottom:40px">Design mock only. Situations based on threads in Audioholics, Gearspace, Stereonet, Tom's Guide, EA and Focus Entertainment forums.</p>
+</div>
+<script>
+/* line-art scenes, 160 x 100 */
+const S = {
+  gamer: '<svg width="150" height="94" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="46" y="14" width="68" height="44" rx="4"/><path d="M80 58v10M68 70h24"/><circle cx="80" cy="36" r="7" class="a"/><path d="M80 25v5M80 42v5M69 36h5M86 36h5" class="a"/><rect x="18" y="34" width="18" height="30" rx="3"/><circle cx="27" cy="54" r="5"/><rect x="124" y="34" width="18" height="30" rx="3"/><circle cx="133" cy="54" r="5"/><g class="mv"><path d="M150 78h-22M134 73l-5 5 5 5" class="r"/></g><path d="M10 78h22M27 73l5 5-5 5" class="a" stroke-dasharray="3 3"/><text x="80" y="97" text-anchor="middle" font-size="9" fill="currentColor" stroke="none">steps on the right, heard left</text></svg>',
+  console: '<svg width="150" height="94" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="44" y="8" width="72" height="40" rx="3"/><path d="M60 52h40"/><rect x="66" y="56" width="28" height="7" rx="2"/><rect x="20" y="16" width="12" height="22" rx="2" class="a"/><rect x="128" y="16" width="12" height="22" rx="2" class="a"/><path d="M60 80c0-6 9-10 20-10s20 4 20 10" /><rect x="56" y="80" width="48" height="8" rx="3"/><rect x="14" y="70" width="12" height="18" rx="2" class="r"/><rect x="134" y="70" width="12" height="18" rx="2" class="r"/><g class="bl"><path d="M10 64l20 28M30 64l-20 28" class="r" stroke-width="1.6"/><path d="M130 64l20 28M150 64l-20 28" class="r" stroke-width="1.6"/></g></svg>',
+  music: '<svg width="150" height="94" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 74h132M20 74v18M140 74v18"/><g class="sh"><rect x="56" y="18" width="40" height="56" rx="5"/><circle cx="76" cy="31" r="5"/><circle cx="76" cy="54" r="12"/><circle cx="76" cy="54" r="4"/></g><path d="M104 30q6 6 0 12M110 26q10 10 0 20" class="r"/><path d="M48 30q-6 6 0 12M42 26q-10 10 0 20" class="r"/><path d="M122 54V40l12-3v14" class="a"/><circle cx="119" cy="55" r="3" class="a"/><circle cx="131" cy="52" r="3" class="a"/><text x="30" y="60" font-size="9" fill="currentColor" stroke="none">bzz</text></svg>',
+  hifi: '<svg width="150" height="94" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="52" y="60" width="56" height="22" rx="3"/><circle cx="66" cy="71" r="4"/><path d="M78 71h20"/><rect x="12" y="12" width="26" height="40" rx="3"/><circle cx="25" cy="38" r="7"/><rect x="122" y="12" width="26" height="40" rx="3"/><circle cx="135" cy="38" r="7"/><path d="M38 44c14 0 18 20 24 20" class="a"/><path d="M38 48c10 0 14 18 22 20" class="a" stroke-dasharray="2 3"/><path d="M122 44c-14 0-18 20-24 20" class="r"/><path d="M122 48c-10 0-14 18-22 20" class="r" stroke-dasharray="2 3"/><text x="104" y="40" font-size="10" fill="currentColor" stroke="none" class="bl">+ −</text><text x="44" y="40" font-size="10" fill="currentColor" stroke="none">+ −</text><path d="M60 92h40" stroke-width="1"/><text x="80" y="98" text-anchor="middle" font-size="8" fill="currentColor" stroke="none">bass fades</text></svg>',
+  office: '<svg width="150" height="94" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="44" y="16" width="72" height="44" rx="4"/><path d="M80 60v10M66 72h28"/><circle cx="70" cy="34" r="6"/><path d="M60 50c2-6 6-8 10-8s8 2 10 8"/><rect x="88" y="26" width="20" height="14" rx="3" class="a"/><path d="M92 31h12M92 35h8" class="a" stroke-width="1.5"/><rect x="14" y="36" width="18" height="30" rx="3" class="a"/><circle cx="23" cy="56" r="5" class="a"/><rect x="128" y="36" width="18" height="30" rx="3"/><circle cx="137" cy="56" r="5"/><g class="bl"><path d="M36 44q6 6 0 12M40 40q10 10 0 20" class="a"/></g><path d="M80 86h-26M60 80l-6 6 6 6" class="r"/><text x="154" y="90" text-anchor="end" font-size="9" fill="currentColor" stroke="none">voice pulled left</text></svg>',
+  newpair: '<svg width="150" height="94" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 54l30-14 30 14v34H14z"/><path d="M14 54l30 14 30-14M44 68v20"/><path d="M14 54l-6-12 30-14 6 12M74 54l6-12-30-14"/><rect x="92" y="16" width="22" height="34" rx="3"/><circle cx="103" cy="38" r="6"/><rect x="122" y="16" width="22" height="34" rx="3"/><circle cx="133" cy="38" r="6"/><path d="M94 64l4 4 7-8" class="a"/><path d="M112 64l4 4 7-8" class="a"/><path d="M130 62l8 8M138 62l-8 8" class="r"/><text x="118" y="88" text-anchor="middle" font-size="9" fill="currentColor" stroke="none">30-day return</text></svg>'
+};
+/* group, scene, homepage sentence (bold part), symptom, cause, fix, tab */
+const G = [
+  ["gamer", "<b>A Valorant player on Windows</b> turns left at enemy footsteps that came from the right, after switching on Windows Sonic for desk speakers.", "Left and right"],
+  ["console", "<b>A PS5 owner playing Call of Duty</b> on a 5.1 home cinema hears grenades only from the front, and the rear speakers stay silent.", "Surround"],
+  ["music", "<b>A bedroom producer mixing beats in FL Studio</b> hears one new studio monitor buzz on a single low bass note.", "Rattle"],
+  ["hifi", "<b>A vinyl fan who moved house</b> rewires the turntable amp, and the bass now sounds thin and the vocals vague.", "Wiring"],
+  ["office", "<b>A Microsoft Teams user</b> with a laptop docked to monitor speakers hears every colleague's voice from the left.", "Balance"],
+  ["newpair", "<b>An Amazon buyer with a new bookshelf pair</b> hears one speaker sound garbled on day one and wants proof before the return window closes.", "All five tabs"]
+];
+document.getElementById("A").innerHTML = '<section class="sec"><div class="ga">' + G.map((g) => '<article class="ca"><div class="scene">' + S[g[0]] + '</div><div><p>' + g[1] + '</p><a class="go" href="#">' + (g[2] === "All five tabs" ? "Run all five tabs" : "Run " + g[2]) + ' →</a></div></article>').join("") + "</div></section>";
+</script>
+</body>
+</html>

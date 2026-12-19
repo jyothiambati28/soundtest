@@ -1,0 +1,1417 @@
+<!doctype html>
+<!--
+  MIC TEST: single-file tool page, built on the Headphone test page's styles.
+  Sections: tool + readiness + device | results | five more checks | who | how | reading results |
+            fixes | how sound reaches the page + plugs | FAQ | privacy | more tools | footer.
+  Audio stays in the browser: no fetch, no upload, no external files.
+  Replace https://www.example.com/ with the live URL before launch.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mic Test – Check Your Microphone Online (Free)</title>
+<meta name="claude:search" content="A microphone checking tool page: press Start, allow the mic, stay quiet then speak, and get a live level meter, waveform and spectrum plus result cards for level, clipping, background noise and voice clarity. Also has a voice chat readiness score, playback, a noise suppression comparison, a keyboard click check, a two-mic comparison and an echo check. Similar to online mic tester sites.">
+<meta name="description" content="Free mic test: see your level, noise and voice clarity live, get a voice chat readiness score, and fix a quiet, noisy or silent microphone.">
+<link rel="canonical" href="https://www.example.com/mic-test">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Mic Test – Check Your Microphone Online (Free)">
+<meta property="og:description" content="See your mic level, noise and voice clarity live, and check if you are ready for Discord, games and calls.">
+<meta property="og:url" content="https://www.example.com/mic-test">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"WebApplication","name":"Mic Test","url":"https://www.example.com/mic-test","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Sound Test","item":"https://www.example.com/"},{"@type":"ListItem","position":2,"name":"Mic Test","item":"https://www.example.com/mic-test"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why does my mic work here but not in Discord?","acceptedAnswer":{"@type":"Answer","text":"Discord picks its own input. Open User Settings > Voice & Video and choose the same mic under Input Device. If it is still silent, close other apps that may hold the mic and turn off exclusive mode (see Works here, not in Discord, a game or Zoom in the fix cards above)."}},{"@type":"Question","name":"What mic level is good for gaming voice chat?","acceptedAnswer":{"@type":"Answer","text":"Aim for normal speech between −30 and −12 dBFS with no clipping. Below −40 teammates strain to hear you; close to 0 you distort. This online mic test shows your level and a voice chat score at the top of the page."}},{"@type":"Question","name":"What is a normal background noise level?","acceptedAnswer":{"@type":"Answer","text":"Below −60 dBFS is excellent, −60 to −50 is good, −50 to −40 is fair, and above −40 is noisy. Fans, air conditioning, cheap cables and mic boost all raise it."}},{"@type":"Question","name":"Why can my teammates hear my keyboard?","acceptedAnswer":{"@type":"Answer","text":"Your voice activity threshold sits below the level of your clicks, or the mic is close to the keys. Run the keyboard check above, then raise the threshold, use push-to-talk, or turn on noise suppression."}},{"@type":"Question","name":"Should I turn on noise suppression?","acceptedAnswer":{"@type":"Answer","text":"Usually yes for games and calls in a noisy room: it removes fans and clicks. In a quiet room it can make your voice sound thin. Record A and B in the noise suppression check above and compare them."}},{"@type":"Question","name":"Why does my Bluetooth headset mic sound robotic?","acceptedAnswer":{"@type":"Answer","text":"When the mic is on, Bluetooth switches to a call mode (Hands-Free) that only has room for low-quality sound in both directions. For a clear voice, use a wired, USB or dongle headset, or the laptop mic."}},{"@type":"Question","name":"How do I hear myself on my mic?","acceptedAnswer":{"@type":"Answer","text":"Use Hear yourself above: record 5 seconds and play it back, or turn on Listen live with a short delay. Wear headphones so the speakers don't feed back into the mic."}},{"@type":"Question","name":"Why didn't my browser ask for mic permission?","acceptedAnswer":{"@type":"Answer","text":"The site was blocked before, the page is not on https, or your system blocks the browser. Click the icon next to the web address and set Microphone to Allow, then check the microphone privacy settings of your computer or phone."}},{"@type":"Question","name":"Can I test my mic on my phone?","acceptedAnswer":{"@type":"Answer","text":"Yes. This mic test online works in Chrome on Android and Safari on iPhone. Allow the mic when asked, and remember the phone mic is on the bottom edge."}},{"@type":"Question","name":"Is my voice recorded or uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Your audio is processed in your browser and nothing is uploaded or stored on a server. A clip you record with Hear yourself stays on this device and is gone when you close the page."}},{"@type":"Question","name":"What does dBFS mean and why is it negative?","acceptedAnswer":{"@type":"Answer","text":"dBFS means decibels below full scale. 0 is the loudest sound the computer can store, so every other level sits below it and is negative. It is not the same as the dB a sound meter shows in the room."}},{"@type":"Question","name":"How do I check a headset mic with one combined 3.5mm plug?","acceptedAnswer":{"@type":"Answer","text":"A combined plug has 3 black rings and carries sound and mic together. Plug it into a laptop's combo jack, or use a splitter with pink (mic) and green (sound) plugs on a desktop. Then press Start and pick the headset."}}]}]</script>
+<style>
+
+/* === TOKENS & BASE ============================================== */
+:root {
+  color-scheme: light;
+  --bg: #FFFFFF; --surface: #F4F6F9; --surface-2: #E9ECF1; --surface-3: #DCE1E8; --stage: #FFFFFF;
+  --text: #14171F; --text2: #4F5866; --idle: #7C8594; --grid: rgba(20,23,31,.06);
+  --accent: #0F766E; --accent-soft: #DDF1EE; --on-accent: #FFFFFF;
+  --ok: #047857; --ok-soft: #E3F4EC; --warn: #96470A; --warn-soft: #FCEFDD; --err: #B91C1C; --err-soft: #FBE7E7;
+  --fs-s: 13px; --fs-m: 15px; --fs-l: 22px; --rc: 14px; --rk: 10px;
+}
+* { box-sizing: border-box; }
+/* The test cards stay dark on the white page */
+.dark { color-scheme: dark; --surface: #12161D; --surface-2: #1A1F29; --surface-3: #252B37; --stage: #0A0C11;
+  --text: #E8EAEE; --text2: #9AA3B2; --idle: #7C8594; --grid: rgba(232,234,238,.05);
+  --accent: #2DD4BF; --accent-soft: rgba(45,212,191,.12); --on-accent: #06201C;
+  --ok: #34D399; --ok-soft: rgba(52,211,153,.12); --warn: #FBBF24; --warn-soft: rgba(251,191,36,.12); --err: #F87171; --err-soft: rgba(248,113,113,.12); color: var(--text); }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font: var(--fs-m)/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { margin: 0; font-size: var(--fs-m); line-height: 1.3; font-weight: 700; }
+.sec-title { font-size: var(--fs-l); }
+p { margin: 0; }
+.s { font-size: var(--fs-s); color: var(--text2); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Card pattern (icon chip + title + right badge) */
+.card { background: var(--surface); border-radius: var(--rc); padding: 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; scroll-margin-top: 16px; }
+.ch { display: flex; align-items: center; gap: 10px; }
+.ic { flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--accent-soft); display: inline-flex; align-items: center; justify-content: center; color: var(--accent); }
+.ch .badge { margin-left: auto; }
+.badge { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-s); font-weight: 600; color: var(--text2); background: var(--surface-2); border-radius: 999px; padding: 3px 10px; white-space: nowrap; text-decoration: none; }
+.badge.acc { background: var(--accent-soft); color: var(--accent); }
+a.badge { min-height: 32px; color: var(--accent); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--idle); flex: none; }
+.btn { min-height: 44px; padding: 0 16px; border-radius: var(--rk); background: var(--surface-2); font-weight: 600; }
+.btn.pri { background: var(--accent); color: var(--on-accent); }
+.btn:disabled { opacity: .45; }
+.tbtn { color: var(--accent); text-decoration: underline; min-height: 44px; padding: 0 2px; }
+.icbtn { width: 44px; height: 44px; border-radius: var(--rk); background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; color: var(--text2); }
+.chip { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 4px 12px; font-weight: 700; font-size: var(--fs-s); }
+.chip[data-k="idle"] { color: var(--text2); background: var(--surface-2); } .chip[data-k="acc"] { color: var(--accent); background: var(--accent-soft); }
+.chip[data-k="ok"] { color: var(--ok); background: var(--ok-soft); } .chip[data-k="warn"] { color: var(--warn); background: var(--warn-soft); } .chip[data-k="bad"] { color: var(--err); background: var(--err-soft); }
+
+/* === TOP BAR ==================================================== */
+.top { background: var(--surface); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; min-height: 58px; }
+.logo { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--text); text-decoration: none; }
+.top nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 0 18px; }
+.top nav a { color: var(--text2); text-decoration: none; padding: 12px 0; }
+.top nav a[aria-current="page"] { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 8px; }
+
+/* Layout rows */
+main { padding-top: 20px; }
+.row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; margin-bottom: 36px; align-items: start; }
+.col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.block { margin-bottom: 36px; display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 16px; }
+.block > header { display: flex; flex-direction: column; gap: 4px; max-width: 760px; }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 900px) { .row { grid-template-columns: minmax(0, 1fr); } .g3, .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .g3, .g4 { grid-template-columns: minmax(0, 1fr); } }
+
+/* === MAIN CARD ================================================== */
+/* Grid paper with vertical lines only (no horizontal lines anywhere) */
+.paper { background-color: var(--stage); background-image: linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size: 24px 24px; }
+.stage { border-radius: 12px; padding: 18px 16px 14px; text-align: center; }
+.instr { font-size: var(--fs-l); font-weight: 700; line-height: 1.25; }
+.scene { display: flex; align-items: flex-end; justify-content: center; gap: 10px; margin-top: 14px; }
+.vmeter { width: 8px; height: 92px; border-radius: 4px; background: var(--surface-2); display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; margin-bottom: 44px; flex: none; }
+.vmeter i { display: block; width: 100%; height: 0; background: var(--accent); }
+.vmeter i[data-level="hot"] { background: var(--warn); } .vmeter i[data-level="clip"] { background: var(--err); }
+.spk { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 116px; color: var(--idle); }
+.spk svg { display: block; }
+.spk .st { font-size: var(--fs-s); font-weight: 600; }
+.spk .st[data-k="idle"] { color: var(--text2); } .spk .st[data-k="ok"] { color: var(--ok); } .spk .st[data-k="warn"] { color: var(--warn); } .spk .st[data-k="bad"] { color: var(--err); }
+.spk b { color: var(--text); }
+.spk.on { color: var(--accent); }
+.spk.on svg { animation: pulse .5s ease-in-out infinite alternate; }
+@keyframes pulse { from { transform: scale(1); } to { transform: scale(1.05); } }
+.you { color: var(--idle); width: 140px; flex: 0 1 140px; }
+.hpscene { display: grid; grid-template-columns: 8px minmax(0, 1fr) minmax(0, 360px) minmax(0, 1fr) 8px; align-items: center; gap: 12px; margin-top: 10px; }
+.hpscene .vmeter { margin-bottom: 0; height: 120px; }
+.hside { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+.hside.r { align-items: flex-end; text-align: right; }
+.hside b { font-size: 17px; }
+.hside .st { font-size: var(--fs-s); font-weight: 600; }
+.hside .st[data-k="idle"] { color: var(--text2); } .hside .st[data-k="ok"] { color: var(--ok); } .hside .st[data-k="warn"] { color: var(--warn); } .hside .st[data-k="bad"] { color: var(--err); }
+.hpbig { width: 100%; height: auto; display: block; }
+.hpbig .band { fill: none; stroke: #5A6474; stroke-width: 7; stroke-linecap: round; }
+.hpbig .cup { fill: #1A1F29; stroke: #5A6474; stroke-width: 2.5; transition: fill .2s, stroke .2s; }
+.hpbig .cush { fill: #0E1117; stroke: #3A4250; stroke-width: 2; }
+.hpbig .lbl { fill: #9AA3B2; font: 700 16px system-ui, sans-serif; }
+.hpbig .wv { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.hpbig .on .cup { stroke: var(--accent); fill: #13312E; }
+.hpbig .on .lbl { fill: var(--accent); }
+.hpbig .on .wv { animation: hpw 1.2s ease-out infinite; } .hpbig .on .wv.w2 { animation-delay: .4s; }
+@keyframes hpw { 0% { opacity: .9; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.3); } }
+@media (max-width: 520px) { .hpscene { grid-template-columns: 6px minmax(0, 1fr) minmax(0, 190px) minmax(0, 1fr) 6px; gap: 6px; } .hside b { font-size: 15px; } .hpscene .vmeter { height: 90px; } }
+@media (prefers-reduced-motion: reduce) { .hpbig .on .wv { animation: none; opacity: .7; } }
+.plays { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.play { min-height: 62px; border-radius: var(--rk); background: var(--surface-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.play span { font-size: var(--fs-s); color: var(--text2); }
+.play.cur { box-shadow: inset 0 0 0 2px var(--accent); }
+.play.is-on { background: var(--accent); color: var(--on-accent); }
+.play.is-on span { color: var(--on-accent); }
+.answers[hidden] { display: none; }
+.answers { background: var(--accent-soft); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.lead { margin-top: -6px; }
+.stopbtn { min-height: 40px; padding: 0 12px; border-radius: var(--rk); background: var(--surface-3); font-weight: 600; font-size: var(--fs-s); }
+.stopbtn:disabled { opacity: .45; }
+.dev { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: var(--fs-s); color: var(--text2); }
+.dev select { min-height: 40px; max-width: 240px; border-radius: var(--rk); border: 0; background: var(--surface-2); color: var(--text); padding: 0 10px; font: inherit; }
+.dev .push { margin-left: auto; }
+.tile { min-height: 76px; border-radius: var(--rk); background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-weight: 600; font-size: var(--fs-s); }
+.tile svg .lit { fill: var(--accent); stroke: var(--accent); }
+.vol { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; }
+.vol input { flex: 1 1 180px; min-height: 44px; accent-color: var(--accent); }
+.vol output { min-width: 40px; font-weight: 600; }
+.resbar { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.resbar .push { margin-left: auto; display: flex; gap: 8px; }
+.resbar .btn { background: var(--surface-3); }
+
+.seg, .tabs { display: flex; flex-wrap: wrap; gap: 4px; background: var(--surface-2); border-radius: var(--rk); padding: 3px; }
+.seg button, .tabs button { flex: 1; min-height: 44px; padding: 0 14px; border-radius: 8px; font-size: var(--fs-s); font-weight: 600; color: var(--text2); }
+.seg button[aria-pressed="true"], .tabs button[aria-pressed="true"] { background: var(--surface-3); color: var(--text); }
+.tabs { align-self: flex-start; background: var(--surface); }
+.tabs button { flex: none; }
+.pad { position: relative; border-radius: 12px; padding: 8px; display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+
+/* Zebra list rows (no lines) */
+.list { display: flex; flex-direction: column; gap: 4px; }
+.li { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: var(--rk); background: var(--surface-2); text-align: left; width: 100%; }
+.li:nth-child(even) { background: transparent; }
+.li .n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--surface); display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-s); font-weight: 700; color: var(--text2); }
+.li:nth-child(even) .n { background: var(--surface-2); }
+.li .grow { flex: 1; min-width: 0; }
+.li .stat { font-size: var(--fs-s); font-weight: 700; white-space: nowrap; }
+.li .stat[data-k="idle"] { color: var(--text2); } .li .stat[data-k="ok"] { color: var(--ok); } .li .stat[data-k="warn"] { color: var(--warn); } .li .stat[data-k="bad"] { color: var(--err); } .li .stat[data-k="acc"] { color: var(--accent); }
+
+/* === RESULT POPUP =============================================== */
+dialog { border: 0; border-radius: 16px; padding: 22px; width: min(440px, 92vw); color: var(--text); background: var(--surface); box-shadow: 0 20px 50px rgba(20,23,31,.2); }
+dialog::backdrop { background: rgba(20,23,31,.45); }
+.pop { display: flex; flex-direction: column; gap: 12px; text-align: center; align-items: center; }
+.pop .big { width: 56px; height: 56px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-l); font-weight: 700; }
+.pop .big[data-k="ok"] { background: var(--ok-soft); color: var(--ok); } .pop .big[data-k="warn"] { background: var(--warn-soft); color: var(--warn); } .pop .big[data-k="bad"] { background: var(--err-soft); color: var(--err); }
+.pop .sides { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pop .acts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+/* === FIX CARDS ================================================== */
+.fix { gap: 10px; }
+.fix.match { box-shadow: 0 0 0 2px var(--accent); }
+.fix.flash { animation: flash 1.2s ease-out 1; }
+@keyframes flash { 0% { box-shadow: 0 0 0 8px rgba(45,212,191,.25); } 100% { box-shadow: 0 0 0 2px var(--accent); } }
+.fix ol { margin: 0; padding-left: 20px; }
+.fix ol li { margin: 3px 0; }
+.fix .more { margin-top: auto; font-size: var(--fs-s); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+.mini { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Feature / step / audience cards */
+.step { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; row-gap: 2px; padding: 14px; position: relative; align-content: start; }
+.step .pic { grid-row: 1 / 3; width: 64px; height: 64px; }
+.step .pic svg { width: 44px; }
+.step h3 { align-self: end; }
+.ch .icbtn { margin-left: auto; }
+.step .num { position: absolute; top: 8px; left: 8px; font-size: 12px; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+.pic { height: 74px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--accent); }
+.aud .who { font-weight: 700; color: var(--accent); }
+.aud .when { margin-left: auto; }
+.aud .scene { height: 92px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--accent); }
+.aud .go { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--rk); background: var(--accent-soft); color: var(--accent); font-size: var(--fs-s); font-weight: 700; text-decoration: none; }
+
+/* FAQ accordion */
+.faq { display: flex; flex-direction: column; gap: 4px; }
+.faq .q { width: 100%; min-height: 50px; padding: 10px 14px; border-radius: var(--rk); display: flex; align-items: center; gap: 10px; text-align: left; font-weight: 600; }
+.faq .item:nth-child(odd) .q { background: var(--surface-2); }
+.faq .q[aria-expanded="true"] .dot { background: var(--accent); }
+.faq .a { padding: 4px 14px 12px 32px; color: var(--text2); }
+
+/* === FOOTER ===================================================== */
+footer { background: var(--surface); }
+footer .wrap { padding-top: 24px; padding-bottom: 32px; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 900px) { footer .wrap { grid-template-columns: minmax(0, 1fr); } }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.flinks { display: flex; gap: 18px; }
+.flinks a { color: var(--text2); padding: 12px 0; display: inline-block; }
+@media (max-width: 420px) { .spk { width: 92px; } .you { flex-basis: 90px; } .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 421px) and (max-width: 640px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.app ol { margin: 0; padding-left: 20px; } .app ol li { margin: 3px 0; }
+.morecard { text-decoration: none; color: var(--text); }
+.morecard:hover { background: var(--surface-2); }
+.morecard .go2 { margin-top: auto; color: var(--accent); font-weight: 700; font-size: var(--fs-s); }
+.g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 700px) { .g2 { grid-template-columns: minmax(0, 1fr); } }
+.safe ul { margin: 0; padding-left: 18px; } .safe li { margin: 3px 0; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+
+/* === NO SOUND FIX (Now vs. change to pictures) ================== */
+#fix-nosound { --nln: #C9D0DA; --nln2: #E4E8EE; --nmute: #8A93A3; --nbad-ln: #D97C7C; }
+.ns-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; }
+.ns-top header { display: flex; flex-direction: column; gap: 4px; max-width: 640px; }
+.ns-res { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; color: var(--err); font-weight: 600; font-size: var(--fs-s); padding: 2px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--nbad-ln); }
+.ns-res[hidden], .ns-body[hidden] { display: none; }
+.ns-res::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.ns-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-left: 6px; vertical-align: middle; }
+.ns-rows { display: flex; flex-direction: column; gap: 8px; }
+.ns-row { border-radius: 12px; box-shadow: inset 0 0 0 1px var(--nln2); }
+.ns-row.open { box-shadow: inset 0 0 0 1px var(--nln); }
+.ns-btn { width: 100%; display: flex; align-items: center; gap: 14px; padding: 10px 16px; min-height: 60px; text-align: left; }
+.ns-ic { width: 38px; height: 38px; border-radius: 10px; color: var(--accent); display: flex; align-items: center; justify-content: center; flex: none; box-shadow: inset 0 0 0 1px var(--nln2); }
+.ns-row.open .ns-ic { background: var(--accent-soft); box-shadow: none; }
+.ns-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ns-h { font-size: 16px; font-weight: 700; line-height: 1.3; }
+.ns-chev { transition: transform .2s; color: var(--text2); flex: none; }
+[aria-expanded="true"] .ns-chev { transform: rotate(180deg); }
+.ns-body { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "pair line" "pair steps" "pair ok"; grid-template-rows: auto auto 1fr; gap: 10px 28px; padding: 2px 16px 18px 68px; }
+.ns-line { grid-area: line; }
+.ns-pair { grid-area: pair; display: flex; align-items: flex-start; gap: 10px; }
+.ns-arr { color: var(--accent); align-self: center; flex: none; display: flex; }
+.ns-side { display: flex; flex-direction: column; gap: 6px; width: 240px; }
+.ns-tag { align-self: flex-start; font-size: 12px; font-weight: 600; padding: 1px 9px; border-radius: 999px; }
+.ns-tag.no { color: var(--err); box-shadow: inset 0 0 0 1px var(--nbad-ln); }
+.ns-tag.yes { color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.ns-steps { grid-area: steps; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ns-steps li { display: flex; align-items: center; gap: 9px; }
+.ns-ok { grid-area: ok; align-self: start; display: flex; align-items: center; gap: 7px; font-size: var(--fs-s); color: var(--ok); font-weight: 600; }
+.ns-frame { background: #fff; color: var(--text); font-size: 12px; border-radius: 8px; border: 1.5px solid var(--nln); padding-bottom: 4px; }
+.ns-frame.ph { border-radius: 14px; }
+.ns-bar { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; font-size: 11px; font-weight: 600; color: var(--text2); }
+.ns-bar i { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--nln); }
+.ns-it { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 9px; margin: 2px 5px; border-radius: 6px; }
+.ph .ns-it { box-shadow: inset 0 0 0 1.5px var(--nln2); margin: 4px 6px; border-radius: 9px; }
+.ns-it.on, .ph .ns-it.on { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent); font-weight: 600; }
+.ns-it.bad, .ph .ns-it.bad { box-shadow: inset 0 0 0 1.5px var(--nbad-ln); color: var(--err); }
+.ns-g { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ns-ui { color: var(--nmute); flex: none; display: flex; }
+.ns-it.on .ns-ui { color: var(--accent); } .ns-it.bad .ns-ui { color: var(--nbad-ln); }
+.ns-lab { width: 52px; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ns-sl { flex: 1; height: 3px; border-radius: 2px; background: var(--nln2); position: relative; min-width: 30px; }
+.ns-sl u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--nmute); }
+.ns-sl b { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px var(--nmute); transform: translate(-50%, -50%); }
+.ns-it.on .ns-sl u { background: var(--accent); } .ns-it.on .ns-sl b { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.ns-it.bad .ns-sl u { background: var(--nbad-ln); } .ns-it.bad .ns-sl b { box-shadow: inset 0 0 0 1.5px var(--nbad-ln); }
+.ns-val { width: 20px; text-align: right; }
+.ns-radio { width: 13px; height: 13px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--nln); flex: none; }
+.ns-radio.sel { box-shadow: inset 0 0 0 1.5px currentColor, inset 0 0 0 3.5px #fff, inset 0 0 0 7px currentColor; }
+.ns-box { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: 6px; box-shadow: inset 0 0 0 1.5px var(--nln2); }
+.ns-sw { width: 30px; height: 17px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px var(--nln); position: relative; flex: none; }
+.ns-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 11px; height: 11px; border-radius: 50%; background: var(--nmute); }
+.ns-sw.on { background: currentColor; box-shadow: none; } .ns-sw.on::after { left: 16px; background: #fff; }
+.ns-jack { width: 14px; height: 14px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 8px var(--c); }
+.ns-led { width: 10px; height: 10px; border-radius: 50%; flex: none; margin: 0 2px; box-shadow: inset 0 0 0 1.5px var(--nln); }
+.ns-led.lit { background: #22C55E; box-shadow: 0 0 0 3px rgba(34,197,94,.2); }
+.ns-mk, .ns-steps i { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff; font-style: normal; font-weight: 700; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+@media (max-width: 860px) {
+  .ns-top .tabs { width: 100%; } .ns-top .tabs button { flex: 1; padding: 0 6px; }
+  .ns-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "line" "pair" "steps" "ok"; grid-template-rows: none; padding: 0 12px 16px; }
+  .ns-pair { gap: 6px; } .ns-side { width: auto; flex: 1; min-width: 0; } .ns-arr { display: none; }
+  .ns-it { padding: 0 7px; gap: 6px; } .ns-it .ns-ui.dg { display: none; } .ns-lab { width: 40px; }
+}
+@media (max-width: 520px) { .ns-pair { flex-direction: column; align-items: stretch; gap: 10px; } .ns-side { width: 100%; } .ns-it .ns-ui.dg { display: flex; } .ns-lab { width: 56px; } }
+
+/* === BENTO LAYOUT (tool-first, compact cards) =================== */
+:root { --line: #DDE0E5; --fs-m: 14px; --fs-l: 20px; --rc: 8px; }
+body { font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1240px; }
+main { padding-top: 16px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; gap: 12px; }
+.card.dark { background: #12161D; border-color: #2A303B; }
+.ch { min-height: 28px; }
+.ch h1, .ch h2 { font-size: 16px; font-weight: 500; }
+.ch .ic { width: 28px; height: 28px; border-radius: 7px; }
+.ch .badge { margin-left: auto; }
+.ch .sub { margin-right: auto; }
+.block { margin-bottom: 24px; gap: 12px; }
+.bhead { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+.bhead .tabs { align-self: auto; }
+.top { background: #fff; box-shadow: inset 0 -1px 0 var(--line); }
+.top nav a { font-weight: 500; }
+.top nav a[aria-current="page"] { font-weight: 700; }
+
+.xchecks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: -12px 0 24px; }
+.ck { gap: 10px; }
+.ckh { display: flex; align-items: center; gap: 8px; }
+.ckh h2 { margin: 0; font-size: 17px; }
+.ckh .tb { font-size: 12px; color: var(--text2); border: 1px solid var(--surface-3); border-radius: 999px; padding: 1px 8px; }
+.cst { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--text2); }
+.cst[data-k="ok"] { color: var(--ok); } .cst[data-k="warn"] { color: var(--warn); } .cst[data-k="bad"] { color: var(--err); }
+.ck .viz { width: 100%; height: 84px; display: block; background: var(--stage); border-radius: 10px; }
+.ck .scl { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-top: -4px; }
+.ck .now { margin: 0; font-size: 14px; color: var(--text2); min-height: 42px; }
+.ck .now b { color: var(--accent); }
+.ckfix { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.ck .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.ck .row .btn { min-height: 40px; }
+@media (max-width: 1023px) { .xchecks { grid-template-columns: minmax(0, 1fr); } }
+.bento { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 12px; margin-bottom: 24px; align-items: stretch; }
+.side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.side #report { flex: 1; }
+#test .lead { margin-top: -4px; }
+.stepchips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.stepchips li { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); background: var(--surface-2); border-radius: 999px; padding: 3px 10px 3px 4px; }
+.stepchips i { font-style: normal; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; }
+
+/* tool tiles */
+.tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tools.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tool { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-height: 118px; padding: 12px; border-radius: 12px; text-decoration: none; color: var(--text); font-weight: 600; font-size: 13px; transition: transform .15s; }
+.tool:hover { transform: translateY(-2px); }
+.tool svg { width: 100%; max-width: 132px; height: 62px; align-self: center; }
+.tool { background: #F7F8FA; border: 1px solid var(--line); color: #5A6474; }
+.tool:hover { background: #fff; border-color: #B9C0CA; }
+.tool span { color: var(--text); }
+
+/* report, compact */
+#report .li { padding: 7px 10px; }
+#report .li .s { font-size: 12px; }
+
+/* symptom cards */
+.sym { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.symc { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; text-align: left; padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: 8px; min-height: 150px; }
+.symc:hover { border-color: #B9C0CA; }
+.symc.match { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.symc.open { background: var(--accent-soft); border-color: var(--accent); }
+.symc .pic2 { width: 100%; height: 44px; border-radius: 6px; background: var(--surface); color: var(--accent); display: flex; align-items: center; justify-content: center; }
+.symc b { font-size: 14px; line-height: 1.3; }
+.symc .chip { font-size: 12px; padding: 2px 9px; font-weight: 600; }
+.symc .go { margin-top: auto; color: var(--accent); font-weight: 600; font-size: 13px; }
+#fixPanel:empty { display: none; }
+.fpanel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 20px; align-items: start; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; box-shadow: inset 3px 0 0 var(--accent); }
+.fpanel ol { margin: 0; padding-left: 20px; } .fpanel li { margin: 2px 0; }
+.fpanel .more { grid-column: 1 / -1; font-weight: 600; font-size: 13px; }
+.fpanel .x { width: 36px; height: 36px; border-radius: 8px; color: var(--text2); display: inline-flex; align-items: center; justify-content: center; }
+
+/* content + sticky FAQ */
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 24px; align-items: start; }
+.colmain { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.colside { position: sticky; top: 12px; min-width: 0; }
+#fix-nosound .ns-top { align-items: center; }
+#fix-nosound .ns-res { margin-left: 6px; }
+.tbl { display: flex; flex-direction: column; gap: 2px; }
+.tr { display: grid; grid-template-columns: 150px minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 10px; border-radius: 6px; }
+.tr:nth-child(even) { background: #F7F8FA; }
+.tr.th { font-size: 12px; font-weight: 600; color: var(--text2); padding-top: 0; padding-bottom: 2px; }
+.app-n { display: inline-flex; align-items: center; gap: 8px; }
+.path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.path span { font-size: 12px; font-weight: 600; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; }
+.path i { font-style: normal; color: var(--text2); }
+.safechips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.safechips li { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; padding: 4px 12px 4px 4px; border: 1px solid var(--line); border-radius: 999px; }
+.safechips .ic { width: 26px; height: 26px; border-radius: 50%; }
+.faqcard { gap: 8px; margin-bottom: 24px; }
+@media (min-width: 900px) { #faqs .faq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; align-items: start; } #faqs .faq .item:nth-child(odd) { background: none; } #faqs .faq .item:nth-child(4n+1), #faqs .faq .item:nth-child(4n+2) { background: #F7F8FA; } }
+.faq { gap: 2px; }
+.faq .q { min-height: 44px; padding: 8px 10px; font-size: 14px; font-weight: 600; align-items: flex-start; }
+.faq .item:nth-child(odd) .q { background: none; }
+.faq .item { border-radius: 6px; }
+.faq .item:nth-child(odd) { background: #F7F8FA; }
+.faq .qm { flex: none; width: 20px; height: 20px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+.faq .qt { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.faq .short { font-size: 12px; font-weight: 600; color: var(--ok); background: var(--ok-soft); border-radius: 999px; padding: 1px 9px; }
+.faq .a { padding: 0 12px 10px 40px; font-size: 13px; }
+
+@media (min-width: 861px) { #fix-nosound .ns-body { padding-left: 16px; padding-right: 16px; } #fix-nosound .ns-side { width: 215px; } }
+@media (max-width: 1100px) { .sym { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1023px) {
+  .bento, .cols { grid-template-columns: minmax(0, 1fr); }
+  .tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .colside { position: static; }
+}
+@media (max-width: 640px) {
+  .tools, .tools.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sym { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+  .symc { flex: 0 0 150px; scroll-snap-align: start; }
+  .tr { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .tr.th { display: none; }
+  .bhead .tabs { width: 100%; } .bhead .tabs button { flex: 1; padding: 0 6px; }
+  .fpanel { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* how it works: picture steps */
+#how { margin-bottom: 24px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.step { display: flex; gap: 10px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.step .pic { width: 64px; height: 52px; border-radius: 6px; background: #F7F8FA; color: var(--accent); display: flex; align-items: center; justify-content: center; flex: none; position: relative; }
+.step .pic i { position: absolute; top: -6px; left: -6px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); color: #fff; font-style: normal; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.step b { display: block; font-size: 13px; }
+.step .s { display: block; font-size: 12px; }
+/* who it helps */
+.whog { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.wc { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; align-items: center; }
+.wscene { height: 104px; border-radius: 8px; background-color: #F7F8FA; background-image: linear-gradient(90deg, rgba(20,23,31,.04) 1px, transparent 1px); background-size: 20px 20px; color: #5A6474; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.wscene svg { max-width: 100%; height: auto; }
+.wscene .a { stroke: var(--accent); } .wscene .r { stroke: #C2413B; } .wscene .af { fill: var(--accent); }
+.wtxt { display: flex; flex-direction: column; gap: 2px; }
+.wsit { margin: 0; font-size: 14px; line-height: 1.45; color: var(--text2); }
+.wsit b { color: var(--text); font-weight: 600; }
+.wlnk { font-weight: 600; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; min-height: 40px; align-self: flex-start; color: var(--accent); }
+.wlnk:hover { text-decoration: underline; }
+/* comparison */
+.cmp { display: flex; flex-direction: column; gap: 2px; }
+.cr { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; padding: 8px 10px; border-radius: 6px; font-size: 13px; }
+.cr:nth-child(even) { background: #F7F8FA; }
+.cr.th { font-size: 12px; font-weight: 600; color: var(--text2); }
+.cr.us { box-shadow: inset 3px 0 0 var(--accent); background: var(--accent-soft) !important; }
+.cr em { display: none; font-style: normal; font-weight: 400; color: var(--text2); }
+.cr .y { color: var(--ok); font-weight: 700; } .cr .n { color: var(--err); font-weight: 700; } .cr .p { color: var(--warn); font-weight: 700; }
+/* faq chevron */
+.faq .chev { flex: none; margin-left: auto; color: var(--text2); transition: transform .2s; margin-top: 2px; }
+.faq .q[aria-expanded="true"] .chev { transform: rotate(180deg); }
+@media (max-width: 1023px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .whog { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .wc { grid-template-columns: 104px minmax(0, 1fr); gap: 10px; } .wscene { height: 88px; }
+  .cr { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; } .cr > b { grid-column: 1 / -1; }
+  .cr.th { display: none; } .cr em { display: inline; }
+}
+
+</style>
+<style>
+/* === MIC PAGE ADDITIONS ========================================== */
+[hidden] { display: none !important; }
+.mgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 20px; align-items: center; }
+.mleft { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.mright { display: flex; flex-direction: column; gap: 10px; }
+.micbtn { position: relative; width: 220px; height: 220px; display: grid; place-items: center; border-radius: 50%; }
+.micbtn .rg { position: absolute; inset: 0; border-radius: 50%; border: 10px solid var(--accent); opacity: .85; transform: scale(var(--s, .62)); transition: transform .08s; }
+.micbtn .rg2 { position: absolute; inset: 22px; border-radius: 50%; border: 2px solid var(--accent-soft); }
+.micbtn .core { position: relative; width: 132px; height: 132px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; box-shadow: 0 0 0 0 rgba(45,212,191,.5); }
+.micbtn:not(.on) .core { animation: inv 2.2s ease-out infinite; }
+.micbtn.on .core { background: #0E3B36; color: var(--accent); }
+@keyframes inv { 0% { box-shadow: 0 0 0 0 rgba(45,212,191,.45); } 100% { box-shadow: 0 0 0 26px rgba(45,212,191,0); } }
+.micbtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.bigv { margin: 4px 0 0; font-size: 22px; font-weight: 800; }
+.bigv[data-k="ok"] { color: var(--ok); } .bigv[data-k="warn"] { color: var(--warn); } .bigv[data-k="bad"] { color: var(--err); }
+.mleft .guide { font-size: 14px; font-weight: 600; color: var(--text2); min-height: 22px; }
+.meter { position: relative; height: 22px; border-radius: 11px; overflow: hidden; display: flex; background: var(--surface-2); }
+.meter > span { height: 100%; opacity: .28; }
+.meter .fill { position: absolute; inset: 0 auto 0 0; width: 0; display: flex; overflow: hidden; }
+.meter .fill i { flex: none; height: 100%; }
+.meter .z0 { background: #5A6274; } .meter .z1 { background: #6B93E6; } .meter .z2 { background: #34D399; } .meter .z3 { background: #FBBF24; } .meter .z4 { background: #F87171; }
+.pkm { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #E8EAEE; left: 0; opacity: 0; }
+.mlab { display: flex; font-size: 12px; color: var(--text2); margin-top: -4px; } .mlab span { text-align: center; }
+.achips { display: flex; flex-wrap: wrap; gap: 8px; }
+.achip { flex: 1 1 100px; display: flex; flex-direction: column; gap: 2px; background: var(--surface-2); border-radius: 10px; padding: 8px 12px; }
+.achip small { color: var(--text2); font-size: 12px; } .achip b { font-size: 17px; }
+.achip b[data-k="ok"] { color: var(--ok); } .achip b[data-k="warn"] { color: var(--warn); } .achip b[data-k="bad"] { color: var(--err); }
+@media (max-width: 760px) { .mgrid { grid-template-columns: minmax(0, 1fr); } .micbtn { width: 184px; height: 184px; } .micbtn .core { width: 112px; height: 112px; } }
+.ch .chip { margin-left: auto; font-size: 12px; padding: 3px 10px; }
+.ch .chip + .icbtn { margin-left: 4px; }
+.dot2 { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.chip[data-k="ok"] .dot2 { animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+.mstage { background: var(--stage); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.mstage .tabs { background: var(--surface-2); }
+.mstage .tabs button { min-height: 36px; }
+#viz { width: 100%; height: 110px; display: block; }
+.readout { display: flex; flex-wrap: wrap; gap: 4px 22px; align-items: baseline; padding: 0 4px; }
+.readout b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.guide { margin: 0; font-size: 17px; font-weight: 700; min-height: 26px; }
+.err { background: var(--err-soft); border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+.err b { color: var(--err); }
+.ctrl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ctrl .push2 { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+.btn.big { min-height: 48px; padding: 0 26px; font-size: 16px; }
+.lk { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 6px; }
+.sel { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+select { min-height: 44px; max-width: 100%; border-radius: var(--rk); background: var(--surface-2); color: var(--text); border: 1px solid var(--surface-3); padding: 0 10px; font: inherit; font-size: 16px; }
+.dark select { background: var(--surface-2); }
+#micSel { max-width: 260px; }
+/* readiness + device */
+.rdy { display: flex; align-items: center; gap: 16px; }
+.ring { width: 104px; height: 104px; flex: none; transform: rotate(-90deg); }
+.ring circle, .pring circle { fill: none; stroke-width: 9; }
+.ring .rb, .pring .rb { stroke: var(--surface-2); }
+.ring .rf { stroke: var(--idle); stroke-linecap: round; stroke-dasharray: 263.9; stroke-dashoffset: 263.9; transition: stroke-dashoffset .6s, stroke .3s; }
+.rdyv { display: flex; flex-direction: column; }
+.rdyv b { font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
+.rdyl { font-size: 18px; font-weight: 700; }
+.thr { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); font-size: 14px; }
+.thr small { display: block; color: var(--text2); font-size: 12px; }
+.dv { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; font-size: 14px; }
+.dv dt { color: var(--text2); } .dv dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+/* results */
+.res { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.rc { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.rc.bad { box-shadow: inset 3px 0 0 var(--err); } .rc.warn { box-shadow: inset 3px 0 0 var(--warn); }
+.rc .top2 { display: flex; align-items: center; gap: 8px; }
+.rc .top2 .ic { width: 28px; height: 28px; border-radius: 7px; }
+.rc h3 { font-size: 14px; font-weight: 600; }
+.rc .top2 .chip { margin-left: auto; font-size: 12px; padding: 2px 9px; }
+.rc .v { font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.rc p { margin: 0; font-size: 13px; color: var(--text2); }
+.rc .lk { min-height: 32px; padding: 0; font-size: 13px; align-self: flex-start; margin-top: auto; }
+.gw { position: relative; padding: 4px 0; }
+.gz { display: flex; height: 8px; border-radius: 4px; overflow: hidden; }
+.gz span { height: 100%; }
+.gw i { position: absolute; top: 0; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px #fff; }
+.z0 { background: #C5CBD5; } .z1 { background: #8FB0EC; } .z2 { background: #5CC995; } .z3 { background: #F0B462; } .z4 { background: #EE7B7E; }
+.demonote { margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--warn-soft); color: var(--warn); font-weight: 600; font-size: 13px; }
+/* five more checks */
+.more { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-bottom: 24px; }
+.more > .ck { grid-column: span 2; }
+.more > .ck.wide { grid-column: span 3; }
+.ck .row { margin-top: 0; }
+.ck .ckh .chip { margin-left: auto; font-size: 12px; padding: 2px 9px; }
+.ck p.s { margin: 0; }
+.ck .now { min-height: 0; }
+.hr { display: flex; align-items: center; gap: 12px; }
+.pring { width: 44px; height: 44px; flex: none; transform: rotate(-90deg); }
+.pring circle { stroke-width: 5; }
+.pring .rf { stroke: var(--accent); stroke-dasharray: 113.1; stroke-dashoffset: 113.1; }
+.ab { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ab > div { background: var(--surface-2); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.ab b { font-size: 14px; }
+.ab .btn { min-height: 38px; margin-top: 4px; background: var(--surface-3); }
+.ab .win { box-shadow: inset 0 0 0 2px var(--accent); }
+.verdict { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; }
+.verdict[data-k="ok"] { background: var(--ok-soft); color: var(--ok); } .verdict[data-k="warn"] { background: var(--warn-soft); color: var(--warn); } .verdict[data-k="bad"] { background: var(--err-soft); color: var(--err); }
+.verdict span { display: block; font-weight: 400; color: var(--text); margin-top: 2px; }
+.tips { margin: 0; padding-left: 18px; font-size: 13px; color: var(--text2); }
+.cmpsel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cmpsel label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text2); }
+.cmpsel select { width: 100%; }
+/* reading results */
+.dbs { display: flex; height: 34px; border-radius: 8px; overflow: hidden; font-size: 12px; font-weight: 600; color: #14171F; }
+.dbs span { display: flex; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; }
+.dbt { position: relative; height: 18px; font-size: 12px; color: var(--text2); }
+.dbt span { position: absolute; transform: translateX(-50%); }
+.dbt span:first-child { transform: none; } .dbt span:last-child { transform: translateX(-100%); }
+.mini { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.mini > div { border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.mini h3 { font-size: 14px; }
+.mini .chip { align-self: flex-start; font-size: 12px; padding: 2px 9px; }
+.mini p { margin: 0; font-size: 13px; color: var(--text2); }
+/* fixes */
+#fixGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#fixGrid .symc { min-height: 124px; }
+/* flow + plugs */
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 24px; }
+.flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.flow li { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+.flow li span { padding: 6px 10px; border-radius: 8px; background: #F7F8FA; border: 1px solid var(--line); }
+.flow li:last-child span { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.flow li + li::before { content: "→"; color: var(--text2); }
+.cancant { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cancant div { border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+.cancant .yes { background: var(--ok-soft); } .cancant .no { background: var(--err-soft); }
+.cancant b { display: block; margin-bottom: 4px; }
+.cancant ul { margin: 0; padding-left: 18px; }
+.plugs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.plug { border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+.plug svg { width: 100%; max-width: 150px; height: 46px; color: #5A6474; }
+.plug .pk { stroke: #D9468F; } .plug .gr { stroke: #2E9E5B; } .plug .a { stroke: var(--accent); }
+.plug h3 { font-size: 14px; }
+.plug p { margin: 0; font-size: 13px; color: var(--text2); }
+.tools.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .res { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mini { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1023px) { .more { grid-template-columns: minmax(0, 1fr); } .more > .ck, .more > .ck.wide { grid-column: auto; } .two { grid-template-columns: minmax(0, 1fr); } #fixGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .res, .mini { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ctrl .push2 { margin-left: 0; } .cancant { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 420px) { .res, .mini, .plugs, #fixGrid, .tools.three { grid-template-columns: minmax(0, 1fr); } .ab, .cmpsel { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+
+<!-- === TOP BAR =================================================== -->
+<header class="top"><div class="wrap">
+  <a class="logo" href="/"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></span>Sound Test</a>
+  <nav aria-label="Main">
+    <a href="/">Sound test</a>
+    <a href="/speaker-test">Speaker test</a>
+    <a href="/headphone-test">Headphone test</a>
+    <a href="/mic-test" aria-current="page">Mic test</a>
+    <a href="/bass-test">Bass test</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<!-- === ROW 1: TOOL | READINESS + DEVICE ============================ -->
+<div class="bento">
+  <section class="card dark" id="test" aria-labelledby="t-test">
+    <div class="ch">
+      <span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+      <h1 id="t-test">Mic test</h1><span class="s sub">Press the mic, allow it, and talk.</span>
+    </div>
+    <div class="mgrid">
+      <div class="mleft">
+        <button class="micbtn" id="startBtn" aria-label="Start the mic check"><span class="rg" id="ring"></span><span class="rg2"></span><span class="core"><svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span></button>
+        <p class="bigv" id="bigV">Tap the mic to start</p>
+        <p class="guide" id="guide" aria-live="polite"></p>
+      </div>
+      <div class="mright">
+        <div class="meter" aria-hidden="true"><span class="z0" style="width:50%"></span><span class="z1" style="width:12.5%"></span><span class="z2" style="width:22.5%"></span><span class="z3" style="width:11.25%"></span><span class="z4" style="width:3.75%"></span><div class="fill" id="mFill"><i class="z0"></i><i class="z1"></i><i class="z2"></i><i class="z3"></i><i class="z4"></i></div><b class="pkm" id="pkM"></b></div>
+        <div class="mlab" aria-hidden="true"><span style="width: 50%">Too quiet</span><span style="width: 12.5%">Quiet</span><span style="width: 22.5%">Good</span><span style="width: 15%">Loud</span></div>
+        <div class="achips"><div class="achip"><small>Loudness</small><b id="aLoud">–</b></div><div class="achip"><small>Background</small><b id="aBg">–</b></div><div class="achip"><small>Crackle</small><b id="aCr">–</b></div></div>
+        <div class="ctrl"><button class="lk" id="demoBtn">No mic handy? Watch a demo</button><label class="sel" id="micWrap" hidden><span class="sr">Microphone</span><select id="micSel"></select></label></div>
+      </div>
+    </div>
+    <div class="err" id="err" hidden></div>
+  </section>
+
+  <aside class="side">
+    <section class="card" id="ready" aria-labelledby="t-ready">
+      <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18h16"/><path d="M6 14a6 6 0 0 1 12 0"/><path d="M12 14l3-4"/></svg></span><h2 id="t-ready">Ready for voice chat?</h2></div>
+      <div class="rdy"><svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" class="rb"/><circle cx="50" cy="50" r="42" class="rf" id="rdyRing"/></svg><div class="rdyv"><b id="rdyScore">–</b><span class="s">of 100</span><span class="rdyl" id="rdyLabel">Not tested</span></div></div>
+      <p class="s" id="rdyLine" style="margin: 0"></p>
+      <p class="thr" id="rdyThr" hidden></p>
+      <p class="s" style="margin: 0">This score answers more than "is my mic working": it combines your level, voice clarity and clipping.</p>
+    </section>
+    <section class="card" id="device" aria-labelledby="t-dev">
+      <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg></span><h2 id="t-dev">Device and processing</h2></div>
+      <dl class="dv" id="devList"></dl>
+      <div class="chips" id="procList"></div>
+    </section>
+  </aside>
+</div>
+
+<!-- === RESULTS ===================================================== -->
+<section class="block" id="results" aria-labelledby="t-res">
+  <div class="bhead"><h2 class="sec-title" id="t-res">Your results</h2><div class="ctrl"><button class="btn" id="copyBtn">Copy results</button><button class="btn" id="againBtn">Test again</button></div></div>
+  <p class="s" style="margin: 0">Every microphone test result here is guidance from your browser, not a lab measurement. <span id="copyMsg" role="status"></span></p>
+  <p class="demonote" id="demoNote" hidden>Demo: these numbers come from a made-up voice signal, not your mic.</p>
+  <div class="res" id="resGrid"></div>
+</section>
+
+<!-- === FIVE MORE CHECKS ============================================ -->
+<div class="more" id="more">
+  <section class="card dark ck" id="ck-hear" aria-labelledby="h-hear">
+    <div class="ckh"><h2 id="h-hear">Hear yourself</h2><span class="tb">5 s</span></div>
+    <p class="s">The quickest way to check microphone sound is to hear it yourself. Record 5 seconds, then play it back.</p>
+    <div class="hr"><svg class="pring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" class="rb"/><circle cx="22" cy="22" r="18" class="rf" id="hrRing"/></svg><div class="row"><button class="btn pri" id="hrRec" data-need="live">Record 5 s</button><button class="btn" id="hrPlay" disabled>Play back</button><button class="btn" id="hrDl" disabled>Download</button></div></div>
+    <div class="row"><button class="btn" id="hrLive" data-need="live" aria-pressed="false">Listen live</button><label class="sel"><span class="s">Delay</span><select id="hrDel"><option value="0">0 s</option><option value="0.5" selected>0.5 s</option><option value="1">1 s</option><option value="2">2 s</option></select></label></div>
+    <p class="now" id="hrMsg">Use headphones to avoid feedback.</p>
+  </section>
+
+  <section class="card dark ck" id="ck-raw" aria-labelledby="h-raw">
+    <div class="ckh"><h2 id="h-raw">Noise suppression: on or off?</h2><span class="tb">10 s</span></div>
+    <p class="s">Record twice to test mic quality with and without processing. A has echo cancel, noise suppression and auto gain off; B has them on. Talk normally both times.</p>
+    <div class="row"><button class="btn pri" id="rawGo" data-need="live">Record A and B</button></div>
+    <p class="now" id="rawMsg"></p>
+    <div id="rawOut"></div>
+  </section>
+
+  <section class="card dark ck" id="ck-keys" aria-labelledby="h-keys">
+    <div class="ckh"><h2 id="h-keys">Can they hear your keyboard?</h2><span class="tb">5 s</span></div>
+    <p class="s">Stay silent and type or click your mouse for 5 seconds. We compare the clicks with your voice activity threshold.</p>
+    <div class="row"><button class="btn pri" id="keyGo" data-need="live">Start 5 s check</button></div>
+    <p class="now" id="keyMsg"></p>
+    <div id="keyOut"></div>
+    <ul class="tips"><li>Use push-to-talk in ranked games.</li><li>Raise the voice activity threshold a few dB.</li><li>Point the mic away from the keyboard.</li><li>Turn on noise suppression.</li></ul>
+  </section>
+
+  <section class="card dark ck wide" id="ck-cmp" aria-labelledby="h-cmp">
+    <div class="ckh"><h2 id="h-cmp">Headset or webcam: which sounds better?</h2><span class="tb">10 s</span></div>
+    <p class="s">Pick two mics and say the same phrase on each to test mic quality side by side. Try: "Testing, one, two, three, enemy on the left."</p>
+    <div class="cmpsel"><label>Mic A<select id="cmpA"></select></label><label>Mic B<select id="cmpB"></select></label></div>
+    <div class="row"><button class="btn pri" id="cmpGo" data-need="live">Record both</button></div>
+    <p class="now" id="cmpMsg">Press Start at the top first so the browser lists your mics.</p>
+    <div id="cmpOut"></div>
+  </section>
+
+  <section class="card dark ck wide" id="ck-echo" aria-labelledby="h-echo">
+    <div class="ckh"><h2 id="h-echo">Do your speakers leak in?</h2><span class="tb">3 s</span></div>
+    <p class="s">Plays a short, quiet beep through your speakers and checks if the mic picks it up. It listens with echo cancellation on, the way call apps do.</p>
+    <div class="row"><button class="btn pri" id="echoGo" data-need="live">Play beep and listen</button></div>
+    <p class="now" id="echoMsg"></p>
+    <div id="echoOut"></div>
+  </section>
+</div>
+
+<!-- === WHO IT IS FOR =============================================== -->
+<section class="card" id="who" aria-labelledby="t-who" style="margin-bottom: 24px">
+  <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 0 1 5 5"/></svg></span><h2 id="t-who">Before the match, the call, the stream</h2><span class="badge">6 situations</span></div>
+  <p class="s" style="margin: 0">Most people arrive with one question: is my mic working? These are the moments it matters most.</p>
+  <div class="whog" id="whoGrid"></div>
+</section>
+
+<!-- === HOW IT WORKS ================================================ -->
+<section class="card" id="how" aria-labelledby="t-how" style="margin-bottom: 24px">
+  <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg></span><h2 id="t-how">From click to result in 10 seconds</h2><span class="badge">4 steps</span></div>
+  <p class="s" style="margin: 0">This online mic test takes about 10 seconds. Use the mic you will talk on, at the distance you normally sit.</p>
+  <ol class="steps" id="steps"></ol>
+</section>
+
+<!-- === READING RESULTS ============================================= -->
+<section class="card" id="read" aria-labelledby="t-read" style="margin-bottom: 24px">
+  <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 18V6M9 18v-8M14 18v-5M19 18V9"/></svg></span><h2 id="t-read">How to read your results</h2></div>
+  <p class="s" style="margin: 0">Every microphone test here uses dBFS: decibels below full scale. 0 is the loudest sound the computer can store, so normal values are negative. Closer to 0 means louder.</p>
+  <div>
+    <div class="dbs" aria-hidden="true"><span class="z0" style="width: 50%">Too quiet</span><span class="z1" style="width: 12.5%">Quiet</span><span class="z2" style="width: 22.5%">Good voice</span><span class="z3" style="width: 11.25%">Loud</span><span class="z4" style="width: 3.75%"></span></div>
+    <div class="dbt" aria-hidden="true"><span style="left: 0">−80</span><span style="left: 50%">−40</span><span style="left: 62.5%">−30</span><span style="left: 85%">−12</span><span style="left: 100%">0</span></div>
+  </div>
+  <div class="mini" id="mini"></div>
+</section>
+
+<!-- === FIXES ======================================================= -->
+<section class="block" id="fixes" aria-labelledby="t-fix">
+  <div class="bhead">
+    <h2 class="sec-title" id="t-fix">Fix what you found</h2>
+    <div class="tabs" role="group" aria-label="Your device" id="osTabs">
+      <button data-os="win" aria-pressed="true">Windows 11</button>
+      <button data-os="mac" aria-pressed="false">macOS</button>
+      <button data-os="and" aria-pressed="false">Android</button>
+      <button data-os="ios" aria-pressed="false">iPhone</button>
+    </div>
+  </div>
+  <div class="sym" id="fixGrid"></div>
+  <div id="fixPanel"></div>
+</section>
+
+<!-- === HOW SOUND GETS HERE + PLUGS ================================= -->
+<div class="two">
+  <section class="card" id="path" aria-labelledby="t-path">
+    <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h12M12 6l6 6-6 6"/></svg></span><h2 id="t-path">How sound reaches this page</h2></div>
+    <ol class="flow"><li><span>Mic</span></li><li><span>Cable or Bluetooth</span></li><li><span>Sound card or headset chip</span></li><li><span>System input settings</span></li><li><span>Browser</span></li><li><span>This page</span></li></ol>
+    <p class="s" style="margin: 0">A browser microphone checker hears the sound only at the end of this chain, after your system has changed it. A fault anywhere before shows up here as silence, noise or a low level.</p>
+    <div class="cancant">
+      <div class="yes"><b>This page can check</b><ul><li>Whether sound arrives at all</li><li>Level, clipping, noise floor and clarity</li><li>Which processing your browser used</li><li>Whether your speakers leak into the mic</li></ul></div>
+      <div class="no"><b>This page can't check</b><ul><li>Real loudness in the room (dB SPL)</li><li>Settings inside Discord, Zoom or a game</li><li>Studio-grade frequency response</li><li>Faults hidden by heavy processing</li></ul></div>
+    </div>
+  </section>
+  <section class="card" id="plugs" aria-labelledby="t-plugs">
+    <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></svg></span><h2 id="t-plugs">Plugs and connections</h2></div>
+    <div class="plugs" id="plugGrid"></div>
+  </section>
+</div>
+
+<!-- === FAQ ========================================================= -->
+<section class="card faqcard" id="faqs" aria-labelledby="t-faq">
+  <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg></span><h2 id="t-faq">Questions people ask</h2><span class="badge" id="faqCount">12</span></div>
+  <div class="faq" id="faq"></div>
+</section>
+
+<!-- === PRIVACY + MORE TOOLS ======================================== -->
+<div class="two">
+  <section class="card" id="safe" aria-labelledby="t-safe">
+    <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><h2 id="t-safe">Private by design</h2></div>
+    <p style="margin: 0">Your audio is processed in your browser. Nothing is uploaded or stored on our servers.</p>
+    <ul class="safechips">
+      <li><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M7 9l5 5 5-5M4 20h16"/><path d="M4 4l16 16"/></svg></span>No install</li>
+      <li><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/><path d="M4 4l16 16"/></svg></span>No upload</li>
+      <li><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg></span>Free</li>
+      <li><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M4 4l16 16"/></svg></span>No sign-up</li>
+    </ul>
+    <p class="s" style="margin: 0">This microphone checker needs no install and keeps recordings on your device until you close the page. Your last score is saved only in this browser.</p>
+  </section>
+  <section class="card" id="tools" aria-labelledby="t-tools">
+    <div class="ch"><span class="ic" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span><h2 id="t-tools">More sound tools</h2></div>
+    <nav class="tools three" aria-label="More sound tools">
+      <a class="tool t-blue" href="/"><svg viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 26h14l18-14v42L44 40H30z"/><path d="M74 24a14 14 0 0 1 0 18M82 16a26 26 0 0 1 0 34"/></svg><span>Sound test</span></a>
+      <a class="tool t-violet" href="/headphone-test"><svg viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M36 40V30a24 24 0 0 1 48 0v10"/><rect x="28" y="36" width="14" height="22" rx="5"/><rect x="78" y="36" width="14" height="22" rx="5"/></svg><span>Headphone test</span></a>
+      <a class="tool t-teal" href="/speaker-test"><svg viewBox="0 0 120 66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="6" width="30" height="54" rx="5"/><circle cx="37" cy="20" r="5"/><circle cx="37" cy="42" r="11"/><rect x="68" y="6" width="30" height="54" rx="5"/><circle cx="83" cy="20" r="5"/><circle cx="83" cy="42" r="11"/></svg><span>Speaker test</span></a>
+    </nav>
+  </section>
+</div>
+</main>
+
+<!-- === FOOTER ===================================================== -->
+<footer><div class="wrap">
+  <div style="display: flex; flex-direction: column; gap: 10px">
+    <b>Sound Test</b>
+    <p class="s">A free mic test online that checks your level, background noise and voice clarity before a game, call or stream.</p>
+    <div class="chips"><span class="badge">Runs in your browser</span><span class="badge">Nothing uploaded</span><span class="badge">No sign-up</span></div>
+    <div class="flinks"><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+    <p class="s">Last updated <time datetime="2026-12-17">17 December 2026</time> · Written and tested by <span id="author">[Author name]</span></p>
+  </div>
+  <div class="card" style="background: var(--surface-2); gap: 10px">
+    <h2>Your last check</h2>
+    <p class="s" id="lastRun">No saved results yet.</p>
+    <button class="btn" id="clearSaved" style="background: var(--surface-3)">Clear saved results</button>
+  </div>
+</div></footer>
+<p class="sr" id="live" aria-live="polite"></p>
+
+<script>
+{
+/* =================================================================
+   === DATA
+   ================================================================= */
+const FAQ = [["Why does my mic work here but not in Discord?","Discord picks its own input. Open User Settings > Voice &amp; Video and choose the same mic under Input Device. If it is still silent, close other apps that may hold the mic and turn off exclusive mode (see Works here, not in Discord, a game or Zoom in the fix cards above)."],["What mic level is good for gaming voice chat?","Aim for normal speech between −30 and −12 dBFS with no clipping. Below −40 teammates strain to hear you; close to 0 you distort. This online mic test shows your level and a voice chat score at the top of the page."],["What is a normal background noise level?","Below −60 dBFS is excellent, −60 to −50 is good, −50 to −40 is fair, and above −40 is noisy. Fans, air conditioning, cheap cables and mic boost all raise it."],["Why can my teammates hear my keyboard?","Your voice activity threshold sits below the level of your clicks, or the mic is close to the keys. Run the keyboard check above, then raise the threshold, use push-to-talk, or turn on noise suppression."],["Should I turn on noise suppression?","Usually yes for games and calls in a noisy room: it removes fans and clicks. In a quiet room it can make your voice sound thin. Record A and B in the noise suppression check above and compare them."],["Why does my Bluetooth headset mic sound robotic?","When the mic is on, Bluetooth switches to a call mode (Hands-Free) that only has room for low-quality sound in both directions. For a clear voice, use a wired, USB or dongle headset, or the laptop mic."],["How do I hear myself on my mic?","Use Hear yourself above: record 5 seconds and play it back, or turn on Listen live with a short delay. Wear headphones so the speakers don't feed back into the mic."],["Why didn't my browser ask for mic permission?","The site was blocked before, the page is not on https, or your system blocks the browser. Click the icon next to the web address and set Microphone to Allow, then check the microphone privacy settings of your computer or phone."],["Can I test my mic on my phone?","Yes. This mic test online works in Chrome on Android and Safari on iPhone. Allow the mic when asked, and remember the phone mic is on the bottom edge."],["Is my voice recorded or uploaded?","No. Your audio is processed in your browser and nothing is uploaded or stored on a server. A clip you record with Hear yourself stays on this device and is gone when you close the page."],["What does dBFS mean and why is it negative?","dBFS means decibels below full scale. 0 is the loudest sound the computer can store, so every other level sits below it and is negative. It is not the same as the dB a sound meter shows in the room."],["How do I check a headset mic with one combined 3.5mm plug?","A combined plug has 3 black rings and carries sound and mic together. Plug it into a laptop's combo jack, or use a splitter with pink (mic) and green (sound) plugs on a desktop. Then press Start and pick the headset."]];
+const FAQ_SHORT = ["Pick the same input", "−30 to −12 dBFS", "Below −50 dBFS", "Threshold too low", "Yes, in noisy rooms", "Hands-Free mode", "Record or listen live", "Blocked or not https", "Yes, Android and iPhone", "No, never", "Decibels below full scale", "Use a combo jack"];
+const ico = (p, s) => '<svg width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+const I = {
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  micoff: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16"/>',
+  low: '<path d="M4 18h3v-3H4zM10 18h3v-6h-3z"/><path d="M16 18h3V6h-3z" opacity=".3"/>',
+  clip: '<path d="M3 12h3l3-8 3 16 3-12 2 4h4"/><path d="M3 4h18" stroke-dasharray="2 2"/>',
+  noise: '<path d="M3 12h2M7 9v6M11 6v12M15 9v6M19 11v2"/>',
+  clar: '<path d="M3 17c3-8 5-8 7 0s4 8 7-2"/><path d="M3 20h18" stroke-dasharray="1 3"/>',
+  echo: '<path d="M4 9h3l4-3v12l-4-3H4z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',
+  choppy: '<path d="M3 12h3M8 8v8M12 5v3M12 13v6M16 8v3M20 12h1"/>',
+  app: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4M9 11l2 2 4-4"/>',
+  lock: '<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'
+};
+const FIX = {
+  nosignal: { t: 'No sound or no signal', i: I.micoff, c: 'The wrong mic is picked, it is muted, or the system blocks it.', os: {
+    win: ['Open Settings > System > Sound and pick your mic under Input.', 'Open Settings > Privacy & security > Microphone and turn on access for apps and desktop apps.', 'Headset with a mute switch or button? Unmute it, then press Start again.'],
+    mac: ['Open System Settings > Sound > Input and pick your mic.', 'Open Privacy & Security > Microphone and turn your browser on.', 'Unmute the headset, reload this page and press Start.'],
+    and: ['Swipe down and check the Microphone access tile is on (Android 12 and later).', 'In Chrome, tap the icon left of the web address > Permissions > Microphone > Allow.', 'Unplug the headset, plug it back in, then press Start again.'],
+    ios: ['Open Settings > Apps > Safari > Microphone and choose Allow (older iOS: Settings > Safari).', 'Bluetooth headset? Check it is connected in Control Center.', 'Reload this page and press Start.'] } },
+  quiet: { t: 'Too quiet', i: I.low, c: 'The input volume is low, or the mic is too far from your mouth.', os: {
+    win: ['Open Settings > System > Sound > your mic and raise Input volume to 80 to 100.', 'Still quiet? Control Panel > Sound > Recording > your mic > Properties > Levels: add some Microphone Boost.', 'Move the mic about 3 finger-widths from your mouth.'],
+    mac: ['Open System Settings > Sound > Input and drag Input volume to the right.', 'Speak into the front or tip of the mic, not its side.', 'Move the mic closer: about a hand away from your mouth.'],
+    and: ['Hold the phone so the bottom edge (the mic) is near your mouth.', 'Earbuds: keep the mic on the stem or cable clear of hair and collars.', 'Remove a thick case that covers the mic holes.'],
+    ios: ['Hold the phone so the bottom edge (the mic) is near your mouth.', 'AirPods or earbuds: keep the stems pointing at your mouth.', 'Remove a thick case that covers the mic holes.'] } },
+  loud: { t: 'Too loud or distorted', i: I.clip, c: 'Input volume or mic boost is too high, or the mic is very close.', os: {
+    win: ['Open Settings > System > Sound > your mic and lower Input volume until the meter stays out of the red.', 'Turn Microphone Boost down to 0 or +10 dB.', 'Move the mic slightly to the side of your mouth to stop pops.'],
+    mac: ['Open System Settings > Sound > Input and lower Input volume.', 'USB mic with a gain knob? Turn it down.', 'Move the mic a little further away.'],
+    and: ['Hold the phone a little further from your mouth.', 'Speak across the mic, not straight into it.'],
+    ios: ['Hold the phone a little further from your mouth.', 'Speak across the mic, not straight into it.'] } },
+  noisy: { t: 'Noisy: hiss, hum or fans', i: I.noise, c: 'Room noise, a fan, a cheap cable, or mic boost set too high.', os: {
+    win: ['Lower Microphone Boost: it raises hiss as well as your voice.', 'Turn on noise suppression in Discord, Teams or Zoom, or Voice Clarity in Settings > System > Sound > your mic if your PC has it.', 'Move away from fans, and keep the mic cable away from power cables.'],
+    mac: ['During a call, open Control Center > Mic Mode > Voice Isolation.', 'Move away from fans and air conditioning.', 'Lower the input volume a little and speak closer.'],
+    and: ['Move away from fans and traffic.', 'Turn on noise suppression in the app you use (Discord, Teams, Zoom, Meet).'],
+    ios: ['During a call, open Control Center > Mic Mode > Voice Isolation.', 'Move away from fans and traffic.'] } },
+  echo: { t: 'Echo or feedback', i: I.echo, c: 'Your mic hears your speakers, so people hear themselves.', os: {
+    win: ['Wear headphones instead of using speakers.', 'Turn on echo cancellation in your app (Discord: User Settings > Voice & Video > Echo Cancellation).', 'Lower the speaker volume, or move the mic away from the speakers.'],
+    mac: ['Wear headphones instead of using speakers.', 'Turn on echo cancellation in your app.', 'Lower the speaker volume.'],
+    and: ['Use earbuds or turn the speakerphone off.', 'Lower the volume while you talk.'],
+    ios: ['Use earbuds or turn the speakerphone off.', 'Lower the volume while you talk.'] } },
+  choppy: { t: 'Choppy or robotic voice', i: I.choppy, c: 'Bluetooth headsets switch to a low-quality call mode (Hands-Free) when the mic is on, or the device is overloaded.', os: {
+    win: ['For clear voice, use a wired or USB mic, or the laptop mic, instead of a Bluetooth headset mic.', 'Close heavy apps and browser tabs, then try again.', 'Keep the headset close and away from the Wi-Fi router.'],
+    mac: ['Bluetooth headsets drop to call quality when their mic is on: pick the Mac mic in System Settings > Sound > Input.', 'Close heavy apps, then try again.'],
+    and: ['Keep the phone close to the earbuds.', 'Turn Bluetooth off and on, then reconnect.'],
+    ios: ['Keep the phone close to the earbuds.', 'Turn Bluetooth off and on, then reconnect.'] } },
+  apps: { t: 'Works here, not in Discord, a game or Zoom', i: I.app, c: 'The app uses a different input, or another app has taken the mic.', os: {
+    win: ['Discord: User Settings > Voice & Video > Input Device: pick the same mic as here.', 'In a game, open its audio or voice settings and set the voice input and push-to-talk.', 'Control Panel > Sound > Recording > your mic > Properties > Advanced: untick Allow applications to take exclusive control.', 'Make it the default: Settings > System > Sound > Input.'],
+    mac: ['Pick the same mic in the app (Zoom: Settings > Audio > Microphone).', 'Turn the app on in System Settings > Privacy & Security > Microphone, then restart it.'],
+    and: ['Settings > Apps > the app > Permissions > Microphone > Allow.', 'Close other apps that use the mic, then reopen the app.'],
+    ios: ['Settings > Privacy & Security > Microphone: turn the app on.', 'Close other apps that use the mic, then reopen the app.'] } },
+  perm: { t: 'Browser never asked', i: I.lock, c: 'The site was blocked before, the page is not on https, or the system blocks the browser.', os: {
+    win: ['Click the lock or tune icon next to the web address > Microphone > Allow, then reload.', 'Open Settings > Privacy & security > Microphone and turn on Let desktop apps access your microphone.', 'The page needs https. Open it from its web address, not a saved file.'],
+    mac: ['Chrome or Edge: lock or tune icon > Microphone > Allow. Safari: Safari > Settings > Websites > Microphone.', 'Open System Settings > Privacy & Security > Microphone, turn your browser on, then restart it.'],
+    and: ['In Chrome, tap the tune icon left of the address > Permissions > Microphone > Allow.', 'Settings > Apps > Chrome > Permissions > Microphone > Allow.'],
+    ios: ['In Safari, tap aA > Website Settings > Microphone > Allow.', 'Settings > Apps > Safari > Microphone > Allow.'] } }
+};
+const WHO = [
+  ['<rect x="12" y="58" width="100" height="26" rx="3"/><path d="M24 58v26M38 58v26M52 58v26M66 58v26M80 58v26M94 58v26"/><path d="M48 36v-6a16 16 0 0 1 32 0v6"/><rect x="42" y="34" width="10" height="16" rx="3"/><rect x="76" y="34" width="10" height="16" rx="3"/><path d="M47 50c0 8 8 10 16 10" class="a"/><path d="M122 62l12-6M122 71h14M122 80l12 6" class="r"/>', 'A Valorant player checks before a ranked match that teammates hear callouts clearly, and not the mechanical keyboard.', '#ck-keys', 'Run the keyboard check'],
+  ['<rect x="14" y="12" width="88" height="58" rx="4"/><path d="M48 86h20M58 70v16"/><circle cx="28" cy="24" r="4" class="r"/><path d="M28 54l14-12 12 8 16-18 18 14" class="a"/><rect x="120" y="26" width="16" height="30" rx="8"/><path d="M113 46a15 15 0 0 0 30 0M128 61v16M119 77h18"/>', 'A Twitch streamer sets up OBS and wants a level that never clips and a quiet background before going live.', '#results', 'See your level'],
+  ['<path d="M18 16h92v58H18z"/><path d="M8 82h112M64 16v58M18 45h92"/><circle cx="41" cy="30" r="6"/><circle cx="87" cy="30" r="6"/><circle cx="41" cy="60" r="6" class="a"/><circle cx="87" cy="60" r="6"/><rect x="128" y="24" width="14" height="24" rx="7" class="a"/><path d="M122 42a13 13 0 0 0 26 0M135 55v12" class="a"/>', 'A remote worker joins a Microsoft Teams call and needs the headset mic picked, not the webcam mic.', '#ck-cmp', 'Compare two mics'],
+  ['<path d="M40 52V42a30 30 0 0 1 60 0v10"/><rect x="30" y="48" width="16" height="24" rx="6"/><rect x="94" y="48" width="16" height="24" rx="6"/><path d="M38 72c0 10 10 14 22 14" class="a"/><path d="M110 70c10 4 16 10 16 16"/><rect x="120" y="86" width="12" height="8" rx="1"/>', 'Someone who just plugged in a new USB or Bluetooth headset wants proof the mic actually works.', '#test', 'Start the check'],
+  ['<rect x="30" y="12" width="22" height="38" rx="11"/><path d="M22 40a19 19 0 0 0 38 0M41 59v18M29 77h24"/><rect x="98" y="18" width="18" height="30" rx="9" class="a"/><path d="M91 40a16 16 0 0 0 32 0M107 56v20M97 76h20" class="a"/><path d="M66 28h16M66 38h16" stroke-dasharray="2 3"/>', 'A podcaster recording in Audacity compares two mics and checks room noise before the first episode.', '#ck-raw', 'Noise suppression on or off'],
+  ['<rect x="16" y="24" width="78" height="48" rx="3"/><path d="M6 78h98"/><circle cx="55" cy="46" r="10" class="a"/><circle cx="128" cy="36" r="17"/><path d="M128 25v11l8 5" class="r"/>', 'A student types "test my mic" into Google ten minutes before an online exam in Zoom.', '#ck-hear', 'Hear yourself']
+];
+const STEPS = [
+  ['<path d="M8 5l11 7-11 7z"/>', 'Press Start', 'Or try the demo first, no mic needed.'],
+  [I.mic, 'Allow the mic', 'The browser asks once so this page can check microphone input.'],
+  ['<path d="M4 12h3M17 12h3"/><path d="M9 9v6M12 6v12M15 9v6"/>', 'Quiet, then talk', 'Stay quiet for 2 seconds, then speak normally for 5.'],
+  ['<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>', 'Read your cards', 'Green is fine. Use the fix link on any amber or red card.']
+];
+const MINI = [
+  ['Voice level', 'Good: −30 to −12', 'ok', 'How loud your normal speech arrives. Too low and people strain; near 0 you distort.'],
+  ['Clipping', 'Good: 0 clips', 'ok', 'A clip is a sound too loud to store, heard as crackle. Lower the input volume if you see any.'],
+  ['Noise floor', 'Good: below −50', 'ok', 'The level when you say nothing: fans, hiss, the room. Lower is better.'],
+  ['Voice clarity (SNR)', 'Good: 30 dB or more', 'ok', 'How far your voice stands above the noise. Speak closer or cut noise to raise it.'],
+  ['Latency', 'Lower is better', 'idle', 'The delay your browser reports for the mic. Wired is usually lowest, Bluetooth highest.']
+];
+const PLUGS = [
+  ['<path d="M8 23h40v14H8z"/><path d="M48 25h52a5 5 0 0 1 0 10H48"/><path d="M62 25v10M74 25v10M86 25v10" class="a"/>', 'Combined 3.5 mm plug', 'One plug with 3 black rings carries sound and mic. In a desktop\'s green port the mic stays silent: use a splitter.'],
+  ['<path d="M6 14h30v10H6zM36 16h34a3 3 0 0 1 0 6H36" class="pk"/><path d="M6 36h30v10H6zM36 38h34a3 3 0 0 1 0 6H36" class="gr"/>', 'Two plugs: pink and green', 'Pink is the mic, green is sound. Swapped plugs are the most common reason the mic is silent.'],
+  ['<rect x="10" y="18" width="50" height="24" rx="4"/><rect x="60" y="22" width="34" height="16"/><path d="M68 28h6M80 28h6" class="a"/>', 'USB headset', 'The computer may keep the old mic as default. Pick the headset under Input in your sound settings.'],
+  ['<path d="M44 20l24 20-12 10V10l12 10-24 20" class="a"/>', 'Bluetooth headset', 'When the mic turns on, sound drops to call quality (Hands-Free). Fine for calls, poor for streaming.']
+];
+
+/* =================================================================
+   === STATE + HELPERS
+   ================================================================= */
+const $ = (i) => document.getElementById(i);
+const say = (t) => { $('live').textContent = t; };
+const guide = (t) => { $('guide').textContent = t; };
+const toDb = (x) => 20 * Math.log10(Math.max(x, 1e-6));
+const fmt = (v, u) => v == null || !isFinite(v) ? '–' : String(Math.round(v)).replace('-', '−') + (u == null ? ' dBFS' : u);
+const pct = (arr, p) => { if (!arr.length) return null; const a = arr.slice().sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(p / 100 * a.length))]; };
+const med = (a) => pct(a, 50);
+const S = { st: 'idle', mode: null, ctx: null, stream: null, track: null, src: null, an: null, raf: 0, phase: null, t0: 0, frames: [], clips: 0, cl: 0, res: null, demo: null, tab: 'wave', wave: [], pk: -100, pkT: 0, lv: -100, sp: null, hooks: new Set(), devs: [], busy: false, listen: null, hear: null };
+let fixOpen = null, faqOpen = null, os = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'ios' : /Android/.test(navigator.userAgent) ? 'and' : /Mac/.test(navigator.platform || navigator.userAgent) ? 'mac' : 'win';
+const KEY = 'mictest.v1';
+function ac() {
+  if (!S.ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; S.ctx = new C(); }
+  if (S.ctx.state === 'suspended') S.ctx.resume();
+  return S.ctx;
+}
+const ST = { idle: ['idle', 'Not started'], wait: ['acc', 'Waiting for permission'], blocked: ['bad', 'Blocked'], nomic: ['bad', 'No mic found'], busy: ['bad', 'Mic in use by another app'], unsup: ['bad', 'Not supported'], live: ['ok', 'Live'], stopped: ['idle', 'Stopped'], demo: ['warn', 'Demo'] };
+function setSt(k) { S.st = k; say('Microphone status: ' + ST[k][1]); btns(); }
+function btns() {
+  const on = S.st === 'live' || S.st === 'demo';
+  $('startBtn').classList.toggle('on', on); $('startBtn').setAttribute('aria-label', on ? 'Stop the mic check' : 'Start the mic check');
+  renderTop();
+  document.querySelectorAll('[data-need]').forEach((b) => { b.disabled = S.busy; });
+}
+const ERR = {
+  blocked: ['The browser blocked the mic.', 'Click the lock or tune icon next to the web address, set Microphone to Allow, then press Start again.', 'perm'],
+  nomic: ['No microphone was found.', 'Plug the mic or headset in, check it is switched on, then press Start again.', 'nosignal'],
+  busy: ['Another app is holding the mic.', 'Close apps that may use it (Zoom, Discord, OBS, Teams), then press Start again.', 'apps'],
+  unsup: ['This browser can\'t use a mic here.', 'Open the page from its https address in an up-to-date Chrome, Edge, Firefox or Safari.', 'perm']
+};
+function err(k) {
+  const e = $('err');
+  if (!k) { e.hidden = true; return; }
+  const [a, b, f] = ERR[k];
+  let framed = false; try { framed = window.self !== window.top; } catch (x) { framed = true; }
+  e.innerHTML = '<b>' + a + '</b> ' + b + (framed && k === 'blocked' ? ' This page is shown inside another page that doesn\'t allow the mic: open it in its own tab, or press Try demo.' : '') + ' <button class="lk" data-fixgo="' + f + '">See the fix ↓</button>';
+  e.hidden = false; renderFix();
+}
+function goTo(id) { const el = $(id); if (el) el.scrollIntoView({ block: 'start' }); }
+
+/* =================================================================
+   === MIC + DEMO ENGINE
+   ================================================================= */
+async function start(dev) {
+  stop(true); err(null);
+  if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !ac()) { setSt('unsup'); err('unsup'); return; }
+  setSt('wait'); guide('Allow the microphone when your browser asks.');
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: dev ? { deviceId: { exact: dev } } : true });
+    S.mode = 'mic'; attach(s, null); await devices();
+  } catch (e) {
+    const n = e && e.name;
+    const k = n === 'NotFoundError' || n === 'OverconstrainedError' || n === 'DevicesNotFoundError' ? 'nomic' : n === 'NotReadableError' || n === 'AbortError' || n === 'TrackStartError' ? 'busy' : 'blocked';
+    setSt(k); err(k); guide('The check could not start. The box below says why.');
+  }
+}
+async function demo() {
+  stop(true); err(null);
+  const c = ac(); if (!c) { setSt('unsup'); err('unsup'); return; }
+  if (c.state !== 'running') { try { await c.resume(); } catch (x) {} }
+  const out = c.createGain(), t = c.currentTime;
+  const nb = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), ch = nb.getChannelData(0);
+  for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
+  const ns = c.createBufferSource(); ns.buffer = nb; ns.loop = true;
+  const ng = c.createGain(); ng.gain.value = 0.0035; ns.connect(ng); ng.connect(out);
+  const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 125;
+  const vg = c.createGain(); vg.gain.value = 0;
+  [[700, 6], [1200, 7], [2600, 8]].forEach(([f, q]) => { const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; o.connect(bp); bp.connect(vg); });
+  vg.connect(out);
+  for (let s = t + 2.3; s < t + 11.5;) {
+    const d = 0.18 + Math.random() * 0.25;
+    o.frequency.setValueAtTime(110 + Math.random() * 45, s);
+    vg.gain.setTargetAtTime(0.5 + Math.random() * 0.4, s, 0.02); vg.gain.setTargetAtTime(0, s + d, 0.03);
+    s += d + 0.08 + Math.random() * 0.18 + (Math.random() < 0.15 ? 0.4 : 0);
+  }
+  ns.start(); o.start(); ns.stop(t + 12.5); o.stop(t + 12.5);
+  S.mode = 'demo';
+  S.demo = { out, nodes: [ns, o], timer: setTimeout(() => { if (S.st === 'demo') { stop(); guide('Demo finished. Press Start to check your own mic.'); } }, 12600) };
+  attach(null, out);
+}
+function attach(stream, demoOut) {
+  const c = ac();
+  S.stream = stream; S.track = stream ? stream.getAudioTracks()[0] : null;
+  S.src = demoOut || c.createMediaStreamSource(stream);
+  S.an = c.createAnalyser(); S.an.fftSize = 2048; S.an.smoothingTimeConstant = 0.5; S.src.connect(S.an);
+  S.buf = new Float32Array(S.an.fftSize); S.fb = new Float32Array(S.an.frequencyBinCount);
+  S.frames = []; S.clips = 0; S.cl = 0; S.phase = 'quiet'; S.t0 = performance.now(); S.wave = []; S.sp = null; S.res = null; S.pk = -100;
+  setSt(demoOut ? 'demo' : 'live');
+  if (S.track) S.track.onended = () => { if (S.st === 'live') { stop(); err('nomic'); } };
+  renderDev(); renderAll(); loop();
+}
+function stop(silent) {
+  cancelAnimationFrame(S.raf); S.raf = 0;
+  listenOff();
+  if (S.stream) S.stream.getTracks().forEach((t) => t.stop());
+  if (S.demo) { S.demo.nodes.forEach((n) => { try { n.stop(); } catch (x) {} }); clearTimeout(S.demo.timer); S.demo = null; }
+  if (S.src) { try { S.src.disconnect(); } catch (x) {} }
+  if (S.beep) { try { S.beep.stop(); } catch (x) {} S.beep = null; }
+  S.stream = S.track = S.src = S.an = null; S.hooks.clear(); S.busy = false;
+  const was = S.st === 'live' || S.st === 'demo';
+  if (was && !silent) { setSt('stopped'); if (S.phase !== 'live') guide('Stopped before the check finished. Press Resume to try again.'); }
+  btns(); draw();
+}
+function reset() {
+  stop(true); S.mode = null; S.res = null; S.cl = 0; S.wave = []; S.sp = null; S.pk = -100;
+  setSt('idle'); err(null); guide('Press Start and allow the mic. Then stay quiet for 2 seconds and speak.');
+  renderDev(); renderAll();
+}
+async function devices() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  try {
+    S.devs = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId !== 'default' && d.deviceId !== 'communications');
+  } catch (x) { S.devs = []; }
+  const cur = S.track && S.track.getSettings ? S.track.getSettings().deviceId : '';
+  const opts = (sel) => S.devs.map((d, i) => '<option value="' + d.deviceId.replace(/"/g, '') + '"' + (d.deviceId === sel ? ' selected' : '') + '>' + esc(d.label || 'Microphone ' + (i + 1)) + '</option>').join('');
+  $('micSel').innerHTML = opts(cur); $('micWrap').hidden = S.devs.length < 2;
+  $('cmpA').innerHTML = opts(S.devs[0] && S.devs[0].deviceId); $('cmpB').innerHTML = opts(S.devs[1] && S.devs[1].deviceId);
+  $('cmpMsg').textContent = S.devs.length > 1 ? 'Pick two mics, then press Record both.' : 'Only one mic found. Plug in a second one, then press Start again.';
+}
+const esc = (t) => String(t).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+function loop() {
+  if (!S.an) return;
+  const b = S.buf; S.an.getFloatTimeDomainData(b);
+  let sum = 0, pk = 0, mn = 1, mx = -1, clip = false;
+  for (let i = 0; i < b.length; i++) { const v = b[i], a = Math.abs(v); sum += v * v; if (a > pk) pk = a; if (v < mn) mn = v; if (v > mx) mx = v; if (a >= 0.99) clip = true; }
+  const db = toDb(Math.sqrt(sum / b.length)), pdb = toDb(pk), now = performance.now(), el = (now - S.t0) / 1000;
+  if (clip) S.cl++;
+  if (S.phase === 'quiet' || S.phase === 'speak') {
+    if (el > 0.3 && db > -119) S.frames.push(db); if (clip) S.clips++;
+    if (S.phase === 'quiet') { guide('Stay quiet for a moment… ' + Math.max(1, Math.ceil(2 - el))); if (el >= 2) S.phase = 'speak'; }
+    else if (el < 7) guide('Now talk normally, like on a call: ' + Math.max(1, Math.ceil(7 - el)) + ' s');
+    else if (el < 12 && stats(S.frames, 0).speech == null) guide('I can\'t hear a voice yet. Speak up or move closer…');
+    else { S.phase = 'live'; compute(); }
+  }
+  if (pdb > S.pk || now - S.pkT > 1500) { S.pk = pdb; S.pkT = now; }
+  S.wave.push([mn, mx]); if (S.wave.length > 600) S.wave.shift();
+  S.lv = db;
+  const lp = Math.max(0, Math.min(100, (db + 80) / 80 * 100)), fl = $('mFill');
+  fl.style.width = lp + '%'; fl.querySelectorAll('i').forEach((x, k) => { x.style.width = lp > 0 ? ZW[k] / lp * 100 + '%' : '0'; });
+  const pm = $('pkM'); pm.style.opacity = S.pk > -80 ? 1 : 0; pm.style.left = Math.max(0, Math.min(100, (S.pk + 80) / 80 * 100)) + '%';
+  $('ring').style.setProperty('--s', (0.62 + Math.max(0, Math.min(1, (db + 60) / 45)) * 0.38).toFixed(3));
+  S.hooks.forEach((h) => h(db, pdb));
+  draw();
+  S.raf = requestAnimationFrame(loop);
+}
+function score(sp, snr, cl) {
+  if (sp == null) return 0;
+  const l = sp < -40 ? 20 : sp < -30 ? 60 : sp <= -12 ? 100 : sp <= -3 ? 70 : 30;
+  const n = snr == null ? 0 : snr >= 30 ? 100 : snr >= 20 ? 60 + (snr - 20) * 4 : Math.max(0, snr * 3);
+  const c = cl === 0 ? 100 : cl <= 3 ? 50 : 0;
+  return Math.round(0.4 * l + 0.45 * n + 0.15 * c);
+}
+function stats(dbs, clips) {
+  const noise = pct(dbs, 10), v = dbs.filter((x) => x > noise + 10), speech = v.length >= 6 ? pct(v, 75) : null, snr = speech == null ? null : speech - noise;
+  return { noise, speech, snr, clips, score: score(speech, snr, clips) };
+}
+function compute() {
+  const r = stats(S.frames.length ? S.frames : [-120], S.clips), mx = Math.max.apply(null, S.frames.length ? S.frames : [-120]);
+  r.status = mx < -70 ? 'nosignal' : r.speech == null ? 'novoice' : r.clips > 3 || r.speech > -3 ? 'loud' : r.speech < -40 ? 'quiet' : 'ok';
+  if (r.status === 'nosignal') r.score = 0;
+  r.thr = r.noise + 6; r.demo = S.st === 'demo'; r.at = Date.now();
+  S.res = r;
+  guide(r.status === 'ok' ? 'Done. Your results are below. Keep talking to watch the meter.' : 'Done. One or more results need a fix: see the cards below.');
+  renderAll(); save(); say('Results ready. Voice chat score ' + r.score + ' of 100.');
+}
+
+/* =================================================================
+   === LIVE PICTURE (level, waveform, spectrum)
+   ================================================================= */
+const ZONES = [[-80, -40, '#4A5263'], [-40, -30, '#4F7CD9'], [-30, -12, '#2DB57A'], [-12, -3, '#E59A2F'], [-3, 0, '#E5484D']];
+function draw() {
+  const cv = $('viz'); if (!cv) return; const w = cv.clientWidth, h = cv.clientHeight, d = window.devicePixelRatio || 1;
+  if (!w || !h) return;
+  if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+  const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h);
+  g.font = '12px system-ui, sans-serif'; g.textBaseline = 'top';
+  const on = !!S.an;
+  if (S.tab === 'level') {
+    const x = (v) => 12 + (w - 24) * (Math.max(-80, Math.min(0, v)) + 80) / 80, bh = 34, y = h / 2 - bh / 2 - 6;
+    ZONES.forEach(([a, b, c]) => {
+      g.fillStyle = c; g.globalAlpha = 0.25; g.fillRect(x(a), y, x(b) - x(a), bh); g.globalAlpha = 1;
+      if (on && S.lv > a) g.fillRect(x(a), y, x(Math.min(b, S.lv)) - x(a), bh);
+    });
+    if (on && S.pk > -80) { g.fillStyle = '#E8EAEE'; g.fillRect(x(S.pk) - 1.5, y - 5, 3, bh + 10); }
+    g.fillStyle = '#E5484D'; g.fillRect(x(-0.1) - 1, y - 10, 2, bh + 20);
+    g.fillStyle = '#9AA3B2';
+    [-80, -60, -40, -30, -12, 0].forEach((v) => { const t = String(v), tw = g.measureText(t).width; g.fillText(t, Math.min(w - tw - 2, Math.max(2, x(v) - tw / 2)), y + bh + 12); });
+    g.fillText(on ? 'White mark: recent peak · red line: clipping' : 'Press Start or Try demo to see your level', 12, 8);
+  } else if (S.tab === 'wave') {
+    const mid = h / 2 - 6, n = 600, cw = (w - 24) / n, amp = mid - 18, off = n - S.wave.length;
+    g.strokeStyle = 'rgba(154,163,178,.35)'; g.beginPath(); g.moveTo(12, mid); g.lineTo(w - 12, mid); g.stroke();
+    g.fillStyle = '#2DD4BF';
+    S.wave.forEach(([a, b], i) => { const y1 = mid - b * amp, y2 = mid - a * amp; g.fillRect(12 + (off + i) * cw, y1, Math.max(1, cw), Math.max(1, y2 - y1)); });
+    g.fillStyle = '#9AA3B2'; if (!on) g.fillText('Your voice will draw here', 12, 8); g.fillText('10 s ago', 12, h - 16); const t = 'now'; g.fillText(t, w - 12 - g.measureText(t).width, h - 16);
+  } else {
+    if (on) S.an.getFloatFrequencyData(S.fb);
+    const N = 40, sr = S.ctx ? S.ctx.sampleRate : 48000, bins = S.fb ? S.fb.length : 1024, bw = (w - 24) / N, top = h - 40;
+    if (!S.sp) S.sp = new Array(N).fill(0);
+    for (let i = 0; i < N; i++) {
+      const f1 = 50 * Math.pow(320, i / N), f2 = 50 * Math.pow(320, (i + 1) / N);
+      const i1 = Math.floor(f1 / (sr / 2) * bins), i2 = Math.max(i1 + 1, Math.floor(f2 / (sr / 2) * bins));
+      let m = -140; if (on) for (let k = i1; k < i2 && k < bins; k++) m = Math.max(m, S.fb[k]);
+      const v = on ? Math.max(0, Math.min(1, (m + 100) / 80)) : 0;
+      S.sp[i] = Math.max(v, S.sp[i] - 0.008);
+      const x = 12 + i * bw;
+      g.fillStyle = '#2DD4BF'; g.fillRect(x + 1, 12 + top - v * top, Math.max(1, bw - 2), v * top);
+      if (S.sp[i] > 0.01) { g.fillStyle = '#E8EAEE'; g.fillRect(x + 1, 12 + top - S.sp[i] * top, Math.max(1, bw - 2), 2); }
+    }
+    g.fillStyle = '#9AA3B2';
+    [[50, '50 Hz'], [500, '500 Hz'], [5000, '5 kHz'], [16000, '16 kHz']].forEach(([f, t]) => { const tw = g.measureText(t).width, x = 12 + (w - 24) * Math.log(f / 50) / Math.log(320); g.fillText(t, Math.min(w - tw - 2, Math.max(2, x - tw / 2)), h - 16); });
+  }
+}
+
+/* =================================================================
+   === RENDER: results, readiness, device
+   ================================================================= */
+const CH = { good: ['ok', 'Good'], ex: ['ok', 'Excellent'], fair: ['warn', 'Fair'], poor: ['bad', 'Poor'], idle: ['idle', 'Not tested'] };
+const LZ = [[-80, -40, 'z0'], [-40, -30, 'z1'], [-30, -12, 'z2'], [-12, -3, 'z3'], [-3, 0, 'z4']];
+function gauge(v, lo, hi, zones) {
+  const p = (x) => (Math.max(lo, Math.min(hi, x)) - lo) / (hi - lo) * 100;
+  return '<div class="gw" aria-hidden="true"><div class="gz">' + zones.map(([a, b, c]) => '<span class="' + c + '" style="width:' + (p(b) - p(a)) + '%"></span>').join('') + '</div>' + (v == null ? '' : '<i style="left:' + p(v) + '%"></i>') + '</div>';
+}
+function cards(r) {
+  if (!r) return [['Status', I.mic], ['Voice level', I.low], ['Clipping', I.clip], ['Background noise', I.noise], ['Voice clarity', I.clar]].map(([h, i]) => ({ h, i, v: '–', b: 'idle', m: 'Run the check to fill this in.' }));
+  const sp = r.speech, n = r.noise, s = r.snr;
+  const SM = { ok: ['Working', 'good', 'Your mic picks up your voice at a healthy level.'], quiet: ['Too quiet', 'fair', 'Your voice arrives, but people will strain to hear it.', 'quiet'], novoice: ['No voice heard', 'poor', 'The mic works, but it heard no clear voice. Speak closer or raise the input volume.', 'quiet'], loud: ['Too loud', 'poor', 'Your voice is so loud it distorts.', 'loud'], nosignal: ['No signal', 'poor', 'Almost nothing reached the browser: wrong mic, muted or blocked.', 'nosignal'] }[r.status];
+  const lv = sp == null ? ['poor', 'No clear speech was found.', 'quiet'] : sp < -40 ? ['poor', 'Below −40: teammates will strain to hear you.', 'quiet'] : sp < -30 ? ['fair', 'Between −40 and −30: a little quiet. Move closer or raise the input volume.', 'quiet'] : sp <= -12 ? ['good', 'Between −30 and −12: right where voice chat wants it.'] : sp <= -3 ? ['fair', 'Between −12 and −3: loud. Fine if you never shout.', 'loud'] : ['poor', 'Above −3: you will distort. Lower the input volume.', 'loud'];
+  const cl = r.clips === 0 ? ['good', 'No clipping: your loudest sounds fit.'] : r.clips <= 3 ? ['fair', 'A few clips on your loudest words.', 'loud'] : ['poor', 'Clipping often: your voice will crackle.', 'loud'];
+  const nz = n < -60 ? ['ex', 'A very quiet room.'] : n < -50 ? ['good', 'Quiet enough for calls and streams.'] : n < -40 ? ['fair', 'Some background noise: fans or hiss.', 'noisy'] : ['poor', 'Noisy: others will hear the room.', 'noisy'];
+  const sn = s == null ? ['poor', 'No voice to compare with the noise.', 'quiet'] : s >= 30 ? ['good', 'Your voice stands well above the noise.'] : s >= 20 ? ['fair', 'Clear enough, but noise shows in quiet moments.', 'noisy'] : ['poor', 'Your voice and the noise are too close.', 'noisy'];
+  return [
+    { h: 'Status', i: I.mic, v: SM[0], b: SM[1], m: SM[2], f: SM[3] },
+    { h: 'Voice level', i: I.low, v: fmt(sp), b: lv[0], m: lv[1], f: lv[2], g: gauge(sp, -80, 0, LZ) },
+    { h: 'Clipping', i: I.clip, v: r.clips + (r.clips === 1 ? ' clip' : ' clips'), b: cl[0], m: cl[1], f: cl[2] },
+    { h: 'Background noise', i: I.noise, v: fmt(n), b: nz[0], m: nz[1], f: nz[2], g: gauge(n, -80, -20, [[-80, -60, 'z2'], [-60, -50, 'z2'], [-50, -40, 'z3'], [-40, -20, 'z4']]) },
+    { h: 'Voice clarity', i: I.clar, v: s == null ? '–' : Math.round(s) + ' dB', b: sn[0], m: sn[1], f: sn[2], g: gauge(s, 0, 50, [[0, 20, 'z4'], [20, 30, 'z3'], [30, 50, 'z2']]) }
+  ];
+}
+function renderRes() {
+  $('resGrid').innerHTML = cards(S.res).map((c) => {
+    const [k, t] = CH[c.b];
+    return '<article class="rc' + (k === 'bad' ? ' bad' : k === 'warn' ? ' warn' : '') + '"><div class="top2"><span class="ic" aria-hidden="true">' + ico(c.i, 16) + '</span><h3>' + c.h + '</h3><span class="chip" data-k="' + k + '">' + t + '</span></div><div class="v">' + c.v + '</div>' + (c.g || '') + '<p>' + c.m + '</p>' + (c.f ? '<button class="lk" data-fixgo="' + c.f + '">How to fix ↓</button>' : '') + '</article>';
+  }).join('');
+  $('demoNote').hidden = !(S.res && S.res.demo);
+}
+function renderReady() {
+  const r = S.res, ring = $('rdyRing'), C = 263.9;
+  if (!r) {
+    $('rdyScore').textContent = '–'; $('rdyLabel').textContent = S.st === 'live' || S.st === 'demo' ? 'Measuring…' : 'Not tested';
+    $('rdyLine').textContent = 'Run the check to get a score from 0 to 100.'; ring.style.strokeDashoffset = C; ring.style.stroke = ''; $('rdyThr').hidden = true; return;
+  }
+  const s = r.score, k = s >= 75 ? ['Ready', '#047857', 'Teammates should hear you clearly.'] : s >= 50 ? ['Almost', '#B45309', 'Usable. Fix the amber card below to sound clearer.'] : ['Not ready', '#B91C1C', 'Fix the red cards below before you join.'];
+  $('rdyScore').textContent = s; $('rdyLabel').textContent = k[0] + (r.demo ? ' (demo)' : ''); $('rdyLine').textContent = k[2];
+  ring.style.strokeDashoffset = C * (1 - s / 100); ring.style.stroke = k[1];
+  $('rdyThr').hidden = r.status === 'nosignal';
+  $('rdyThr').innerHTML = 'Suggested voice activity threshold: about <b>' + fmt(r.thr, ' dB') + '</b><small>Estimate: fine-tune in Discord (Voice &amp; Video > Input Sensitivity).</small>';
+}
+function renderDev() {
+  const nr = 'Not reported by your browser', demo = S.st === 'demo' || (S.res && S.res.demo && !S.track);
+  const s = S.track && S.track.getSettings ? S.track.getSettings() : null;
+  const rows = demo ? [['Mic', 'Demo signal'], ['Sample rate', S.ctx ? S.ctx.sampleRate + ' Hz' : '–'], ['Channels', '1'], ['Latency', 'Not used in demo']]
+    : [['Mic', S.track ? (S.track.label || nr) : '–'], ['Sample rate', s ? (s.sampleRate ? s.sampleRate + ' Hz' : nr) : '–'], ['Channels', s ? (s.channelCount || nr) : '–'], ['Latency', s ? (s.latency != null ? Math.round(s.latency * 1000) + ' ms' : nr) : '–']];
+  $('devList').innerHTML = rows.map(([a, b]) => '<dt>' + a + '</dt><dd>' + esc(b) + '</dd>').join('');
+  $('procList').innerHTML = [['Echo cancel', 'echoCancellation'], ['Noise suppression', 'noiseSuppression'], ['Auto gain', 'autoGainControl']].map(([t, k]) => {
+    const v = demo ? null : s ? s[k] : undefined;
+    const [c, x] = v === true ? ['ok', 'On'] : v === false ? ['idle', 'Off'] : s && !demo ? ['idle', 'Not reported'] : ['idle', '–'];
+    return '<span class="chip" data-k="' + c + '">' + t + ': ' + x + '</span>';
+  }).join('');
+}
+function matches() {
+  const m = new Set(), r = S.res;
+  if (r) cards(r).forEach((c) => { if (c.f && c.b !== 'good' && c.b !== 'ex') m.add(c.f); });
+  if (S.echoHit) m.add('echo');
+  if (S.st === 'blocked' || S.st === 'unsup') m.add('perm');
+  if (S.st === 'nomic') m.add('nosignal');
+  if (S.st === 'busy') m.add('apps');
+  return m;
+}
+function renderFix() {
+  const m = matches();
+  $('fixGrid').innerHTML = Object.keys(FIX).map((k) => { const f = FIX[k], hit = m.has(k); return '<button class="symc' + (hit ? ' match' : '') + (fixOpen === k ? ' open' : '') + '" id="fx-' + k + '" data-fix="' + k + '" aria-expanded="' + (fixOpen === k) + '"><span class="pic2" aria-hidden="true">' + ico(f.i, 26) + '</span><b>' + f.t + '</b>' + (hit ? '<span class="chip" data-k="warn">Your result</span>' : '') + '<span class="go">See the fix →</span></button>'; }).join('');
+  const f = FIX[fixOpen];
+  $('fixPanel').innerHTML = f ? '<div class="fpanel" id="fix-panel"><div><b>' + f.t + '</b><p class="s" style="margin: 2px 0 6px">' + f.c + '</p><ol>' + f.os[os].map((x) => '<li>' + x + '</li>').join('') + '</ol></div><button class="x" data-fixclose aria-label="Close the fix">' + ico('<path d="M6 6l12 12M18 6L6 18"/>', 16) + '</button></div>' : '';
+  document.querySelectorAll('#osTabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.os === os));
+}
+function openFix(k) { fixOpen = k; renderFix(); goTo('fixes'); }
+function renderFaq() {
+  $('faq').innerHTML = FAQ.map(([q, a], i) => '<div class="item"><button class="q" data-faq="' + i + '" aria-expanded="' + (faqOpen === i) + '" aria-controls="fa' + i + '"><span class="qm" aria-hidden="true">Q</span><span class="qt">' + q + '<span class="short">' + FAQ_SHORT[i] + '</span></span>' + ico('<path d="M6 9l6 6 6-6"/>', 18).replace('<svg', '<svg class="chev"') + '</button><div class="a" id="fa' + i + '"' + (faqOpen === i ? '' : ' hidden') + '>' + a + '</div></div>').join('');
+  $('faqCount').textContent = FAQ.length;
+}
+const ZW = [50, 12.5, 22.5, 11.25, 3.75];
+function renderTop() {
+  const r = S.res, on = S.st === 'live' || S.st === 'demo', set = (id, t, k) => { const e = $(id); e.textContent = t; if (k) e.dataset.k = k; else delete e.dataset.k; };
+  const bad = ['blocked', 'nomic', 'busy', 'unsup', 'wait'].includes(S.st);
+  if (r && !bad) {
+    const V = { ok: ['Your mic works', 'ok'], quiet: ['Too quiet', 'warn'], novoice: ['No voice heard', 'bad'], loud: ['Too loud', 'bad'], nosignal: ['No signal', 'bad'] }[r.status];
+    set('bigV', V[0] + (r.demo ? ' (demo)' : ''), V[1]);
+    const sp = r.speech, n = r.noise, c = r.clips;
+    set('aLoud', ...(sp == null ? ['None', 'bad'] : sp < -40 ? ['Too quiet', 'bad'] : sp < -30 ? ['Quiet', 'warn'] : sp <= -12 ? ['Good', 'ok'] : sp <= -3 ? ['Loud', 'warn'] : ['Too loud', 'bad']));
+    set('aBg', ...(n < -50 ? ['Quiet', 'ok'] : n < -40 ? ['Some noise', 'warn'] : ['Noisy', 'bad']));
+    set('aCr', ...(c === 0 ? ['None', 'ok'] : c <= 3 ? ['A few', 'warn'] : ['Often', 'bad']));
+  } else {
+    const T = { idle: 'Tap the mic to start', wait: 'Allow the mic…', live: 'Listening…', demo: 'Listening to the demo…', stopped: 'Stopped', blocked: 'Mic blocked', nomic: 'No mic found', busy: 'Mic busy', unsup: 'Not supported here' }[S.st];
+    set('bigV', T, ['blocked', 'nomic', 'busy', 'unsup'].includes(S.st) ? 'bad' : null);
+    ['aLoud', 'aBg', 'aCr'].forEach((i) => set(i, on ? '…' : '–'));
+  }
+  if (!on) { $('ring').style.setProperty('--s', '.62'); $('mFill').style.width = '0'; $('pkM').style.opacity = 0; }
+}
+function renderAll() { renderRes(); renderReady(); renderFix(); renderTop(); }
+function renderStatic() {
+  $('whoGrid').innerHTML = WHO.map(([svg, t, href, l]) => '<article class="wc"><div class="wscene"><svg width="140" height="88" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + svg + '</svg></div><div style="display: flex; flex-direction: column; gap: 4px"><p style="margin: 0">' + t + '</p><a class="wlnk" href="' + href + '">' + l + ' →</a></div></article>').join('');
+  $('steps').innerHTML = STEPS.map(([p, b, s], i) => '<li class="step"><span class="pic"><i>' + (i + 1) + '</i>' + ico(p, 28) + '</span><span><b>' + b + '</b><span class="s">' + s + '</span></span></li>').join('');
+  $('mini').innerHTML = MINI.map(([h, g, k, p]) => '<div><h3>' + h + '</h3><span class="chip" data-k="' + k + '">' + g + '</span><p>' + p + '</p></div>').join('');
+  $('plugGrid').innerHTML = PLUGS.map(([svg, h, p]) => '<div class="plug"><svg viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + svg + '</svg><h3>' + h + '</h3><p>' + p + '</p></div>').join('');
+}
+
+/* =================================================================
+   === SAVE
+   ================================================================= */
+function save() {
+  const r = S.res; if (!r || r.demo) return;
+  try { localStorage.setItem(KEY, JSON.stringify({ at: r.at, score: r.score, speech: r.speech, noise: r.noise, snr: r.snr, clips: r.clips })); } catch (x) {}
+  showLast();
+}
+function showLast() {
+  let d = null; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (x) {}
+  $('lastRun').textContent = d ? new Date(d.at).toLocaleString() + ': score ' + d.score + ' of 100, voice ' + fmt(d.speech) + ', noise ' + fmt(d.noise) + '.' : 'No saved results yet.';
+}
+
+/* =================================================================
+   === FIVE MORE CHECKS
+   ================================================================= */
+function need(msgId) {
+  if (S.st === 'live') return true;
+  $(msgId).textContent = S.st === 'demo' ? 'This needs your real mic: the demo can\'t do it. Press Start at the top.' : 'Press Start at the top first and allow the mic.';
+  return false;
+}
+function busy(on) { S.busy = on; btns(); }
+async function recordFrom(stream, secs, tick) {
+  if (!window.MediaRecorder) return null;
+  const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+  const type = types.find((t) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+  const r = new MediaRecorder(stream, type ? { mimeType: type } : undefined), parts = [];
+  r.ondataavailable = (e) => { if (e.data && e.data.size) parts.push(e.data); };
+  const done = new Promise((res) => { r.onstop = () => res(new Blob(parts, { type: r.mimeType || type || 'audio/webm' })); });
+  r.start();
+  await wait(secs, tick);
+  r.stop(); return done;
+}
+function wait(secs, tick) {
+  const t0 = performance.now();
+  return new Promise((res) => { const iv = setInterval(() => { const p = Math.min(1, (performance.now() - t0) / 1000 / secs); if (tick) tick(p); if (p >= 1) { clearInterval(iv); res(); } }, 50); });
+}
+async function clip(audio, secs, tick) {
+  const s = await navigator.mediaDevices.getUserMedia({ audio });
+  const c = ac(), src = c.createMediaStreamSource(s), an = c.createAnalyser(); an.fftSize = 2048; src.connect(an);
+  const buf = new Float32Array(2048), dbs = []; let clips = 0;
+  const iv = setInterval(() => { an.getFloatTimeDomainData(buf); let sum = 0, cl = false; for (let i = 0; i < buf.length; i++) { sum += buf[i] * buf[i]; if (Math.abs(buf[i]) >= 0.99) cl = true; } const v = toDb(Math.sqrt(sum / buf.length)); if (v > -119) dbs.push(v); if (cl) clips++; }, 30);
+  const blob = await recordFrom(s, secs, tick) || (await wait(secs, tick), null);
+  clearInterval(iv);
+  const tr = s.getAudioTracks()[0], set = tr && tr.getSettings ? tr.getSettings() : {};
+  s.getTracks().forEach((t) => t.stop()); try { src.disconnect(); } catch (x) {}
+  return Object.assign(stats(dbs.length ? dbs : [-120], clips), { url: blob ? URL.createObjectURL(blob) : null, set, label: tr ? tr.label : '' });
+}
+let player = null;
+function play(url) { if (!url) return; if (player) player.pause(); player = new Audio(url); player.play().catch(() => {}); }
+const ext = (t) => /mp4/.test(t) ? 'm4a' : /ogg/.test(t) ? 'ogg' : 'webm';
+const curDev = () => { const d = S.track && S.track.getSettings ? S.track.getSettings().deviceId : ''; return d ? { deviceId: { exact: d } } : {}; };
+
+/* Hear yourself */
+$('hrRec').addEventListener('click', async () => {
+  if (!need('hrMsg')) return;
+  busy(true); const ring = $('hrRing');
+  const blob = await recordFrom(S.stream, 5, (p) => { ring.style.strokeDashoffset = 113.1 * (1 - p); $('hrMsg').textContent = 'Recording… say a full sentence. ' + Math.max(1, Math.ceil(5 - p * 5)) + ' s'; });
+  busy(false); ring.style.strokeDashoffset = 113.1;
+  if (!blob) { $('hrMsg').textContent = 'This browser can\'t record audio. Use Listen live instead.'; return; }
+  if (S.hear) URL.revokeObjectURL(S.hear.url);
+  S.hear = { url: URL.createObjectURL(blob), type: blob.type };
+  $('hrPlay').disabled = false; $('hrDl').disabled = false;
+  $('hrMsg').textContent = 'Done. Press Play back. Does it sound like you, or muffled, quiet or crackly?';
+});
+$('hrPlay').addEventListener('click', () => { if (S.hear) play(S.hear.url); });
+$('hrDl').addEventListener('click', () => {
+  if (!S.hear) return;
+  const a = document.createElement('a'); a.href = S.hear.url; a.download = 'my-mic-check.' + ext(S.hear.type); document.body.appendChild(a); a.click(); a.remove();
+});
+function listenOff() {
+  if (S.listen) { try { S.listen.forEach((n) => n.disconnect()); } catch (x) {} S.listen = null; }
+  const b = $('hrLive'); if (b) { b.setAttribute('aria-pressed', 'false'); b.textContent = 'Listen live'; }
+}
+function listenOn() {
+  const c = ac(), dl = c.createDelay(2.5), g = c.createGain();
+  dl.delayTime.value = parseFloat($('hrDel').value); g.gain.value = 0.9;
+  S.src.connect(dl); dl.connect(g); g.connect(c.destination); S.listen = [dl, g];
+  $('hrLive').setAttribute('aria-pressed', 'true'); $('hrLive').textContent = 'Stop listening';
+  $('hrMsg').textContent = 'Listening live. Wear headphones, or the speakers will feed back into the mic.';
+}
+$('hrLive').addEventListener('click', () => { if (S.listen) { listenOff(); $('hrMsg').textContent = 'Use headphones to avoid feedback.'; return; } if (!need('hrMsg')) return; listenOn(); });
+$('hrDel').addEventListener('change', () => { if (S.listen) S.listen[0].delayTime.value = parseFloat($('hrDel').value); });
+
+/* Raw vs processed */
+$('rawGo').addEventListener('click', async () => {
+  if (!need('rawMsg')) return;
+  busy(true); $('rawOut').innerHTML = '';
+  const base = curDev(), msg = (t, p) => { $('rawMsg').textContent = t + ' ' + Math.max(1, Math.ceil(5 - p * 5)) + ' s'; };
+  try {
+    const a = await clip(Object.assign({ echoCancellation: false, noiseSuppression: false, autoGainControl: false }, base), 5, (p) => msg('A, processing off: keep talking normally…', p));
+    const b = await clip(Object.assign({ echoCancellation: true, noiseSuppression: true, autoGainControl: true }, base), 5, (p) => msg('B, processing on: keep talking normally…', p));
+    const d = a.noise - b.noise;
+    const v = d >= 6 ? ['ok', 'Turn noise suppression on.', 'It cut your background noise by ' + Math.round(d) + ' dB.'] : d >= 2 ? ['warn', 'Small difference.', 'Turn it on for games in a noisy room; leave it off for music or podcasts.'] : ['ok', 'Leave it off.', 'Your room is quiet, so processing adds little and can make your voice thinner.'];
+    const odd = a.set.noiseSuppression === true || b.set.noiseSuppression === false;
+    const box = (t, r) => '<div><b>' + t + '</b><span>Noise floor: ' + fmt(r.noise) + '</span><span>Voice: ' + fmt(r.speech) + '</span><button class="btn" data-play="' + (r.url || '') + '"' + (r.url ? '' : ' disabled') + '>Play ' + t.charAt(0) + '</button></div>';
+    $('rawOut').innerHTML = '<div class="ab">' + box('A: raw', a) + box('B: processed', b) + '</div><p class="verdict" data-k="' + v[0] + '">' + v[1] + '<span>' + v[2] + (odd ? ' Note: your browser did not switch processing as asked, so A and B may sound alike.' : '') + '</span></p>';
+    $('rawMsg').textContent = 'Play A and B to hear the difference.';
+  } catch (x) { $('rawMsg').textContent = 'The browser refused a second recording. Press Start again, then retry.'; }
+  busy(false);
+});
+
+/* Keyboard and clicks */
+$('keyGo').addEventListener('click', () => {
+  if (!need('keyMsg')) return;
+  busy(true); $('keyOut').innerHTML = '';
+  const dbs = [], t0 = performance.now();
+  const h = (db) => {
+    dbs.push(db); const el = (performance.now() - t0) / 1000;
+    $('keyMsg').textContent = 'Stay silent. Type and click now… ' + Math.max(1, Math.ceil(5 - el)) + ' s';
+    if (el >= 5) { S.hooks.delete(h); done(); }
+  };
+  S.hooks.add(h);
+  function done() {
+    const noise = S.res ? S.res.noise : pct(dbs, 10), thr = noise + 6, pk = Math.max.apply(null, dbs), hits = dbs.filter((x) => x > thr), avg = hits.length ? hits.reduce((a, b) => a + b, 0) / hits.length : null;
+    const k = pk < thr ? ['ok', 'Teammates won\'t hear it.', 'Your clicks stay under the threshold.'] : pk < thr + 12 ? ['warn', 'Teammates might hear it.', 'Clicks poke just above the threshold: raise it a few dB or use push-to-talk.'] : ['bad', 'Teammates will hear it.', 'Clicks open your mic. Use push-to-talk, or move the mic away from the keys.'];
+    $('keyOut').innerHTML = '<p class="verdict" data-k="' + k[0] + '">' + k[1] + '<span>' + k[2] + ' Loudest click: ' + fmt(pk) + (avg == null ? '' : ', average click: ' + fmt(avg)) + ', threshold: about ' + fmt(thr, ' dB') + '.</span></p>';
+    $('keyMsg').textContent = '';
+    busy(false);
+  }
+});
+
+/* Compare two mics */
+$('cmpGo').addEventListener('click', async () => {
+  if (!need('cmpMsg')) return;
+  const A = $('cmpA').value, B = $('cmpB').value;
+  if (!A || !B || A === B) { $('cmpMsg').textContent = S.devs.length > 1 ? 'Pick two different mics.' : 'Only one mic found. Plug in a second one, then press Start again.'; return; }
+  busy(true); $('cmpOut').innerHTML = '';
+  const msg = (t, p) => { $('cmpMsg').textContent = t + ' ' + Math.max(1, Math.ceil(5 - p * 5)) + ' s'; };
+  try {
+    const a = await clip({ deviceId: { exact: A } }, 5, (p) => msg('Mic A: say the phrase now…', p));
+    const b = await clip({ deviceId: { exact: B } }, 5, (p) => msg('Mic B: say the same phrase…', p));
+    const win = a.score === b.score ? null : a.score > b.score ? 'a' : 'b';
+    const box = (t, r, w) => '<div' + (w ? ' class="win"' : '') + '><b>' + t + (w ? ' · Better for voice chat' : '') + '</b><span>' + esc(r.label || '') + '</span><span>Voice: ' + fmt(r.speech) + '</span><span>Noise: ' + fmt(r.noise) + '</span><span>Clarity: ' + (r.snr == null ? '–' : Math.round(r.snr) + ' dB') + '</span><span>Score: ' + r.score + ' of 100</span><button class="btn" data-play="' + (r.url || '') + '"' + (r.url ? '' : ' disabled') + '>Play ' + t.slice(-1) + '</button></div>';
+    $('cmpOut').innerHTML = '<div class="ab">' + box('Mic A', a, win === 'a') + box('Mic B', b, win === 'b') + '</div>';
+    $('cmpMsg').textContent = win ? 'Pick the winner in your app\'s input settings.' : 'A tie: pick the one that sounds more natural when you play them.';
+  } catch (x) { $('cmpMsg').textContent = 'The browser could not open one of the mics. Check it is plugged in, then try again.'; }
+  busy(false);
+});
+
+/* Echo */
+$('echoGo').addEventListener('click', () => {
+  if (!need('echoMsg')) return;
+  busy(true); $('echoOut').innerHTML = '';
+  const c = ac(), bins = S.an.frequencyBinCount, k = Math.round(1000 / (c.sampleRate / 2) * bins), fb = new Float32Array(bins), base = [], tone = [], t0 = performance.now();
+  let osc = null, g = null;
+  const lv = () => { S.an.getFloatFrequencyData(fb); return Math.max(fb[k - 1], fb[k], fb[k + 1]); };
+  const h = () => {
+    const el = (performance.now() - t0) / 1000;
+    if (el < 0.6) { base.push(lv()); $('echoMsg').textContent = 'Stay quiet…'; }
+    else if (el < 2.6) {
+      if (!osc) { osc = c.createOscillator(); osc.frequency.value = 1000; g = c.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(0.1, c.currentTime, 0.02); osc.connect(g); g.connect(c.destination); osc.start(); S.beep = osc; $('echoMsg').textContent = 'Beeping through your speakers…'; }
+      if (el > 0.9) tone.push(lv());
+    } else {
+      S.hooks.delete(h); g.gain.setTargetAtTime(0, c.currentTime, 0.02); osc.stop(c.currentTime + 0.2); S.beep = null;
+      const rise = med(tone) - med(base);
+      const v = rise >= 15 ? ['bad', 'Your mic hears your speakers.', 'Use headphones, or turn on echo cancellation in your app.'] : rise >= 6 ? ['warn', 'A little of the beep reached the mic.', 'Lower the speaker volume or use headphones on calls.'] : ['ok', 'No echo picked up.', 'With headphones on, this is what you want.'];
+      S.echoHit = v[0] !== 'ok';
+      $('echoOut').innerHTML = '<p class="verdict" data-k="' + v[0] + '">' + v[1] + '<span>' + v[2] + ' The beep raised the mic by ' + Math.max(0, Math.round(rise)) + ' dB.</span></p>';
+      $('echoMsg').textContent = ''; renderFix(); busy(false);
+    }
+  };
+  S.hooks.add(h);
+});
+
+/* =================================================================
+   === WIRING
+   ================================================================= */
+$('startBtn').addEventListener('click', () => { if (S.st === 'live' || S.st === 'demo') stop(); else start($('micWrap').hidden ? '' : $('micSel').value); });
+$('demoBtn').addEventListener('click', demo);
+$('againBtn').addEventListener('click', () => { goTo('test'); if (S.mode === 'demo') demo(); else start($('micWrap').hidden ? '' : $('micSel').value); });
+$('micSel').addEventListener('change', () => start($('micSel').value));
+$('copyBtn').addEventListener('click', () => {
+  const r = S.res;
+  if (!r) { $('copyMsg').textContent = 'Run the check first.'; return; }
+  const t = ['Mic check' + (r.demo ? ' (demo)' : '') + ': ' + new Date(r.at).toLocaleString(), 'Voice chat score: ' + r.score + ' of 100', 'Voice level: ' + fmt(r.speech), 'Background noise: ' + fmt(r.noise), 'Voice clarity: ' + (r.snr == null ? '–' : Math.round(r.snr) + ' dB'), 'Clipping: ' + r.clips, 'Suggested threshold: about ' + Math.round(r.thr) + ' dB'].join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => { $('copyMsg').textContent = 'Copied.'; }, () => { $('copyMsg').textContent = 'Copy was blocked by the browser.'; });
+  else $('copyMsg').textContent = 'Copy is not available in this browser.';
+});
+$('clearSaved').addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch (x) {} showLast(); });
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-tab],[data-fix],[data-fixgo],[data-fixclose],[data-os],[data-faq],[data-play]');
+  if (!t) return;
+  if (t.dataset.tab) { S.tab = t.dataset.tab; document.querySelectorAll('#vizTabs button').forEach((b) => b.setAttribute('aria-pressed', b === t)); S.sp = null; draw(); }
+  else if (t.dataset.fixgo) openFix(t.dataset.fixgo);
+  else if (t.dataset.fix) { fixOpen = fixOpen === t.dataset.fix ? null : t.dataset.fix; renderFix(); if (fixOpen) { const p = $('fix-panel'); if (p) p.scrollIntoView({ block: 'nearest' }); } }
+  else if (t.hasAttribute('data-fixclose')) { const k = fixOpen; fixOpen = null; renderFix(); const c = $('fx-' + k); if (c) c.focus(); }
+  else if (t.dataset.os) { os = t.dataset.os; renderFix(); }
+  else if (t.dataset.faq) { const i = +t.dataset.faq; faqOpen = faqOpen === i ? null : i; renderFaq(); const q = document.querySelector('[data-faq="' + i + '"]'); if (q) q.focus(); }
+  else if (t.dataset.play) play(t.dataset.play);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (player) player.pause();
+  if (S.beep) { try { S.beep.stop(); } catch (x) {} S.beep = null; }
+  if (S.st === 'live' || S.st === 'demo') stop();
+});
+const ro = new ResizeObserver(() => draw()); if ($('viz')) ro.observe($('viz'));
+
+/* Start */
+renderStatic(); renderFaq(); renderDev(); renderAll(); showLast(); btns();
+guide('Press Start and allow the mic. Then stay quiet for 2 seconds and speak.');
+draw();
+}
+</script>
+</body>
+</html>

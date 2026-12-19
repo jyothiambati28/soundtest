@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Headphone page: top section mocks</title>
+<style>
+:root{--bg:#F4F6F9;--ink:#14171F;--mut:#4F5866;--line:#DCE1E8;
+ --card:#12161D;--card2:#1A1F29;--card3:#252B37;--stage:#0A0C11;--t:#E8EAEE;--t2:#9AA3B2;--acc:#2DD4BF;--accS:rgba(45,212,191,.14);--ok:#34D399;--warn:#FBBF24}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 60px}
+h1.page{font-size:24px;margin:0 0 4px}.intro{color:var(--mut);margin:0 0 8px}
+.mh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:34px 0 4px}
+.mh b{font-size:19px}.tag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:#DDF1EE;color:#0F766E}
+.mh p{margin:0;color:var(--mut);font-size:14px;flex-basis:100%}
+/* shared dark card */
+.dk{background:var(--card);color:var(--t);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.ch{display:flex;align-items:center;gap:10px}.ch h2{margin:0;font-size:18px}.ch .sub{color:var(--t2);font-size:13px}.ch .sp{flex:1}
+.ic{width:34px;height:34px;border-radius:10px;border:1px solid var(--card3);background:var(--card2);color:var(--t2);display:grid;place-items:center}
+.stage{background:var(--stage);border-radius:12px;padding:14px;position:relative;overflow:hidden;
+ background-image:linear-gradient(rgba(232,234,238,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(232,234,238,.04) 1px,transparent 1px);background-size:24px 24px}
+.instr{text-align:center;margin:0;font-weight:700;font-size:18px}.isub{text-align:center;margin:0;color:var(--t2);font-size:13px}
+.hpw{display:flex;align-items:center;justify-content:center;gap:12px}
+.hpw svg.hp{width:min(360px,70%);height:auto}
+.side-l,.side-r{display:flex;flex-direction:column;gap:2px;min-width:70px;font-size:13px}.side-r{text-align:right}
+.side-l b,.side-r b{font-size:15px}.st{color:var(--t2)}.st.ok{color:var(--ok)}
+.hp .cup{fill:#1A1F29;stroke:#5A6474;stroke-width:2.5}.hp .cush{fill:#0E1117;stroke:#3A4250;stroke-width:2}
+.hp .band{fill:none;stroke:#5A6474;stroke-width:6;stroke-linecap:round}.hp .lbl{fill:#9AA3B2;font:700 15px system-ui}
+.hp .on .cup{stroke:var(--acc);fill:#13312E}.hp .on .lbl{fill:var(--acc)}
+.hp .wv{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round;opacity:0}
+.hp .on .wv{animation:wv 1.2s ease-out infinite}.hp .on .wv.w2{animation-delay:.4s}
+@keyframes wv{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.25)}}
+.hp .wv{transform-box:fill-box;transform-origin:center}
+.plays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.play{background:var(--card2);border:1px solid var(--card3);border-radius:12px;color:var(--t);padding:10px;display:flex;flex-direction:column;align-items:center;font:inherit;cursor:pointer;min-height:56px}
+.play b{font-size:16px}.play span{font-size:12px;color:var(--t2)}.play.on{border-color:var(--acc);background:var(--accS)}
+.ans{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.ans b{margin-right:4px}
+.chip{border:1px solid var(--card3);background:var(--card2);color:var(--t);border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;min-height:40px}
+.vol{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--t2)}
+.vol .bar{flex:1;height:6px;border-radius:9px;background:var(--card3);position:relative}.vol .bar i{position:absolute;left:0;top:0;bottom:0;width:30%;background:var(--acc);border-radius:9px}
+.vol .bar i::after{content:"";position:absolute;right:-8px;top:-5px;width:16px;height:16px;border-radius:50%;background:#E8EAEE}
+.stop{border:1px solid var(--card3);background:var(--card2);color:var(--t);border-radius:10px;padding:6px 12px;font:inherit;font-size:14px;min-height:40px}
+/* tabs */
+.tabs{display:flex;gap:4px;background:var(--card2);border:1px solid var(--card3);border-radius:12px;padding:4px;overflow-x:auto}
+.tabs button{flex:1;white-space:nowrap;background:none;border:0;color:var(--t2);font:inherit;font-size:14px;padding:8px 10px;border-radius:9px;min-height:40px;display:flex;align-items:center;justify-content:center;gap:6px}
+.tabs button.on{background:var(--card3);color:var(--t)}
+.tabs .dot{width:7px;height:7px;border-radius:50%;background:#3A4250}.tabs .dot.ok{background:var(--ok)}
+/* layout A */
+.rowA{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px}
+.lightcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.lightcard h3{margin:0;font-size:17px}
+.li{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:10px}
+.li .n{width:24px;height:24px;border-radius:50%;background:#EEF1F4;display:grid;place-items:center;font-size:12px;font-weight:700}
+.li .g{flex:1;font-size:14px}.li .g small{display:block;color:var(--mut)}
+.stat{font-size:12px;font-weight:700;color:var(--mut)}.stat.ok{color:#047857}.stat.nx{color:#0F766E}
+/* mini visuals */
+.mini{background:var(--stage);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:100%}
+.bars{display:flex;align-items:flex-end;gap:3px;height:70px}
+.bars i{flex:1;background:#2A313B;border-radius:3px 3px 0 0}.bars i.lit{background:var(--acc)}.bars i.cur{background:#7FF0E0;box-shadow:0 0 10px rgba(45,212,191,.6)}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--t2)}
+.now{font-size:14px}.now b{color:var(--acc)}
+.pbtn{align-self:flex-start;background:var(--acc);color:#06201C;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;font-size:14px;min-height:40px}
+.pbtn.ghost{background:var(--card2);color:var(--t);border:1px solid var(--card3)}
+/* B: checks row */
+.rowB{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px}
+.checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.ck{background:var(--card);color:var(--t);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ck .top{display:flex;align-items:center;gap:8px}.ck h3{margin:0;font-size:16px}.ck .t{margin-left:auto;font-size:12px;color:var(--t2);border:1px solid var(--card3);border-radius:999px;padding:1px 8px}
+.ck p{margin:0;font-size:13px;color:var(--t2)}
+.ck svg{width:100%;height:76px;background:var(--stage);border-radius:10px}
+/* C: wizard */
+.rowC{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.steps li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;background:var(--card2);border:1px solid var(--card3);font-size:14px;color:var(--t2)}
+.steps li i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--card3);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--t)}
+.steps li.done i{background:var(--ok);color:#06201C}.steps li.cur{border-color:var(--acc);color:var(--t)}.steps li.cur i{background:var(--acc);color:#06201C}
+.steps li small{margin-left:auto;font-size:12px}
+.prog{height:6px;border-radius:9px;background:var(--card3)}.prog i{display:block;height:100%;width:50%;border-radius:9px;background:var(--acc)}
+.big2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.big2 button{background:var(--card2);border:1px solid var(--card3);border-radius:12px;color:var(--t);font:inherit;padding:12px;min-height:56px;font-weight:600}
+@media (max-width:900px){.rowA,.rowB,.rowC{grid-template-columns:minmax(0,1fr)}.checks{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.side-l,.side-r{min-width:0;font-size:12px}.hpw svg.hp{width:62%}.tabs button{flex:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 class="page">Headphone page: top section mocks</h1>
+<p class="intro">Three ways to lay out the top of the page. All three have a big headphone picture, no output picker, and the extra checks the competitors offer: frequency, bass and phase. These are design mocks: the pictures move as a demo, and there is no sound.</p>
+
+<!-- ================= A ================= -->
+<div class="mh"><b>A · Headphone stage with check tabs</b><span class="tag">Closest to competitors</span><p>One dark box. The tabs switch between Left and right, Frequency, Bass and Phase. The ear cup that plays lights up and sends waves. Your results sit on the right.</p></div>
+<div class="rowA">
+  <section class="dk">
+    <div class="ch"><span class="ic">♪</span><h2>Headphone test</h2><span class="sub">4 checks · about 1 minute</span><span class="sp"></span><span class="ic" title="Start again">↺</span></div>
+    <div class="tabs" role="tablist"><button class="on"><span class="dot ok"></span>Left and right</button><button><span class="dot"></span>Frequency</button><button><span class="dot"></span>Bass</button><button><span class="dot"></span>Phase</button></div>
+    <div class="stage">
+      <p class="instr" id="aI">Playing in your left ear</p><p class="isub">You should hear two beeps in that ear only.</p>
+      <div class="hpw"><div class="side-l"><b>Left</b><span class="st ok" id="aSL">Works</span></div><span id="aHP"></span><div class="side-r"><b>Right</b><span class="st" id="aSR">Not tested</span></div></div>
+    </div>
+    <div class="plays"><button class="play" id="aPL"><b>Left</b><span>Left ear only · ←</span></button><button class="play" id="aPB"><b>Both</b><span>Both ears · Space</span></button><button class="play" id="aPR"><b>Right</b><span>Right ear only · →</span></button></div>
+    <div class="ans"><b>Which ear did you hear it in?</b><button class="chip">Left</button><button class="chip">Right</button><button class="chip">Both</button><button class="chip">Nothing</button></div>
+    <div class="vol">Volume <span class="bar"><i></i></span>30% <button class="stop">■ Stop · Esc</button></div>
+  </section>
+  <aside class="lightcard">
+    <h3>Your ear report</h3>
+    <div class="li"><span class="n">1</span><span class="g">Left and right<small>Each ear on its own, then both</small></span><span class="stat ok">Works</span></div>
+    <div class="li"><span class="n">2</span><span class="g">Frequency<small>Low to high, 20 Hz to 20 kHz</small></span><span class="stat nx">Next</span></div>
+    <div class="li"><span class="n">3</span><span class="g">Bass<small>Deep notes, 20 to 120 Hz</small></span><span class="stat">Not tested</span></div>
+    <div class="li"><span class="n">4</span><span class="g">Phase<small>Is the sound inside your head?</small></span><span class="stat">Not tested</span></div>
+  </aside>
+</div>
+<div class="mh"><b>A · what the other tabs show</b><p>Same box, the picture inside changes.</p></div>
+<div class="checks">
+  <div class="mini"><span class="now">Frequency · Now <b id="fNow">1.2 kHz</b>, like a voice</span><div class="bars" id="fBars"></div><div class="scale"><span>20 Hz · drum</span><span>voice</span><span>20 kHz · whistle</span></div><div class="ans"><button class="pbtn">▶ Play the climb</button><button class="chip">It stopped at…</button></div></div>
+  <div class="mini"><span class="now">Bass · Now <b id="bNow">60 Hz</b>, felt more than heard</span><svg viewBox="0 0 300 70" style="width:100%;height:70px"><path id="bWave" fill="none" stroke="#2DD4BF" stroke-width="3"/></svg><div class="scale"><span>20 Hz</span><span>60 Hz</span><span>120 Hz</span></div><div class="ans"><button class="pbtn">▶ Play bass</button><button class="chip">Clean</button><button class="chip">Buzzed</button></div></div>
+  <div class="mini"><span class="now">Phase · <b id="pNow">A: in phase</b></span><svg viewBox="0 0 300 80" style="width:100%;height:80px"><circle cx="150" cy="40" r="26" fill="none" stroke="#5A6474" stroke-width="2"/><rect x="104" y="28" width="14" height="24" rx="5" fill="#1A1F29" stroke="#5A6474" stroke-width="2"/><rect x="182" y="28" width="14" height="24" rx="5" fill="#1A1F29" stroke="#5A6474" stroke-width="2"/><circle id="pDot" cx="150" cy="40" r="8" fill="#2DD4BF"/></svg><div class="scale"><span>A: sound in the middle of your head</span><span>B: wide, hard to place</span></div><div class="ans"><button class="pbtn">▶ A</button><button class="pbtn ghost">▶ B</button><button class="chip">A was centred</button></div></div>
+</div>
+
+<!-- ================= B ================= -->
+<div class="mh"><b>B · Big headphone test, three check cards under it</b><span class="tag">Easiest to scan</span><p>The left and right test stays exactly as now, with a bigger headphone picture. Frequency, Bass and Phase sit under it as three small cards, each with one picture, one line and one Play button.</p></div>
+<div class="rowB">
+  <section class="dk">
+    <div class="ch"><span class="ic">♪</span><h2>Headphone test</h2><span class="sub">Left ear, right ear, centre</span><span class="sp"></span><span class="ic">↺</span></div>
+    <div class="stage">
+      <p class="instr" id="bI">Playing in your right ear</p><p class="isub">You should hear two beeps in that ear only.</p>
+      <div class="hpw"><div class="side-l"><b>Left</b><span class="st ok">Works</span></div><span id="bHP"></span><div class="side-r"><b>Right</b><span class="st">Playing</span></div></div>
+    </div>
+    <div class="plays"><button class="play"><b>Left</b><span>Left ear only</span></button><button class="play"><b>Both</b><span>Both ears</span></button><button class="play on"><b>Right</b><span>Right ear only</span></button></div>
+    <div class="vol">Volume <span class="bar"><i></i></span>30% <button class="stop">■ Stop · Esc</button></div>
+  </section>
+  <aside class="lightcard">
+    <h3>Your ear report</h3>
+    <div class="li"><span class="n">1</span><span class="g">Left ear</span><span class="stat ok">Works</span></div>
+    <div class="li"><span class="n">2</span><span class="g">Right ear</span><span class="stat nx">Playing</span></div>
+    <div class="li"><span class="n">3</span><span class="g">Both ears</span><span class="stat">Not tested</span></div>
+    <div class="li"><span class="n">4</span><span class="g">Frequency · Bass · Phase</span><span class="stat">0 of 3</span></div>
+  </aside>
+</div>
+<div class="checks">
+  <div class="ck"><div class="top"><h3>Frequency</h3><span class="t">20 s</span></div><svg viewBox="0 0 300 76"><g id="ckF"></g></svg><p>One tone climbs from deep to high. Note where it fades.</p><button class="pbtn">▶ Play the climb</button></div>
+  <div class="ck"><div class="top"><h3>Bass</h3><span class="t">10 s</span></div><svg viewBox="0 0 300 76"><path id="ckB" fill="none" stroke="#2DD4BF" stroke-width="3"/></svg><p>Deep notes only. Listen for buzzing or rattling.</p><button class="pbtn">▶ Play bass</button></div>
+  <div class="ck"><div class="top"><h3>Phase</h3><span class="t">10 s</span></div><svg viewBox="0 0 300 76"><path d="M40 38h60" stroke="#5A6474" stroke-width="2"/><path d="M200 38h60" stroke="#5A6474" stroke-width="2"/><circle cx="150" cy="38" r="22" fill="none" stroke="#5A6474" stroke-width="2"/><path id="ckP" fill="none" stroke="#2DD4BF" stroke-width="3"/></svg><p>Two versions. The right one sounds centred, inside your head.</p><button class="pbtn">▶ Play A, then B</button></div>
+</div>
+
+<!-- ================= C ================= -->
+<div class="mh"><b>C · Step by step guide</b><span class="tag">Best for beginners</span><p>The page walks you through 6 steps, one question at a time. The list on the left shows where you are. Each step has the headphone picture and one or two big answer buttons.</p></div>
+<section class="dk">
+  <div class="ch"><span class="ic">♪</span><h2>Headphone test</h2><span class="sub">Step 4 of 6</span><span class="sp"></span><span class="ic">↺</span></div>
+  <div class="prog"><i></i></div>
+  <div class="rowC">
+    <ol class="steps">
+      <li class="done"><i>✓</i>Left ear<small>Works</small></li>
+      <li class="done"><i>✓</i>Right ear<small>Works</small></li>
+      <li class="done"><i>✓</i>Both ears<small>Centred</small></li>
+      <li class="cur"><i>4</i>Frequency<small>Now</small></li>
+      <li><i>5</i>Bass</li>
+      <li><i>6</i>Phase</li>
+    </ol>
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+      <div class="stage">
+        <p class="instr">Listen as the tone climbs</p><p class="isub" id="cSub">Now 1.2 kHz, like a voice. Press "It faded" when you stop hearing it.</p>
+        <div class="hpw"><span id="cHP"></span></div>
+        <div class="bars" id="cBars" style="height:46px;margin-top:6px"></div>
+        <div class="scale"><span>Low · drum</span><span>Middle · voice</span><span>High · whistle</span></div>
+      </div>
+      <div class="big2"><button>It faded here</button><button>I heard it to the end</button></div>
+      <div class="vol">Volume <span class="bar"><i></i></span>30% <button class="stop">■ Stop · Esc</button></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+const hp = (on) => '<svg class="hp" viewBox="0 0 320 210" aria-hidden="true">'
+ + '<path class="band" d="M62 120 V96 a98 98 0 0 1 196 0 V120"/>'
+ + ['L', 'R'].map((s) => { const x = s === 'L' ? 34 : 230, w = s === 'L' ? 18 : 302, d = s === 'L' ? -1 : 1, act = on === s || on === 'B';
+   return '<g class="' + (act ? 'on' : '') + '"><rect class="cup" x="' + x + '" y="100" width="56" height="92" rx="24"/><rect class="cush" x="' + (s === 'L' ? x + 38 : x - 6) + '" y="108" width="24" height="76" rx="11"/>'
+   + '<text class="lbl" x="' + (x + 28) + '" y="152" text-anchor="middle">' + s + '</text>'
+   + '<path class="wv" d="M' + w + ' 128 q' + (d * 10) + ' 18 0 36"/><path class="wv w2" d="M' + (w + d * 8) + ' 118 q' + (d * 16) + ' 28 0 56"/></g>'; }).join('') + '</svg>';
+document.getElementById('bHP').innerHTML = hp('R');
+document.getElementById('cHP').innerHTML = hp('B');
+/* A: cycle left → right → both */
+const seq = [['L', 'Playing in your left ear', 'Works', 'Not tested'], ['R', 'Playing in your right ear', 'Works', 'Playing'], ['B', 'Playing in both ears', 'Works', 'Works']];
+let k = 0;
+function stepA() { const s = seq[k % 3]; document.getElementById('aHP').innerHTML = hp(s[0]); document.getElementById('aI').textContent = s[1];
+  document.getElementById('aSR').textContent = s[3]; document.getElementById('aSR').className = 'st' + (s[3] === 'Works' ? ' ok' : '');
+  ['L', 'B', 'R'].forEach((x) => document.getElementById('aP' + x).classList.toggle('on', x === s[0])); k++; }
+stepA(); setInterval(stepA, 2200);
+/* bars */
+const N = 28, mk = (id) => { const el = document.getElementById(id); el.innerHTML = Array.from({ length: N }, (_, i) => '<i style="height:' + (18 + i * 82 / N) + '%"></i>').join(''); return el.children; };
+const fb = mk('fBars'), cb = mk('cBars');
+const hz = (p) => 20 * Math.pow(1000, p), fmt = (f) => f >= 1000 ? (f / 1000).toFixed(1) + ' kHz' : Math.round(f) + ' Hz';
+let t0 = performance.now();
+function frame(now) {
+  const p = ((now - t0) / 8000) % 1, cur = Math.floor(p * N);
+  [fb, cb].forEach((b) => [...b].forEach((e, i) => { e.className = i < cur ? 'lit' : i === cur ? 'cur' : ''; }));
+  const f = hz(p), word = f < 250 ? 'like a drum' : f < 4000 ? 'like a voice' : 'like a whistle';
+  document.getElementById('fNow').textContent = fmt(f); document.getElementById('cSub').textContent = 'Now ' + fmt(f) + ', ' + word + '. Press "It faded" when you stop hearing it.';
+  /* bass wave: slow, wide */
+  const bf = 20 + 100 * ((now / 6000) % 1); document.getElementById('bNow').textContent = Math.round(bf) + ' Hz';
+  let d = 'M0 35'; for (let x = 0; x <= 300; x += 4) d += ' L' + x + ' ' + (35 + 26 * Math.sin(x / 300 * Math.PI * 2 * (bf / 30) - now / 120)).toFixed(1); document.getElementById('bWave').setAttribute('d', d);
+  let d2 = 'M0 38'; for (let x = 0; x <= 300; x += 4) d2 += ' L' + x + ' ' + (38 + 28 * Math.sin(x / 300 * Math.PI * 4 - now / 150)).toFixed(1); document.getElementById('ckB').setAttribute('d', d2);
+  /* frequency card: tightening wave */
+  let d3 = ''; for (let x = 0; x <= 300; x += 2) { const q = x / 300; d3 += (x ? ' L' : 'M') + x + ' ' + (38 + 26 * Math.sin(Math.PI * 2 * (2 * q + 14 * q * q))).toFixed(1); }
+  document.getElementById('ckF').innerHTML = '<path d="' + d3 + '" fill="none" stroke="#3A4250" stroke-width="2.5"/><path d="' + d3 + '" fill="none" stroke="#2DD4BF" stroke-width="2.5" stroke-dasharray="' + (p * 900) + ' 2000"/>';
+  /* phase: dot centred (A) then spreads (B) */
+  const ph = Math.floor(now / 2500) % 2, w = ph ? 26 + 8 * Math.sin(now / 200) : 8;
+  document.getElementById('pDot').setAttribute('r', ph ? 18 : 8); document.getElementById('pDot').setAttribute('opacity', ph ? .35 : 1);
+  document.getElementById('pNow').textContent = ph ? 'B: out of phase, sound feels wide' : 'A: in phase, sound in the middle';
+  document.getElementById('ckP').setAttribute('d', ph ? 'M128 38 q22 -' + w + ' 44 0' : 'M142 38 h16');
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

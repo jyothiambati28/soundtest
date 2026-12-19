@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaker page: simple mocks</title>
+<style>
+:root { --ink: #1F2937; --mut: #5A6474; --line: #E4E8EE; --tile: #F7F8FA; --accent: #0F766E; --accent-d: #0B5A54; --soft: #E3F1EF; --ok: #15803D; --okS: #E7F6EC; --bad: #B91C1C; --badS: #FDECEC; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #FBFCFD; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 28px 20px 60px; }
+h1.page { font-size: 26px; margin: 0 0 6px; }
+.lead { color: var(--mut); margin: 0 0 12px; }
+.jump { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+.jump a { min-height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-weight: 600; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; }
+.mock { margin: 0 0 44px; padding-top: 14px; border-top: 2px solid var(--line); }
+.mhead { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; margin-bottom: 4px; }
+.mhead h2 { font-size: 21px; margin: 0; }
+.tag { font-size: 12px; font-weight: 700; color: var(--accent-d); background: var(--soft); padding: 2px 10px; border-radius: 999px; }
+.why { color: var(--mut); margin: 0 0 14px; }
+.lbl { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--mut); margin: 18px 0 8px; }
+
+/* page top, like a real page */
+.ptitle { font-size: 30px; font-weight: 800; margin: 0; }
+.psub { color: var(--mut); margin: 4px 0 14px; }
+.tool { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.vol { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px; font-size: 14px; font-weight: 600; }
+.vol .bar { flex: 1; height: 6px; border-radius: 3px; background: var(--line); position: relative; }
+.vol .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 30%; border-radius: 3px; background: var(--accent); }
+.vol .bar b { position: absolute; left: 30%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #fff; border: 3px solid var(--accent); }
+.reset { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: #fff; display: inline-grid; place-items: center; color: var(--mut); cursor: pointer; flex: none; }
+.out { min-height: 40px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--mut); background: #fff; }
+.tabs { display: flex; gap: 6px; margin: 14px 0; overflow-x: auto; padding-bottom: 2px; }
+.tabs button { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--tile); font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); white-space: nowrap; cursor: pointer; }
+.tabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.utabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin: 14px 0; overflow-x: auto; }
+.utabs button { min-height: 44px; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--mut); white-space: nowrap; cursor: pointer; }
+.utabs button.on { color: var(--accent-d); border-bottom-color: var(--accent); }
+.lr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.lr button { min-height: 96px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font: inherit; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.lr button b { font-size: 17px; }
+.lr button span { font-size: 12px; color: var(--mut); }
+.lr button.on { border-color: var(--accent); background: var(--soft); }
+.lr button.done b::after { content: " ✓"; color: var(--ok); }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.btn { min-height: 44px; padding: 0 18px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.wide { flex: 1; justify-content: center; }
+.ask { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--tile); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ask b { margin-right: auto; }
+.result { margin-top: 12px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; }
+.result.ok { background: var(--okS); } .result.bad { background: var(--badS); }
+.result b { display: block; }
+.result span { font-size: 14px; }
+.result a { margin-left: auto; font-weight: 700; color: var(--accent-d); white-space: nowrap; }
+.mini { display: flex; gap: 4px; flex: none; }
+.mini i { width: 22px; height: 30px; border-radius: 4px; border: 2px solid var(--ok); background: #fff; position: relative; }
+.mini i::after { content: ""; position: absolute; left: 50%; top: 58%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--ok); }
+.mini i.x { border-color: var(--bad); opacity: .7; } .mini i.x::after { background: var(--bad); }
+.prog { height: 8px; border-radius: 4px; background: var(--line); position: relative; overflow: hidden; margin: 6px 0 4px; }
+.prog i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); animation: grow 6s linear infinite; }
+@keyframes grow { from { width: 0; } to { width: 100%; } }
+.ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--mut); }
+.now { font-weight: 700; color: var(--accent-d); font-size: 14px; }
+.panel-note { font-size: 14px; color: var(--mut); margin: 0 0 10px; }
+
+/* mock B: side help */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 14px; }
+.help { background: var(--tile); border-radius: 10px; padding: 14px; font-size: 14px; }
+.help b { display: block; margin-bottom: 6px; }
+.help ol { margin: 0; padding-left: 18px; color: var(--mut); }
+.help li { margin-bottom: 6px; }
+
+/* mock C: list of checks */
+.list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.item { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.item .t { flex: 1; min-width: 0; }
+.item .t b { display: block; }
+.item .t span { font-size: 13px; color: var(--mut); }
+.item .st { font-size: 13px; font-weight: 700; white-space: nowrap; }
+.st.ok { color: var(--ok); } .st.idle { color: var(--mut); }
+.pbtn { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); border: 0; color: #fff; display: grid; place-items: center; flex: none; cursor: pointer; }
+@media (max-width: 720px) { .split { grid-template-columns: minmax(0, 1fr); } .lr button { min-height: 80px; } .item { flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { .prog i { animation: none; width: 40%; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1 class="page">Speaker page: simple mocks</h1>
+  <p class="lead">Built on the pattern most speaker test sites use: one tool box with the volume on top, a row of tabs for each check, big Left, Both and Right buttons, and a one-line result. The deeper checks become tabs inside the same box, so there are no extra cards. Design mocks only: no sound.</p>
+  <nav class="jump"><a href="#mA">A · Tabs in one box</a><a href="#mB">B · Tool with a help panel</a><a href="#mC">C · Simple list</a></nav>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="r" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="p" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol>
+  </defs></svg>
+
+  <!-- ===== MOCK A ===== -->
+  <section class="mock" id="mA">
+    <div class="mhead"><span class="tag">Mock A</span><h2>Tabs in one box</h2></div>
+    <p class="why">The closest to what competitors do. Everything sits in one box: volume, tabs, buttons and the result. Each tab swaps the inside of the box. The reset button sits next to the volume.</p>
+
+    <div class="lbl">Left and right tab</div>
+    <p class="ptitle">Speaker test</p><p class="psub">Check each speaker, then try the other tabs.</p>
+    <div class="tool">
+      <div class="toolbar"><div class="vol">Volume <span class="bar"><i></i><b></b></span> 30%</div><span class="out">Output: Speakers ▾</span><button class="reset" aria-label="Reset"><svg width="20" height="20"><use href="#r"/></svg></button></div>
+      <div class="tabs"><button class="on">Left and right</button><button>Rattle</button><button>Wiring</button><button>Balance</button><button>Surround</button></div>
+      <div class="lr"><button class="done"><b>Left</b><span>Left speaker only</span></button><button><b>Both</b><span>Both together</span></button><button class="on"><b>Right</b><span>Playing</span></button></div>
+      <div class="ask"><b>Where did you hear it?</b><button class="btn">Left</button><button class="btn pri">Right</button><button class="btn">Both</button><button class="btn">Nothing</button></div>
+      <div class="btnrow"><button class="btn pri wide"><svg width="18" height="18"><use href="#p"/></svg>Play all in order</button></div>
+    </div>
+
+    <div class="lbl">Result (one line, small picture)</div>
+    <div class="result ok"><span class="mini"><i></i><i></i></span><div><b>Both speakers work</b><span>Left plays left, right plays right.</span></div></div>
+    <div class="result bad"><span class="mini"><i></i><i class="x"></i></span><div><b>Right speaker is silent</b><span>Check its cable.</span></div><a href="#">How to fix</a></div>
+
+    <div class="lbl">Rattle tab (simple)</div>
+    <div class="tool">
+      <div class="toolbar"><div class="vol">Volume <span class="bar"><i></i><b></b></span> 30%</div><button class="reset" aria-label="Reset this check"><svg width="20" height="20"><use href="#r"/></svg></button></div>
+      <div class="tabs"><button>Left and right</button><button class="on">Rattle</button><button>Wiring</button><button>Balance</button><button>Surround</button></div>
+      <p class="panel-note">A sound goes from low to high. Listen for shaking or buzzing.</p>
+      <div class="now">Now: low, like a drum</div>
+      <div class="prog"><i></i></div><div class="ends"><span>Low</span><span>High</span></div>
+      <div class="btnrow"><button class="btn pri"><svg width="18" height="18"><use href="#p"/></svg>Play</button><button class="btn">Sounded clean</button><button class="btn">It rattled</button></div>
+    </div>
+  </section>
+
+  <!-- ===== MOCK B ===== -->
+  <section class="mock" id="mB">
+    <div class="mhead"><span class="tag">Mock B</span><h2>Tool with a help panel</h2></div>
+    <p class="why">Underlined tabs on top, big buttons on the left, and a small "How to use" panel on the right that changes with each tab. New users see the steps right next to the buttons.</p>
+
+    <div class="lbl">Left and right tab</div>
+    <p class="ptitle">Speaker test</p><p class="psub">Check each speaker, then try the other tabs.</p>
+    <div class="tool">
+      <div class="toolbar"><div class="vol">Volume <span class="bar"><i></i><b></b></span> 30%</div><button class="reset" aria-label="Reset"><svg width="20" height="20"><use href="#r"/></svg></button></div>
+      <div class="utabs"><button class="on">Left and right</button><button>Rattle</button><button>Wiring</button><button>Balance</button><button>Surround</button></div>
+      <div class="split">
+        <div>
+          <div class="lr"><button class="done"><b>Left</b><span>Done</span></button><button><b>Both</b><span>Next</span></button><button class="done"><b>Right</b><span>Done</span></button></div>
+          <div class="result ok" style="margin-top:12px"><span class="mini"><i></i><i></i></span><div><b>Left and right work</b><span>Now press Both.</span></div></div>
+        </div>
+        <div class="help"><b>How to use</b><ol><li>Press Left. Say where you heard it.</li><li>Do the same for Right and Both.</li><li>Read your result below.</li></ol></div>
+      </div>
+    </div>
+
+    <div class="lbl">Wiring tab</div>
+    <div class="tool">
+      <div class="utabs"><button>Left and right</button><button>Rattle</button><button class="on">Wiring</button><button>Balance</button><button>Surround</button></div>
+      <div class="split">
+        <div>
+          <div class="lr" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="on"><b>A</b><span>Normal · playing</span></button><button><b>B</b><span>One side flipped</span></button></div>
+          <div class="ask"><b>Which had more bass?</b><button class="btn">A</button><button class="btn">B</button><button class="btn">Same</button><button class="reset" aria-label="Reset this check"><svg width="20" height="20"><use href="#r"/></svg></button></div>
+        </div>
+        <div class="help"><b>How to use</b><ol><li>Press Play. You hear A, then B.</li><li>Pick the one with fuller bass.</li><li>B fuller means a wire is swapped.</li></ol></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MOCK C ===== -->
+  <section class="mock" id="mC">
+    <div class="mhead"><span class="tag">Mock C</span><h2>Simple list</h2></div>
+    <p class="why">The smallest design: volume and the three big buttons on top, then every check as one row with a Play button, a short line and its status. No tabs to learn; you see all checks at once.</p>
+
+    <p class="ptitle">Speaker test</p><p class="psub">Press a button and say where you heard it.</p>
+    <div class="tool">
+      <div class="toolbar"><div class="vol">Volume <span class="bar"><i></i><b></b></span> 30%</div><button class="reset" aria-label="Reset all"><svg width="20" height="20"><use href="#r"/></svg></button></div>
+      <div class="lr" style="margin-top:14px"><button class="done"><b>Left</b><span>Done</span></button><button class="done"><b>Both</b><span>Done</span></button><button class="done"><b>Right</b><span>Done</span></button></div>
+      <div class="result ok"><span class="mini"><i></i><i></i></span><div><b>Both speakers work</b><span>Try the checks below for rattles and wiring.</span></div></div>
+      <div class="list">
+        <div class="item"><button class="pbtn" aria-label="Play rattle check"><svg width="18" height="18"><use href="#p"/></svg></button><div class="t"><b>Rattle</b><span>Low to high sound. Listen for shaking.</span></div><span class="st ok">Clean ✓</span><button class="reset" aria-label="Reset rattle check"><svg width="20" height="20"><use href="#r"/></svg></button></div>
+        <div class="item"><button class="pbtn" aria-label="Play wiring check"><svg width="18" height="18"><use href="#p"/></svg></button><div class="t"><b>Wiring</b><span>A then B. Which has more bass?</span></div><span class="st idle">Not tried</span><button class="reset" aria-label="Reset wiring check"><svg width="20" height="20"><use href="#r"/></svg></button></div>
+        <div class="item"><button class="pbtn" aria-label="Play balance check"><svg width="18" height="18"><use href="#p"/></svg></button><div class="t"><b>Balance</b><span>A chime moves left to right.</span></div><span class="st idle">Not tried</span><button class="reset" aria-label="Reset balance check"><svg width="20" height="20"><use href="#r"/></svg></button></div>
+        <div class="item"><button class="pbtn" aria-label="Open surround check"><svg width="18" height="18"><use href="#p"/></svg></button><div class="t"><b>Surround</b><span>For 5.1 and 7.1 speakers.</span></div><span class="st idle">Not tried</span><button class="reset" aria-label="Reset surround check"><svg width="20" height="20"><use href="#r"/></svg></button></div>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

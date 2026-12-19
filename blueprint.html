@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound test blueprint</title>
+<meta name="claude:search" content="Build blueprint for a sound test page modelled on mousetests.io. Shows the page as a stack of sections marked keep, add, replace or remove, the audiences with their real problems and fixes, how the test and results work, what users check next, a keyword plan, a 15-question FAQ and a copyable build prompt. Calm slate report styling.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a build blueprint for a tool developer, decision first, dense and scannable
+   IDEA an architect's section drawing: the page drawn as a stack of floors, each stamped keep / add / replace / remove
+   PICTURE the page skeleton, full width, every section a row with its verdict and why
+   COLOUR soft grey ground, white sheets, slate ink; verdicts: slate blue keep, green-grey add, sand replace, muted rose remove
+   TYPE Space Grotesk headings, Inter text
+   LAYOUT finding and counts on top, skeleton beneath; audiences as cards; prompt last with a copy button */
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f1,#15181a);--sheet:light-dark(#fff,#1e2226);--ink:light-dark(#23282c,#e8ebed);--mute:light-dark(#59626a,#9ba4ab);--line:light-dark(#dde1e3,#33393e);--acc:light-dark(#3f5d78,#8fb0cc);--accs:light-dark(#e9eef2,#26313b);
+--keep:light-dark(#3f5d78,#8fb0cc);--keeps:light-dark(#e9eef2,#26313b);--add:light-dark(#3e6650,#8fc2a4);--adds:light-dark(#e8f0eb,#1f2e26);--rep:light-dark(#8a5a2e,#d1a57a);--reps:light-dark(#f4efe9,#33291f);--rem:light-dark(#8a4651,#d49aa4);--rems:light-dark(#f4e9eb,#33212a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;font-weight:600}
+h1{font-size:clamp(30px,4vw,46px);text-wrap:balance;max-width:26ch}
+h2{font-size:clamp(22px,2.6vw,30px);text-wrap:balance;margin-bottom:8px}
+h3{font-size:17px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--acc);text-underline-offset:2px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.alt{background:var(--sheet);border-block:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);font-size:17px;margin-top:14px}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:20px}
+.nav a{color:var(--mute)}
+.src{font-size:13px;color:var(--mute)}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:24px}
+.counts div{background:var(--sheet);padding:14px 16px}
+.counts b{display:block;font:600 30px/1 "Space Grotesk",sans-serif}
+.counts span{font-size:13px;color:var(--mute)}
+.v{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:10px;white-space:nowrap}
+.v.keep{background:var(--keeps);color:var(--keep)}.v.add{background:var(--adds);color:var(--add)}.v.rep{background:var(--reps);color:var(--rep)}.v.rem{background:var(--rems);color:var(--rem)}
+.stack{display:grid;gap:6px;margin-top:18px}
+.fl{display:grid;grid-template-columns:3.2em minmax(0,15em) 6.5em minmax(0,1fr);gap:14px;align-items:center;background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.fl .n{font:600 15px "Space Grotesk",sans-serif;color:var(--mute)}
+.fl b{font-size:15px}
+.fl p{margin:0;font-size:14px;color:var(--mute)}
+.fl.fold{border:2px dashed var(--acc)}
+.foldline{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--acc);font-weight:600;margin:4px 0}
+.foldline::before,.foldline::after{content:"";flex:1;border-top:1px dashed var(--acc)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(19em,1fr));gap:14px;margin-top:18px}
+.card{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.card .seg{font-size:12px;color:var(--mute)}
+.card dl{margin:0;display:grid;gap:6px;font-size:14px}
+.card dt{font-weight:600;font-size:13px;color:var(--mute)}
+.card dd{margin:0}
+.card .test{font-size:13px;color:var(--acc);font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.step{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:16px}
+.step b{display:block;font:600 24px "Space Grotesk",sans-serif;color:var(--acc)}
+.step p{font-size:14px;color:var(--mute);margin:4px 0 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+.scroll{overflow-x:auto}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2.4vw,26px)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.next{display:grid;gap:8px;margin-top:14px}
+.nx{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;font-size:14px}
+.track{height:14px;background:var(--line);border-radius:3px;overflow:hidden}
+.fill{height:100%;background:var(--acc);border-radius:3px}
+.nx .r{font-size:12px;color:var(--mute);white-space:nowrap;text-align:right}
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.q{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.q h3{font-size:15px;margin-bottom:6px}
+.q p{font-size:14px;color:var(--mute);margin:6px 0 0}
+.pill{font-size:12px;padding:1px 9px;border-radius:10px;background:var(--accs);color:var(--acc);font-weight:600}
+.src2{font-size:12px;color:var(--mute)}
+.kw td:first-child{white-space:nowrap}
+pre{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:18px;white-space:pre-wrap;font:13px/1.6 ui-monospace,Consolas,monospace;margin:0;max-height:560px;overflow:auto}
+.copy{font:600 14px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer}
+.copy:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+@media(max-width:860px){.two,.faq{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.fl{grid-template-columns:2.4em minmax(0,1fr) 6em}.fl p{grid-column:2/4}}
+@media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}.nx{grid-template-columns:minmax(0,1fr) 5em}.nx .track{grid-column:1/3;grid-row:2}th,td{padding:7px 5px}table{font-size:13px}.stack2 thead{display:none}.stack2 tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack2 td{border:0;padding:3px 0}}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+  <h1>Keep the test and verdict you have; rebuild everything below it on the mousetests.io pattern, with gamers in mind</h1>
+  <p class="lede">Blueprint for the sound test page: each section of the current mock marked keep, add, replace or remove, the audiences and their real problems, how the test and results work, the FAQ, and a prompt you can hand to a designer or an AI builder.</p>
+  <div class="counts" id="counts"></div>
+  <nav class="nav" aria-label="Sections"><a href="#skeleton">Page skeleton</a><a href="#audience">Audiences and fixes</a><a href="#how">How the test works</a><a href="#after">After the result</a><a href="#keywords">Keywords</a><a href="#faq">FAQ</a><a href="#prompt">Build prompt</a></nav>
+</div></header>
+
+<section class="band alt" id="skeleton"><div class="wrap">
+  <h2>The page, top to bottom: 9 sections kept, 8 added, 5 replaced, 1 removed</h2>
+  <p class="src">Order follows mousetests.io (test, result, mini-tests, symptoms, fixes, FAQ) with your content brief slotted in. The dashed line is the fold on a 1440×900 screen.</p>
+  <div class="stack" id="stack"></div>
+</div></section>
+
+<section class="band" id="audience"><div class="wrap">
+  <h2>Eight audiences, each with a real problem from forums and the fix the page should give</h2>
+  <p class="src">Audience names are segments, not real people. Problems are paraphrased from Steam, Tom's Guide, Tom's Hardware, Microsoft Q&amp;A, Samsung, Sony and Roku threads (Reddit blocked automated reading). Sources at the bottom.</p>
+  <div class="cards" id="aud"></div>
+</div></section>
+
+<section class="band alt" id="how"><div class="wrap">
+  <h2>How the test works: four steps, about 20 seconds, verdict at the end</h2>
+  <div class="steps">
+    <div class="step"><b>1</b><h3>Pick output, set volume</h3><p>Output list shows the device by name. Volume starts at 40%.</p></div>
+    <div class="step"><b>2</b><h3>Play Left, Right, Both</h3><p>1.3-second 440 Hz tone, panned with the Web Audio StereoPanner. Keys ← → and Space.</p></div>
+    <div class="step"><b>3</b><h3>Say where you heard it</h3><p>Left ear, Both, Right ear or Nothing after each tone.</p></div>
+    <div class="step"><b>4</b><h3>Read the verdict</h3><p>Stereo works, swapped, mono, one side silent or no sound, each with one fix.</p></div>
+  </div>
+  <h3 style="margin-top:30px">Features, explained in one line each</h3>
+  <div class="scroll"><table class="stack2"><thead><tr><th>Feature</th><th>What it does</th><th>Who needs it most</th></tr></thead><tbody id="feat"></tbody></table></div>
+</div></section>
+
+<section class="band" id="after"><div class="wrap">
+  <h2>After a "stereo works" result, users check their mic, footsteps and lag next</h2>
+  <div class="two">
+    <div class="sheet">
+      <h3>What they check next</h3>
+      <p class="src">Ranked by fit with the audiences above and search demand ("mic test" 110K/mo is the biggest neighbour). Bars show priority, not measured clicks.</p>
+      <div class="next" id="next"></div>
+    </div>
+    <div class="sheet">
+      <h3>Result-page add-ons that keep them engaged</h3>
+      <table><tbody id="engage"></tbody></table>
+    </div>
+  </div>
+  <div class="sheet" style="margin-top:18px">
+    <h3>What suits you: comparison table under the result</h3>
+    <p class="src">Same idea as the Everyday / Gamer / Esports table on mousetests.io. The "You" column fills from the test.</p>
+    <div class="scroll"><table><thead><tr><th>Measure</th><th>Everyday</th><th>Gamer</th><th>Competitive FPS</th><th>You</th></tr></thead><tbody>
+      <tr><td>Left / right</td><td>Correct</td><td>Correct</td><td>Correct, also in game</td><td>from test</td></tr>
+      <tr><td>Balance offset</td><td>under 20%</td><td>under 10%</td><td>under 5%</td><td>from slider</td></tr>
+      <tr><td>Audio delay</td><td>under 250 ms</td><td>under 100 ms</td><td>under 40 ms (wired)</td><td>from latency test</td></tr>
+      <tr><td>Highest tone heard</td><td>12 kHz+</td><td>14 kHz+</td><td>15 kHz+</td><td>from sweep</td></tr>
+      <tr><td>Spatial mode</td><td>Any</td><td>Game's own HRTF</td><td>Stereo or game HRTF, virtual 7.1 off</td><td>self-reported</td></tr>
+      <tr><td>Connection</td><td>Bluetooth fine</td><td>2.4 GHz dongle or wired</td><td>Wired</td><td>self-reported</td></tr>
+    </tbody></table></div>
+    <p class="src" style="margin-top:8px">Targets are starting points to state on the page as guidance, not standards. Bluetooth SBC delay of about 170–260 ms is from devicetests.com; the stereo-over-virtual-7.1 advice is the common view in gaming guides.</p>
+  </div>
+  <div class="sheet" style="margin-top:18px">
+    <h3>Comparison or alternative</h3>
+    <div class="scroll"><table class="stack2"><thead><tr><th>Option</th><th>Good for</th><th>Misses</th></tr></thead><tbody>
+      <tr><td><b>This sound test</b></td><td>Left/right, mono, balance, verdict and fix in one place, any device</td><td>Can't measure loudness in dB or test true discrete 7.1</td></tr>
+      <tr><td>Windows "Test" in Sound settings</td><td>True per-speaker 5.1/7.1 test</td><td>No verdict, PC only, buried in menus</td></tr>
+      <tr><td>YouTube left/right video</td><td>Quick, familiar</td><td>Ads first, compressed audio, no result</td></tr>
+      <tr><td>AV receiver test tones</td><td>Calibrating home theater levels</td><td>Needs the receiver; not for headsets</td></tr>
+      <tr><td>Headset app (G Hub, Synapse, iCUE)</td><td>EQ and surround toggles</td><td>Vendor-only, can stack virtual surround on top of the game's</td></tr>
+    </tbody></table></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="keywords"><div class="wrap">
+  <h2>Keyword plan: one H1, partial matches twice, semantic terms at least twice, plain H2s</h2>
+  <div class="two">
+    <div><div class="scroll"><table class="kw"><thead><tr><th>Type</th><th>Keyword</th><th>Where</th></tr></thead><tbody>
+      <tr><td><span class="v keep">Main</span></td><td>sound test (27.1K/mo)</td><td>H1 only, once</td></tr>
+      <tr><td><span class="v add">Partial</span></td><td>left right sound test</td><td>Intro line; "How to test" step 2</td></tr>
+      <tr><td><span class="v add">Partial</span></td><td>sound test online</td><td>Intro line; FAQ answer</td></tr>
+      <tr><td><span class="v add">Partial</span></td><td>sound test for headphones</td><td>Audience card; FAQ answer</td></tr>
+      <tr><td><span class="v rep">Semantic</span></td><td>audio test (12.1K/mo)</td><td>Features table; comparison row; FAQ</td></tr>
+      <tr><td><span class="v rep">Semantic</span></td><td>speaker test</td><td>Tool tile; fix card; FAQ</td></tr>
+      <tr><td><span class="v rep">Semantic</span></td><td>headphone test / stereo test</td><td>Mini-test card; "What's wrong" card</td></tr>
+    </tbody></table></div>
+    <p class="src" style="margin-top:8px">Volumes from Semrush public pages (US, Nov–Dec 2026); others weren't verified.</p></div>
+    <div class="sheet">
+      <h3>H2s without stuffing</h3>
+      <ol style="margin:0;padding-left:20px;font-size:15px;line-height:1.8">
+        <li>Your result</li><li>Check more in 30 seconds</li><li>How to test</li><li>What each check does</li><li>Find your situation</li><li>What suits your setup</li><li>Other ways to check audio</li><li>What's wrong with your audio?</li><li>No sound at all?</li><li>Fix it, step by step</li><li>What a browser can't measure</li><li>Frequently asked questions</li>
+      </ol>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="faq"><div class="wrap">
+  <h2>FAQ: 15 questions mixing what people search and what the tool raises</h2>
+  <p class="src">Format from mousetests.io: H3 question, a verdict pill, then 2–3 sentences. Tag shows the source of each question.</p>
+  <div class="faq" id="faqs"></div>
+</div></section>
+
+<section class="band alt" id="prompt"><div class="wrap">
+  <div class="row"><h2 style="margin:0">Build prompt, corrected: three journeys and a real mic test</h2><button class="copy" id="cp" type="button">Copy prompt</button></div>
+  <p class="src" style="margin:6px 0 12px">What changed after the r/techsupport, r/WindowsHelp and r/headphones research: the page is organised around 3 journeys (can't hear / can't be heard / sounds wrong); a real mic test with playback and echo check joins the first screen; crackle and low-volume checks were added; the audience now starts with remote workers, with gamers still covered; bass and surround moved off the homepage.</p>
+  <pre id="pr">Build the homepage of a free browser sound test tool. It must not be a page that plays a beep: users test speakers, headphones, left/right channels and their microphone on one page, and every test ends in a plain-words result and the fix. Model density, card style and order on mousetests.io: tool first, no hero, result card, inline mini-tests, symptom cards, fix steps with time badges, FAQ with answer pills.
+
+THREE USER JOURNEYS (the whole page is organised around these)
+A. "I can't hear anything": speaker and headphone output. No sound from laptop speakers; Windows shows the speaker but nothing plays; headphones work but built-in speakers don't; low volume; sound cuts in and out.
+B. "People can't hear me": microphone. Mic connected but the meter doesn't move; works in Windows settings but not in Zoom, Teams or Discord (app permission or wrong input); works on another PC; background noise; echo or feedback when speakers are on.
+C. "My audio sounds wrong": one side silent or quieter, left/right swapped, mono, crackling/buzzing/popping, distortion at high volume, audio delay, muddy footsteps in games.
+
+AUDIENCE
+1. Remote worker / student: mic and speakers before a meeting or class (journeys A, B).
+2. PC and laptop user: no sound after a Windows update, speakers detected but silent (A).
+3. Headphone and earbud owner: one side silent or quieter, cable faults (C).
+4. Gamer / competitive FPS player: footsteps reversed only in game, virtual 7.1 muddy, Bluetooth lag (C).
+5. Streamer / Discord user: mic not heard, crackling, combo jack (B, C).
+6. Phone owner: speaker muffled after water, earbuds one side (A, C).
+
+SECTIONS, IN ORDER
+1. Header: logo, nav (Speaker test, Headphone test, Mic test, Left &amp; right test, Crackle test, Latency test), "Runs in your browser. Nothing is recorded." No ads.
+2. H1 "Sound Test" (only heading use of the main keyword) + one intro line using "speaker test online" and "microphone test online".
+3. Test panel, about 60% of the first screen, two tabs:
+   - Speakers &amp; headphones: output picker, speaker picture that lights the playing side, Left/Both/Right (keys ← Space →), volume starting at 40%, "Where did you hear it?" (Left ear, Both, Right ear, Nothing), plain-words verdict with one fix, balance slider ("x% weaker right").
+   - Microphone: input picker, Allow mic button, live level meter with a "Voice detected" light, peak and background-noise readouts, Record 5 s and Play back, echo check ("did you hear yourself twice?"). Audio never leaves the device.
+4. Side column, about 40%: "Sound health report", 0 of 6 done: Speaker output, Left/right, Balance, Mic input, Mic noise, Crackle. Status dot + link each. Copy text, Save report image (1200×675).
+5. "What's your problem?": three large pictograph cards, one per journey, each with symptom chips. Clicking a chip opens its fix in place (no page jump): "Start here" step with time badge, two more steps, OS tabs Windows / macOS / iPhone / Android, "Retest →".
+6. "Check more in 30 seconds": four inline mini-tests with a live visual: Crackle check (rising sweep, tap when it crackles), Frequency sweep (20 Hz–20 kHz bar), Audio delay (flash vs click, ms), Footstep direction (5 positions, score).
+7. How to test: 4 pictograph steps, badge "About 20 seconds".
+8. Charts that teach: (a) typical audio delay by connection (wired, 2.4 GHz dongle, aptX LL, AAC, SBC) as horizontal range bars marked approximate; (b) mic level guide: a meter band showing too quiet / good / clipping.
+9. Find your situation: 6 audience cards with pictographs (problem, do this, test link).
+10. Other ways to check audio: comparison vs Windows Sound settings test, Zoom/Teams test call, YouTube L/R video, headset vendor apps.
+11. What a browser can't check: physical speaker damage, driver faults, true 5.1/7.1 channels, hearing loss. Be honest.
+12. FAQ: 15 H3 questions with an answer pill and 2–3 sentences, including: Why is only one headphone working? Why are my speakers crackling? How do I test if my microphone is working? Why is my mic detected but not working? How do I check left and right audio channels? How do I fix low speaker volume? How do I test headphone sound quality? Why does my mic work in settings but not in Zoom?
+13. Footer: privacy line, test links with a dot for your last result, Clear saved results, About, Privacy, Terms.
+
+KEYWORDS
+Main "sound test" in H1 once. Partial matches twice each in body copy: "speaker test online", "headphone test online", "left and right speaker test", "microphone test online", "sound test online". Semantic at least twice each: "audio test", "stereo test", "mic test". H2s stay plain questions or labels, no stuffing.
+
+DESIGN
+Muted, not bright: ground #F2F3F1, cards #FFFFFF with 1px #DDE1E3 border and 12px radius, ink #23282C, secondary #59626A, one accent slate blue #3F5D78 on #E9EEF2. Status soft: OK #34493C on #EEF2EF, problem #8A5A2E on #F4EFE9, never red. Space Grotesk 600 headings, Inter text. Thin-stroke line pictographs (speaker, headphones, mic, wave, clock), no emoji, no stock photos. Short cards, one idea each, numbers in tabular figures. 44px touch targets, visible focus, works at 360px: test panel, then health report, then journey cards.
+
+BEHAVIOUR
+Output tones and noise are generated with Web Audio. Mic uses getUserMedia only after the user clicks Allow; recordings stay in memory and are discarded on leave. Results saved to localStorage and shown as dots in the footer. Report image drawn on a canvas. Keyboard: ← left, → right, Space both, R reset.</pre>
+  <p class="src" style="margin-top:14px">Sources:
+    <a href="https://mousetests.io/">mousetests.io</a> · <a href="https://mousetests.io/polling-rate-test/">mousetests.io polling rate</a> · <a href="https://soundtest.io/">soundtest.io</a> ·
+    <a href="https://forums.tomsguide.com/members/becao.2744066/recent-content">Tom's Guide (channels reversed in games)</a> ·
+    <a href="https://steamcommunity.com/app/730/discussions/0/364040166669890340">Steam CS2</a> · <a href="https://steamcommunity.com/app/730/discussions/0/5789982181536614016">Steam CS2 (Discord switching sides)</a> · <a href="https://steamcommunity.com/app/553850/discussions/1/7599331177369009541">Steam Helldivers 2</a> ·
+    <a href="https://www.turtlebeach.com/blog/7-1-virtual-surround-sound-vs-stereo">Turtle Beach</a> · <a href="https://www.switchbladegaming.com/game-settings/71-surround-sound-vs-stereo-gaming/">Switchblade Gaming</a> · <a href="https://gear-rank.com/guides/cs2-valorant-audio-settings-footsteps-guide">Gear-Rank</a> ·
+    <a href="https://forums.tomsguide.com/threads/one-cord-headset-and-one-jack-lenovo-win-10-pc-mic-not-working.414730/latest">Tom's Guide (combo jack)</a> · <a href="https://forums.tomshardware.com/threads/crackling-static-from-whatever-is-plugged-into-the-3-5mm-jack.3670119">Tom's Hardware (crackling)</a> · <a href="https://mysupport.razer.com/app/answers/detail/a_id/4003/kw/crackling%20or%20distorted%20sound%20of%20headset">Razer support</a> ·
+    <a href="https://forums.tomsguide.com/threads/2-1-speaker-only-plays-left-channel-on-both-sides.382889/latest">Tom's Guide (2.1 left only)</a> · <a href="https://www.sony.ca/en/electronics/support/articles/00024731">Sony support</a> · <a href="https://eu.community.samsung.com/t5/wearables/galaxy-earbuds-right-side-75-quieter-than-right/m-p/2321980">Samsung Community</a> ·
+    <a href="https://discuss.cachyos.org/t/surround-sound-7-1/34061">CachyOS forum</a> · <a href="https://devicetests.com/audio-latency-test">devicetests.com latency</a>
+  </p>
+</div></section>
+
+<script>
+{
+const S=[
+ ["Header and nav","keep","Swap labels to tool pages: Speaker, Headphone, Mic, Bass, Surround, Latency test."],
+ ["Privacy line in header","keep","Short; repeat it in the footer with 'no sign-up' like mousetests.io."],
+ ["H1 and intro line","keep","H1 stays 'Sound Test'. Rewrite the line to carry 'left right sound test' and 'sound test online'."],
+ ["Output picker, speaker picture, L/Both/R, volume","keep","The core test. Add keys ← → Space and R to reset."],
+ ["Where did you hear it? + verdict","keep","Matches the verdict pattern only DeviceTests has."],
+ ["Balance slider","keep","Covers 'one side quieter'. Feed its value into the health report."],
+ ["Result card","rep","Replace with a 'Sound health report': 0 of 6 checks, status dots, Copy text, Save report image."],
+ ["8 'More tests' tiles","rep","Replace with 4 inline mini-tests with live visuals (footsteps, sweep, bass, delay) + 'Full test →'. Other tools move to nav."],
+ ["'Not sure which test?' link","keep","Points to the symptom cards."],
+ ["FOLD","fold",""],
+ ["Check more in 30 seconds","add","Footstep direction mini-test is new and aimed at FPS players."],
+ ["How to test (4 steps)","add","Step cards with a time badge 'About 20 seconds'."],
+ ["What each check does","add","Feature table: feature, what it does, who needs it."],
+ ["Find your situation","add","8 audience cards: use case, situation, answer, link."],
+ ["What suits your setup","add","Everyday / Gamer / Competitive FPS / You table."],
+ ["Other ways to check audio","add","Comparison vs Windows test, YouTube video, AV receiver, headset apps."],
+ ["What's wrong? (6 cards)","rep","Replace with 8 symptom cards incl. 'reversed only in game', crackling, Discord mic; add status per card."],
+ ["No sound at all? (OS tabs)","rep","Replace with '4 checks · 1 min' step cards and an outcome row; OS tabs move into fixes."],
+ ["Fix it, step by step","add","Per verdict: OS tabs, 'Start here' cards with minutes, diagrams, Retest link."],
+ ["What a browser can't measure","add","4 honest limits: dB, discrete 7.1, earpiece, hearing loss."],
+ ["Questions (4)","rep","Replace with 15-question FAQ with verdict pills."],
+ ["Hearing check tile","rem","Medical intent; keep it as a separate page, not on this homepage."],
+ ["Footer","keep","Add trust bullets, last-result dots, Clear saved results."],
+ ["Phone screen","keep","Keep test + verdict; health report and mini-tests stack below in one column."]
+];
+const lab={keep:"Keep",add:"Add",rep:"Replace",rem:"Remove"};
+const cnt={keep:0,add:0,rep:0,rem:0};S.forEach(s=>{if(cnt[s[1]]!==undefined)cnt[s[1]]++});
+document.getElementById('counts').innerHTML=[["keep","Keep"],["add","Add"],["rep","Replace"],["rem","Remove"]].map(k=>`<div><b>${cnt[k[0]]}</b><span><i class="v ${k[0]}">${k[1]}</i> sections</span></div>`).join('');
+let i=0;
+document.getElementById('stack').innerHTML=S.map(s=>s[1]=="fold"?`<div class="foldline">Fold at 900px</div>`:`<div class="fl"><span class="n">${String(++i).padStart(2,'0')}</span><b>${s[0]}</b><span><i class="v ${s[1]}">${lab[s[1]]}</i></span><p>${s[2]}</p></div>`).join('');
+
+const A=[
+ {n:"Competitive FPS player",s:"CS2, Valorant, ranked",p:"Footsteps come from the wrong side in game, though a YouTube left/right test sounds right. Sometimes it starts after opening Discord or TeamSpeak.",f:"Run the left right test here to clear the headset. Then set the game's output device by name instead of Default, restart after a game patch, check the voice app isn't changing the output, and use the game's HRTF/headphone mode.",t:"Left/right test → Footstep direction"},
+ {n:"Gamer with a virtual 7.1 headset",s:"Headset app with surround on",p:"Footsteps sound muddy or hard to place.",f:"Turn virtual 7.1 off and use stereo or the game's own HRTF; don't stack the headset's surround on top of the game's.",t:"Footstep direction (stereo vs 7.1 A/B)"},
+ {n:"Streamer and Discord user",s:"One combo jack, front panel",p:"Mic not detected, one ear only with a splitter, or friends hear crackling.",f:"Explain TRS vs TRRS plugs; use a splitter or USB adapter; try the rear jack; reinstall the audio driver; clean the port.",t:"Mic test → Crackle check"},
+ {n:"Headphone and earbud owner",s:"New pair, or after a drop",p:"One side quieter or silent, even after resetting balance.",f:"Balance slider to measure it; clean the mesh and check the seal; swap earbuds between ears to rule out hearing; reset Bluetooth fully.",t:"Headphone test + balance"},
+ {n:"PC and laptop user",s:"After a Windows update",p:"No sound at all, or 2.1 speakers play the left channel on both sides.",f:"Pick the output device, unmute the browser in Volume mixer, update the driver; check the volume knob and mono setting.",t:"No-sound checks → Speaker test"},
+ {n:"Home theater owner",s:"New 5.1 / 7.1 setup",p:"With 7.1 selected, every tone plays from the front speakers.",f:"Set Windows speakers to 5.1/7.1 and test there; browsers may downmix, so say so.",t:"Surround test"},
+ {n:"Bluetooth gamer",s:"Earbuds on PC or phone",p:"Sound lags video and shots.",f:"Show measured delay; SBC adds about 170–260 ms. Use wired, a 2.4 GHz dongle or aptX Low Latency.",t:"Delay test"},
+ {n:"Phone owner",s:"After rain or a drop in water",p:"Speaker muffled; not sure if it's broken.",f:"Let it dry, play the eject tone, retest the speaker; check no Bluetooth device is taking the audio.",t:"Phone speaker test"}
+];
+document.getElementById('aud').innerHTML=A.map(a=>`<div class="card"><h3>${a.n}</h3><span class="seg">${a.s}</span><dl><dt>Problem</dt><dd>${a.p}</dd><dt>How to fix</dt><dd>${a.f}</dd></dl><span class="test">Test: ${a.t}</span></div>`).join('');
+
+const F=[["Left / Both / Right tones","Plays a short tone in one ear or both, panned in the browser.","Everyone"],["Where did you hear it?","Turns your answers into a verdict: works, swapped, mono, silent side.","Headphone owners, gamers"],["Balance slider","Moves a tone until it sounds centred; reports % weaker side.","Earbud owners"],["Output picker","Plays through the device you choose, not just the default.","PC users, streamers"],["Footstep direction","Steps from 8 positions; you tap where they came from; score x/8.","FPS players"],["Frequency sweep","20 Hz–20 kHz; you stop it when it fades; shows 'heard up to'.","Gamers, audio fans"],["Bass dial","Holds one low tone to find rattles and the lowest note your gear plays.","Car audio, home theater"],["Delay test","Tap with a flash and click; shows audio delay in ms.","Bluetooth gamers"],["Health report","Six checks in one card, copy or save as an image for support chats.","Everyone"]];
+document.getElementById('feat').innerHTML=F.map(f=>`<tr><td><b>${f[0]}</b></td><td>${f[1]}</td><td>${f[2]}</td></tr>`).join('');
+
+const N=[["Mic test",95,"Discord, calls"],["Footstep direction",85,"FPS players"],["Delay / latency",70,"Bluetooth"],["Frequency sweep",60,"Gear check"],["Bass test",50,"Subs, cars"],["Surround test",40,"Home theater"]];
+document.getElementById('next').innerHTML=N.map(n=>`<div class="nx"><span>${n[0]}</span><div class="track"><div class="fill" style="width:${n[1]}%"></div></div><span class="r">${n[2]}</span></div>`).join('');
+
+const E=[["Health report card","0 of 6 checks with status dots; the page's progress bar."],["Report image","1200×675 image to paste into Discord or a warranty chat."],["Footstep radar","Ring of 8 positions showing which ones you got right."],["Hearing-range bar","Sweep result on a 20 Hz–20 kHz bar with typical ranges."],["Balance gauge","Needle from −50% to +50% with the healthy band shaded."],["Stereo vs 7.1 explainer","Two signal chains side by side: game → HRTF → ears, game → HRTF → virtual 7.1 → ears."],["You vs Competitive FPS","Your numbers in the 'You' column of the suits-you table."]];
+document.getElementById('engage').innerHTML=E.map(e=>`<tr><td><b>${e[0]}</b></td><td>${e[1]}</td></tr>`).join('');
+
+const Q=[
+ ["How do I test left and right sound?","Search","Press Left","Press Left, then Right, then Both, and say where you heard each. The page tells you if they're swapped, mono or silent."],
+ ["Why do I only hear sound from one side?","Search","Usually the cable","A loose plug, damaged wire or a moved balance slider. Wiggle the cable while the tone plays; if it cuts in and out, the wire is damaged."],
+ ["Why is one earbud quieter than the other?","Search","Often fixable","Wax on the mesh, a poor seal or the balance setting. Use the balance slider, clean the mesh, then swap ears to rule out your hearing."],
+ ["Why are left and right swapped?","Search","Easy fix","Headphones on backwards or channels reversed in software or wiring. Check the L and R marks, then the sound settings."],
+ ["My test is fine but footsteps are reversed in game. Why?","Tool","It's the game","If this left right sound test is correct, the headset is fine. Set the game's output device by name, restart after patches and check your voice app."],
+ ["Is stereo or virtual 7.1 better for footsteps?","Search","Stereo, usually","Most competitive players use stereo or the game's HRTF. Stacking virtual 7.1 on top can blur quiet sounds; try both on the footstep test."],
+ ["Why do I hear both sides on the Left tone?","Tool","Mono is on","Mono audio is turned on or the device has one speaker. Turn off Mono in accessibility settings."],
+ ["Why is there no sound at all?","Search","Check output","Wrong output device, a muted browser tab or a driver problem. Follow the 4 checks; they fix most cases in a minute."],
+ ["Why does my headset crackle?","Search","Port or driver","Front-panel jacks and dirty ports are common causes. Try the rear jack, clean the plug and reinstall the audio driver."],
+ ["Why doesn't my headset mic work with one jack?","Search","Plug type","A combo jack needs a 4-ring (TRRS) plug. Two-plug headsets need a splitter or a USB adapter."],
+ ["How much delay does Bluetooth add?","Search","100–260 ms","Basic SBC earbuds add roughly 170–260 ms. Use wired, a 2.4 GHz dongle or aptX Low Latency for games."],
+ ["Can this test 5.1 or 7.1 surround?","Tool","Partly","Browsers often mix surround down to stereo. For true per-speaker tests use Windows speaker setup or your receiver's tones."],
+ ["Is the sound test safe for my ears and speakers?","Tool","Yes, start low","Tones start at 40% volume. Raise it slowly, especially for the sweep and bass tones."],
+ ["Does this sound test online record anything?","Tool","No","All tones are made in your browser. The mic test never uploads audio, and results stay on your device."],
+ ["Does it work on iPhone and Android?","Search","Yes","Open it on the phone with earbuds in. Turn off silent mode; the earpiece speaker can't be reached by a browser."]
+];
+document.getElementById('faqs').innerHTML=Q.map(q=>`<div class="q"><h3>${q[0]}</h3><span class="pill">${q[2]}</span> <span class="src2">${q[1]=="Tool"?"Tool question":"Search query"}</span><p>${q[3]}</p></div>`).join('');
+
+document.getElementById('cp').addEventListener('click',e=>{const b=e.currentTarget;const t=document.getElementById('pr').textContent;try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},()=>{b.textContent='Select the text and copy'})}catch(_){b.textContent='Select the text and copy'}});
+}
+</script>
+</body>
+</html>

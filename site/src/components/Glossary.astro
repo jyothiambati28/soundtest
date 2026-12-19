@@ -1,0 +1,37 @@
+---
+// Audio terms glossary: 6 basic terms, compact rows with small drawings.
+const T = 'font-family="system-ui" font-size="10" text-anchor="middle"';
+const spk = (x: number, c = '#1B2430') => `<rect x="${x}" y="20" width="22" height="34" rx="4" fill="${c}"/><circle cx="${x + 11}" cy="44" r="6" fill="none" stroke="#5EEAD4" stroke-width="1.5"/><circle cx="${x + 11}" cy="28" r="2.5" fill="#5EEAD4"/>`;
+const wave = (x: number, y: number, w: number, f: number, c: string, a = 7) => {
+  let d = `M${x} ${y}`; for (let i = 1; i <= 40; i++) d += ` L${x + (w * i) / 40} ${(y + a * Math.sin((i / 40) * Math.PI * 2 * f)).toFixed(1)}`;
+  return `<path class="wv" d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+};
+const pics: Record<string, string> = {
+  stereo: `<svg viewBox="0 0 200 76">${spk(10)}${spk(168)}${wave(40, 30, 50, 2, '#14B8A6')}${wave(110, 46, 50, 3.5, '#F59E0B')}<text x="21" y="70" ${T} fill="#6B7280">L</text><text x="179" y="70" ${T} fill="#6B7280">R</text><text x="65" y="16" ${T} fill="#0F7A6C">guitar</text><text x="135" y="66" ${T} fill="#B45309">drums</text></svg>`,
+  mono: `<svg viewBox="0 0 200 76">${spk(10)}${spk(168)}<circle cx="100" cy="38" r="10" fill="#E6F7F4" stroke="#14B8A6"/><text x="100" y="42" ${T} fill="#0F7A6C">1</text>${wave(38, 38, 50, 2, '#14B8A6')}${wave(112, 38, 50, 2, '#14B8A6')}<text x="100" y="70" ${T} fill="#6B7280">same sound on both sides</text></svg>`,
+  channel: `<svg viewBox="0 0 200 76"><rect x="10" y="14" width="180" height="18" rx="9" fill="#E6F7F4"/><rect x="10" y="44" width="180" height="18" rx="9" fill="#FEF3C7"/><text x="34" y="27" ${T} fill="#0F7A6C" font-weight="700">L · 1</text><text x="34" y="57" ${T} fill="#B45309" font-weight="700">R · 2</text><path d="M70 23h100M164 18l6 5-6 5" stroke="#14B8A6" stroke-width="2" fill="none"/><path d="M70 53h100M164 48l6 5-6 5" stroke="#F59E0B" stroke-width="2" fill="none"/></svg>`,
+  surround: `<svg viewBox="0 0 200 76"><circle cx="100" cy="38" r="30" fill="none" stroke="#CBD2DA" stroke-dasharray="3 4"/><circle cx="100" cy="38" r="11" fill="#1B2430"/><rect x="84" y="31" width="7" height="14" rx="3" fill="#14B8A6"/><rect x="109" y="31" width="7" height="14" rx="3" fill="#14B8A6"/><circle cx="74" cy="23" r="4" fill="#F59E0B"/><circle cx="126" cy="23" r="4" fill="#F59E0B"/><circle cx="74" cy="53" r="4" fill="#F59E0B"/><circle cx="126" cy="53" r="4" fill="#F59E0B"/><text x="34" y="42" ${T} fill="#0F7A6C">2 real</text><text x="166" y="42" ${T} fill="#B45309">4 faked</text></svg>`,
+  enhance: `<svg viewBox="0 0 200 76">${wave(8, 38, 54, 2, '#14B8A6', 7)}<rect x="72" y="22" width="52" height="32" rx="7" fill="#1B2430"/><text x="98" y="42" ${T} fill="#E6EAF0">effects</text>${wave(134, 38, 58, 2, '#F59E0B', 20)}<text x="35" y="70" ${T} fill="#6B7280">original</text><text x="163" y="72" ${T} fill="#B45309">changed</text></svg>`,
+  eq: `<svg viewBox="0 0 200 76">${[[50,22],[75,34],[100,40],[125,28],[150,16]].map(([x,y])=>`<path d="M${x} 8v48" stroke="#CBD2DA" stroke-width="3" stroke-linecap="round"/><rect x="${x-7}" y="${y}" width="14" height="8" rx="3" fill="#14B8A6"/>`).join('')}<text x="50" y="70" ${T} fill="#6B7280">bass</text><text x="150" y="70" ${T} fill="#6B7280">treble</text></svg>`,
+};
+const terms = [
+  ['stereo', 'Stereo', 'Two channels. Left and right play different parts.', 'Left and Right both read Works? You have stereo.'],
+  ['mono', 'Mono', 'One channel copied to both sides.', 'If Left plays on both sides, Mono is on.'],
+  ['channel', 'Channel', 'One path of sound. Left is 1, right is 2.', 'Press Left and you hear channel 1 only.'],
+  ['surround', 'Virtual surround', 'Software that fakes extra speakers from two.', 'It can make sides sound wrong in games.'],
+  ['enhance', 'Audio enhancements', 'Windows effects added on top of your sound.', 'If beeps crackle, turn these off.'],
+  ['eq', 'Equaliser (EQ)', 'Sliders that raise or lower bass and treble.', 'Some EQ apps can also swap left and right.'],
+];
+---
+<section class="sec" id="terms"><h2>Audio terms glossary</h2><p class="lead">Six words you’ll meet in sound settings and in the fixes above.</p>
+  <div class="s2">{terms.map(([k, n, d, w]) => <div class="c2"><div class="p2" aria-hidden="true" set:html={pics[k]} /><div><b>{n}</b><span>{d}</span><small>{w}</small></div></div>)}</div>
+</section>
+<style>
+  .s2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .c2{background:#fff;border:1px solid #E3E7EC;border-radius:12px;padding:10px;display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;font-size:13.5px;color:#4B5563}
+  .p2{background:#F7F9FB;border-radius:9px;padding:6px}
+  .c2>div:last-child{display:flex;flex-direction:column;gap:3px}.c2 b{color:#1B2430;font-size:14.5px}
+  .c2 small{color:#0F7A6C;font-size:12.5px}
+  @media (max-width:820px){.s2{grid-template-columns:1fr}}
+  @media (max-width:480px){.c2{grid-template-columns:110px 1fr}}
+</style>

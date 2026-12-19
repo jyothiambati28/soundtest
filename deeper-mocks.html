@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deeper checks: 4 visual styles</title>
+<style>
+:root { --ink: #1F2937; --mut: #5A6474; --line: #E4E8EE; --tile: #F7F8FA; --accent: #0F766E; --accent-d: #0B5A54; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #FBFCFD; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 20px 60px; }
+h1 { font-size: 26px; margin: 0 0 6px; }
+.lead { color: var(--mut); margin: 0 0 14px; max-width: 760px; }
+.bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 22px; }
+.bar button, .jump a { min-height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.bar button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.jump { display: flex; gap: 8px; flex-wrap: wrap; }
+.mock { margin: 0 0 34px; scroll-margin-top: 16px; }
+.mhead { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; margin-bottom: 4px; }
+.mhead h2 { font-size: 20px; margin: 0; }
+.tag { font-size: 12px; font-weight: 700; color: var(--accent-d); background: #E3F1EF; padding: 2px 10px; border-radius: 999px; }
+.why { color: var(--mut); margin: 0 0 12px; max-width: 820px; }
+.g4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.card h3 { font-size: 15px; margin: 0; }
+.what { font-size: 13px; color: var(--mut); margin: 0; }
+canvas { width: 100%; height: 180px; display: block; border-radius: 6px; background: var(--tile); }
+.cap { font-size: 14px; font-weight: 600; color: var(--accent-d); min-height: 42px; margin: 0; }
+.who { font-size: 12px; color: var(--mut); margin: 0; border-top: 1px solid var(--line); padding-top: 8px; }
+.who b { color: var(--ink); }
+@media (max-width: 760px) { .g4 { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 22px; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Deeper checks: 4 visual styles</h1>
+  <p class="lead">Each mock shows the same 4 checks with a different kind of moving picture. Here they loop as a silent demo; on the real page the picture follows the sound as it plays. You can pick one style, or mix them (for example A for the sweep and B for wiring).</p>
+  <div class="bar">
+    <button id="pause" aria-pressed="false">Pause the animations</button>
+    <nav class="jump" aria-label="Jump to a mock"><a href="#mA">A · Live graph</a><a href="#mB">B · Moving speakers</a><a href="#mC">C · Words and progress</a><a href="#mD">D · Level bars</a></nav>
+  </div>
+  <div id="mocks"></div>
+</main>
+<script>
+const C = { teal: '#0F766E', tealL: '#CCE7E4', tealS: 'rgba(15,118,110,', ink: '#1F2937', mut: '#5A6474', line: '#E4E8EE', grey: '#C9D0DA', grey2: '#DDE3EA', tile: '#F7F8FA', bad: '#B91C1C', badL: 'rgba(185,28,28,', warn: '#B45309' };
+const TAU = Math.PI * 2;
+const MOCKS = [
+  ['A', 'Live graph', 'A real graph: the line of the tone, wave pictures and level bars. The most exact, and good for people who like to see numbers.'],
+  ['B', 'Moving speakers', 'Drawn speakers that move: the cone pushes in and out and sound waves travel across. The easiest for beginners to see what is happening.'],
+  ['C', 'Words and progress', 'Big plain words on top and a simple progress track below. The least to look at, and the clearest on phones.'],
+  ['D', 'Level bars', 'Equaliser bars like in music apps. Lively and familiar, but less exact than a graph.']
+];
+const CHECKS = [
+  ['sweep', 'Rattle and buzz', 'One tone slides from deep bass (low, like a drum) to treble (high, like a whistle). Listen for a rattle, a loose shaking noise, or a buzz.', 'Buzzy, rattly or second-hand speakers.'],
+  ['wire', 'Wiring check', 'You hear a rushing noise twice, A then B. B has one side flipped. The one that sounds fuller, with more bass, tells you if the wires are right.', 'Speakers connected with bare red and black wires.'],
+  ['bal', 'Centre and balance', 'A chime glides from the left speaker to the right. It should move smoothly and pass through the middle.', 'Sound that seems to lean to one side.'],
+  ['sur', 'Surround channels', 'Press a speaker on the map and only that one plays. FL means front left, C centre, SW the subwoofer (the deep bass box).', '5.1 and 7.1 home cinema or gaming setups.']
+];
+
+/* ---------- shared helpers ---------- */
+function rr(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h); }
+function txt(c, s, x, y, o) { o = o || {}; c.font = (o.w || 500) + ' ' + (o.s || 11) + 'px system-ui,-apple-system,"Segoe UI",sans-serif'; c.fillStyle = o.c || C.mut; c.textAlign = o.a || 'left'; c.textBaseline = o.b || 'middle'; c.fillText(s, x, y); }
+const fmtHz = (f) => f >= 1000 ? (f / 1000).toFixed(f < 10000 ? 1 : 0) + ' kHz' : Math.round(f) + ' Hz';
+const lu = (f) => Math.log(f / 40) / Math.log(400);
+const bob = (i, T) => 0.06 * Math.sin(T * 9 + i * 1.7) + 0.04 * Math.sin(T * 13 + i * 0.9);
+function speakerBox(c, x, y, w, h, scale, on, jitter) {
+  const j = jitter ? (Math.random() - 0.5) * 3 : 0;
+  rr(c, x + j, y, w, h, 6); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = on ? C.teal : C.grey; c.lineWidth = 1.5; c.stroke();
+  const cx = x + w / 2 + j, cy = y + h * 0.6, r = Math.min(w, h) * 0.32;
+  c.beginPath(); c.arc(cx, y + h * 0.2, r * 0.3, 0, TAU); c.fillStyle = C.grey2; c.fill();
+  c.beginPath(); c.arc(cx, cy, r * scale, 0, TAU); c.fillStyle = on ? C.tealL : C.grey2; c.fill();
+  c.beginPath(); c.arc(cx, cy, r * 0.38 * scale, 0, TAU); c.fillStyle = on ? C.teal : C.mut; c.fill();
+  return [cx, cy];
+}
+function noteGlyph(c, x, y, col) { c.fillStyle = col; c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.ellipse(x, y, 6, 4.5, -0.4, 0, TAU); c.fill(); c.beginPath(); c.moveTo(x + 5, y - 1); c.lineTo(x + 5, y - 20); c.lineTo(x + 13, y - 15); c.stroke(); }
+function pill(c, x, y, w, h, s, on, sub) { rr(c, x, y, w, h, h / 2); c.fillStyle = on ? C.teal : '#fff'; c.fill(); if (!on) { c.strokeStyle = C.line; c.lineWidth = 1; c.stroke(); } txt(c, s, x + w / 2, y + h / 2 - (sub ? 7 : 0), { a: 'center', w: 700, s: 13, c: on ? '#fff' : C.ink }); if (sub) txt(c, sub, x + w / 2, y + h / 2 + 9, { a: 'center', s: 11, c: on ? '#E3F1EF' : C.mut }); }
+
+/* ---------- check states (the same timing in every style) ---------- */
+function sweepS(T) { const p = (T % 9) / 9, f = 40 * Math.pow(400, p); const z = f < 250 ? ['Deep bass', 'like a drum'] : f < 2000 ? ['Middle', 'like a voice'] : ['Treble', 'like a whistle']; return { p, f, z, rattle: f > 85 && f < 140, passed: f >= 110 }; }
+function sweepCap(s) { return s.rattle ? 'Example: a rattle at ' + fmtHz(s.f) + '. This is the shaking noise to listen for.' : 'Now ' + fmtHz(s.f) + ': ' + s.z[0].toLowerCase() + ', ' + s.z[1] + '.'; }
+function wireS(T) { const p = (T % 6) / 6; return { B: p >= 0.5, k: (p % 0.5) / 0.5 }; }
+function wireCap(s) { return s.B ? 'Playing B: one side flipped, so the bass cancels and sounds thin.' : 'Playing A: both sides push together, so the bass sounds full.'; }
+function balS(T) { const p = (T % 6) / 6, x = p < 0.85 ? p / 0.85 : 1, pan = 2 * x - 1; return { x, gL: Math.cos((pan + 1) * Math.PI / 4), gR: Math.sin((pan + 1) * Math.PI / 4), where: x < 0.35 ? 'mostly from the left' : x < 0.65 ? 'from the middle, both equal' : 'mostly from the right' }; }
+function balCap(s) { return 'The chime is ' + s.where + '. It should move smoothly, with no jumps.'; }
+const SUR = [['FL', 'Front left', 'in front of you, on the left', 0.2, 0.22], ['SW', 'Subwoofer', 'the deep bass box, often on the floor', 0.35, 0.22], ['C', 'Centre', 'in front, in the middle; it plays voices', 0.5, 0.16], ['FR', 'Front right', 'in front of you, on the right', 0.8, 0.22], ['SR', 'Side right', 'beside you, on the right', 0.88, 0.62], ['SL', 'Side left', 'beside you, on the left', 0.12, 0.62]];
+function surS(T) { const d = 1.4, n = SUR.length, i = Math.floor((T % (d * n)) / d); return { i, k: (T % d) / d, sp: SUR[i] }; }
+function surCap(s) { return s.sp[0] + ' = ' + s.sp[1] + ': ' + s.sp[2] + '. Only this one should make sound.'; }
+
+/* ---------- Style A: live graph ---------- */
+const A = {
+  sweep(c, w, h, T) {
+    const s = sweepS(T), x0 = 12, x1 = w - 12, yT = 26, yB = h - 26, mid = (yT + yB) / 2, amp = (yB - yT) / 2 - 4;
+    const xp = (f) => x0 + (x1 - x0) * lu(f);
+    [[40, 250, 'Bass'], [250, 2000, 'Middle'], [2000, 16000, 'Treble']].forEach(([a, b, l], i) => { c.fillStyle = i % 2 ? '#EEF2F5' : C.tile; c.fillRect(xp(a), yT - 14, xp(b) - xp(a), yB - yT + 14); txt(c, l, (xp(a) + xp(b)) / 2, yT - 6, { a: 'center', w: 700, s: 10, c: C.mut }); });
+    const xc = xp(s.f), E = Math.exp(3) - 1;
+    c.setLineDash([3, 4]); c.strokeStyle = C.grey; c.lineWidth = 1; c.beginPath(); c.moveTo(xc, mid); c.lineTo(x1, mid); c.stroke(); c.setLineDash([]);
+    c.beginPath(); let yc = mid;
+    for (let x = x0; x <= xc; x++) { const u = (x - x0) / (x1 - x0), ph = TAU * 38 * (Math.exp(3 * u) - 1) / E; let y = mid + amp * (1 - 0.3 * u) * Math.sin(ph); if (x > xp(85) && x < xp(140)) y += (Math.random() - 0.5) * 6; x === x0 ? c.moveTo(x, y) : c.lineTo(x, y); yc = y; }
+    c.strokeStyle = C.teal; c.lineWidth = 1.6; c.stroke();
+    if (s.passed) { const xr = xp(110); c.fillStyle = C.bad; c.beginPath(); c.moveTo(xr, yB + 2); c.lineTo(xr - 5, yB + 10); c.lineTo(xr + 5, yB + 10); c.fill(); txt(c, 'rattle here', xr + 8, yB + 7, { c: C.bad, w: 700, s: 10 }); }
+    c.beginPath(); c.arc(xc, yc, 5, 0, TAU); c.fillStyle = s.rattle ? C.bad : C.teal; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke();
+    txt(c, fmtHz(s.f), x1, h - 8, { a: 'right', w: 700, s: 12, c: C.teal });
+    [[40, '40 Hz'], [1000, '1k'], [10000, '10k']].forEach(([f, l]) => txt(c, l, xp(f) + (f === 40 ? 0 : -6), h - 8, { s: 10 }));
+    return sweepCap(s);
+  },
+  wire(c, w, h, T) {
+    const s = wireS(T), xs = 78, xe = w - 12;
+    const wave = (yc, sign, a, col, lw) => { c.beginPath(); for (let x = xs; x <= xe; x++) { const y = yc - a * sign * Math.sin(TAU * x / 46 - T * 5); x === xs ? c.moveTo(x, y) : c.lineTo(x, y); } c.strokeStyle = col; c.lineWidth = lw; c.stroke(); };
+    txt(c, 'Left', 12, 32, { w: 700, s: 12, c: C.ink }); wave(32, 1, 10, C.mut, 1.5);
+    txt(c, 'Right', 12, 66, { w: 700, s: 12, c: C.ink }); wave(66, s.B ? -1 : 1, 10, s.B ? C.bad : C.mut, 1.5);
+    if (s.B) txt(c, 'flipped', 12, 80, { s: 10, c: C.bad, w: 600 });
+    c.strokeStyle = C.line; c.beginPath(); c.moveTo(12, 92); c.lineTo(w - 12, 92); c.stroke();
+    txt(c, 'Together', 12, 126, { w: 700, s: 12, c: C.ink }); txt(c, s.B ? 'thin bass' : 'full bass', 12, 141, { s: 10, w: 600, c: s.B ? C.bad : C.teal });
+    wave(128, 1, s.B ? 1.2 : 22, s.B ? C.bad : C.teal, 2.4);
+    rr(c, w - 74, 6, 62, 18, 9); c.fillStyle = s.B ? C.bad : C.teal; c.fill(); txt(c, s.B ? 'Playing B' : 'Playing A', w - 43, 15, { a: 'center', w: 700, s: 11, c: '#fff' });
+    return wireCap(s);
+  },
+  bal(c, w, h, T) {
+    const s = balS(T), xl = 56, xr = w - 56, y = 48;
+    speakerBox(c, 12, 22, 32, 52, 1, s.gL > 0.4); speakerBox(c, w - 44, 22, 32, 52, 1, s.gR > 0.4);
+    c.strokeStyle = C.grey; c.lineWidth = 3; c.beginPath(); c.moveTo(xl, y); c.lineTo(xr, y); c.stroke();
+    [[xl, 'L'], [(xl + xr) / 2, 'Middle'], [xr, 'R']].forEach(([x, l]) => { c.fillStyle = C.grey; c.fillRect(x - 1, y - 7, 2, 14); txt(c, l, x, y + 18, { a: 'center', s: 10, w: 600 }); });
+    const xd = xl + (xr - xl) * s.x;
+    for (let k = 0; k < 2; k++) { const r = 8 + ((T * 1.5 + k / 2) % 1) * 14; c.beginPath(); c.arc(xd, y, r, 0, TAU); c.strokeStyle = C.tealS + (1 - (r - 8) / 14) * 0.5 + ')'; c.lineWidth = 2; c.stroke(); }
+    c.beginPath(); c.arc(xd, y, 7, 0, TAU); c.fillStyle = C.teal; c.fill();
+    [['Left', s.gL, h - 42], ['Right', s.gR, h - 20]].forEach(([l, g, yy]) => { txt(c, l, 12, yy, { w: 700, s: 11, c: C.ink }); rr(c, 56, yy - 6, w - 110, 12, 6); c.fillStyle = C.grey2; c.fill(); rr(c, 56, yy - 6, Math.max(4, (w - 110) * g), 12, 6); c.fillStyle = C.teal; c.fill(); txt(c, Math.round(g * 100) + '%', w - 12, yy, { a: 'right', w: 700, s: 11, c: C.ink }); });
+    return balCap(s);
+  },
+  sur(c, w, h, T) {
+    const s = surS(T), X = (u) => 10 + (w - 20) * u, Y = (v) => 8 + (h - 16) * v;
+    rr(c, 10, 8, w - 20, h - 16, 8); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = C.line; c.stroke();
+    const lx = X(0.5), ly = Y(0.7);
+    const [_, __, ___, ax, ay] = s.sp; c.setLineDash([3, 4]); c.strokeStyle = C.tealS + '0.6)'; c.beginPath(); c.moveTo(X(ax), Y(ay)); c.lineTo(lx, ly); c.stroke(); c.setLineDash([]);
+    for (let k = 0; k < 3; k++) { const r = ((s.k + k / 3) % 1) * 46; c.beginPath(); c.arc(X(ax), Y(ay), r, 0, TAU); c.strokeStyle = C.tealS + (1 - r / 46) * 0.7 + ')'; c.lineWidth = 2; c.stroke(); }
+    SUR.forEach(([code, , , u, v], i) => { const on = i === s.i; rr(c, X(u) - 15, Y(v) - 10, 30, 20, 5); c.fillStyle = on ? C.teal : C.tile; c.fill(); c.strokeStyle = on ? C.teal : C.grey; c.lineWidth = 1; c.stroke(); txt(c, code, X(u), Y(v), { a: 'center', w: 700, s: 11, c: on ? '#fff' : C.mut }); });
+    c.beginPath(); c.arc(lx, ly, 9, 0, TAU); c.fillStyle = C.ink; c.fill(); txt(c, 'You', lx, ly + 20, { a: 'center', w: 700, s: 11, c: C.ink });
+    return surCap(s);
+  }
+};
+
+/* ---------- Style B: moving speakers ---------- */
+const B = {
+  sweep(c, w, h, T) {
+    const s = sweepS(T), fv = 1.5 + s.p * 16, a = (1 - s.p) * 0.22 + 0.03, sc = 1 + a * Math.sin(TAU * fv * T);
+    const [cx, cy] = speakerBox(c, 14, 22, 70, h - 56, sc, true, s.rattle);
+    const lam = 46 * (1 - s.p) + 8;
+    for (let r0 = 0; r0 < w; r0 += lam) { const r = 44 + r0 + (T * 50) % lam; if (r > w - cx - 10) break; c.beginPath(); c.arc(cx, cy, r, -0.55, 0.55); c.strokeStyle = C.tealS + Math.max(0, 0.8 - r / (w - cx)) + ')'; c.lineWidth = 2; c.stroke(); }
+    if (s.rattle) { c.strokeStyle = C.bad; c.lineWidth = 2; [[-1, 30], [1, 30]].forEach(([d]) => { c.beginPath(); for (let k = 0; k < 6; k++) c.lineTo(92 + k * 5, cy + d * 34 + (k % 2 ? 4 : -4)); c.stroke(); }); txt(c, 'rattle', 94, cy - 50, { c: C.bad, w: 700, s: 11 }); }
+    const bx0 = 110, bx1 = w - 14, by = h - 14;
+    txt(c, 'Bass', bx0, by - 14, { s: 10, w: 600 }); txt(c, 'Treble', bx1, by - 14, { a: 'right', s: 10, w: 600 });
+    rr(c, bx0, by - 3, bx1 - bx0, 6, 3); c.fillStyle = C.grey2; c.fill();
+    rr(c, bx0, by - 3, (bx1 - bx0) * s.p, 6, 3); c.fillStyle = C.teal; c.fill();
+    c.beginPath(); c.arc(bx0 + (bx1 - bx0) * s.p, by, 6, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = C.teal; c.lineWidth = 2; c.stroke();
+    txt(c, fmtHz(s.f), w - 14, 16, { a: 'right', w: 700, s: 12, c: C.teal });
+    return sweepCap(s);
+  },
+  wire(c, w, h, T) {
+    const s = wireS(T), sl = Math.sin(TAU * 1.3 * T), sr = s.B ? -sl : sl, bw = 52, bh = 78, y = 26;
+    speakerBox(c, w * 0.18 - bw / 2, y, bw, bh, 1 + 0.14 * sl, true);
+    speakerBox(c, w * 0.82 - bw / 2, y, bw, bh, 1 + 0.14 * sr, !s.B);
+    txt(c, sl > 0 ? 'pushes out' : 'pulls in', w * 0.18, y + bh + 14, { a: 'center', s: 11, w: 600, c: C.ink });
+    txt(c, sr > 0 ? 'pushes out' : 'pulls in', w * 0.82, y + bh + 14, { a: 'center', s: 11, w: 600, c: s.B ? C.bad : C.ink });
+    const r = s.B ? 10 + 2 * Math.abs(sl) : 30 + 5 * Math.abs(sl);
+    c.beginPath(); c.arc(w / 2, y + bh / 2 + 4, r, 0, TAU); c.fillStyle = s.B ? C.badL + '0.15)' : C.tealS + '0.2)'; c.fill();
+    txt(c, s.B ? 'Bass cancels' : 'Full bass', w / 2, y + bh / 2 + 4 + (s.B ? 22 : 0), { a: 'center', w: 700, s: 12, c: s.B ? C.bad : C.teal });
+    pill(c, w / 2 - 40, h - 30, 80, 22, s.B ? 'B' : 'A', true);
+    return wireCap(s);
+  },
+  bal(c, w, h, T) {
+    const s = balS(T), bw = 40, bh = 58, y = 18;
+    const [lx, ly] = speakerBox(c, 12, y, bw, bh, 1 + 0.06 * s.gL * Math.sin(T * 30), s.gL > 0.3);
+    const [rx, ry] = speakerBox(c, w - 12 - bw, y, bw, bh, 1 + 0.06 * s.gR * Math.sin(T * 30), s.gR > 0.3);
+    [[lx, ly, s.gL, -1], [rx, ry, s.gR, 1]].forEach(([x, yy, g, d]) => { for (let k = 0; k < 3; k++) { const r = 26 + ((T * 0.9 + k / 3) % 1) * 40; c.beginPath(); c.arc(x, yy, r, d < 0 ? -0.6 : Math.PI - 0.6 + 1.2 - 1.2, d < 0 ? 0.6 : Math.PI + 0.6); c.strokeStyle = C.tealS + g * (1 - (r - 26) / 40) * 0.8 + ')'; c.lineWidth = 2; c.stroke(); } });
+    const x0 = lx + 30, x1 = rx - 30, nx = x0 + (x1 - x0) * s.x, ny = 74 - Math.sin(Math.PI * s.x) * 34;
+    c.setLineDash([2, 5]); c.strokeStyle = C.grey; c.beginPath(); for (let k = 0; k <= 40; k++) { const u = k / 40, xx = x0 + (x1 - x0) * u, yy = 74 - Math.sin(Math.PI * u) * 34; k ? c.lineTo(xx, yy) : c.moveTo(xx, yy); } c.stroke(); c.setLineDash([]);
+    noteGlyph(c, nx, ny, C.teal);
+    const px = w / 2, py = h - 34; c.beginPath(); c.arc(px, py, 10, 0, TAU); c.fillStyle = C.ink; c.fill(); c.beginPath(); c.arc(px, py + 26, 18, Math.PI, 0); c.fill(); txt(c, 'You', px + 24, py, { w: 700, s: 11, c: C.ink });
+    txt(c, 'L ' + Math.round(s.gL * 100) + '%', 12, h - 12, { w: 700, s: 11, c: C.ink }); txt(c, 'R ' + Math.round(s.gR * 100) + '%', w - 12, h - 12, { a: 'right', w: 700, s: 11, c: C.ink });
+    return balCap(s);
+  },
+  sur(c, w, h, T) {
+    const s = surS(T), X = (u) => 10 + (w - 20) * u, Y = (v) => 8 + (h - 16) * v;
+    rr(c, 10, 8, w - 20, h - 16, 8); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = C.line; c.stroke();
+    const lx = X(0.5), ly = Y(0.68);
+    rr(c, lx - 40, ly + 12, 80, 16, 6); c.fillStyle = C.grey2; c.fill();
+    c.beginPath(); c.arc(lx, ly, 10, 0, TAU); c.fillStyle = C.ink; c.fill();
+    const [code, name, , u, v] = s.sp, sx = X(u), sy = Y(v), ang = Math.atan2(ly - sy, lx - sx);
+    for (let k = 0; k < 3; k++) { const r = 14 + ((s.k + k / 3) % 1) * 60; c.beginPath(); c.arc(sx, sy, r, ang - 0.5, ang + 0.5); c.strokeStyle = C.tealS + (1 - (r - 14) / 60) * 0.9 + ')'; c.lineWidth = 2.5; c.stroke(); }
+    SUR.forEach(([cd, , , uu, vv], i) => { const on = i === s.i, big = cd === 'SW'; const bw = big ? 26 : 18, bh = big ? 24 : 26; rr(c, X(uu) - bw / 2, Y(vv) - bh / 2, bw, bh, 4); c.fillStyle = on ? C.teal : C.tile; c.fill(); c.strokeStyle = on ? C.teal : C.grey; c.lineWidth = 1; c.stroke(); c.beginPath(); c.arc(X(uu), Y(vv) + 3, big ? 7 : 5, 0, TAU); c.fillStyle = on ? '#fff' : C.grey; c.fill(); });
+    const tw = name.length * 7 + 20, tx = Math.min(Math.max(sx - tw / 2, 14), w - 14 - tw), ty = v > 0.5 ? sy - 38 : sy + 18;
+    rr(c, tx, ty, tw, 20, 10); c.fillStyle = C.ink; c.fill(); txt(c, code + ' · ' + name, tx + tw / 2, ty + 10, { a: 'center', w: 700, s: 11, c: '#fff' });
+    return surCap(s);
+  }
+};
+
+/* ---------- Style C: words and progress ---------- */
+function bigLine(c, s, w, right) { txt(c, s, 14, 22, { w: 700, s: 15, c: C.ink }); if (right) txt(c, right, w - 14, 22, { a: 'right', w: 700, s: 13, c: C.teal }); }
+const Cs = {
+  sweep(c, w, h, T) {
+    const s = sweepS(T), x0 = 14, x1 = w - 14, y = 84, xp = (f) => x0 + (x1 - x0) * lu(f);
+    bigLine(c, s.rattle ? 'Rattle? Listen now' : s.z[0] + ', ' + s.z[1], w, fmtHz(s.f));
+    txt(c, s.rattle ? 'A shaking or buzzing noise here means a loose part.' : 'Listen the whole way for a rattle or buzz.', 14, 44, { s: 12 });
+    [[40, 250, 'Bass', 'drum'], [250, 2000, 'Middle', 'voice'], [2000, 16000, 'Treble', 'whistle']].forEach(([a, b, l, e], i) => { rr(c, xp(a) + (i ? 2 : 0), y - 8, xp(b) - xp(a) - 2, 16, 8); c.fillStyle = C.grey2; c.fill(); txt(c, l, (xp(a) + xp(b)) / 2, y + 26, { a: 'center', w: 700, s: 12, c: C.ink }); txt(c, 'like a ' + e, (xp(a) + xp(b)) / 2, y + 42, { a: 'center', s: 11 }); });
+    c.save(); rr(c, x0, y - 8, x1 - x0, 16, 8); c.clip(); c.fillStyle = C.teal; c.fillRect(x0, y - 8, xp(s.f) - x0, 16); c.restore();
+    if (s.passed) { const xr = xp(110); c.strokeStyle = C.bad; c.lineWidth = 2; c.beginPath(); c.moveTo(xr, y - 10); c.lineTo(xr, y - 26); c.stroke(); c.fillStyle = C.bad; c.beginPath(); c.moveTo(xr, y - 26); c.lineTo(xr + 12, y - 22); c.lineTo(xr, y - 18); c.fill(); txt(c, 'example rattle', xr + 16, y - 22, { c: C.bad, w: 700, s: 10 }); }
+    c.beginPath(); c.arc(xp(s.f), y, 10, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.strokeStyle = s.rattle ? C.bad : C.teal; c.lineWidth = 3; c.stroke();
+    txt(c, '15 seconds', 14, h - 12, { s: 11 }); txt(c, Math.round(s.p * 100) + '% done', w - 14, h - 12, { a: 'right', s: 11, w: 600 });
+    return sweepCap(s);
+  },
+  wire(c, w, h, T) {
+    const s = wireS(T), pw = (w - 40) / 2;
+    bigLine(c, s.B ? 'Now playing B' : 'Now playing A', w);
+    txt(c, s.B ? 'One side flipped' : 'Normal', 14, 44, { s: 12 });
+    pill(c, 14, 58, pw, 44, 'A', !s.B, 'normal'); pill(c, 26 + pw, 58, pw, 44, 'B', s.B, 'one side flipped');
+    const px = s.B ? 26 + pw : 14; rr(c, px + 12, 106, pw - 24, 4, 2); c.fillStyle = C.grey2; c.fill(); rr(c, px + 12, 106, (pw - 24) * s.k, 4, 2); c.fillStyle = C.teal; c.fill();
+    txt(c, 'Fuller in A: your wiring is right.', 14, 130, { s: 12, w: 600, c: C.ink });
+    txt(c, 'Fuller in B: one speaker has + and − swapped.', 14, 150, { s: 12, w: 600, c: C.ink });
+    c.fillStyle = C.teal; c.beginPath(); c.arc(w - 18, 130, 4, 0, TAU); c.fill(); c.fillStyle = C.bad; c.beginPath(); c.arc(w - 18, 150, 4, 0, TAU); c.fill();
+    return wireCap(s);
+  },
+  bal(c, w, h, T) {
+    const s = balS(T), x0 = 30, x1 = w - 30, y = 88;
+    bigLine(c, s.x < 0.35 ? 'Left' : s.x < 0.65 ? 'Middle' : 'Right', w, 'L ' + Math.round(s.gL * 100) + ' · R ' + Math.round(s.gR * 100));
+    txt(c, 'Follow the chime with your ears.', 14, 44, { s: 12 });
+    rr(c, x0, y - 6, x1 - x0, 12, 6); c.fillStyle = C.grey2; c.fill();
+    [[x0, 'Left'], [(x0 + x1) / 2, 'Middle'], [x1, 'Right']].forEach(([x, l]) => { c.beginPath(); c.arc(x, y, 4, 0, TAU); c.fillStyle = C.grey; c.fill(); txt(c, l, x, y + 24, { a: 'center', w: 700, s: 12, c: C.ink }); });
+    const xd = x0 + (x1 - x0) * s.x; c.beginPath(); c.arc(xd, y, 11, 0, TAU); c.fillStyle = C.teal; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 3; c.stroke();
+    txt(c, 'Smooth = good.  Jumps or stuck = a problem.', 14, h - 14, { s: 11, w: 600 });
+    return balCap(s);
+  },
+  sur(c, w, h, T) {
+    const s = surS(T), n = SUR.length, gap = 6, cw = (w - 28 - gap * (n - 1)) / n, y = 70;
+    bigLine(c, s.sp[0] + ' = ' + s.sp[1], w);
+    txt(c, s.sp[2].charAt(0).toUpperCase() + s.sp[2].slice(1), 14, 44, { s: 12 });
+    SUR.forEach(([code], i) => { const x = 14 + i * (cw + gap), on = i === s.i, done = i < s.i; rr(c, x, y, cw, 46, 8); c.fillStyle = on ? C.teal : done ? '#E3F1EF' : C.tile; c.fill(); c.strokeStyle = on ? C.teal : C.line; c.lineWidth = 1; c.stroke(); txt(c, code, x + cw / 2, y + 18, { a: 'center', w: 700, s: 13, c: on ? '#fff' : done ? C.teal : C.mut }); txt(c, done ? 'heard' : on ? 'playing' : 'next', x + cw / 2, y + 34, { a: 'center', s: 10, c: on ? '#E3F1EF' : C.mut }); if (on) { rr(c, x + 6, y + 50, (cw - 12) * s.k, 3, 2); c.fillStyle = C.teal; c.fill(); } });
+    txt(c, 'Only the highlighted speaker should make sound.', 14, h - 14, { s: 11, w: 600 });
+    return surCap(s);
+  }
+};
+
+/* ---------- Style D: level bars ---------- */
+const D = {
+  sweep(c, w, h, T) {
+    const s = sweepS(T), N = 28, x0 = 14, x1 = w - 14, yb = h - 30, H = h - 66, bw = (x1 - x0) / N;
+    for (let i = 0; i < N; i++) { const u = (i + 0.5) / N, d = (u - s.p) * N, near = Math.exp(-d * d / 1.6); let v = 0.06 + 0.9 * near + Math.max(0, bob(i, T)) * 0.5; c.fillStyle = near > 0.3 ? C.teal : C.grey; rr(c, x0 + i * bw + 1.5, yb - H * v, bw - 3, H * v, 2); c.fill(); }
+    if (s.rattle) { [7, 10, 13].forEach((o, k) => { const i = Math.min(N - 1, Math.round(s.p * N) + o); const v = 0.35 + 0.25 * Math.abs(Math.sin(T * 40 + k)); c.fillStyle = C.bad; rr(c, x0 + i * bw + 1.5, yb - H * v, bw - 3, H * v, 2); c.fill(); }); txt(c, 'extra noise = rattle', w - 14, 16, { a: 'right', c: C.bad, w: 700, s: 11 }); }
+    else txt(c, fmtHz(s.f), w - 14, 16, { a: 'right', w: 700, s: 12, c: C.teal });
+    [[40, 250, 'Bass'], [250, 2000, 'Middle'], [2000, 16000, 'Treble']].forEach(([a, b, l]) => txt(c, l, x0 + (x1 - x0) * (lu(a) + lu(b)) / 2, h - 14, { a: 'center', w: 700, s: 11, c: C.ink }));
+    return sweepCap(s);
+  },
+  wire(c, w, h, T) {
+    const s = wireS(T), groups = [['Bass', s.B ? 0.14 : 0.85], ['Middle', s.B ? 0.6 : 0.8], ['Treble', 0.78]], gw = (w - 28) / 3, yb = h - 30, H = h - 70;
+    groups.forEach(([l, lev], g) => { for (let k = 0; k < 5; k++) { const v = Math.max(0.05, lev + bob(g * 5 + k, T)); const x = 14 + g * gw + 8 + k * ((gw - 16) / 5); c.fillStyle = s.B && g === 0 ? C.bad : C.teal; rr(c, x + 2, yb - H * v, (gw - 16) / 5 - 4, H * v, 2); c.fill(); } txt(c, l, 14 + g * gw + gw / 2, h - 14, { a: 'center', w: 700, s: 11, c: s.B && g === 0 ? C.bad : C.ink }); });
+    rr(c, 14, 8, 84, 20, 10); c.fillStyle = s.B ? C.bad : C.teal; c.fill(); txt(c, s.B ? 'Playing B' : 'Playing A', 56, 18, { a: 'center', w: 700, s: 11, c: '#fff' });
+    if (s.B) txt(c, 'bass drops', w - 14, 18, { a: 'right', c: C.bad, w: 700, s: 11 });
+    return wireCap(s);
+  },
+  bal(c, w, h, T) {
+    const s = balS(T), segs = 12, mw = 40, yb = h - 34, sh = (h - 60) / segs;
+    [['L', s.gL, w * 0.3], ['R', s.gR, w * 0.7]].forEach(([l, g, cx], m) => { const lit = Math.round(Math.max(0, Math.min(1, g + bob(m, T) * 0.5)) * segs); for (let k = 0; k < segs; k++) { rr(c, cx - mw / 2, yb - (k + 1) * sh + 1.5, mw, sh - 3, 2); c.fillStyle = k < lit ? (k > 9 ? C.warn : C.teal) : C.grey2; c.fill(); } txt(c, l + ' ' + Math.round(g * 100) + '%', cx, h - 16, { a: 'center', w: 700, s: 12, c: C.ink }); });
+    txt(c, s.x < 0.35 ? '← left' : s.x < 0.65 ? 'middle' : 'right →', w / 2, h / 2 - 6, { a: 'center', w: 700, s: 12, c: C.teal });
+    return balCap(s);
+  },
+  sur(c, w, h, T) {
+    const s = surS(T), n = SUR.length, gw = (w - 28) / n, yb = h - 34, H = h - 64;
+    SUR.forEach(([code], i) => { const on = i === s.i, v = on ? Math.min(1, 0.82 + bob(i, T)) : 0.04 + Math.max(0, bob(i, T)) * 0.2, x = 14 + i * gw + gw * 0.22, bw = gw * 0.56; rr(c, x, yb - H, bw, H, 4); c.fillStyle = C.grey2; c.fill(); rr(c, x, yb - H * v, bw, H * v, 4); c.fillStyle = on ? C.teal : C.grey; c.fill(); txt(c, code, x + bw / 2, h - 16, { a: 'center', w: 700, s: 12, c: on ? C.teal : C.mut }); });
+    txt(c, s.sp[1], w - 14, 14, { a: 'right', w: 700, s: 12, c: C.teal });
+    return surCap(s);
+  }
+};
+
+/* ---------- build the page and animate ---------- */
+const STYLES = { A, B, C: Cs, D };
+const items = [];
+document.getElementById('mocks').innerHTML = MOCKS.map(([k, name, why]) => '<section class="mock" id="m' + k + '" aria-labelledby="h' + k + '"><div class="mhead"><span class="tag">Mock ' + k + '</span><h2 id="h' + k + '">' + name + '</h2></div><p class="why">' + why + '</p><div class="g4">'
+  + CHECKS.map(([id, t, what, who]) => '<article class="card"><h3>' + t + '</h3><p class="what">' + what + '</p><canvas data-s="' + k + '" data-c="' + id + '" role="img" aria-label="' + t + ' animation, style ' + name + '"></canvas><p class="cap"></p><p class="who"><b>For:</b> ' + who + '</p></article>').join('') + '</div></section>').join('');
+document.querySelectorAll('canvas').forEach((cv) => { const it = { cv, f: STYLES[cv.dataset.s][cv.dataset.c], cap: cv.nextElementSibling, vis: false, last: '' }; items.push(it); });
+const io = new IntersectionObserver((es) => es.forEach((e) => { const it = items.find((x) => x.cv === e.target); it.vis = e.isIntersecting; }), { rootMargin: '100px' });
+items.forEach((it) => io.observe(it.cv));
+let paused = matchMedia('(prefers-reduced-motion: reduce)').matches, Tp = 2.2, t0 = performance.now() - Tp * 1000;
+const pb = document.getElementById('pause');
+function setPause(p) { paused = p; pb.setAttribute('aria-pressed', p); pb.textContent = p ? 'Play the animations' : 'Pause the animations'; if (!p) t0 = performance.now() - Tp * 1000; }
+pb.addEventListener('click', () => setPause(!paused)); setPause(paused);
+function frame(now) {
+  if (!paused) Tp = (now - t0) / 1000;
+  items.forEach((it) => {
+    if (!it.vis && it.last) return;
+    const cv = it.cv, r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1, W = Math.round(r.width * d), H = Math.round(r.height * d);
+    if (!W) return;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, r.width, r.height);
+    const cap = it.f(c, r.width, r.height, Tp);
+    if (cap !== it.last) { it.cap.textContent = cap; it.last = cap; }
+  });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

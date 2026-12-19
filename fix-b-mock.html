@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix for your result: picture mock</title>
+<style>
+:root { --s1:#F7F8FA; --ln:#C9D0DA; --ln2:#E4E8EE; --text:#1B2130; --text2:#5A6474; --mute:#8A93A3; --acc:#0F766E; --acc-soft:#E8F5F3; --ok:#047857; --bad:#B42318; --bad-ln:#D97C7C; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #fff; color: var(--text); font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 36px 32px; display: flex; flex-direction: column; gap: 16px; }
+h2 { font-size: 24px; margin: 0; line-height: 1.25; }
+p { margin: 0; } .s { color: var(--text2); font-size: 13px; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+button:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.res { display: inline-flex; align-items: center; gap: 6px; color: var(--bad); font-weight: 600; font-size: 13px; padding: 3px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--bad-ln); margin-bottom: 8px; }
+.res::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.devs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--ln2); }
+.dev { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--text2); }
+.dev:hover { color: var(--text); }
+.dev[aria-pressed="true"] { color: var(--acc); background: var(--acc-soft); }
+.dev .yours { width: 6px; height: 6px; border-radius: 50%; background: var(--acc); }
+.devnote { font-size: 12px; color: var(--text2); text-align: right; margin-top: 4px; }
+
+/* rows */
+.rows { display: flex; flex-direction: column; gap: 8px; }
+.row { border-radius: 12px; box-shadow: inset 0 0 0 1px var(--ln2); }
+.row.open { box-shadow: inset 0 0 0 1px var(--ln); }
+.rowbtn { width: 100%; display: flex; align-items: center; gap: 14px; padding: 10px 16px; min-height: 60px; text-align: left; }
+.ic { width: 38px; height: 38px; border-radius: 10px; color: var(--acc); display: flex; align-items: center; justify-content: center; flex: none; box-shadow: inset 0 0 0 1px var(--ln2); }
+.row.open .ic { background: var(--acc-soft); box-shadow: none; }
+.t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.h3 { font-size: 16px; font-weight: 700; line-height: 1.3; }
+.chev { transition: transform .2s; color: var(--text2); flex: none; }
+[aria-expanded="true"] .chev { transform: rotate(180deg); }
+
+/* body: pictures left, words right */
+.body { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "pair line" "pair steps" "pair ok"; grid-template-rows: auto auto 1fr; gap: 10px 28px; padding: 2px 16px 18px 68px; }
+.line { grid-area: line; }
+.pair { grid-area: pair; display: flex; align-items: flex-start; gap: 10px; }
+.arr { color: var(--acc); align-self: center; flex: none; display: flex; }
+.side { display: flex; flex-direction: column; gap: 6px; width: 240px; }
+.tag { align-self: flex-start; font-size: 12px; font-weight: 600; padding: 1px 9px; border-radius: 999px; }
+.tag.no { color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad-ln); }
+.tag.yes { color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+.steps { grid-area: steps; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.steps li { display: flex; align-items: center; gap: 9px; font-size: 14px; }
+.ok { grid-area: ok; align-self: start; display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--ok); font-weight: 600; }
+
+/* picture: flat line drawing */
+.frame { background: #fff; font-size: 12px; border-radius: 8px; border: 1.5px solid var(--ln); padding-bottom: 4px; }
+.f-phone { border-radius: 14px; }
+.frame .bar { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; font-size: 11px; font-weight: 600; color: var(--text2); }
+.f-mac .bar i { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ln); }
+.it { position: relative; display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 9px; margin: 2px 5px; border-radius: 6px; }
+.f-phone .it { box-shadow: inset 0 0 0 1.5px var(--ln2); margin: 4px 6px; border-radius: 9px; }
+.it.on, .f-phone .it.on { box-shadow: inset 0 0 0 1.5px var(--acc); color: var(--acc); font-weight: 600; }
+.it.bad, .f-phone .it.bad { box-shadow: inset 0 0 0 1.5px var(--bad-ln); color: var(--bad); }
+.it .g { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ui { color: var(--mute); flex: none; display: flex; }
+.it.on .ui { color: var(--acc); } .it.bad .ui { color: var(--bad-ln); }
+.lab { width: 52px; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slider { flex: 1; height: 3px; border-radius: 2px; background: var(--ln2); position: relative; min-width: 30px; }
+.slider u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--mute); }
+.slider b { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1.5px var(--mute); transform: translate(-50%, -50%); }
+.it.on .slider u { background: var(--acc); } .it.on .slider b { box-shadow: inset 0 0 0 1.5px var(--acc); }
+.it.bad .slider u { background: var(--bad-ln); } .it.bad .slider b { box-shadow: inset 0 0 0 1.5px var(--bad-ln); }
+.val { width: 20px; text-align: right; }
+.radio { width: 13px; height: 13px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ln); flex: none; }
+.radio.sel { box-shadow: inset 0 0 0 1.5px currentColor, inset 0 0 0 3.5px #fff, inset 0 0 0 7px currentColor; }
+.tabshape, .addr { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border-radius: 6px; box-shadow: inset 0 0 0 1.5px var(--ln2); }
+.sw { width: 30px; height: 17px; border-radius: 9px; box-shadow: inset 0 0 0 1.5px var(--ln); position: relative; flex: none; }
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 11px; height: 11px; border-radius: 50%; background: var(--mute); }
+.sw.on { background: currentColor; box-shadow: none; } .sw.on::after { left: 16px; background: #fff; }
+.jack { width: 14px; height: 14px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 8px var(--c); }
+.led { width: 10px; height: 10px; border-radius: 50%; flex: none; margin: 0 2px; box-shadow: inset 0 0 0 1.5px var(--ln); }
+.led.lit { background: #22C55E; box-shadow: 0 0 0 3px rgba(34,197,94,.2); }
+.mk, .steps i { width: 18px; height: 18px; border-radius: 50%; background: var(--acc); color: #fff; font-style: normal; font-weight: 700; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+
+@media (max-width: 860px) {
+  .wrap { padding: 24px 16px; }
+  .top > div:last-child { width: 100%; } .devs { display: flex; } .dev { flex: 1; justify-content: center; padding: 0 6px; } .devnote { text-align: left; }
+  .body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "line" "pair" "steps" "ok"; grid-template-rows: none; padding: 0 12px 16px; }
+  .pair { gap: 6px; } .side { width: auto; flex: 1; min-width: 0; } .arr { display: none; }
+  .it { padding: 0 7px; gap: 6px; } .it .ui.dg { display: none; } .lab { width: 40px; }
+}
+@media (max-width: 520px) { .pair { flex-direction: column; align-items: stretch; gap: 10px; } .side { width: 100%; } .it .ui.dg { display: flex; } .lab { width: 56px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <span class="res">Your result: No sound</span>
+      <h2>Fixes for your result</h2>
+      <p class="s">Left is what your screen shows now. Right is what to change.</p>
+    </div>
+    <div><div class="devs" role="group" aria-label="Your device" id="devs"></div><p class="devnote" id="devnote"></p></div>
+  </div>
+  <div class="rows" id="rows"></div>
+</div>
+
+<script>
+const SV = (p, s) => '<svg width="' + (s || 22) + '" height="' + (s || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+const G = {
+  spk: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',
+  mute: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/>',
+  mon: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  hp: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>',
+  phone: '<rect x="7" y="2" width="10" height="20" rx="3"/>',
+  tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6"/>',
+  car: '<path d="M5 16V11l2-5h10l2 5v5M5 16h14M7 16v2M17 16v2"/>',
+  bud: '<circle cx="9" cy="9" r="4"/><path d="M11 12l1 8"/>',
+  airplay: '<path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"/><path d="M12 15l5 6H7z"/>',
+  dots: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  tabs: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 4v16"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  arrow: '<path d="M9 6l6 6-6 6"/>',
+  lock: '<rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/>',
+  plug: '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/>',
+  next: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+};
+const ICON = { tab: SV(G.mute), dev: SV(G.mon), vol: SV(G.spk), bt: SV('<path d="M7 7l10 10-5 4V3l5 4L7 17"/>'), plug: SV(G.plug) };
+const DEV = { win: ['Windows', G.mon], mac: ['Mac', '<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 19h20"/>'], ios: ['iPhone', G.phone], and: ['Android', '<rect x="7" y="2" width="10" height="20" rx="2"/>'] };
+const CHEV = '<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+const ui = (g, s, c) => '<span class="ui' + (c ? ' ' + c : '') + '">' + SV(G[g], s || 16) + '</span>';
+
+/* d = [panel title, one plain line, items]
+   item = [type, label, step (0 = none), short step text, x]
+   x: now / fix = state in each picture, bad = marked red in "Now", only = 'now' | 'fix', icon, c = jack colour */
+const P = [
+  { k: 'tab', t: 'The browser tab is muted', n: 'A crossed speaker on the tab', ok: 'The test plays when you press Left.', d: {
+    win: ['Chrome', 'The tab is muted. Unmute it from the tab menu.', [['tab', 'Sound test', 1, 'Right-click the tab', { bad: 1 }], ['menu', 'Reload', 0, '', { only: 'fix' }], ['menu', 'Duplicate', 0, '', { only: 'fix' }], ['menu', 'Unmute site', 2, 'Click Unmute site', { only: 'fix' }]]],
+    mac: ['Safari', 'Safari muted this page. Turn it back on in the address bar.', [['addr', 'soundtest.io', 1, 'Click the crossed speaker', { bad: 1, now: 'mute', fix: 'spk' }], ['menu', 'Favourites', 0, '', {}]]],
+    ios: ['Safari tabs', 'Close the tab and open the test again.', [['icon', 'Sound test', 1, 'Tap × to close it', { icon: 'x', bad: 1 }], ['menu', 'Other tab', 0, '', {}], ['menu', '+ New tab', 2, 'Open the test again', {}]]],
+    and: ['Chrome tabs', 'Close the tab and open the test again.', [['icon', 'Sound test', 1, 'Tap × to close it', { icon: 'x', bad: 1 }], ['menu', 'Other tab', 0, '', {}], ['menu', '+ New tab', 2, 'Open the test again', {}]]] } },
+  { k: 'dev', t: 'Sound goes to the wrong device', n: 'The monitor, TV or earbuds play instead', ok: 'Left plays from the left side, Right from the right.', d: {
+    win: ['Quick settings', 'Sound is going to another device. Switch it to your speakers.', [['slider', '', 1, 'Click the arrow ›', { now: 60, icon: 'arrow' }], ['dev', 'Speakers (Realtek Audio)', 2, 'Pick your speakers', { icon: 'mon', now: 0, fix: 1 }], ['dev', 'Monitor (HDMI)', 0, '', { icon: 'mon', now: 1, fix: 0, bad: 1 }], ['dev', 'Headset (Hands-Free)', 0, '', { icon: 'hp' }]]],
+    mac: ['Control Center · Sound', 'Sound is going to another device. Switch it to your speakers.', [['slider', '', 1, 'Click Sound ›', { now: 60, icon: 'arrow' }], ['dev', 'MacBook Speakers', 2, 'Pick your speakers', { icon: 'mon', now: 0, fix: 1 }], ['dev', 'TV (AirPlay)', 0, '', { icon: 'tv', now: 1, fix: 0, bad: 1 }], ['dev', 'Monitor (HDMI)', 0, '', { icon: 'mon' }]]],
+    ios: ['Control Center', 'Sound is going to another device. Switch it back to iPhone.', [['icon', 'Now playing', 1, 'Tap AirPlay', { icon: 'airplay' }], ['dev', 'iPhone', 2, 'Pick iPhone', { icon: 'phone', now: 0, fix: 1 }], ['dev', 'Living room TV', 0, '', { icon: 'tv', now: 1, fix: 0, bad: 1 }], ['dev', 'Car audio', 0, '', { icon: 'car' }]]],
+    and: ['Volume panel', 'Sound is going to another device. Switch it back to this phone.', [['slider', '', 1, 'Tap the three dots', { now: 60, icon: 'dots' }], ['dev', 'This phone', 2, 'Pick this phone', { icon: 'phone', now: 0, fix: 1 }], ['dev', 'TV', 0, '', { icon: 'tv', now: 1, fix: 0, bad: 1 }], ['dev', 'Car audio', 0, '', { icon: 'car' }]]] } },
+  { k: 'vol', t: 'Volume is at zero or muted', n: 'The slider is empty or the mute light is on', ok: 'You hear the test at a normal level.', d: {
+    win: ['Volume mixer', 'The volume is too low. Turn up the main volume and your browser.', [['slider', 'Speakers', 1, 'Drag Speakers to 50', { now: 3, fix: 50, bad: 1 }], ['slider', 'Chrome', 2, 'Drag Chrome to 50', { now: 5, fix: 50, bad: 1 }], ['slider', 'Music', 0, '', { now: 70 }]]],
+    mac: ['Control Center · Sound', 'The volume is too low. Turn it up to half.', [['slider', '', 1, 'Drag the slider to half', { now: 3, fix: 50, bad: 1 }], ['dev', 'MacBook Speakers', 0, '', { icon: 'mon', now: 1 }]]],
+    ios: ['Control Center', 'Silent mode is on. Turn it off and raise the volume.', [['toggle', 'Silent mode', 1, 'Turn Silent mode off', { now: 1, fix: 0, bad: 1 }], ['slider', '', 2, 'Press volume up', { now: 8, fix: 50, bad: 1 }]]],
+    and: ['Volume panel', 'Media volume is too low. Turn it up.', [['slider', 'Media', 1, 'Drag Media past half', { now: 4, fix: 60, bad: 1 }], ['slider', 'Call', 0, '', { now: 70 }], ['slider', 'Alarm', 0, '', { now: 70 }]]] } },
+  { k: 'bt', t: 'Bluetooth is connected but silent', n: 'Earbuds say connected, or sound like a phone call', ok: 'Music sounds full, not like a phone call.', d: {
+    win: ['Quick settings', 'The earbuds are in call mode. Choose the Stereo one.', [['slider', '', 1, 'Click the arrow ›', { now: 60, icon: 'arrow' }], ['dev', 'Earbuds (Stereo)', 2, 'Pick Stereo', { icon: 'bud', now: 0, fix: 1 }], ['dev', 'Earbuds (Hands-Free)', 0, '', { icon: 'bud', now: 1, fix: 0, bad: 1 }], ['dev', 'Speakers (Realtek)', 0, '', { icon: 'mon' }]]],
+    mac: ['Control Center · Sound', 'Choose your earbuds as the output.', [['slider', '', 1, 'Click Sound ›', { now: 60, icon: 'arrow' }], ['dev', 'Your earbuds', 2, 'Pick your earbuds', { icon: 'bud', now: 0, fix: 1 }], ['dev', 'MacBook Speakers', 0, '', { icon: 'mon', now: 1, fix: 0, bad: 1 }]]],
+    ios: ['Settings · Bluetooth', 'Forget the earbuds, then pair them again.', [['icon', 'Your earbuds', 1, 'Tap the i', { icon: 'info', bad: 1 }], ['menu', 'Forget This Device', 2, 'Tap it, then pair again', { only: 'fix' }]]],
+    and: ['Settings · Bluetooth', 'Media audio is off for your earbuds. Turn it on.', [['icon', 'Your earbuds', 1, 'Tap the gear', { icon: 'gear' }], ['toggle', 'Calls', 0, '', { now: 1 }], ['toggle', 'Media audio', 2, 'Turn Media audio on', { now: 0, fix: 1, bad: 1 }]]] } },
+  { k: 'plug', t: 'Cable is loose or speakers are off', n: 'No power light, or the plug is half in', ok: 'The speaker light is on and the test plays.', d: {
+    win: ['Back of the computer', 'The plug is in the wrong hole. Use the green one.', [['port', 'Speakers', 1, 'Plug into the green hole', { c: '#3BA55C', now: 0, fix: 1 }], ['port', 'Microphone', 0, '', { c: '#E879A6', now: 1, fix: 0, bad: 1 }], ['led', 'Speaker light', 2, 'Switch the speakers on', { now: 0, fix: 1, bad: 1 }]]],
+    mac: ['Side of the Mac', 'Plug in firmly and switch the speakers on.', [['port', 'Headphone jack', 1, 'Push the plug fully in', { c: '#8A93A3', now: 0, fix: 1, bad: 1 }], ['led', 'Speaker light', 2, 'Switch the speakers on', { now: 0, fix: 1, bad: 1 }]]],
+    ios: ['Charging port', 'Plug the headphones in again, all the way.', [['port', 'Headphone plug', 1, 'Unplug, then push fully in', { c: '#8A93A3', now: 0, fix: 1, bad: 1 }]]],
+    and: ['USB-C port', 'Plug the headphones in again, all the way.', [['port', 'Headphone plug', 1, 'Unplug, then push fully in', { c: '#8A93A3', now: 0, fix: 1, bad: 1 }]]] } }
+];
+
+const ua = navigator.userAgent;
+const AUTO = /iPhone|iPad/.test(ua) ? 'ios' : /Android/.test(ua) ? 'and' : /Mac/.test(ua) ? 'mac' : 'win';
+let OS = AUTO, open = 1;
+
+function piece(it, side) {
+  const [type, label, n, , x] = it;
+  if (x.only && x.only !== side) return '';
+  const st = side === 'fix' && x.fix !== undefined ? x.fix : x.now;
+  const on = side === 'fix' && n, bad = side === 'now' && x.bad;
+  let inner;
+  if (type === 'slider') { const v = st === undefined ? 60 : st; inner = ui('spk', 14) + (label ? '<span class="lab">' + label + '</span>' : '') + '<span class="slider"><u style="width:' + v + '%"></u><b style="left:' + v + '%"></b></span><span class="val">' + v + '</span>' + (x.icon ? ui(x.icon, 14) : ''); }
+  else if (type === 'dev') inner = '<span class="radio' + (st ? ' sel' : '') + '"></span>' + ui(x.icon, 14, 'dg') + '<span class="g">' + label + '</span>';
+  else if (type === 'tab') inner = '<span class="tabshape">' + ui('mute', 13) + '<span class="g">' + label + '</span>' + ui('x', 11) + '</span>';
+  else if (type === 'addr') inner = '<span class="addr">' + ui('lock', 12) + '<span class="g">' + label + '</span>' + ui(st || 'mute', 14) + '</span>';
+  else if (type === 'toggle') inner = '<span class="g">' + label + '</span><span class="sw' + (st ? ' on' : '') + '"></span>';
+  else if (type === 'port') inner = '<span class="jack" style="--c:' + x.c + '"></span><span class="g">' + label + '</span>' + (st ? ui('plug', 14) : '');
+  else if (type === 'led') inner = '<span class="led' + (st ? ' lit' : '') + '"></span><span class="g">' + label + '</span>';
+  else if (type === 'icon') inner = '<span class="g">' + label + '</span>' + ui(x.icon, 15);
+  else inner = '<span class="g">' + label + '</span>';
+  return '<div class="it' + (on ? ' on' : '') + (bad ? ' bad' : '') + '">' + inner + (on ? '<span class="mk">' + n + '</span>' : '') + '</div>';
+}
+function panel(d, side) {
+  const kind = OS === 'win' ? 'f-win' : OS === 'mac' ? 'f-mac' : 'f-phone';
+  const bar = '<div class="bar">' + (OS === 'mac' ? '<i></i><i></i><i></i>' : '') + d[0] + '</div>';
+  const tag = side === 'now' ? '<span class="tag no">Now</span>' : '<span class="tag yes">Change to</span>';
+  return '<div class="side">' + tag + '<div class="frame ' + kind + '" aria-hidden="true">' + bar + d[2].map((it) => piece(it, side)).join('') + '</div></div>';
+}
+function render() {
+  document.getElementById('devs').innerHTML = Object.keys(DEV).map((k) => '<button class="dev" aria-pressed="' + (k === OS) + '" data-k="' + k + '">' + SV(DEV[k][1], 16) + DEV[k][0] + (k === AUTO ? '<span class="yours" title="Your device"></span>' : '') + '</button>').join('');
+  document.getElementById('devnote').textContent = 'Found your device: ' + DEV[AUTO][0];
+  document.getElementById('rows').innerHTML = P.map((p, i) => {
+    const on = open === i, d = p.d[OS];
+    return '<div class="row' + (on ? ' open' : '') + '"><button class="rowbtn" aria-expanded="' + on + '" aria-controls="f' + i + '" data-i="' + i + '"><span class="ic">' + ICON[p.k] + '</span><span class="t"><span class="h3">' + p.t + '</span><span class="s">' + p.n + '</span></span>' + CHEV + '</button>'
+      + '<div class="body" id="f' + i + '"' + (on ? '' : ' hidden') + '><p class="line">' + d[1] + '</p>'
+      + '<div class="pair">' + panel(d, 'now') + '<span class="arr">' + SV(G.next, 20) + '</span>' + panel(d, 'fix') + '</div>'
+      + '<ol class="steps">' + d[2].filter((it) => it[2]).map((it) => '<li><i>' + it[2] + '</i>' + it[3] + '</li>').join('') + '</ol>'
+      + '<p class="ok"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Fixed when: ' + p.ok + '</p></div></div>';
+  }).join('');
+}
+document.addEventListener('click', (e) => {
+  const k = e.target.closest('[data-k]'); if (k) { OS = k.dataset.k; render(); return; }
+  const r = e.target.closest('.rowbtn'); if (r) { const i = +r.dataset.i; open = open === i ? -1 : i; render(); }
+});
+render();
+</script>
+</body>
+</html>

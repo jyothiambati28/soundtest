@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import Tool from '../components/Tool.astro';
+import HowItWorks from '../components/HowItWorks.astro';
+import FaultFinder from '../components/FaultFinder.astro';
+import WhoItHelps from '../components/WhoItHelps.astro';
+import AppOutput from '../components/AppOutput.astro';
+import Faq from '../components/Faq.astro';
+import Glossary from '../components/Glossary.astro';
+import Plugs from '../components/Plugs.astro';
+import Safety from '../components/Safety.astro';
+import { faq } from '../data/home';
+
+const title = 'Sound Test: Check Left and Right Speakers Online';
+const description =
+  'Free sound test online: play a tone on each speaker, tap where you heard it, and get a plain result with the fix for your device.';
+const url = new URL('/', Astro.site).href;
+const strip = (h: string) => h.replace(/<[^>]+>/g, '');
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Sound Test',
+    url,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any (runs in the browser)',
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map(([q, , , a]) => ({
+      '@type': 'Question',
+      name: q,
+      acceptedAnswer: { '@type': 'Answer', text: strip(a) },
+    })),
+  },
+];
+---
+<Base title={title} description={description} schema={schema}>
+  <Tool />
+  <HowItWorks />
+  <FaultFinder />
+  <WhoItHelps />
+  <Glossary />
+  <Plugs />
+  <AppOutput />
+  <Safety />
+  <Faq />
+</Base>
+
+<script>
+  import '../scripts/sound-test.js';
+</script>

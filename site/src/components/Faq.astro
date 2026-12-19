@@ -1,0 +1,19 @@
+---
+// FAQ: short answer visible on the closed row, full answer when opened.
+import { faq } from '../data/home';
+interface Props { items?: typeof faq; title?: string; lead?: string }
+const { items = faq, title = 'FAQs', lead = 'Questions people ask on forums, plus how this test works.' } = Astro.props;
+const dot = { ok: '#10B981', warn: '#E59A2F', bad: '#E5484D' };
+---
+<section class="sec" id="faq">
+  <h2>{title}</h2>
+  <p class="lead">{lead}</p>
+  <div class="faq">
+    {items.map(([q, short, d, a]) => (
+      <details class="fq">
+        <summary><b>{q}</b><small style={`--d:${dot[d]}`}>{short}</small></summary>
+        <p set:html={a} />
+      </details>
+    ))}
+  </div>
+</section>

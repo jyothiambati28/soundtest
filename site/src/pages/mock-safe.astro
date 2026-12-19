@@ -1,0 +1,60 @@
+---
+// MOCK ONLY: 3 styles for the "Is it safe to use SoundTests.io?" section.
+import Base from '../layouts/Base.astro';
+const i = (d: string, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ic = {
+  vol: '<path d="M4 9h3l4-3v12l-4-3H4z"/><path d="M15 10q1.5 2 0 4"/>',
+  time: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M3 3l18 18"/>',
+  cloud: '<path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 18z"/><path d="M4 4l16 16"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  ear: '<path d="M7 10a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-6 0"/><path d="M10 10a2 2 0 0 1 4 0"/>',
+  spk: '<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="14" r="3"/><circle cx="12" cy="7" r="1"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+};
+const groups = [
+  [ic.ear, 'Your ears', [['Starts at 30% volume', 'Quiet first, so nothing is sudden.'], ['Short beeps only', 'Under a second each, never a long tone.']]],
+  [ic.spk, 'Your speakers', [['A gentle mid tone', 'No deep bass pushing the speaker cones.'], ['Every sound stops by itself', 'Two short beeps, then silence.']]],
+  [ic.lock, 'Your privacy', [['No microphone used', 'The page never asks for mic access.'], ['Nothing uploaded', 'No sound or data leaves your device.']]],
+] as const;
+const facts = [
+  [ic.vol, 'Starts at 30% volume', 'Quiet first. Raise it slowly if needed.'],
+  [ic.time, 'Beeps stop on their own', 'Each sound lasts under a second.'],
+  [ic.mic, 'No microphone used', 'The page never asks for your mic.'],
+  [ic.cloud, 'Nothing uploaded', 'No sound or data leaves your device.'],
+  [ic.lock, 'Results stay with you', 'Saved only in this browser. Clear any time.'],
+];
+---
+<Base title="Is it safe: 3 styles (mock)" description="Mock.">
+  <p style="margin:8px 0;color:#6B7280;font-size:13px">Mock only: Style B, 2 points per card.</p>
+
+  <span class="optl">Style B · Ears, speakers, privacy (updated)</span>
+  <section class="sec" style="margin-top:6px"><h2>Is it safe to use SoundTests.io?</h2><p class="lead">Yes. Here’s how each part is protected.</p>
+    <div class="sb">{groups.map(([x, t, pts]) => <div class="g"><div class="gh"><span set:html={i(x, 26)} /><b>{t}</b></div><ul>{pts.map(([h, d]) => <li><b>{h}</b><span>{d}</span></li>)}</ul></div>)}</div>
+  </section>
+
+</Base>
+
+<style is:global>
+  .optl{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#1B2430;border-radius:6px;padding:2px 8px;margin-top:26px}
+  .sa{display:grid;grid-template-columns:230px 1fr;gap:10px}
+  .badge{background:#ECFDF5;border:1px solid #A7F3D0;border-radius:14px;padding:18px;display:flex;flex-direction:column;justify-content:center;gap:6px;color:#047857}
+  .badge b{font-size:20px;color:#065F46}.badge small{font-size:13px;color:#047857}
+  .sag{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .sc{background:#fff;border:1px solid #E3E7EC;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:3px;font-size:13px;color:#4B5563}
+  .sc b{color:#1B2430;font-size:14px}.si{width:36px;height:36px;border-radius:10px;background:#E6F7F4;color:#0F7A6C;display:grid;place-items:center;margin-bottom:4px}
+  .sb{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .g{background:#fff;border:1px solid #E3E7EC;border-radius:12px;overflow:hidden}
+  .gh{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#F0FBF9;color:#0F7A6C;border-bottom:1px solid #D5F2EC}.gh b{color:#1B2430;font-size:15px}
+  .g ul{list-style:none;margin:0;padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;color:#374151}
+  .g ul{gap:12px}.g li{display:grid;grid-template-columns:20px 1fr;column-gap:6px}.g li::before{content:'✓';grid-row:span 2;color:#10B981;font-weight:700}.g li b{color:#1B2430;font-size:14px}.g li span{color:#6B7280;font-size:13px}
+  .g kbd{font:inherit;font-size:12px;border:1px solid #CBD2DA;border-radius:4px;padding:0 5px;background:#F7F9FB}
+  .sc3{background:#12161C;border-radius:14px;padding:18px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .sc3>div{display:flex;flex-direction:column;align-items:center;gap:2px;border-right:1px solid #232A33;padding:4px}.sc3>div:nth-child(5){border:0}
+  .sc3 b{font-size:28px;color:#5EEAD4;line-height:1.1}.sc3 span{font-size:12.5px;color:#AEB6C2;text-align:center}
+  .sc3 p{grid-column:1/-1;margin:6px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;color:#E6EAF0;font-size:14px;border-top:1px solid #232A33;padding-top:12px}
+  .sc3 p span{color:#34D399}
+  @media (max-width:820px){.sa{grid-template-columns:1fr}.sag{grid-template-columns:1fr 1fr}.sb{grid-template-columns:1fr}.sc3{grid-template-columns:repeat(3,1fr)}.sc3>div{border:0}}
+  @media (max-width:480px){.sag{grid-template-columns:1fr}}
+</style>

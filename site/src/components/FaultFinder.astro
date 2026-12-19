@@ -1,0 +1,79 @@
+---
+// "Find your fault": one row per problem. The test marks the matching row.
+import { faults, type FaultKey, type Step } from '../data/home';
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const stepsHTML = (steps: Step[]) =>
+  steps.map(([t, when, text, time], i) =>
+    `<div class="fc"><b><i>${i + 1}</i>${esc(t)}</b><span class="when">${esc(when)}</span><span>${esc(text)}</span><span class="t">${esc(time)}</span></div>`
+  ).join('');
+const devTabs = [
+  { k: 'computer' as const, name: 'Computer', icon: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>' },
+  { k: 'phone' as const, name: 'Phone', icon: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>' },
+];
+import { waveSignal } from '../data/art';
+
+const bars = (v: number[]) =>
+  v.map((x) => `<span class="${x ? '' : 'off'}" style="height:${x ? Math.round(8 + 18 * x) : 24}px"></span>`).join('');
+const signal: Record<FaultKey, string> = {
+  nosound: bars([0, 0]),
+  silent: bars([1, 0]),
+  swapped: '<em>L ⇄ R</em>',
+  mono: '<span style="height:18px"></span><span style="height:18px"></span><em>same</em>',
+  crackle: waveSignal,
+  quieter: bars([1, 0.45]),
+};
+---
+<section class="sec" id="fix">
+  <h2>One side silent, swapped or flat? Find the fix</h2>
+  <p class="lead">Your sound check marks the row that matches. Open a row for the steps, in order.</p>
+  <div class="ft">
+    <div class="fh" aria-hidden="true"><span>SYMPTOM</span><span>SIGNAL</span><span>STATUS</span><span></span></div>
+    {faults.map((f) => (
+      <div class="fr" id={`fr-${f.key}`}>
+        <button aria-expanded="false" aria-controls={`fb-${f.key}`}>
+          <span class="sy"><b>{f.title}</b><small>{f.cause}</small></span>
+          <span class="sig" aria-hidden="true" set:html={signal[f.key]} />
+          <span class="stc" id={`sc-${f.key}`}>Not tested</span>
+          <span class="chev" aria-hidden="true">⌄</span>
+        </button>
+        <div class="fb" id={`fb-${f.key}`}>
+          {f.devices ? (
+            <>
+              <div class="devsw" role="tablist" aria-label="Your device">
+                {devTabs.map((d, i) => (
+                  <button role="tab" id={`dt-${f.key}-${d.k}`} aria-controls={`dp-${f.key}-${d.k}`} aria-selected={i === 0 ? 'true' : 'false'} data-dev={d.k}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" set:html={d.icon} />
+                    {d.name}
+                  </button>
+                ))}
+              </div>
+              {devTabs.map((d, i) => (
+                <div class="fsteps" role="tabpanel" id={`dp-${f.key}-${d.k}`} aria-labelledby={`dt-${f.key}-${d.k}`} data-devpane={d.k} hidden={i !== 0}>
+                  <Fragment set:html={stepsHTML(f.devices![d.k])} />
+                </div>
+              ))}
+            </>
+          ) : (
+            <div class="fsteps" set:html={stepsHTML(f.steps)} />
+          )}
+          {f.more && <a class="go" href={f.more[0]}>{f.more[1]} →</a>}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  // Computer / Phone switch inside "No sound at all". Phone visitors start on Phone.
+  document.querySelectorAll<HTMLElement>('.devsw').forEach((sw) => {
+    const body = sw.parentElement!;
+    const tabs = [...sw.querySelectorAll<HTMLButtonElement>('[data-dev]')];
+    const show = (dev: string) => {
+      tabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.dev === dev)));
+      body.querySelectorAll<HTMLElement>('[data-devpane]').forEach((p) => (p.hidden = p.dataset.devpane !== dev));
+    };
+    tabs.forEach((b) => b.addEventListener('click', () => show(b.dataset.dev!)));
+    if (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) show('phone');
+  });
+</script>

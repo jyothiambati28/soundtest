@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who uses it: layout mocks</title>
+<style>
+:root { --bg:#0B0E13; --surface:#12161D; --surface-2:#1A1F29; --stage:#0A0C11; --text:#E8EAEE; --text2:#9AA3B2; --accent:#2DD4BF; --accent-soft:rgba(45,212,191,.12); --on-accent:#06201C; --fs-s:13px; --fs-m:15px; --fs-l:22px; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: var(--fs-m)/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 32px 20px 60px; display: flex; flex-direction: column; gap: 56px; }
+.mock { display: flex; flex-direction: column; gap: 16px; }
+.tag { align-self: flex-start; font-size: var(--fs-s); font-weight: 700; color: var(--on-accent); background: var(--accent); border-radius: 999px; padding: 3px 12px; }
+h2 { margin: 0; font-size: var(--fs-l); }
+.note { color: var(--text2); font-size: var(--fs-s); margin: 0; }
+a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.ic { flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; }
+.who { font-weight: 700; color: var(--accent); }
+.when { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-s); font-weight: 600; color: var(--text2); background: var(--surface-2); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.pill { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-size: var(--fs-s); font-weight: 700; }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+.g2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+@media (max-width: 900px) { .g3, .g2 { grid-template-columns: minmax(0,1fr); } }
+
+/* A: scene cards */
+.a { background: var(--surface); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.a .top { display: flex; align-items: center; gap: 10px; }
+.a .top .when { margin-left: auto; }
+.a .scene { height: 92px; border-radius: 10px; background-color: var(--stage); background-image: linear-gradient(90deg, rgba(232,234,238,.05) 1px, transparent 1px); background-size: 22px 22px; display: flex; align-items: center; justify-content: center; color: var(--accent); }
+.a p { margin: 0; }
+.a .pill { margin-top: auto; align-self: flex-start; }
+
+/* B: conversation */
+.b { display: flex; gap: 12px; align-items: flex-start; }
+.av { flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--surface-2); color: var(--accent); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--fs-s); }
+.bub { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.bub .msg { background: var(--surface); border-radius: 4px 14px 14px 14px; padding: 12px 14px; }
+.bub .msg .when { margin-bottom: 6px; }
+.bub .reply { align-self: flex-end; background: var(--accent); color: var(--on-accent); border-radius: 14px 4px 14px 14px; padding: 8px 14px; font-size: var(--fs-s); font-weight: 700; }
+
+/* C: rows */
+.c { display: flex; flex-direction: column; gap: 6px; background: var(--surface); border-radius: 14px; padding: 10px; }
+.row { display: grid; grid-template-columns: 44px 150px minmax(0,1fr) auto; align-items: center; gap: 14px; padding: 12px; border-radius: 10px; }
+.row:nth-child(odd) { background: var(--surface-2); }
+.row .ic { width: 44px; height: 44px; }
+@media (max-width: 760px) { .row { grid-template-columns: 44px minmax(0,1fr); } .row p, .row .pill { grid-column: 1 / -1; } }
+
+/* D: picker */
+.d { background: var(--surface); border-radius: 14px; padding: 18px; display: grid; grid-template-columns: 260px minmax(0,1fr); gap: 18px; }
+.d .list { display: flex; flex-direction: column; gap: 6px; }
+.d .list button { font: inherit; color: var(--text2); background: none; border: 0; cursor: pointer; text-align: left; min-height: 48px; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.d .list button[aria-pressed="true"] { background: var(--surface-2); color: var(--text); box-shadow: inset 3px 0 0 var(--accent); }
+.d .stage { border-radius: 12px; background-color: var(--stage); background-image: linear-gradient(90deg, rgba(232,234,238,.05) 1px, transparent 1px); background-size: 24px 24px; padding: 24px; display: flex; flex-direction: column; justify-content: center; gap: 16px; min-height: 260px; }
+.d .stage .big { font-size: var(--fs-l); line-height: 1.35; font-weight: 600; margin: 0; max-width: 560px; }
+.d .stage .pic { color: var(--accent); }
+.d .stage .pill { align-self: flex-start; min-height: 44px; background: var(--accent); color: var(--on-accent); }
+@media (max-width: 900px) { .d { grid-template-columns: minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="mock">
+  <span class="tag">A · Scene cards</span>
+  <h2>Who uses it, and when</h2>
+  <p class="note">Each card: icon, a "when" badge, a small scene picture, the situation in one sentence, and one test.</p>
+  <div class="g3" id="A"></div>
+</section>
+
+<section class="mock">
+  <span class="tag">B · Conversation</span>
+  <h2>Sound like you?</h2>
+  <p class="note">Talks to the visitor: the situation as a message from that audience, the test as the reply.</p>
+  <div class="g2" id="B"></div>
+</section>
+
+<section class="mock">
+  <span class="tag">C · Compact rows</span>
+  <h2>Who uses it, and when</h2>
+  <p class="note">Densest option: one zebra row per audience, no lines, the test on the right.</p>
+  <div class="c" id="C"></div>
+</section>
+
+<section class="mock">
+  <span class="tag">D · Pick your situation</span>
+  <h2>Which one is you?</h2>
+  <p class="note">Interactive: pick an audience on the left, its situation and test fill the stage. Click to try.</p>
+  <div class="d"><div class="list" id="Dl" role="group" aria-label="Audience"></div><div class="stage" id="Ds" aria-live="polite"></div></div>
+</section>
+
+</div>
+<script>
+/* Six audiences, each with one situation (who + what + when, about 20 words) and one test that is not repeated. */
+const ICON = {
+  game: '<path d="M6 9h12a4 4 0 0 1 0 8l-2-2H8l-2 2a4 4 0 0 1 0-8z"/><path d="M8 11v3M6.5 12.5h3M16 12h.01M18 13h.01"/>',
+  call: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  buds: '<path d="M7 4a3 3 0 0 1 3 3v5H7a3 3 0 0 1 0-6z"/><path d="M8 12v7"/><path d="M17 4a3 3 0 0 0-3 3v5h3a3 3 0 0 0 0-6z"/><path d="M16 12v7"/>',
+  live: '<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/>',
+  sub:  '<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="14" r="4"/><circle cx="12" cy="7" r="1"/>',
+  phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'
+};
+const SCENE = {
+  game: '<svg width="150" height="70" viewBox="0 0 150 70" fill="none" stroke="currentColor" stroke-width="2"><circle cx="75" cy="40" r="12"/><path d="M75 20v-6"/><path d="M20 40h20M110 40h20" stroke-dasharray="3 5"/><path d="M128 34l6 6-6 6M22 34l-6 6 6 6" opacity=".4"/></svg>',
+  call: '<svg width="150" height="70" viewBox="0 0 150 70" fill="none" stroke="currentColor" stroke-width="2"><rect x="40" y="10" width="70" height="44" rx="5"/><circle cx="75" cy="30" r="8"/><path d="M62 48a13 13 0 0 1 26 0"/><path d="M118 20l12 12M130 20l-12 12" stroke-linecap="round"/></svg>',
+  buds: '<svg width="150" height="70" viewBox="0 0 150 70" fill="none" stroke="currentColor" stroke-width="2"><path d="M45 15a10 10 0 0 1 10 10v14H45a12 12 0 0 1 0-24z"/><path d="M105 15a10 10 0 0 0-10 10v14h10a12 12 0 0 0 0-24z" opacity=".35"/><path d="M20 56h30M100 56h10" stroke-linecap="round"/></svg>',
+  live: '<svg width="150" height="70" viewBox="0 0 150 70" fill="none" stroke="currentColor" stroke-width="2"><rect x="20" y="12" width="60" height="40" rx="4"/><path d="M40 32l10-8v16z"/><path d="M95 32h12M115 22v20M125 27v10" stroke-linecap="round"/><path d="M84 32h6" stroke-dasharray="2 3"/></svg>',
+  sub:  '<svg width="150" height="70" viewBox="0 0 150 70" fill="none" stroke="currentColor" stroke-width="2"><rect x="55" y="8" width="40" height="54" rx="5"/><circle cx="75" cy="40" r="12"/><path d="M20 40q8-14 16 0t16 0M98 40q8-14 16 0t16 0" stroke-linecap="round"/></svg>',
+  phone:'<svg width="150" height="70" viewBox="0 0 150 70" fill="none" stroke="currentColor" stroke-width="2"><rect x="60" y="6" width="30" height="58" rx="5"/><path d="M20 50c4-6 8 6 12 0s8 6 12 0" stroke-linecap="round"/><path d="M100 22h30M100 32h22M100 42h12" stroke-linecap="round" opacity=".5"/></svg>'
+};
+const AUD = [
+  { k: 'game',  who: 'Competitive gamers',     ini: 'FPS', when: 'Mid-match',
+    text: 'In a ranked Valorant match, footsteps sound like they come from the left, but the enemy pushes from the right.',
+    test: ['/footstep-test', 'Footstep test'] },
+  { k: 'call',  who: 'Students and remote workers', ini: 'WFH', when: 'Before a call',
+    text: 'Joining a Zoom class, the teacher sounds fine, but classmates keep saying they cannot hear the student at all.',
+    test: ['/mic-test', 'Mic test'] },
+  { k: 'buds',  who: 'Earbud owners',          ini: 'EB', when: 'On the commute',
+    text: 'On the morning bus, an earbud owner notices the right bud is quieter than the left after cleaning both.',
+    test: ['/headphone-test', 'Headphone test'] },
+  { k: 'live',  who: 'Streamers',              ini: 'LIVE', when: 'While streaming',
+    text: 'Live on Twitch with a Bluetooth headset, a streamer hears gunshots a beat after the muzzle flash on screen.',
+    test: ['/audio-delay', 'Audio delay test'] },
+  { k: 'sub',   who: 'New speaker buyers',     ini: 'NEW', when: 'Right after unboxing',
+    text: 'After wiring new bookshelf speakers and a subwoofer, a buyer cannot tell if the sub plays the deep notes.',
+    test: ['/bass-test', 'Bass test'] },
+  { k: 'phone', who: 'Phone owners',           ini: 'PH', when: 'After a spill',
+    text: 'The day after a phone slipped into the sink, voices on its speaker sound muffled and the high notes vanish.',
+    test: ['/frequency-sweep', 'Frequency sweep'] }
+];
+const icon = (k, s = 18) => '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICON[k] + '</svg>';
+const clock = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const hl = (a) => a.text;   // situation sentence as written (no headings)
+
+/* A: scene cards */
+document.getElementById('A').innerHTML = AUD.map((a) =>
+  '<article class="a"><div class="top"><span class="ic">' + icon(a.k) + '</span><span class="who">' + a.who + '</span><span class="when">' + clock + a.when + '</span></div>'
+  + '<div class="scene">' + SCENE[a.k] + '</div><p>' + hl(a) + '</p><a class="pill" href="' + a.test[0] + '">' + a.test[1] + ' →</a></article>').join('');
+
+/* B: conversation */
+document.getElementById('B').innerHTML = AUD.map((a) =>
+  '<div class="b"><span class="av" title="' + a.who + '">' + a.ini + '</span><div class="bub"><div class="msg"><span class="when">' + clock + a.when + ' · ' + a.who + '</span><p style="margin:0">' + hl(a) + '</p></div>'
+  + '<a class="reply" href="' + a.test[0] + '">Run the ' + a.test[1] + ' →</a></div></div>').join('');
+
+/* C: compact rows */
+document.getElementById('C').innerHTML = AUD.map((a) =>
+  '<div class="row"><span class="ic">' + icon(a.k, 20) + '</span><span><span class="who">' + a.who + '</span><br><span class="when" style="margin-top:4px">' + clock + a.when + '</span></span><p style="margin:0">' + hl(a) + '</p><a class="pill" href="' + a.test[0] + '">' + a.test[1] + ' →</a></div>').join('');
+
+/* D: picker */
+let cur = 0;
+function renderD() {
+  document.getElementById('Dl').innerHTML = AUD.map((a, i) => '<button data-i="' + i + '" aria-pressed="' + (i === cur) + '"><span class="ic">' + icon(a.k) + '</span>' + a.who + '</button>').join('');
+  const a = AUD[cur];
+  document.getElementById('Ds').innerHTML = '<span class="pic">' + SCENE[a.k] + '</span><span class="when" style="align-self:flex-start">' + clock + a.when + '</span><p class="big">' + hl(a) + '</p><a class="pill" href="' + a.test[0] + '">Run the ' + a.test[1] + ' →</a>';
+}
+document.getElementById('Dl').addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) { cur = +b.dataset.i; renderD(); } });
+renderD();
+</script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fix pictures: 4 visual styles</title>
+<style>
+:root { --s1:#F7F8FA; --s2:#EEF1F5; --line:#E3E7ED; --text:#1B2130; --text2:#5A6474; --acc:#0F766E; --acc-soft:#E8F5F3; --ok:#047857; --ok-soft:#EEF8F3; --win:#0067C0; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--text); font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 36px 32px 60px; display: flex; flex-direction: column; gap: 44px; }
+h1 { font-size: 26px; margin: 0 0 4px; } h2 { font-size: 20px; margin: 0; } p { margin: 0; } .s { color: var(--text2); font-size: 13px; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+button:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.devs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--s1); }
+.dev { min-height: 40px; padding: 0 14px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--text2); }
+.dev[aria-pressed="true"] { background: #fff; color: var(--acc); box-shadow: 0 1px 4px rgba(27,33,48,.12); }
+.mlabel { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.mlabel b { background: var(--text); color: #fff; border-radius: 8px; padding: 2px 10px; font-size: 13px; }
+.lead { margin: 10px 0 14px; }
+.stage { border-radius: 16px; background: var(--s1); padding: 26px 18px; display: flex; justify-content: center; align-items: center; gap: 18px; flex-wrap: wrap; }
+
+/* shared UI pieces */
+.frame { background: #fff; font-size: 13px; border-radius: 10px; box-shadow: 0 0 0 1px var(--line), 0 10px 24px rgba(27,33,48,.10); padding-bottom: 6px; width: 270px; text-align: left; }
+.frame .bar { display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; font-size: 12px; color: var(--text2); border-radius: 10px 10px 0 0; }
+.f-mac { border-radius: 14px; background: rgba(255,255,255,.92); } .f-mac .bar i { width: 9px; height: 9px; border-radius: 50%; background: #D5DAE1; }
+.f-phone { border-radius: 18px; }
+.it { position: relative; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; margin: 2px 6px; border-radius: 8px; transition: opacity .2s; }
+.f-phone .it { background: var(--s1); border-radius: 12px; }
+.it.on { box-shadow: inset 0 0 0 2px var(--acc); background: var(--acc-soft); font-weight: 700; }
+.it.dim { opacity: .32; }
+.it .g { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ui { color: #5A6474; flex: none; display: flex; }
+.slider { flex: 1; height: 4px; border-radius: 2px; background: #D5DAE1; position: relative; }
+.slider u { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--win); }
+.slider b { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px var(--win) inset, 0 1px 3px rgba(0,0,0,.25); transform: translate(-50%, -50%); }
+.val { width: 24px; text-align: right; font-weight: 400; }
+.radio { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #9AA3B2; flex: none; }
+.radio.sel { box-shadow: inset 0 0 0 5px var(--win); }
+.mk { width: 22px; height: 22px; border-radius: 50%; background: var(--acc); color: #fff; font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex: none; box-shadow: 0 0 0 3px #fff, 0 2px 6px rgba(15,118,110,.4); }
+.cur { position: absolute; right: 18px; bottom: -12px; color: #1B2130; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+.co { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); display: flex; align-items: center; white-space: nowrap; pointer-events: none; }
+.co::before { content: ""; width: 24px; border-top: 2px dashed var(--acc); }
+.co span { display: inline-flex; align-items: center; gap: 7px; background: #fff; font-size: 13px; font-weight: 600; padding: 5px 11px 5px 5px; border-radius: 999px; box-shadow: 0 0 0 1.5px var(--acc); }
+.co i, .legend i { width: 20px; height: 20px; border-radius: 50%; background: var(--acc); color: #fff; font-style: normal; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.legend { display: flex; justify-content: center; gap: 10px 22px; flex-wrap: wrap; margin-top: 14px; font-weight: 600; font-size: 14px; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+
+/* A: real screen */
+.desk { position: relative; width: 560px; max-width: 100%; height: 330px; border-radius: 12px; overflow: hidden; background: linear-gradient(135deg, #D9E8F7 0%, #EEF3FA 55%, #E4F1EE 100%); box-shadow: 0 0 0 1px var(--line), 0 14px 30px rgba(27,33,48,.10); }
+.desk .task { position: absolute; left: 0; right: 0; bottom: 0; height: 38px; background: rgba(255,255,255,.85); display: flex; align-items: center; justify-content: center; gap: 10px; }
+.desk .task i { width: 18px; height: 18px; border-radius: 4px; background: #C9D3DF; }
+.desk .task i:first-child { background: var(--win); }
+.desk .tray { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 4px; color: #3A4252; font-size: 11px; }
+.tray .hot { display: flex; align-items: center; justify-content: center; width: 30px; height: 28px; border-radius: 6px; background: var(--acc-soft); box-shadow: inset 0 0 0 2px var(--acc); color: var(--acc); }
+.desk .frame { position: absolute; right: 12px; bottom: 48px; }
+.desk.mac .menubar { position: absolute; left: 0; right: 0; top: 0; height: 26px; background: rgba(255,255,255,.8); display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 12px; font-size: 11px; color: #3A4252; }
+.desk.mac .frame { top: 34px; bottom: auto; }
+.desk .pin0 { position: absolute; }
+.phone { position: relative; width: 270px; height: 470px; border-radius: 40px; padding: 14px; background: linear-gradient(160deg, #DDE9F6, #EEF2F8 60%, #E3F1EC); box-shadow: 0 0 0 8px #fff, 0 0 0 9px var(--line), 0 16px 34px rgba(27,33,48,.12); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.phone .notch { width: 80px; height: 22px; border-radius: 12px; background: #1B2130; }
+.phone .hole { width: 12px; height: 12px; border-radius: 50%; background: #1B2130; margin: 5px 0; }
+.phone .frame { width: 100%; }
+.phone .clock { font-size: 34px; font-weight: 300; color: #3A4252; margin-top: 6px; }
+
+/* B: spotlight */
+.spot .frame { transform: scale(1.12); transform-origin: center; margin: 14px 200px 14px 0; }
+
+/* C: step strip */
+.strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; width: 100%; }
+.card { background: #fff; border-radius: 14px; padding: 14px; box-shadow: 0 0 0 1px var(--line); display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.card .cap { align-self: stretch; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+.card .cap i { width: 24px; height: 24px; border-radius: 50%; background: var(--acc); color: #fff; font-style: normal; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
+.card .frame { width: 100%; box-shadow: 0 0 0 1px var(--line); }
+.done { flex: 1; width: 100%; border-radius: 12px; background: var(--ok-soft); color: var(--ok); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 190px; font-weight: 700; text-align: center; padding: 12px; }
+.done .big { width: 58px; height: 58px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; }
+
+/* D: before / after */
+.ba { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; justify-content: center; }
+.side { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.tag { font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+.tag.no { background: #FDF1F1; color: #B42318; } .tag.yes { background: var(--acc-soft); color: var(--acc); }
+.side.now .frame { opacity: .9; }
+.side.now .it.wrong { box-shadow: inset 0 0 0 2px #E5A3A3; background: #FDF6F6; }
+.bigarr { color: var(--acc); }
+
+@media (max-width: 820px) {
+  .wrap { padding: 24px 16px 48px; }
+  .devs { display: flex; width: 100%; } .dev { flex: 1; padding: 0 4px; }
+  .spot .frame { transform: none; margin: 0; }
+  .spot .it.on { height: auto; min-height: 44px; flex-wrap: wrap; padding: 8px 12px; }
+  .spot .co { position: static; transform: none; flex-basis: 100%; } .spot .co::before { display: none; }
+  .strip { grid-template-columns: minmax(0, 1fr); }
+  .desk { height: 360px; } .desk .frame { right: 50%; transform: translateX(50%); }
+  .bigarr { transform: rotate(90deg); }
+}
+
+/* ---- flat line-art look (soundtest.io-style): thin grey outlines, white fills, one accent on the target ---- */
+:root { --ln:#C9D0DA; --ln2:#E4E8EE; }
+.stage { background:#fff; border:1px solid var(--ln2); border-radius:12px; }
+.mlabel b { background:#fff; color:var(--text); box-shadow:inset 0 0 0 1px var(--ln); }
+.dev[aria-pressed="true"] { box-shadow:inset 0 0 0 1px var(--ln); }
+.frame, .f-mac { background:#fff; border-radius:8px; box-shadow:none; border:1.5px solid var(--ln); }
+.f-phone { border-radius:14px; }
+.frame .bar { color:var(--text2); font-weight:600; font-size:11px; letter-spacing:.02em; }
+.f-mac .bar i { background:none; box-shadow:inset 0 0 0 1.5px var(--ln); }
+.it, .f-phone .it { background:none; border-radius:6px; font-weight:400; }
+.f-phone .it { box-shadow:inset 0 0 0 1.5px var(--ln2); }
+.it.on, .f-phone .it.on { background:#fff; box-shadow:inset 0 0 0 1.5px var(--acc); color:var(--acc); font-weight:600; }
+.it.on .ui { color:var(--acc); }
+.it.dim { opacity:.4; }
+.ui { color:#8A93A3; }
+.slider { height:3px; background:var(--ln2); }
+.slider u { background:#9AA3B2; }
+.slider b { width:12px; height:12px; background:#fff; box-shadow:inset 0 0 0 1.5px #8A93A3; }
+.it.on .slider u { background:var(--acc); } .it.on .slider b { box-shadow:inset 0 0 0 1.5px var(--acc); }
+.radio { box-shadow:inset 0 0 0 1.5px var(--ln); width:14px; height:14px; }
+.radio.sel { box-shadow:inset 0 0 0 1.5px #8A93A3, inset 0 0 0 4px #fff, inset 0 0 0 7px #8A93A3; }
+.it.on .radio.sel { box-shadow:inset 0 0 0 1.5px var(--acc), inset 0 0 0 4px #fff, inset 0 0 0 7px var(--acc); }
+.mk { width:18px; height:18px; font-size:11px; box-shadow:0 0 0 2px #fff; }
+.cur { filter:none; }
+.co::before { border-top:1.5px solid var(--acc); width:20px; }
+.co span { box-shadow:none; background:none; padding:0 0 0 6px; color:var(--text); font-weight:600; }
+.co i, .legend i { width:18px; height:18px; font-size:11px; }
+.legend { font-weight:500; }
+.desk { background:#fff; box-shadow:none; border:1.5px solid var(--ln); border-radius:10px; height:300px; width:500px; }
+.desk .task { background:#fff; height:34px; box-shadow:inset 0 1.5px 0 var(--ln2); }
+.desk .task i, .desk .task i:first-child { width:14px; height:14px; background:none; box-shadow:inset 0 0 0 1.5px var(--ln); border-radius:3px; }
+.desk .tray { color:#8A93A3; }
+.tray .hot { background:#fff; box-shadow:inset 0 0 0 1.5px var(--acc); width:26px; height:24px; }
+.desk.mac .menubar { background:#fff; box-shadow:inset 0 -1.5px 0 var(--ln2); color:#8A93A3; }
+.desk.mac .menubar .hot { background:#fff !important; box-shadow:inset 0 0 0 1.5px var(--acc) !important; }
+.desk .frame { bottom:44px; }
+.phone { background:#fff; box-shadow:none; border:1.5px solid var(--ln); border-radius:34px; width:250px; height:440px; }
+.phone .notch { background:none; box-shadow:inset 0 0 0 1.5px var(--ln); width:70px; height:18px; }
+.phone .hole { background:none; box-shadow:inset 0 0 0 1.5px var(--ln); }
+.phone .clock { color:#8A93A3; font-size:28px; }
+.card { box-shadow:none; border:1px solid var(--ln2); border-radius:10px; }
+.card .frame { box-shadow:none; }
+.card .cap { font-weight:600; }
+.card .cap i { width:20px; height:20px; font-size:11px; }
+.done { background:#fff; color:var(--text); font-weight:600; box-shadow:inset 0 0 0 1.5px var(--ln2); border-radius:8px; }
+.done .big { width:50px; height:50px; color:var(--ok); box-shadow:inset 0 0 0 1.5px var(--ok); }
+.tag { font-weight:600; background:none !important; }
+.tag.no { box-shadow:inset 0 0 0 1px #E5A3A3; } .tag.yes { box-shadow:inset 0 0 0 1px var(--acc); }
+.side.now .frame { opacity:1; }
+.side.now .it.wrong { background:#fff; box-shadow:inset 0 0 0 1.5px #D97C7C; color:#B42318; }
+.side.now .it.wrong .radio.sel { box-shadow:inset 0 0 0 1.5px #D97C7C, inset 0 0 0 4px #fff, inset 0 0 0 7px #D97C7C; }
+@media (max-width: 820px) { .desk { height:340px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Fix pictures: 4 visual styles</h1>
+      <p class="s">Same fix in each style: "Sound goes to the wrong device". Switch the device to see each picture change.</p>
+    </div>
+    <div class="devs" role="group" aria-label="Device" id="devs"></div>
+  </div>
+
+  <section><div class="mlabel"><b>A</b><h2>Real screen</h2><span class="s">The whole screen, so people see where the panel opens. Numbers on the picture, short key below.</span></div><p class="lead" data-lead></p><div class="stage" id="mA"></div></section>
+  <section><div class="mlabel"><b>B</b><h2>Spotlight</h2><span class="s">Only the panel, bigger. Everything except what to click is faded.</span></div><p class="lead" data-lead></p><div class="stage spot" id="mB"></div></section>
+  <section><div class="mlabel"><b>C</b><h2>Step by step</h2><span class="s">One small picture per click, then what success looks like.</span></div><p class="lead" data-lead></p><div class="stage" id="mC"></div></section>
+  <section><div class="mlabel"><b>D</b><h2>Now vs. change to</h2><span class="s">What the screen shows now, and what it should show after.</span></div><p class="lead" data-lead></p><div class="stage" id="mD"></div></section>
+</div>
+
+<script>
+const SV = (p, s) => '<svg width="' + (s || 22) + '" height="' + (s || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+const G = {
+  spk: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>',
+  mon: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  hp: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>',
+  phone: '<rect x="7" y="2" width="10" height="20" rx="3"/>',
+  tv: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6"/>',
+  car: '<path d="M5 16V11l2-5h10l2 5v5M5 16h14M7 16v2M17 16v2"/>',
+  airplay: '<path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"/><path d="M12 15l5 6H7z"/>',
+  dots: '<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
+  arrow: '<path d="M9 6l6 6-6 6"/>',
+  wifi: '<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r=".6"/>',
+  cc: '<rect x="3" y="5" width="18" height="6" rx="3"/><rect x="3" y="13" width="18" height="6" rx="3"/><circle cx="8" cy="8" r="1.6"/><circle cx="16" cy="16" r="1.6"/>',
+  check: '<path d="M5 12l5 5 9-10"/>', next: '<path d="M5 12h14M13 6l6 6-6 6"/>'
+};
+const ui = (g, s) => '<span class="ui">' + SV(G[g], s || 18) + '</span>';
+const CUR = '<svg class="cur" width="22" height="22" viewBox="0 0 24 24" fill="#fff" stroke="#1B2130" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 7-6 2-2 6z"/></svg>';
+
+/* "Sound goes to the wrong device", per device: [panel title, plain line, items, wrong item label, done text] */
+const FIX = {
+  win: ['Quick settings', 'Sound is going to another device. Switch it to your speakers.', [['slider', '', 1, 'Click the arrow ›', [60, 'arrow']], ['dev', 'Speakers (Realtek Audio)', 2, 'Pick your speakers', ['mon', 'sel']], ['dev', 'Monitor (HDMI)', 0, '', ['mon']], ['dev', 'Headset (Hands-Free)', 0, '', ['hp']]], 'Monitor (HDMI)', 'Sound plays from your speakers'],
+  mac: ['Control Center · Sound', 'Sound is going to another device. Switch it to your speakers.', [['slider', '', 1, 'Click Sound ›', [60, 'arrow']], ['dev', 'MacBook Speakers', 2, 'Pick your speakers', ['mon', 'sel']], ['dev', 'TV (AirPlay)', 0, '', ['tv']], ['dev', 'Monitor (HDMI)', 0, '', ['mon']]], 'TV (AirPlay)', 'Sound plays from your speakers'],
+  ios: ['Control Center', 'Sound is going to another device. Switch it back to iPhone.', [['icon', 'Now playing', 1, 'Tap AirPlay', 'airplay'], ['dev', 'iPhone', 2, 'Pick iPhone', ['phone', 'sel']], ['dev', 'Living room TV', 0, '', ['tv']], ['dev', 'Car audio', 0, '', ['car']]], 'Living room TV', 'Sound plays from your iPhone'],
+  and: ['Volume panel', 'Sound is going to another device. Switch it back to this phone.', [['slider', '', 1, 'Tap the three dots', [60, 'dots']], ['dev', 'This phone', 2, 'Pick this phone', ['phone', 'sel']], ['dev', 'TV', 0, '', ['tv']], ['dev', 'Car audio', 0, '', ['car']]], 'TV', 'Sound plays from your phone']
+};
+const ua = navigator.userAgent;
+let OS = /iPhone|iPad/.test(ua) ? 'ios' : /Android/.test(ua) ? 'and' : /Mac/.test(ua) ? 'mac' : 'win';
+
+/* o: { only: step to highlight, dim, pin, co, cursor, sel: label to show selected, wrong: label to mark, plain } */
+function piece(it, o) {
+  const [type, label, n, txt, x] = it;
+  const tgt = n && (!o.only || o.only === n) && !o.plain;
+  let inner;
+  if (type === 'slider') inner = ui('spk') + '<span class="slider"><u style="width:' + x[0] + '%"></u><b style="left:' + x[0] + '%"></b></span><span class="val">' + x[0] + '</span>' + (x[1] ? ui(x[1], 16) : '');
+  else if (type === 'dev') { const sel = o.sel ? o.sel === label : x[1] === 'sel'; inner = '<span class="radio' + (sel ? ' sel' : '') + '"></span>' + ui(x[0], 16) + '<span class="g">' + label + '</span>'; }
+  else inner = '<span class="g">' + label + '</span>' + ui(x, 18);
+  let cls = 'it' + (tgt ? ' on' : '') + (o.dim && !tgt ? ' dim' : '') + (o.wrong === label ? ' wrong' : '');
+  const extra = (tgt && o.pin ? '<span class="mk">' + n + '</span>' : '') + (tgt && o.co ? '<span class="co"><span><i>' + n + '</i>' + txt + '</span></span>' : '') + (tgt && o.cursor && n === 2 ? CUR : '');
+  return '<div class="' + cls + '">' + inner + extra + '</div>';
+}
+function frame(o) {
+  const d = FIX[OS], kind = OS === 'win' ? 'f-win' : OS === 'mac' ? 'f-mac' : 'f-phone';
+  const bar = OS === 'mac' ? '<div class="bar"><i></i><i></i><i></i>' + d[0] + '</div>' : '<div class="bar">' + d[0] + '</div>';
+  return '<div class="frame ' + kind + '">' + bar + d[2].map((it) => piece(it, o)).join('') + '</div>';
+}
+const legend = () => '<div class="legend">' + FIX[OS][2].filter((i) => i[2]).map((i) => '<span><i>' + i[2] + '</i>' + i[3] + '</span>').join('') + '</div>';
+
+function renderA() {
+  let scene;
+  if (OS === 'win') scene = '<div class="desk"><div class="task"><i></i><i></i><i></i><i></i><i></i><div class="tray">' + ui('wifi', 14) + '<span class="hot">' + SV(G.spk, 16) + '</span><span>10:48</span></div></div>' + frame({ pin: 1, cursor: 1 }) + '</div>';
+  else if (OS === 'mac') scene = '<div class="desk mac"><div class="menubar">' + ui('wifi', 14) + '<span class="hot" style="display:flex;align-items:center;justify-content:center;width:28px;height:22px;border-radius:6px;background:var(--acc-soft);box-shadow:inset 0 0 0 2px var(--acc);color:var(--acc)">' + SV(G.cc, 14) + '</span><span>Fri 10:48</span></div>' + frame({ pin: 1, cursor: 1 }) + '</div>';
+  else scene = '<div class="phone"><span class="' + (OS === 'ios' ? 'notch' : 'hole') + '"></span><span class="clock">10:48</span>' + frame({ pin: 1, cursor: 1 }) + '</div>';
+  const first = OS === 'win' ? '<span><i style="background:#5A6474">0</i>Click the speaker icon</span>' : OS === 'mac' ? '<span><i style="background:#5A6474">0</i>Open Control Center</span>' : OS === 'ios' ? '<span><i style="background:#5A6474">0</i>Swipe down from top right</span>' : '<span><i style="background:#5A6474">0</i>Press a volume key</span>';
+  document.getElementById('mA').innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;width:100%">' + scene + legend().replace('<div class="legend">', '<div class="legend">' + first) + '</div>';
+}
+function renderB() { document.getElementById('mB').innerHTML = frame({ dim: 1, co: 1, cursor: 1 }); }
+function renderC() {
+  const d = FIX[OS], steps = d[2].filter((i) => i[2]);
+  document.getElementById('mC').innerHTML = '<div class="strip">' + steps.map((s) => '<div class="card"><p class="cap"><i>' + s[2] + '</i>' + s[3] + '</p>' + frame({ only: s[2], dim: 1, cursor: s[2] === 2 }) + '</div>').join('')
+    + '<div class="card"><p class="cap"><i style="background:var(--ok)">' + SV(G.check, 14) + '</i>Done</p><div class="done"><span class="big">' + SV(G.check, 30) + '</span>' + d[4] + '<span class="s" style="font-weight:500">Press Left on the test to check.</span></div></div></div>';
+}
+function renderD() {
+  const d = FIX[OS];
+  document.getElementById('mD').innerHTML = '<div class="ba"><div class="side now"><span class="tag no">Now: sound goes here</span>' + frame({ plain: 1, sel: d[3], wrong: d[3] }) + '</div><span class="bigarr">' + SV(G.next, 34) + '</span><div class="side"><span class="tag yes">Change to this</span>' + frame({ only: 2, dim: 1, cursor: 1 }) + '</div></div>';
+}
+function render() {
+  document.getElementById('devs').innerHTML = [['win', 'Windows'], ['mac', 'Mac'], ['ios', 'iPhone'], ['and', 'Android']].map(([k, n]) => '<button class="dev" aria-pressed="' + (k === OS) + '" data-k="' + k + '">' + n + '</button>').join('');
+  document.querySelectorAll('[data-lead]').forEach((p) => { p.textContent = FIX[OS][1]; });
+  renderA(); renderB(); renderC(); renderD();
+}
+document.addEventListener('click', (e) => { const k = e.target.closest('[data-k]'); if (k) { OS = k.dataset.k; render(); } });
+render();
+</script>
+</body>
+</html>

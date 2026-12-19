@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaker page: Mock A, dark top, soft colours</title>
+<style>
+:root {
+  --bg: #121519; --panel: #181C21; --panel2: #1D2228; --edge: #262C33; --edge2: #2D343C;
+  --txt: #CDD2D8; --txt2: #9EA6AF; --txt3: #8A929C;
+  --acc: #6F9C96; --accD: #3D5F5B; --accS: rgba(111,156,150,.10);
+  --ink: #1F2937; --mut: #5A6474; --line: #E4E8EE; --ok: #3E8E5E; --bad: #B4534E;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: #F6F7F9; }
+.note { max-width: 1040px; margin: 0 auto; padding: 14px 20px; font-size: 13px; color: var(--mut); }
+
+/* ===== dark top, down to the end of the test ===== */
+.top { background: var(--bg); color: var(--txt); padding: 0 0 36px; }
+.nav { max-width: 1040px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; gap: 22px; font-size: 14px; color: var(--txt3); flex-wrap: wrap; }
+.nav b { color: var(--txt); font-size: 16px; margin-right: auto; }
+.nav span.cur { color: var(--txt); }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+.hero { padding: 18px 0 16px; }
+.hero h1 { font-size: 34px; margin: 0; letter-spacing: -.01em; }
+.hero p { margin: 4px 0 0; color: var(--txt2); }
+
+.tool { background: var(--panel); border: 1px solid var(--edge); border-radius: 18px; overflow: hidden; }
+.thead { display: flex; align-items: center; gap: 12px; padding: 16px 18px 0; }
+.thead .chip { font-size: 12px; font-weight: 600; color: var(--txt2); background: var(--panel2); border: 1px solid var(--edge); padding: 3px 10px; border-radius: 999px; }
+.thead .sp { flex: 1; }
+.reset { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--edge2); background: var(--panel2); display: inline-grid; place-items: center; color: var(--txt2); cursor: pointer; flex: none; }
+.reset:hover { color: var(--txt); }
+.tabs { display: flex; gap: 6px; overflow-x: auto; flex: 1; }
+.tabs button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--edge); background: transparent; font: inherit; font-size: 14px; font-weight: 600; color: var(--txt3); white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.tabs button svg { width: 16px; height: 16px; }
+.tabs button.on { background: var(--panel2); border-color: var(--edge2); color: var(--txt); }
+.stage { position: relative; margin: 14px 18px 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--edge); }
+.stage svg.scene { display: block; width: 100%; height: auto; }
+.pill { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: rgba(11,14,18,.75); border: 1px solid var(--edge2); color: var(--txt2); font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--acc); animation: blink 1.4s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .35; } }
+.ctrl { padding: 14px 18px 18px; }
+.lr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.lr button { min-height: 62px; border-radius: 14px; border: 1px solid var(--edge2); background: var(--panel2); font: inherit; color: var(--txt); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; font-size: 17px; }
+.lr button small { display: block; font-size: 12px; font-weight: 500; color: var(--txt3); }
+.lr button .k { width: 28px; height: 28px; border-radius: 8px; background: rgba(255,255,255,.05); display: grid; place-items: center; font-size: 13px; color: var(--txt3); flex: none; }
+.lr button.on { border-color: var(--accD); background: var(--accS); }
+.lr button.on .k { color: var(--acc); }
+.lr button.done .k { color: var(--ok); }
+.ask { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--edge); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ask b { margin-right: auto; font-size: 16px; font-weight: 700; }
+.btn { min-height: 42px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--edge2); background: transparent; font: inherit; font-weight: 600; color: var(--txt); cursor: pointer; }
+.btn.pri { background: var(--accD); border-color: var(--accD); color: #E3E8E7; }
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.vol { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 200px; font-size: 14px; color: var(--txt3); }
+.vol .bar { flex: 1; height: 5px; border-radius: 3px; background: var(--edge2); position: relative; }
+.vol .bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 30%; border-radius: 3px; background: var(--acc); }
+.vol .bar b { position: absolute; left: 30%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #B8BFC6; }
+.out { min-height: 40px; border: 1px solid var(--edge2); border-radius: 12px; padding: 0 12px; display: inline-flex; align-items: center; font-size: 14px; color: var(--txt2); }
+.sweep { position: relative; margin: 4px 6px 0; }
+.sweep .trk { height: 8px; border-radius: 4px; background: var(--edge2); position: relative; overflow: hidden; }
+.sweep .trk i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--acc); animation: fillw 8s linear infinite; }
+.sweep .knob { position: absolute; top: -5px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #B8BFC6; animation: knob 8s linear infinite; }
+@keyframes fillw { from { width: 0; } to { width: 100%; } }
+@keyframes knob { from { left: 0; } to { left: 100%; } }
+.marks { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 12px; font-size: 13px; }
+.marks div { display: flex; align-items: center; gap: 8px; color: var(--txt); font-weight: 600; }
+.marks div:nth-child(2) { justify-content: center; } .marks div:nth-child(3) { justify-content: flex-end; text-align: right; }
+.marks small { display: block; font-weight: 400; color: var(--txt3); }
+.marks svg { width: 28px; height: 28px; padding: 5px; border-radius: 8px; background: var(--panel2); color: var(--acc); flex: none; }
+.lbl { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--txt3); margin: 26px 0 8px; }
+
+/* ===== light page below the test ===== */
+.below { max-width: 1040px; margin: 0 auto; padding: 26px 20px 60px; }
+.below .lbl { color: var(--mut); margin-top: 0; }
+.res2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.res { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: #fff; border: 1px solid var(--line); }
+.res b { display: block; font-size: 16px; }
+.res span { font-size: 14px; color: var(--mut); }
+.res a { margin-left: auto; font-weight: 700; color: #3F7770; white-space: nowrap; text-decoration: none; }
+.res.ok { border-left: 4px solid var(--ok); } .res.bad { border-left: 4px solid var(--bad); }
+.dark-res { background: var(--panel2) !important; border-color: var(--edge) !important; }
+.dark-res b { color: var(--txt); } .dark-res span { color: var(--txt3) !important; }
+
+/* results, like the homepage report */
+.rep2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.rep { background: var(--panel); border: 1px solid var(--edge); border-radius: 14px; padding: 14px; }
+.rhead { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.rhead b { margin-right: auto; color: var(--txt); }
+.sum { font-size: 13px; font-weight: 600; }
+.sum a { color: var(--acc); }
+.rrow { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; }
+.rrow:nth-child(odd) { background: var(--panel2); }
+.rrow > span:first-child { flex: 1; min-width: 0; }
+.rrow b { display: block; font-weight: 600; color: var(--txt); font-size: 14px; }
+.rrow small { color: var(--txt3); font-size: 12px; }
+.st { font-size: 13px; font-weight: 600; white-space: nowrap; }
+.ok { color: #7FA88E; } .bad { color: #C08A86; } .idle { color: var(--txt3); }
+@media (max-width: 760px) { .rep2 { grid-template-columns: minmax(0, 1fr); } }
+/* rattle graphs */
+canvas.g { display: block; width: 100%; height: 230px; }
+@media (max-width: 760px) { canvas.g { height: 200px; } }
+/* motion */
+.cone { animation: pump .45s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes pump { 50% { transform: scale(1.07); } }
+.arc { fill: none; stroke: #6F9C96; stroke-width: 3; stroke-linecap: round; opacity: 0; transform-box: view-box; animation: arc 1.9s ease-out infinite; }
+.arc.d2 { animation-delay: .63s; } .arc.d3 { animation-delay: 1.26s; }
+@keyframes arc { 0% { opacity: 0; transform: scale(.7); } 15% { opacity: .4; } 100% { opacity: 0; transform: scale(1.35); } }
+@media (max-width: 760px) {
+  .hero h1 { font-size: 28px; }
+  .stage svg.scene { width: 150%; margin-left: -25%; } .pill { top: 8px; font-size: 12px; }
+  .thead { flex-wrap: wrap; } .tabs { order: 3; flex-basis: 100%; } .thead .chip { display: none; }
+  .lr button { flex-direction: column; gap: 4px; font-size: 15px; } .lr button small { display: none; }
+  .res2 { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .cone, .arc, .pill i, .sweep i, .sweep .knob { animation: none !important; } .arc { opacity: .4; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <nav class="nav"><b>Sound test</b><span class="cur">All tests ▾</span></nav>
+  <div class="wrap">
+    <div class="hero"><h1>Speaker test</h1><p>Check each speaker in about a minute. Nothing is recorded.</p></div>
+    <div id="tool1"></div>
+    <div class="lbl">Results (like the homepage)</div><div id="rep"></div><div class="lbl">Rattle tab</div><div id="g2"></div>
+  </div>
+</div>
+<div class="below"><p class="note" style="padding-left:0">Design mock only: no sound. The dark area ends with the test; the page below stays light.</p></div>
+<script>
+let gid = 0;
+function defs(p) {
+  return '<defs><linearGradient id="' + p + 'cab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A313A"/><stop offset="1" stop-color="#1C2229"/></linearGradient>'
+    + '<radialGradient id="' + p + 'wf" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#4E5865"/><stop offset=".6" stop-color="#2C343E"/><stop offset="1" stop-color="#171C22"/></radialGradient>'
+    + '<radialGradient id="' + p + 'tw" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#9AA3AE"/><stop offset="1" stop-color="#4B5360"/></radialGradient>'
+    + '<radialGradient id="' + p + 'glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5E9E96" stop-opacity=".16"/><stop offset="1" stop-color="#5E9E96" stop-opacity="0"/></radialGradient>'
+    + '<linearGradient id="' + p + 'bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151B21"/><stop offset="1" stop-color="#101418"/></linearGradient></defs>';
+}
+function speaker(p, x, y, s, mode) {
+  const on = mode === 'on';
+  return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')">'
+    + (on ? '<ellipse cx="50" cy="96" rx="72" ry="72" fill="url(#' + p + 'glow)"/>' : '')
+    + '<ellipse cx="50" cy="158" rx="46" ry="5" fill="rgba(0,0,0,.45)"/>'
+    + '<rect x="0" y="0" width="100" height="150" rx="14" fill="url(#' + p + 'cab)" stroke="' + (on ? '#4F8A83' : '#39424D') + '" stroke-width="2"/>'
+    + '<circle cx="50" cy="34" r="13" fill="#12161B"/><circle cx="50" cy="34" r="8" fill="url(#' + p + 'tw)"/>'
+    + '<g class="' + (on ? 'cone' : '') + '"><circle cx="50" cy="96" r="37" fill="#101418"/><circle cx="50" cy="96" r="31" fill="url(#' + p + 'wf)"/><circle cx="50" cy="96" r="12" fill="#0E1216"/><circle cx="45" cy="91" r="4" fill="rgba(255,255,255,.12)"/></g>'
+    + (mode === 'off' ? '<rect x="0" y="0" width="100" height="150" rx="14" fill="rgba(11,14,18,.5)"/>' : '')
+    + '</g>';
+}
+function arcs(cx, cy, r0, step, a0, a1) {
+  let s = '';
+  [0, 1, 2].forEach((k) => {
+    const r = r0 + k * step, A = a0 * Math.PI / 180, B = a1 * Math.PI / 180;
+    s += '<path class="arc d' + (k + 1) + '" style="transform-origin:' + cx + 'px ' + cy + 'px" d="M' + (cx + r * Math.cos(A)).toFixed(1) + ' ' + (cy + r * Math.sin(A)).toFixed(1) + ' A' + r + ' ' + r + ' 0 0 1 ' + (cx + r * Math.cos(B)).toFixed(1) + ' ' + (cy + r * Math.sin(B)).toFixed(1) + '"/>';
+  });
+  return s;
+}
+const I = {
+  reset: '<svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  lr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="7" height="12" rx="2"/><rect x="15" y="6" width="7" height="12" rx="2"/></svg>',
+  rattle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h3l2-5 3 10 3-8 2 6 2-3h5"/></svg>',
+  wire: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h6l6 8h6M3 16h6l6-8h6"/></svg>',
+  bal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M12 6v12"/><circle cx="12" cy="12" r="3"/></svg>',
+  sur: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="17" y="2" width="5" height="5" rx="1"/><rect x="2" y="17" width="5" height="5" rx="1"/><rect x="17" y="17" width="5" height="5" rx="1"/></svg>',
+  drum: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v8c0 1.7 3.6 3 8 3s8-1.3 8-3V8M6 3l4 5M18 3l-4 5"/></svg>',
+  voice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 20c1-4 4-6 7-6s6 2 7 6M17 7c1.5 1.2 1.5 3.8 0 5M19.5 5c3 2.5 3 7.5 0 10"/></svg>',
+  whistle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="14" r="6"/><path d="M13 9h8v4h-5"/></svg>'
+};
+const TABS = [['lr', 'Left and right'], ['rattle', 'Rattle'], ['wire', 'Wiring'], ['bal', 'Balance'], ['sur', 'Surround']];
+const head = (on, chip) => '<div class="thead"><div class="tabs">' + TABS.map(([k, n]) => '<button class="' + (k === on ? 'on' : '') + '">' + I[k] + n + '</button>').join('') + '</div><button class="reset" aria-label="Start again">' + I.reset + '</button></div>';
+const ask = (q, o, pri) => '<div class="ask"><b>' + q + '</b>' + o.map((x) => '<button class="btn' + (x === pri ? ' pri' : '') + '">' + x + '</button>').join('') + '</div>';
+const lr = '<div class="lr">' + [['L', 'Left', 'Left speaker only', '✓', 'done'], ['B', 'Both', 'Both together', '␣', ''], ['R', 'Right', 'Playing now', '→', 'on']].map(([k, n, s, key, c]) => '<button class="' + c + '"><span class="k">' + key + '</span><span>' + n + '<small>' + s + '</small></span></button>').join('') + '</div>';
+const vol = '<div class="row"><div class="vol">Volume <span class="bar"><i></i><b></b></span> 30%</div><span class="out">Output: Speakers ▾</span></div>';
+
+const p = 'a' + (gid++) + '_', q = 'b' + (gid++) + '_';
+const scene1 = '<svg class="scene" viewBox="0 0 720 270">' + defs(p) + '<rect width="720" height="270" fill="url(#' + p + 'bg)"/><path d="M0 232 H720" stroke="#222930"/>'
+  + speaker(p, 120, 52, 1.15, 'idle') + speaker(p, 485, 52, 1.15, 'on') + arcs(542.5, 162, 95, 45, 145, 215)
+  + '<text x="177" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="#7D8692">LEFT</text><text x="542" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="#8FA9A5">RIGHT</text></svg>';
+const scene2 = '<svg class="scene" viewBox="0 0 720 270">' + defs(q) + '<rect width="720" height="270" fill="url(#' + q + 'bg)"/><path d="M0 232 H720" stroke="#222930"/>'
+  + speaker(q, 300, 40, 1.25, 'on') + arcs(362.5, 160, 100, 40, -40, 40) + arcs(362.5, 160, 100, 40, 140, 220) + '</svg>';
+document.getElementById('tool1').innerHTML = '<div class="tool">' + head('lr', 'About 1 minute') + '<div class="stage">' + scene1 + '<span class="pill"><i></i>Playing: right speaker</span></div><div class="ctrl">' + lr + ask('Where did you hear it?', ['Left', 'Right', 'Both', 'Nothing'], 'Right') + vol + '</div></div>';
+const _unused = '<div class="tool">' + head('rattle', '15 seconds') + '<div class="stage">' + scene2 + '<span class="pill"><i></i>Now: low, like a drum</span></div><div class="ctrl"><div class="sweep"><div class="trk"><i></i></div><span class="knob"></span><div class="marks"><div>' + I.drum + '<span>Low<small>like a drum</small></span></div><div>' + I.voice + '<span>Middle<small>like a voice</small></span></div><div><span>High<small>like a whistle</small></span>' + I.whistle + '</div></div></div>' + ask('Did anything shake or buzz?', ['Sounded clean', 'It rattled'], '') + '</div></div>';
+
+const ROWS = (rows, line, k) => '<div class="rep"><div class="rhead"><b>Your results</b><span class="sum ' + k + '">' + line + '</span></div>' + rows.map(([n, sub, st, c]) => '<div class="rrow"><span><b>' + n + '</b><small>' + sub + '</small></span><span class="st ' + c + '">' + st + '</span></div>').join('') + '</div>';
+document.getElementById('rep').innerHTML = '<div class="rep2">'
+  + ROWS([['Left speaker', 'Press Left, tap where you heard it', 'Works', 'ok'], ['Right speaker', 'Press Right, tap where you heard it', 'Works', 'ok'], ['Both together', 'Sound should come from both sides', 'Works', 'ok']], 'Your speakers work', 'ok')
+  + ROWS([['Left speaker', 'Press Left, tap where you heard it', 'Works', 'ok'], ['Right speaker', 'Press Right, tap where you heard it', 'Silent', 'bad'], ['Both together', 'Sound should come from both sides', 'Not tested', 'idle']], 'Right silent · <a href="#">See the fix</a>', 'bad')
+  + '</div>';
+
+/* ===== Rattle tab: three low-to-high graphs ===== */
+const G = { line: '#2D343C', faint: '#3A424C', txt: '#CDD2D8', txt2: '#9EA6AF', txt3: '#8A929C', acc: '#6F9C96', accA: 'rgba(111,156,150,', warm: '#B79A6A' };
+const gTool = (id) => '<div class="tool">' + head('rattle', '') + '<div class="stage"><canvas class="g" data-g="' + id + '"></canvas></div><div class="ctrl">' + ask('Did anything shake or buzz?', ['Sounded clean', 'It rattled'], '') + '</div></div>';
+['g2'].forEach((id) => { document.getElementById(id).innerHTML = gTool(id); });
+const SW = 15, fmt = (f) => f >= 1000 ? (f / 1000).toFixed(1) + ' kHz' : Math.round(f) + ' Hz';
+const zone = (f) => f < 250 ? ['Low', 'like a drum'] : f < 2000 ? ['Middle', 'like a voice'] : ['High', 'like a whistle'];
+function T(c, t, x, y, o) { o = o || {}; c.font = (o.w || 600) + ' ' + (o.s || 12) + 'px system-ui,-apple-system,"Segoe UI",sans-serif'; c.fillStyle = o.c || G.txt3; c.textAlign = o.a || 'left'; c.textBaseline = o.b || 'middle'; c.fillText(t, x, y); }
+function header(c, w, p) { const f = 40 * Math.pow(400, p), z = zone(f); T(c, 'Now: ' + z[0] + ', ' + z[1], 16, 22, { c: G.txt, w: 700, s: 14 }); T(c, fmt(f), w - 16, 22, { a: 'right', c: G.acc, w: 700, s: 14 }); }
+function zones(c, x0, x1, y) { const xs = [x0, x0 + (x1 - x0) * Math.log(250 / 40) / Math.log(400), x0 + (x1 - x0) * Math.log(2000 / 40) / Math.log(400), x1]; [['Low', 'drum'], ['Middle', 'voice'], ['High', 'whistle']].forEach(([n, e], i) => { const cx = (xs[i] + xs[i + 1]) / 2; T(c, n, cx, y, { a: 'center', c: G.txt2, w: 700 }); T(c, 'like a ' + e, cx, y + 15, { a: 'center', c: G.txt3, w: 500, s: 11 }); if (i) { c.strokeStyle = G.line; c.setLineDash([3, 4]); c.beginPath(); c.moveTo(xs[i], 40); c.lineTo(xs[i], y - 12); c.stroke(); c.setLineDash([]); } }); }
+
+/* 1. rising wave: the wave squeezes tighter as the sound gets higher */
+function g1(c, w, h, p, t) {
+  header(c, w, p);
+  const x0 = 16, x1 = w - 16, mid = (h - 30) / 2 + 22, A = (h - 110) / 2, E = Math.exp(3.2) - 1, xp = x0 + (x1 - x0) * p;
+  zones(c, x0, x1, h - 30);
+  const path = (a, b) => { c.beginPath(); for (let x = a; x <= b; x += 1) { const u = (x - x0) / (x1 - x0), ph = 2 * Math.PI * 34 * (Math.exp(3.2 * u) - 1) / E; const y = mid - A * (1 - 0.25 * u) * Math.sin(ph); x === a ? c.moveTo(x, y) : c.lineTo(x, y); } };
+  path(x0, x1); c.strokeStyle = G.faint; c.lineWidth = 1.5; c.stroke();
+  path(x0, xp); c.strokeStyle = G.acc; c.lineWidth = 2.2; c.stroke();
+  c.strokeStyle = G.accA + '.5)'; c.lineWidth = 1; c.beginPath(); c.moveTo(xp, 38); c.lineTo(xp, h - 48); c.stroke();
+  c.beginPath(); c.arc(xp, mid, 6, 0, Math.PI * 2); c.fillStyle = '#B8BFC6'; c.fill();
+}
+/* 2. rising bars: each bar is taller as the pitch gets higher */
+function g2(c, w, h, p, t) {
+  header(c, w, p);
+  const N = 30, x0 = 16, x1 = w - 16, base = h - 52, top = 46, bw = (x1 - x0) / N;
+  zones(c, x0, x1, h - 30);
+  for (let i = 0; i < N; i++) {
+    const u = (i + 0.5) / N, hh = (base - top) * (0.12 + 0.88 * u), lit = u <= p, now = Math.abs(u - p) < 0.5 / N;
+    const bump = now ? 4 * Math.sin(t * 18) : 0;
+    c.fillStyle = now ? '#A9C4C0' : lit ? G.acc : G.line;
+    c.beginPath(); const x = x0 + i * bw + 2, y = base - hh - bump; if (c.roundRect) c.roundRect(x, y, bw - 4, hh + bump, 3); else c.rect(x, y, bw - 4, hh + bump); c.fill();
+  }
+}
+/* 3. pitch line: a classic graph, pitch going up over 15 seconds */
+function g3(c, w, h, p, t) {
+  header(c, w, p);
+  const x0 = 64, x1 = w - 18, y0 = h - 46, y1 = 48;
+  const lvls = [[40, 'Low · drum'], [250, 'Middle · voice'], [2000, 'High · whistle'], [16000, '']];
+  const Y = (f) => y0 - (y0 - y1) * Math.log(f / 40) / Math.log(400);
+  lvls.forEach(([f, l]) => { c.strokeStyle = G.line; c.setLineDash([3, 5]); c.beginPath(); c.moveTo(x0, Y(f)); c.lineTo(x1, Y(f)); c.stroke(); c.setLineDash([]); });
+  T(c, 'High', x0 - 10, y1 + 2, { a: 'right', c: G.txt2, w: 700 }); T(c, 'Low', x0 - 10, y0 - 2, { a: 'right', c: G.txt2, w: 700 });
+  [[100, 'Low · like a drum'], [700, 'Middle · like a voice'], [5600, 'High · like a whistle']].forEach(([f, l]) => T(c, l, x1 - 6, Y(f), { a: 'right', s: 11, w: 500 }));
+  c.strokeStyle = G.line; c.beginPath(); c.moveTo(x0, y1 - 6); c.lineTo(x0, y0); c.lineTo(x1, y0); c.stroke();
+  T(c, '0 s', x0, y0 + 16, { s: 11 }); T(c, '15 s', x1, y0 + 16, { a: 'right', s: 11 }); T(c, 'time', (x0 + x1) / 2, y0 + 16, { a: 'center', s: 11 });
+  const xp = x0 + (x1 - x0) * p, yp = y0 - (y0 - y1) * p;
+  c.strokeStyle = G.faint; c.lineWidth = 2; c.setLineDash([2, 6]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.setLineDash([]);
+  const gr = c.createLinearGradient(0, y1, 0, y0); gr.addColorStop(0, G.accA + '.28)'); gr.addColorStop(1, G.accA + '0)');
+  c.beginPath(); c.moveTo(x0, y0); c.lineTo(xp, yp); c.lineTo(xp, y0); c.closePath(); c.fillStyle = gr; c.fill();
+  c.beginPath(); c.moveTo(x0, y0); c.lineTo(xp, yp); c.strokeStyle = G.acc; c.lineWidth = 3; c.stroke();
+  for (let k = 0; k < 2; k++) { const rr = 7 + ((t * 1.2 + k / 2) % 1) * 12; c.beginPath(); c.arc(xp, yp, rr, 0, Math.PI * 2); c.strokeStyle = G.accA + (0.5 * (1 - (rr - 7) / 12)) + ')'; c.lineWidth = 2; c.stroke(); }
+  c.beginPath(); c.arc(xp, yp, 6, 0, Math.PI * 2); c.fillStyle = '#B8BFC6'; c.fill();
+}
+const GF = { g1, g2, g3 }, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const gcs = [...document.querySelectorAll('canvas.g')];
+function gloop(now) {
+  const t = now / 1000, p = still ? 0.4 : (t % (SW * 0.6)) / (SW * 0.6);
+  gcs.forEach((cv) => { const b = cv.getBoundingClientRect(), d = devicePixelRatio || 1; if (!b.width) return; if (cv.width !== Math.round(b.width * d) || cv.height !== Math.round(b.height * d)) { cv.width = Math.round(b.width * d); cv.height = Math.round(b.height * d); } const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, b.width, b.height); GF[cv.dataset.g](c, b.width, b.height, p, t); });
+  requestAnimationFrame(gloop);
+}
+requestAnimationFrame(gloop);
+</script>
+</body>
+</html>

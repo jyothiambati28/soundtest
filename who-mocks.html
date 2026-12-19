@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who it helps: 3 card styles</title>
+<style>
+:root { --line:#DDE0E5; --s1:#F7F8FA; --s2:#EEF1F5; --text:#14171F; --text2:#4F5866; --art:#5A6474; --acc:#0F766E; --acc-soft:#E3F3F0; --bad:#C2413B; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--text); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 28px 20px 60px; display: flex; flex-direction: column; gap: 36px; }
+h1 { font-size: 22px; margin: 0; } h2 { font-size: 18px; margin: 0; } p { margin: 0; }
+.s { color: var(--text2); font-size: 13px; }
+a { color: var(--acc); }
+a:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.mlabel { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.mlabel b.l { background: var(--text); color: #fff; border-radius: 6px; padding: 1px 9px; font-size: 13px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.ch { display: flex; align-items: center; gap: 10px; }
+.ch .t { font-size: 16px; font-weight: 500; }
+.ic { width: 28px; height: 28px; border-radius: 7px; background: var(--acc-soft); color: var(--acc); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.badge { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--text2); background: var(--s2); border-radius: 999px; padding: 2px 10px; }
+.who { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text2); }
+.when { font-size: 11px; font-weight: 600; color: var(--text2); background: var(--s2); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.sit { font-size: 15px; font-weight: 600; line-height: 1.4; }
+.go { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 8px; background: var(--acc-soft); color: var(--acc); font-weight: 600; font-size: 13px; text-decoration: none; align-self: flex-start; }
+.go:hover { background: #D2ECE7; }
+.lnk { font-weight: 600; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; min-height: 40px; }
+.scene { border-radius: 8px; background-color: var(--s1); background-image: linear-gradient(90deg, rgba(20,23,31,.04) 1px, transparent 1px); background-size: 20px 20px; color: var(--art); display: flex; align-items: center; justify-content: center; }
+.scene svg { display: block; }
+.a { stroke: var(--acc); } .r { stroke: var(--bad); } .af { fill: var(--acc); } .rf { fill: var(--bad); }
+
+/* A: scene cards */
+.gA { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.cA { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.cA .scene { height: 130px; }
+.cA .row { display: flex; align-items: center; gap: 8px; }
+.cA .row .when { margin-left: auto; }
+.cA .go { margin-top: auto; }
+
+/* B: side picture */
+.gB { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cB { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; align-items: center; }
+.cB .scene { height: 108px; }
+.cB .txt { display: flex; flex-direction: column; gap: 6px; }
+.cB .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* C: featured + list */
+.gC { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 12px; align-items: stretch; }
+.feat { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 8px; }
+.feat .scene { height: 210px; }
+.feat .sit { font-size: 18px; }
+.feat .tag { align-self: flex-start; font-size: 11px; font-weight: 700; color: var(--acc); background: var(--acc-soft); border-radius: 999px; padding: 1px 9px; }
+.list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cC { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.cC .top { display: flex; align-items: center; gap: 10px; }
+.cC .scene { width: 64px; height: 48px; flex: none; }
+.cC .sit { font-size: 14px; }
+.cC .lnk { margin-top: auto; }
+
+.src { font-size: 12px; color: var(--text2); }
+.src a { color: var(--text2); }
+
+@media (max-width: 960px) {
+  .gA { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gB, .gC { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .gA, .list { grid-template-columns: minmax(0, 1fr); }
+  .cB { grid-template-columns: 110px minmax(0, 1fr); gap: 10px; } .cB .scene { height: 92px; }
+  .feat .scene { height: 160px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Who it helps: 3 card styles</h1>
+    <p class="s">The same 6 situations in each style. Each one is a problem people often post about on help forums and under left/right test videos, written in our own words, with a link to the check that answers it.</p>
+  </header>
+
+  <section aria-labelledby="hA">
+    <div class="mlabel"><b class="l">A</b><h2 id="hA">Scene cards</h2><span class="s">A picture of the moment on top, the situation, then one button. 3 per row.</span></div>
+    <div class="card"><div class="ch"><span class="ic" aria-hidden="true">☺</span><span class="t">Who it helps</span><span class="badge">6 situations</span></div><div class="gA" id="gA"></div></div>
+  </section>
+
+  <section aria-labelledby="hB">
+    <div class="mlabel"><b class="l">B</b><h2 id="hB">Side picture</h2><span class="s">Picture on the left, words on the right. 2 per row, so it takes less height.</span></div>
+    <div class="card"><div class="ch"><span class="ic" aria-hidden="true">☺</span><span class="t">Who it helps</span><span class="badge">6 situations</span></div><div class="gB" id="gB"></div></div>
+  </section>
+
+  <section aria-labelledby="hC">
+    <div class="mlabel"><b class="l">C</b><h2 id="hC">One big, five small</h2><span class="s">The most common problem is shown large; the other five are small cards with a mini picture.</span></div>
+    <div class="card"><div class="ch"><span class="ic" aria-hidden="true">☺</span><span class="t">Who it helps</span><span class="badge">6 situations</span></div><div class="gC"><div id="featC"></div><div class="list" id="listC"></div></div></div>
+  </section>
+
+  <p class="src">Where the situations come from: <a href="https://learn.microsoft.com/en-us/answers/questions/5828998/lost-all-sound-after-installing-a-new-samsung-moni">Microsoft Q&amp;A (new monitor, no sound)</a> · <a href="https://forums.tomshardware.com/threads/no-sound-from-speakers-when-2nd-monitor-is-plugged-in-to-hdmi-windows-8-1.2103093/">Tom's Hardware (HDMI monitor)</a> · <a href="https://discussions.apple.com/thread/254451337">Apple Community (earbud quieter after cleaning)</a> · <a href="https://forums.tomsguide.com/threads/reversed-directional-audio-when-gaming.522387/latest">Tom's Guide (reversed game audio)</a> · <a href="https://learn.microsoft.com/en-us/answers/questions/3946429/the-sound-is-bad-while-using-the-microphone">Microsoft Q&amp;A (headset sounds bad with mic on)</a> · <a href="https://forums.androidcentral.com/threads/s8-bluetooth-audio-delay-lag-help-please.799365/">Android Central (Bluetooth delay)</a> · <a href="https://forums.tomsguide.com/threads/right-ear-stereo-doesnt-work.116390/post-528122">Tom's Guide (test video plays left on both sides)</a>. Reddit could not be searched with my tools.</p>
+</div>
+
+<script>
+/* Line-art scenes, viewBox 0 0 160 100. Grey = scene, teal = what to check, red = the problem. */
+const S = {
+  monitor: '<rect x="44" y="12" width="72" height="46" rx="4"/><path d="M80 58v12M66 72h28"/><path d="M116 40c14 0 18 10 18 22v14" class="a" stroke-dasharray="3 4"/><rect x="128" y="76" width="12" height="8" rx="2" class="a"/><rect x="12" y="44" width="20" height="34" rx="4"/><circle cx="22" cy="54" r="3"/><circle cx="22" cy="68" r="6"/><path d="M8 34l28 52" class="r" stroke-width="2.4"/>',
+  earbuds: '<circle cx="52" cy="46" r="14"/><path d="M58 58l6 26"/><circle cx="108" cy="46" r="14"/><path d="M102 58l-6 26"/><path d="M30 38a14 14 0 0 0 0 16" class="r"/><path d="M124 34a20 20 0 0 1 0 24M132 28a30 30 0 0 1 0 36M140 22a40 40 0 0 1 0 48" class="a"/><path d="M70 18l10-8 6 6-10 8z"/><path d="M80 10l6 6"/>',
+  game: '<path d="M44 46V38a36 36 0 0 1 72 0v8"/><rect x="34" y="42" width="16" height="26" rx="6"/><rect x="110" y="42" width="16" height="26" rx="6"/><ellipse cx="146" cy="78" rx="4" ry="6" class="r"/><ellipse cx="138" cy="90" rx="4" ry="6" class="r"/><path d="M14 74h22" class="a" stroke-dasharray="3 4"/><path d="M14 74l6-5M14 74l6 5" class="a"/><path d="M146 66l-14-10" class="r" stroke-dasharray="3 4"/>',
+  call: '<rect x="20" y="18" width="80" height="54" rx="4"/><rect x="28" y="26" width="30" height="20" rx="2"/><rect x="62" y="26" width="30" height="20" rx="2"/><rect x="28" y="50" width="30" height="16" rx="2"/><path d="M12 78h96"/><path d="M118 34c6-8 22-8 28 0" /><rect x="114" y="32" width="8" height="14" rx="3"/><rect x="142" y="32" width="8" height="14" rx="3"/><path d="M118 62q6-10 12 0t12 0" class="a"/><path d="M118 80h28" class="r"/>',
+  delay: '<rect x="18" y="14" width="86" height="58" rx="4"/><circle cx="61" cy="36" r="10"/><path d="M54 52q7 6 14 0"/><circle cx="130" cy="38" r="16" class="r"/><path d="M130 28v10l7 5" class="r"/><path d="M22 86q6-10 12 0t12 0 12 0" /><path d="M86 86q6-10 12 0t12 0 12 0" class="a"/><path d="M62 86h18" stroke-dasharray="3 4" class="r"/>',
+  video: '<rect x="44" y="10" width="72" height="44" rx="5"/><path d="M74 22l16 10-16 10z" class="af" fill-opacity=".25"/><rect x="18" y="62" width="22" height="30" rx="4" class="a"/><circle cx="29" cy="72" r="3" class="a"/><circle cx="29" cy="83" r="5" class="a"/><rect x="120" y="62" width="22" height="30" rx="4" class="r"/><circle cx="131" cy="72" r="3" class="r"/><circle cx="131" cy="83" r="5" class="r"/><path d="M60 72h40" stroke-dasharray="3 4"/>'
+};
+const art = (k, w, h) => '<svg width="' + w + '" height="' + h + '" viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + S[k] + '</svg>';
+
+/* who, when, situation, link text, href, scene */
+const SIT = [
+  ['Home office', 'New monitor', 'Plugged in a new monitor, and the desk speakers went silent.', 'Run the sound test', '#test', 'monitor'],
+  ['Earbud owners', 'After cleaning', 'Cleaned the earbuds, and now the left one is much quieter.', 'Check both buds', '/headphone-test', 'earbuds'],
+  ['Gamers', 'Mid-match', 'Footsteps sound like they are on the left, but the enemy is on the right.', 'Check left and right', '#test', 'game'],
+  ['Remote workers', 'Joining a call', 'The Bluetooth headset sounds like an old phone as soon as the call starts.', 'See the headset fix', '#fix-nosound', 'call'],
+  ['Video watchers', 'Watching on Bluetooth', 'Voices arrive a beat after the lips move.', 'Test the delay', '/audio-delay', 'delay'],
+  ['New headphone buyers', 'First listen', 'A left/right test video plays the "left" sound in both ears.', 'Test with one side at a time', '#test', 'video']
+];
+const IC = { 'Home office': '<rect x="3" y="5" width="18" height="11" rx="2"/><path d="M8 20h8M12 16v4"/>', 'Earbud owners': '<circle cx="9" cy="9" r="4"/><path d="M11 12l1 8"/>', 'Gamers': '<path d="M6 9h12a4 4 0 0 1 0 8l-2-2H8l-2 2a4 4 0 0 1 0-8z"/>', 'Remote workers': '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>', 'Video watchers': '<rect x="3" y="5" width="18" height="13" rx="2"/><path d="M10 9l5 3-5 3z"/>', 'New headphone buyers': '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>' };
+const ico = (w) => '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[w] + '</svg>';
+
+document.getElementById('gA').innerHTML = SIT.map(([w, when, sit, l, href, sc]) =>
+  '<article class="cA"><div class="scene">' + art(sc, 176, 110) + '</div><div class="row"><span class="who">' + ico(w) + w + '</span><span class="when">' + when + '</span></div><p class="sit">' + sit + '</p><a class="go" href="' + href + '">' + l + ' →</a></article>').join('');
+
+document.getElementById('gB').innerHTML = SIT.map(([w, when, sit, l, href, sc]) =>
+  '<article class="cB"><div class="scene">' + art(sc, 140, 88) + '</div><div class="txt"><div class="row"><span class="who">' + ico(w) + w + '</span><span class="when">' + when + '</span></div><p class="sit">' + sit + '</p><a class="lnk" href="' + href + '">' + l + ' →</a></div></article>').join('');
+
+const [f, ...rest] = SIT;
+document.getElementById('featC').innerHTML = '<article class="feat"><span class="tag">Most common</span><div class="scene">' + art(f[5], 300, 188) + '</div><div style="display:flex;gap:8px;align-items:center"><span class="who">' + ico(f[0]) + f[0] + '</span><span class="when">' + f[1] + '</span></div><p class="sit">' + f[2] + '</p><a class="go" href="' + f[4] + '">' + f[3] + ' →</a></article>';
+document.getElementById('listC').innerHTML = rest.map(([w, when, sit, l, href, sc]) =>
+  '<article class="cC"><div class="top"><div class="scene">' + art(sc, 60, 38) + '</div><span class="who">' + ico(w) + w + '</span></div><p class="sit">' + sit + '</p><a class="lnk" href="' + href + '">' + l + ' →</a></article>').join('');
+</script>
+</body>
+</html>

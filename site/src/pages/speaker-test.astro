@@ -1,0 +1,105 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import '../styles/speaker.css';
+import { cardHTML, resultHTML } from '../scripts/speaker-cards';
+import { fixes, swap, situations, speakerFaq } from '../data/speaker';
+
+const title = 'Speaker Test: Left, Right, Bass, Buzz and Wiring';
+const description =
+  'Check each speaker online: left and right, low to high sound, buzz with the exact Hz, and reversed wiring. Every result comes with its fix.';
+const strip = (h: string) => h.replace(/<[^>]+>/g, '');
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Speaker Test',
+    url: new URL('/speaker-test', Astro.site).href,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any (runs in the browser)',
+    description,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: speakerFaq.map(([q, , , a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(a) } })),
+  },
+];
+---
+<Base title={title} description={description} schema={schema}>
+  <div class="pg" id="test">
+    <div data-t="lr" set:html={cardHTML('lr')} />
+    <div data-result set:html={resultHTML({})} />
+    <div class="row3">
+      {['tone', 'buzz', 'wire'].map((k) => <div data-t={k} id={`t-${k}`} set:html={cardHTML(k)} />)}
+    </div>
+  </div>
+
+  <section class="sec" id="fix">
+    <h2>Buzz, missing sound or weak bass: what to do next</h2>
+    <p class="lead">Your speaker check marks the row that matches. Open it and work from the first step.</p>
+    <div class="ft">
+      <div class="fh" aria-hidden="true"><span>SYMPTOM</span><span>SIGNAL</span><span>STATUS</span><span></span></div>
+      {fixes.map((f) => (
+        <div class="fr" id={`fr-${f.key}`}>
+          <button aria-expanded="false" aria-controls={`fb-${f.key}`}>
+            <span class="sy"><b>{f.title}</b><small>{f.cause}</small></span>
+            <span class="sig" aria-hidden="true" set:html={f.signal} />
+            <span class="stc">Not tested</span>
+            <span class="chev" aria-hidden="true">⌄</span>
+          </button>
+          <div class="fb" id={`fb-${f.key}`}>
+            {f.key === 'buzz' && (
+              <div class="hold" data-hold>
+                <div><b data-hn>100 Hz</b><span data-hs>No saved note yet. Step up or down until it buzzes.</span></div>
+                <button class="stp" data-step="-5" aria-label="5 Hz lower">− 5 Hz</button>
+                <button class="pl" data-hp>Play</button>
+                <button class="stp" data-step="5" aria-label="5 Hz higher">+ 5 Hz</button>
+              </div>
+            )}
+            <div class="fsteps">
+              {f.steps.map(([t, when, text], i) => (
+                <div class="fc"><b><i>{i + 1}</i>{t}</b><span class="when">{when}</span><span>{text}</span></div>
+              ))}
+            </div>
+            {f.more && <a class="go" href={f.more[0]}>{f.more[1]} →</a>}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="sec" id="swap">
+    <h2>Speaker, cable or amp? One swap tells you</h2>
+    <p class="lead">For stereo speakers joined by wires. Turn the amp off, swap the left and right cables at the amp, then play Left and Right again.</p>
+    <div class="sw">
+      {swap.map((s) => (
+        <div><div class="p" set:html={s.pic} /><div class="x"><small>{s.when}</small><h3>{s.title}</h3>{s.text}</div></div>
+      ))}
+    </div>
+  </section>
+
+  <section class="sec" id="who">
+    <h2>New pair, old laptop, second-hand deal: pick your case</h2>
+    <p class="lead">Not sure how to test your speakers? Start from the case that sounds like yours.</p>
+    <div class="wb">
+      {situations.map((s) => (
+        <div class="cb">
+          <div class="pic" aria-hidden="true" set:html={s.art} />
+          <div class="tx">
+            <span class={s.game ? 'ga g' : 'ga'}>{s.tag}</span>
+            <span>{s.text}</span>
+            <a href={s.href} data-row={s.row}>{s.link} →</a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <Faq items={speakerFaq} title="Speaker FAQs" lead="Open one for the full answer and what to press next." />
+</Base>
+
+<script>
+  import '../scripts/speaker-test';
+</script>
