@@ -1,0 +1,86 @@
+---
+// MOCK ONLY: real problems by device or app, and 7 extra cards to pick from.
+import Base from '../layouts/Base.astro';
+const T = '#14B8A6', G = '#CBD2DA', R = '#E5484D', A = '#F59E0B', BG = '#F6F8FA';
+const S = (d: string, vb = '0 0 120 80') => `<svg viewBox="${vb}" aria-hidden="true">${d}</svg>`;
+const bud = (x: number, c: string, f = BG) => `<path d="M${x} 24a12 12 0 0 1 24 0v8a12 12 0 0 1-8 11v19a4 4 0 0 1-8 0V43a12 12 0 0 1-8-11z" fill="${f}" stroke="${c}" stroke-width="2.5"/>`;
+const pad = (c = G) => `<rect x="22" y="26" width="76" height="34" rx="17" fill="${BG}" stroke="${c}" stroke-width="2.5"/><circle cx="42" cy="43" r="6" fill="none" stroke="${c}" stroke-width="2"/><circle cx="78" cy="43" r="6" fill="none" stroke="${c}" stroke-width="2"/><rect x="56" y="54" width="8" height="6" rx="1" fill="${c}"/>`;
+const real = [
+  { tag: 'AirPods', pic: S(bud(30, T, '#E6FAF7') + bud(66, A) + '<circle cx="78" cy="22" r="3" fill="#B08968"/><circle cx="72" cy="28" r="2" fill="#B08968"/>'), text: 'Your right AirPod has been getting quieter for weeks. Moving the balance slider only turns the left one down.', fix: 'uneven', link: 'Clean the mesh first', src: 'Apple Community' },
+  { tag: 'Galaxy Buds', pic: S(bud(30, T, '#E6FAF7') + bud(66, R, '#FDECEC') + '<path d="M74 70l8 8M82 70l-8 8" stroke="' + R + '" stroke-width="2.5" stroke-linecap="round"/>'), text: 'You take your Galaxy Buds out of the case. One plays music, the other stays silent.', fix: 'silent', link: 'Pair both buds again', src: 'Samsung support' },
+  { tag: 'PS5 controller', pic: S(pad() + '<path d="M60 60v12h22" fill="none" stroke="' + G + '" stroke-width="2.5"/><rect x="82" y="64" width="14" height="14" rx="5" fill="#E6FAF7" stroke="' + T + '" stroke-width="2"/>'), text: 'Your new headset plays only in the left cup when it’s plugged into the PS5 controller.', fix: 'silent', link: 'Find which part is at fault', src: 'Razer Insider, GTPlanet' },
+  { tag: 'Xbox controller', pic: S(pad() + '<path d="M30 14h60M84 9l6 5-6 5M36 74H96M42 69l-6 5 6 5" fill="none" stroke="' + A + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>', '0 0 120 84'), text: 'On Xbox, a teammate on your left sounds like they’re on your right.', fix: 'swap', link: 'Fix swapped sides', src: 'Microsoft Community, iFixit' },
+  { tag: 'Teams · Zoom', pic: S('<rect x="14" y="14" width="56" height="40" rx="6" fill="' + BG + '" stroke="' + G + '" stroke-width="2.5"/><circle cx="42" cy="32" r="8" fill="none" stroke="' + G + '" stroke-width="2.5"/><path d="M78 40h8v-8h8v16h8V24" fill="none" stroke="' + A + '" stroke-width="2.5" stroke-linejoin="round"/>'), text: 'Music sounds great until you join a Teams call. Then everything turns thin and flat, like a phone line.', fix: 'call', link: 'Get stereo back', src: 'Microsoft Q&A, Discord support' },
+  { tag: 'USB-C adapter', pic: S('<rect x="10" y="32" width="40" height="16" rx="4" fill="' + BG + '" stroke="' + G + '" stroke-width="2.5"/><path d="M50 40h20" stroke="' + G + '" stroke-width="2.5"/><rect x="70" y="34" width="22" height="12" rx="3" fill="#FFF4E0" stroke="' + A + '" stroke-width="2"/><path d="M92 40h18" stroke="' + G + '" stroke-width="2.5"/>'), text: 'With a cheap USB-C adapter, your wired earphones play from one side only, or both sides sound the same.', fix: 'silent', link: 'Try the swap steps', src: 'Samsung Community' },
+];
+type C = { n: number; t: string; gain: string; html: string };
+const row = (l: string, v: string, best = false) => `<tr class="${best ? 'best' : ''}"><td>${l}</td><td>${v}</td></tr>`;
+const cards: C[] = [
+  { n: 1, t: 'Your ear report', gain: 'The visitor’s own result in one box, ready to copy into a support chat.', html: `<div class="rep"><div class="rh2"><b>My headphone result</b><button>Copy</button></div><ul><li><span>Left and right</span><em class="bad">Left silent</em></li><li><span>Balance</span><em class="bad">Right louder, 30%</em></li><li><span>Range</span><em>172 to 8,500 Hz</em></li><li><span>Bass rattle</span><em class="ok">Clean</em></li></ul><small>Tested in Chrome on Windows, 22 Dec 2026</small></div>` },
+  { n: 2, t: 'Ear tip seal check', gain: 'The visitor measures each tip size. No other site turns a bass sweep into a fit test.', html: `<p class="cl">Run Lowest with each tip. The lowest number fits best.</p><table class="tip"><thead><tr><th>Tip</th><th>Lowest you heard</th></tr></thead><tbody>${row('Small', '190 Hz')}${row('Medium', '62 Hz', true)}${row('Large', '<button>Test</button>')}</tbody></table><p class="win">Medium seals best so far</p>` },
+  { n: 3, t: 'Headphones, cable or device?', gain: 'A clear 3-step check that names the faulty part. One line, no crossing wires.', html: `<ol class="flow"><li><span class="st">1</span><b>Try a second pair on this device</b><em>Works? Your first pair is faulty.</em></li><li><span class="st">2</span><b>Try your pair on another device</b><em>Works? The first device or its settings.</em></li><li><span class="st">3</span><b>Swap the cable or adapter</b><em>Works? The cable was the problem.</em></li></ol>` },
+  { n: 4, t: 'Stereo or Hands-Free?', gain: 'Explains the Bluetooth call mode with a picture, and where to switch it back.', html: `<div class="modes"><div><b>Stereo</b><span class="q"><i style="width:92%"></i></span><small>Music, games. Full sound.</small></div><div><b>Hands-Free</b><span class="q bad"><i style="width:34%"></i></span><small>Calls only. Thin, flat sound.</small></div></div><p class="cl">Windows: Sound settings, pick the entry named Stereo. Mac and phones switch back on their own after the call.</p>` },
+  { n: 5, t: 'Where L and R are marked', gain: 'Shows where to look, so visitors stop guessing which way round to wear them.', html: S(`<path d="M20 70V44a40 34 0 0 1 80 0v26" fill="none" stroke="${G}" stroke-width="5" stroke-linecap="round"/><rect x="10" y="56" width="20" height="22" rx="6" fill="${BG}" stroke="${G}" stroke-width="2.5"/><rect x="90" y="56" width="20" height="22" rx="6" fill="${BG}" stroke="${G}" stroke-width="2.5"/><circle cx="30" cy="40" r="9" fill="${T}"/><text x="30" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="system-ui">L</text><circle cx="90" cy="40" r="9" fill="${T}"/><text x="90" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="system-ui">R</text>` + `<g transform="translate(130 6)">${bud(0, G)}<circle cx="12" cy="58" r="9" fill="${T}"/><text x="12" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="system-ui">L</text></g>`, '0 0 170 84') + `<p class="cl">Over-ear: inside the band, above each cup. Earbuds: on the stem or inside the bud.</p>` },
+  { n: 6, t: 'Balance and mono settings', gain: 'Exact menus for each device, because a moved slider is a common cause of a silent ear.', html: `<div class="paths">${[['Windows', ['Settings', 'Sound', 'Your headphones', 'Left / Right']], ['Mac', ['System Settings', 'Sound', 'Output', 'Balance']], ['iPhone', ['Settings', 'Accessibility', 'Audio & Visual', 'Balance']], ['Android', ['Settings', 'Accessibility', 'Audio adjustment']]].map(([d, p]) => `<div><b>${d}</b><span>${(p as string[]).map((x) => `<i>${x}</i>`).join('<em>›</em>')}</span></div>`).join('')}</div>` },
+  { n: 7, t: 'Console headset check', gain: 'For PS5 and Xbox players: one swap shows if the controller port or the headset is at fault.', html: S(`${pad()}<path d="M60 60v14" stroke="${G}" stroke-width="2.5"/><rect x="128" y="18" width="34" height="56" rx="7" fill="${BG}" stroke="${G}" stroke-width="2.5"/><path d="M145 74v6" stroke="${G}" stroke-width="2.5"/><text x="60" y="16" text-anchor="middle" font-size="10" fill="#4B5563" font-family="system-ui">Controller</text><text x="145" y="12" text-anchor="middle" font-size="10" fill="#4B5563" font-family="system-ui">Phone</text><path d="M104 46h18M117 41l5 5-5 5" fill="none" stroke="${T}" stroke-width="2.5" stroke-linecap="round"/>`, '0 0 180 84') + `<p class="cl">Plug the headset into your phone and run the test. Both sides work? The controller port is the problem.</p>` },
+];
+---
+<Base title="Headphone page: extra cards" description="Mock.">
+  <p class="mnote">Mock only. Pick the real-problem cards and any of the 7 extra cards. Numbers in cards are examples.</p>
+
+  <span class="optl">Real problems · based on owner posts and support pages</span>
+  <section class="xs">
+    <h2>AirPods, Galaxy Buds, PS5 or Teams: find your problem</h2>
+    <p class="lead">Each one comes from real owner posts. Press the fix for your case.</p>
+    <div class="rp">{real.map((r) => (
+      <article><div class="ph" set:html={r.pic} /><span class="tag">{r.tag}</span><p>{r.text}</p><a href={`/headphone-test#fr-${r.fix}`}>{r.link} <span aria-hidden="true">→</span></a><small>From: {r.src}</small></article>))}
+    </div>
+  </section>
+
+  <span class="optl">Extra cards · pick the numbers you want</span>
+  <section class="xs">
+    <div class="xc">{cards.map((c) => (
+      <article><div class="nh"><span class="no">{c.n}</span><h3>{c.t}</h3></div><div class="vis" set:html={c.html} /><p class="gain"><b>Why add it:</b> {c.gain}</p></article>))}
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .mnote{margin:8px 0;color:#5B6573;font-size:13px}
+  .optl{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#1B2430;border-radius:6px;padding:2px 8px;margin:30px 0 10px}
+  .xs{background:#fff;border:1px solid #E3E8EE;border-radius:16px;padding:24px}
+  .xs h2{font-size:20px;margin:0 0 4px;color:#11161C}.xs .lead{margin:0 0 16px;color:#4B5563;font-size:14px}
+  .rp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .rp article{border:1px solid #E3E8EE;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .rp .ph{background:#F6F8FA;border-radius:10px;height:96px;display:grid;place-items:center}.rp .ph svg{height:80px;width:auto}
+  .tag{align-self:flex-start;font-size:12px;font-weight:700;color:#0F766E;background:#E6FAF7;border-radius:99px;padding:3px 10px}
+  .rp p{margin:0;font-size:14.5px;line-height:1.5;color:#1F2937;flex:1}
+  .rp a{font-weight:700;color:#0F766E;font-size:14px;min-height:32px;display:flex;align-items:center}
+  .rp small{font-size:12px;color:#5B6573}
+  .xc{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .xc article{border:1px solid #E3E8EE;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .nh{display:flex;gap:10px;align-items:center}.nh h3{margin:0;font-size:16px;color:#11161C}
+  .no{width:28px;height:28px;border-radius:50%;background:#11161C;color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center;flex:none}
+  .vis{background:#F6F8FA;border-radius:10px;padding:12px;flex:1}.vis>svg{width:100%;height:96px}
+  .gain{margin:0;font-size:13px;color:#4B5563}.gain b{color:#11161C}
+  .cl{margin:8px 0 0;font-size:13px;color:#374151}
+  .rep{background:#fff;border:1px solid #E3E8EE;border-radius:10px;padding:10px 12px}
+  .rh2{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.rh2 b{font-size:14px}
+  .vis button{min-height:32px;padding:0 12px;border-radius:8px;border:1px solid #CBD2DA;background:#fff;font-weight:600;cursor:pointer}
+  .rep ul{list-style:none;margin:0;padding:0}.rep li{display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid #EEF1F4;font-size:13px}
+  .rep em{font-style:normal;font-weight:600;color:#374151}.rep em.bad{color:#B4232A}.rep em.ok{color:#0F766E}.rep small{display:block;margin-top:6px;font-size:11.5px;color:#5B6573}
+  .tip{width:100%;border-collapse:collapse;background:#fff;border-radius:8px;overflow:hidden;font-size:13.5px;margin-top:8px}
+  .tip th,.tip td{text-align:left;padding:7px 10px;border-bottom:1px solid #EEF1F4}.tip th{font-size:12px;color:#5B6573;font-weight:600}
+  .tip tr.best td{background:#E6FAF7;color:#0F766E;font-weight:700}.win{margin:8px 0 0;font-size:13px;font-weight:700;color:#0F766E}
+  .flow{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .flow li{display:grid;grid-template-columns:26px 1fr;column-gap:10px;background:#fff;border-radius:8px;padding:8px 10px;border:1px solid #E3E8EE}
+  .flow .st{grid-row:span 2;width:24px;height:24px;border-radius:50%;background:#14B8A6;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+  .flow b{font-size:13.5px}.flow em{font-style:normal;font-size:12.5px;color:#4B5563}
+  .modes{display:grid;gap:10px}.modes b{font-size:13.5px}.modes small{display:block;font-size:12px;color:#4B5563}
+  .q{display:block;height:10px;border-radius:99px;background:#E3E8EE;margin:4px 0}.q i{display:block;height:100%;border-radius:99px;background:#14B8A6}.q.bad i{background:#F59E0B}
+  .paths{display:grid;gap:8px}.paths div{background:#fff;border:1px solid #E3E8EE;border-radius:8px;padding:7px 10px}
+  .paths b{display:block;font-size:13px;margin-bottom:3px}.paths span{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+  .paths i{font-style:normal;font-size:12px;background:#F1F4F7;border-radius:6px;padding:2px 7px;color:#1F2937}.paths em{font-style:normal;color:#5B6573;font-size:12px}
+  @media (max-width:900px){.rp{grid-template-columns:1fr 1fr}}
+  @media (max-width:600px){.xs{padding:16px}.rp{grid-template-columns:1fr}.xc{grid-template-columns:1fr}}
+</style>

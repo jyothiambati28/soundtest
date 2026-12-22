@@ -16,6 +16,7 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 - Take layout ideas from competitors, never their text or look. No made-up reviews or numbers.
 - No links to a footstep test or an audio delay test. Bass test links are fine.
 - Don't show or mention an Esc key or a Stop/Esc option.
+- No source lines ("From: ...") on cards. Fewer choices: one main action per screen, and the next step stands out.
 
 ## Design rules
 - No emoji icons. Text contrast at least 4.5:1. Tap targets about 40px. No external requests.
@@ -27,18 +28,19 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 - Homepage: `src/pages/index.astro`, text in `src/data/home.ts`, logic in `src/scripts/sound-test.js`.
 - Speaker page: `src/pages/speaker-test.astro`, text in `src/data/speaker.ts`, card markup in `src/scripts/speaker-cards.ts`, logic in `src/scripts/speaker-test.ts`, styles in `src/styles/speaker.css`.
 - Shared: `src/layouts/Base.astro`, `src/styles/global.css`, `src/components/`.
-- Headphone and Mic pages are still single HTML files in `src/pages`, in the older design.
+- Headphone page: `src/pages/headphone-test.astro`, text in `src/data/headphone.ts`, card markup in `src/scripts/headphone-cards.ts`, logic in `src/scripts/headphone-test.ts` and `src/scripts/headphone-fix.ts` (links results to the fix rows, range ruler and ear tip check), styles in `src/styles/headphone.css` on top of `speaker.css`.
+- The Mic page is still a single HTML file in `src/pages`, in the older design.
 - `site/old-pages` holds the previous Speaker page.
 
-## Status (19 December 2026)
-Done: homepage and Speaker page. The Speaker sounds have not been checked by ear.
+## Status (22 December 2026)
+Done: homepage, Speaker page and Headphone page. The Speaker and Headphone sounds have not been checked by ear.
 
 Next:
-1. Rebuild the Headphone page in the Speaker page's style, then the Mic page.
+1. Rebuild the Mic page in the Speaker page's style.
 2. Build /bass-test, /about, /privacy and /terms. They are linked but don't exist yet.
 
 Before going live:
-- Put the real domain in `site/astro.config.mjs`, and fix the www.example.com canonicals in the Headphone and Mic pages.
+- Put the real domain in `site/astro.config.mjs`, and fix the www.example.com canonical in the Mic page.
 - Delete every `site/src/pages/mock-*.astro` page.
 - Confirm the Samsung diagnostics menu name in the homepage phone fixes.
 - Later: add real Search Console questions and own device measurements.

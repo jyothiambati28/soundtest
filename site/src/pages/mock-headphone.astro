@@ -1,0 +1,153 @@
+---
+// MOCK ONLY: three layouts for the Headphone page, in the Speaker page's style. Buttons play real sound.
+import Base from '../layouts/Base.astro';
+import '../styles/speaker.css';
+
+const ic = (d: string) => `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const rst = '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/>';
+const cup = (on = false) => `<svg viewBox="0 0 70 96" width="70" height="96" aria-hidden="true"><rect x="8" y="14" width="54" height="72" rx="22" fill="#171C23" stroke="currentColor" stroke-width="3"/><rect x="20" y="28" width="30" height="44" rx="12" fill="none" stroke="currentColor" stroke-width="2" opacity=".6"/></svg>`;
+const band = '<svg class="band" viewBox="0 0 300 70" aria-hidden="true"><path d="M40 66V48a110 44 0 0 1 220 0v18" fill="none" stroke="#46525F" stroke-width="7" stroke-linecap="round"/></svg>';
+const head = '<svg class="head" viewBox="0 0 190 150" aria-hidden="true"><ellipse cx="95" cy="78" rx="62" ry="70" fill="#171C23" stroke="#46525F" stroke-width="3"/><path d="M86 10l9-9 9 9" fill="none" stroke="#46525F" stroke-width="3" stroke-linejoin="round"/><text x="95" y="82" text-anchor="middle" font-size="12" fill="#9AA4B2" font-family="system-ui">You</text></svg>';
+const INFO: Record<string, [string, string, string]> = {
+  lr: ['Headphone test', '', '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/>'],
+  bal: ['Balance', 'Is one ear louder?', '<path d="M12 4v16M5 8h14M5 8l-3 6h6zM19 8l-3 6h6z"/>'],
+  range: ['Low and high', 'How far can they play?', '<path d="M2 12c2-8 5-8 7 0s4 8 5.5 0 2.5-8 3.5 0 1.5 6 2 0"/>'],
+  rattle: ['Bass rattle', 'Does a driver buzz?', '<path d="M3 12h3l2-6 3 12 3-9 2 5h5"/>'],
+  wire: ['Wired right', 'Is one ear reversed?', '<path d="M4 8h8M8 4v8M14 17h6"/>'],
+};
+const START: Record<string, string> = { lr: 'Tap the left ear first.', bal: 'Press Start, then move the slider.', range: 'Press each one.', rattle: 'Takes 8 seconds.', wire: 'Press Start.' };
+const ANS: Record<string, [string, string][]> = {
+  lr: [['ok', 'Yes'], ['other', 'Other ear'], ['none', 'Nothing']],
+  bal: [['mid', 'It’s in the middle']], range: [['gone', 'It’s gone']],
+  rattle: [['ok', 'Clean'], ['bad', 'It rattled']], wire: [['good', 'Normal'], ['bad', 'Flipped'], ['same', 'Same']],
+};
+const balBody = (inner = false) => `<div class="balw${inner ? ' in' : ''}"><div class="slot sm"><p class="say">A steady tone plays in both ears. Drag until it sits in the middle of your head.</p><div class="lv"><div class="hzv"><span data-bv>Centre</span></div></div></div><div class="sl"><span>L</span><input type="range" min="-100" max="100" value="0" step="5" aria-label="Balance" data-bal><span>R</span></div>${inner ? '' : '<div class="ctl"><button class="pl" data-p="bal">Start</button></div>'}</div>`;
+const lane = (p: string, l: string, d: string) => `<button data-p="${p}"><span class="ic2"></span><span><b>${l}</b><small data-live>${d}</small></span><span></span><em class="ls"></em></button>`;
+const body: Record<string, (v: string) => string> = {
+  lr: (v) => `<div class="ears ${v}">${v === 'c' ? head : band}<div class="pair">${[['L', 'Left'], ['R', 'Right']].map(([c, l]) => `<button class="sbtn eb" data-p="${c}">${cup()}${l} ear<small>Tap to play</small></button>`).join('')}</div></div>${v === 'b' ? '<div class="inbal"><b>Balance</b><div class="sl"><span>L</span><input type="range" min="-100" max="100" value="0" step="5" aria-label="Balance" data-bal><span>R</span></div><button class="pl sm2" data-p="bal">Check</button></div>' : ''}`,
+  bal: () => balBody(),
+  range: () => `<div class="lanes">${lane('lo', 'Lowest', '200 down to 20 Hz')}${lane('hi', 'Highest', '8,000 up to 20,000 Hz')}</div><p class="tip">Stop each one the moment the sound is gone.</p>`,
+  rattle: () => `<div class="slot"><p class="say">A deep sound climbs from 20 to 200 Hz. Listen for a buzz.</p><div class="lv"><div class="hzv"><span data-hz>20</span> <small>Hz</small></div><svg class="dw" viewBox="0 0 300 72" preserveAspectRatio="none" aria-hidden="true"><path/></svg></div></div><div class="ctl"><button class="pl" data-p="rattle">Start</button></div>`,
+  wire: () => `<div class="slot"><p class="say">One sound plays two ways. Normal should sit inside your head, in the middle.</p><div class="lv"><svg class="hd2" viewBox="0 0 200 80" aria-hidden="true"><ellipse cx="100" cy="42" rx="40" ry="32" fill="#F6F8FA" stroke="#CBD2DA" stroke-width="2"/><circle class="dot" cx="100" cy="42" r="10" fill="#14B8A6"/><g class="spread" fill="#F59E0B"><circle cx="52" cy="42" r="7"/><circle cx="148" cy="42" r="7"/></g></svg></div></div><div class="ctl"><div class="seg"><button data-p="n">Normal</button><button data-p="f">Flipped</button></div><button class="pl" data-p="n">Start</button></div>`,
+};
+const card = (k: string, v: string) => `<section class="cd ${k === 'lr' ? 'dk' : ''}" data-k="${k}"><div class="ch"><span class="ci">${ic(INFO[k][2])}</span><span class="ctt">${k === 'lr' ? '<h1>' : '<h2>'}${INFO[k][0]}${k === 'lr' ? '</h1>' : '</h2>'}${INFO[k][1] ? `<small>${INFO[k][1]}</small>` : ''}</span><em>Not tested</em><button class="rst" data-reset aria-label="Reset ${INFO[k][0]}">${ic(rst)}</button></div><div class="bd">${body[k](v)}</div><div class="cf"><span class="q" aria-live="polite">${START[k]}</span>${(k === 'lr' && v === 'b' ? [...ANS.lr, ...ANS.bal] : ANS[k]).map(([a, l]) => `<button data-a="${a}" hidden>${l}</button>`).join('')}</div>${k === 'lr' ? '<div class="vol"><span>Volume</span><input type="range" min="0" max="100" value="30" aria-label="Volume" data-vol><span data-vv>30%</span><a href="/#fr-nosound">No sound?</a></div>' : ''}</section>`;
+const res = (keys: string[]) => `<aside class="cd rs"><div class="rh"><h2>Your result</h2><small data-cnt>0 of ${keys.length} done</small><button class="rall" data-all>Reset all</button></div>${keys.map((k) => `<div class="rr" data-r="${k}"><span>${k === 'lr' ? 'Left and right' : INFO[k][0]}</span><em>Not tested<small></small></em></div>`).join('')}<div class="also">Also test: <a href="/speaker-test">Speakers</a><a href="/mic-test">Mic</a><a href="/bass-test">Bass</a></div></aside>`;
+const MOCKS = [
+  { id: 'a', v: 'a', name: 'Mock A · Same as the Speaker page: ear test on top, three tests below', row: ['bal', 'range', 'rattle'], res: ['lr', 'bal', 'range', 'rattle'] },
+  { id: 'b', v: 'b', name: 'Mock B · Balance inside the ear test, so the cards below cover wiring', row: ['range', 'rattle', 'wire'], res: ['lr', 'bal', 'range', 'rattle', 'wire'] },
+  { id: 'c', v: 'c', name: 'Mock C · A head drawing on top, four small tests in one row', row: ['bal', 'range', 'rattle', 'wire'], res: ['lr', 'bal', 'range', 'rattle', 'wire'] },
+];
+---
+<Base title="Headphone page: 3 mocks" description="Mock.">
+  <p class="mnote">Mock only. The buttons play real sounds, so start with your volume low.</p>
+  {MOCKS.map((m) => (
+    <div class="mwrap" id={`m-${m.id}`}><span class="optl">{m.name}</span>
+      <div class={`pg hp v-${m.v}`}>
+        <div set:html={card('lr', m.v)} />
+        <div set:html={res(m.res)} />
+        <div class={`row3 n${m.row.length}`}>{m.row.map((k) => <div set:html={card(k, m.v)} />)}</div>
+      </div>
+    </div>
+  ))}
+</Base>
+
+<style is:global>
+  .mnote{margin:8px 0;color:#5B6573;font-size:13px}
+  .optl{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#1B2430;border-radius:6px;padding:2px 8px;margin:30px 0 8px}
+  .hp .ears{display:flex;flex-direction:column;align-items:center}.hp .band{width:300px;height:56px;margin-bottom:-14px}.ears.c{position:relative}.hp .head{position:absolute;left:50%;top:22px;width:190px;height:150px;margin-left:-95px}
+  .hp .ears.c .pair{gap:150px;position:relative}.hp .ears.c .eb svg{width:44px;height:60px}
+  .eb{color:#46525F}.eb:hover{color:#7D8794}.eb.play{color:#2DD4BF}.eb svg{position:relative}
+  .eb.play svg{filter:drop-shadow(0 0 10px rgba(45,212,191,.45));animation:mp2 .25s infinite alternate}@keyframes mp2{to{transform:scale(1.05)}}
+  .hp .eb{width:120px}
+  .v-b .dk .bd{gap:6px;justify-content:flex-start;padding-top:10px}.v-b .ears .band{margin-bottom:-18px}.v-b .eb svg{width:50px;height:68px}.v-b .eb{gap:4px}.v-b .ears .pair{gap:120px}
+  .inbal{display:flex;align-items:center;gap:12px;width:100%;max-width:520px;height:48px;border:1px solid #2A323C;border-radius:10px;padding:0 6px 0 12px;font-size:13px;color:#AEB7C3}
+  .inbal b{color:#E6EAF0;font-size:13.5px}.inbal .sl{height:44px;flex:1}.inbal .sl span{color:#AEB7C3}.sm2{min-width:84px!important;min-height:36px!important;padding:4px 12px!important}
+  .balw{width:100%;display:flex;flex-direction:column;align-items:center}.slot.sm{height:96px}.tip{font-size:13px;color:#4B5563;text-align:center}.playing .ctl .pl[data-p=n]{display:none}
+  .sl{display:flex;align-items:center;gap:10px;width:100%;height:56px}.sl input{flex:1;accent-color:#14B8A6;height:40px}.sl span{font-weight:700;color:#4B5563;width:14px;text-align:center}
+  .hp .lanes button{grid-template-columns:30px 1fr 0 92px}.hp .ls{font-size:13px}
+  .hd2{width:200px;height:80px}.hd2 .spread{display:none}.m-f .hd2 .dot{display:none}.m-f .hd2 .spread{display:inline}.playing .hd2 circle{animation:mp3 .4s infinite alternate}@keyframes mp3{to{opacity:.55}}
+  .pg .row3.n4{grid-template-columns:repeat(4,1fr)}.n4 .ctt small{display:none}.n4 .ch em{display:none}.pg .n4 .cf{height:96px;flex-wrap:wrap;align-content:center}.n4 .cf .q{flex-basis:100%}
+  .n4 .lanes button{grid-template-columns:30px 1fr 74px}.n4 .lanes button>span:nth-child(3){display:none}
+  @media (max-width:1100px){.pg .row3.n4{grid-template-columns:1fr 1fr}}
+  @media (max-width:900px){.pg .row3.n4{grid-template-columns:1fr}.hp .ears.c .pair{gap:90px}}
+  @media (max-width:600px){.hp .band,.hp .head{width:240px}.inbal>b{display:none}.inbal{gap:6px}.sm2{min-width:72px!important}.hp .ears.c .pair{gap:110px}.hp .head{width:120px;height:96px;margin-left:-60px;top:40px}.hp .eb{width:104px}}
+</style>
+
+<script>
+  let ac: AudioContext | null = null, osc: OscillatorNode | null = null, pan: StereoPannerNode | null = null, flip: GainNode | null = null, timer = 0, owner: (() => void) | null = null;
+  function quiet() { clearTimeout(timer); if (ac) { ac.close(); ac = null; } osc = pan = flip = null; if (owner) { const o = owner; owner = null; o(); } }
+  function sound(o: { f?: number; to?: number; dur: number; pan?: number; invert?: boolean; noise?: boolean }, vol: number, end: () => void, next?: () => void) {
+    quiet(); owner = end; ac = new AudioContext(); const a = ac, t = a.currentTime + 0.03, g = a.createGain(), v = vol * 0.3 * ((o.f || 0) > 4000 ? 0.5 : 1);
+    let src: AudioScheduledSourceNode;
+    if (o.noise) { const b = a.createBuffer(1, a.sampleRate * o.dur, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = a.createBufferSource(), l = a.createBiquadFilter(); n.buffer = b; l.frequency.value = 600; n.connect(l); l.connect(g); src = n; }
+    else { const x = a.createOscillator(); x.frequency.setValueAtTime(o.f!, t); if (o.to) x.frequency.exponentialRampToValueAtTime(o.to, t + o.dur); x.connect(g); src = osc = x; }
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.05); g.gain.setValueAtTime(v, t + o.dur - 0.08); g.gain.linearRampToValueAtTime(0, t + o.dur);
+    if (o.invert !== undefined) { const m = a.createChannelMerger(2), i = a.createGain(); i.gain.value = o.invert ? -1 : 1; flip = i; g.connect(m, 0, 0); g.connect(i); i.connect(m, 0, 1); m.connect(a.destination); }
+    else { pan = a.createStereoPanner(); pan.pan.value = o.pan ?? 0; g.connect(pan); pan.connect(a.destination); }
+    src.start(t); src.stop(t + o.dur); timer = window.setTimeout(next ? () => { owner = null; next(); } : quiet, o.dur * 1000 + 100);
+  }
+  const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
+
+  document.querySelectorAll<HTMLElement>('.pg').forEach((pg) => {
+    const vol = () => +pg.querySelector<HTMLInputElement>('[data-vol]')!.value / 100;
+    pg.querySelector('[data-vol]')!.addEventListener('input', (e) => (pg.querySelector('[data-vv]')!.textContent = (e.target as HTMLInputElement).value + '%'));
+    const saved = new Map<HTMLElement, string>(); pg.querySelectorAll<HTMLElement>('.cd[data-k]').forEach((c) => saved.set(c, c.innerHTML));
+    const total = pg.querySelectorAll('[data-r]').length;
+    const setRes = (k: string, ok: boolean | null, w = 'Not tested', n = '') => {
+      const r = pg.querySelector(`[data-r="${k}"] em`); if (!r) return; r.className = ok === null ? '' : ok ? 'ok' : 'bad'; r.innerHTML = `${w}<small>${n}</small>`;
+      pg.querySelector('[data-cnt]')!.textContent = `${pg.querySelectorAll('[data-r] em.ok,[data-r] em.bad').length} of ${total} done`;
+    };
+    pg.querySelectorAll<HTMLElement>('.cd[data-k]').forEach((cd) => {
+      const k = cd.dataset.k!, part: Record<string, string> = {}; let last = '', prog = 0, mode = k;
+      const $ = (s: string) => cd.querySelector<HTMLElement>(s)!, all = (s: string) => [...cd.querySelectorAll<HTMLElement>(s)];
+      const q = (t: string, c = '') => { $('.q').textContent = t; $('.q').className = 'q ' + c; };
+      const show = (keep: string[]) => all('.cf [data-a]').forEach((b) => (b.hidden = !keep.includes(b.dataset.a!)));
+      const chip = (t: string, ok: boolean | null, sub = '', rk = k) => { if (rk === k || rk === 'lr') { const e = $('.ch em'); e.textContent = t; e.className = ok === null ? '' : ok ? 'ok' : 'bad'; } setRes(rk, ok, t, sub); };
+      const end = () => { all('.play').forEach((e) => e.classList.remove('play')); cd.classList.remove('playing', 'm-n', 'm-f'); const b = cd.querySelector('.ctl .pl'); if (b) b.textContent = 'Start'; };
+      const bv = () => cd.querySelector<HTMLInputElement>('[data-bal]');
+      const balText = () => { const v = +bv()!.value; return v === 0 ? 'Centre' : `${Math.abs(v)}% to the ${v < 0 ? 'left' : 'right'}`; };
+      function draw(dur: number, a: number, z: number, f: (p: number) => number) {
+        const path = cd.querySelector('.dw path'), num = cd.querySelector('[data-hz]'), live = cd.querySelector(`[data-p="${last}"] [data-live]`), t0 = performance.now(); let prev = t0, ph = 0;
+        const step = (now: number) => { if (!cd.classList.contains('playing')) return; prog = Math.min(1, (now - t0) / dur / 1000);
+          if (path) { const per = a * Math.pow(z / a, prog); ph += ((now - prev) / 1000) * Math.min(4, 170 / per) * 6.283; let d = ''; for (let x = 0; x <= 300; x += Math.max(1, per / 32)) d += (x ? 'L' : 'M') + x.toFixed(1) + ' ' + (36 + 30 * Math.sin((x / per) * 6.283 - ph)).toFixed(1); path.setAttribute('d', d); }
+          prev = now; if (num) num.textContent = fmt(f(prog)); if (live) live.textContent = 'Now ' + fmt(f(prog)) + ' Hz'; requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      }
+      function play(p: string, b: HTMLElement) {
+        if (b.classList.contains('play')) { quiet(); return; }
+        last = p; const mark = () => { b.classList.add('play'); cd.classList.add('playing'); if (b.matches('.ctl .pl')) b.textContent = 'Stop'; };
+        if (p === 'L' || p === 'R') { mode = 'lr'; sound({ f: 660, dur: 1.2, pan: p === 'L' ? -1 : 1 }, vol(), end); mark(); b.querySelector('small')!.textContent = 'Playing'; q(`Did it come from the ${p === 'L' ? 'left' : 'right'} ear?`); show(['ok', 'other', 'none']); }
+        if (p === 'bal') { mode = 'bal'; sound({ f: 1000, dur: 30, pan: +bv()!.value / 100 }, vol(), () => { end(); const s = cd.querySelector('.inbal .slot'); if (s) (s as HTMLElement).hidden = true; }); mark(); const s = cd.querySelector<HTMLElement>('.inbal .slot'); if (s) s.hidden = true; b.textContent = 'Stop'; q('Drag until it sits in the middle:'); show(['mid']); }
+        if (p === 'lo' || p === 'hi') { mode = 'range'; const lo = p === 'lo', a = lo ? 200 : 8000, z = lo ? 20 : 20000; sound({ f: a, to: z, dur: 12 }, vol(), end, () => { quiet(); answer('gone'); }); mark(); draw(12, 1, 1, (t) => a * Math.pow(z / a, t)); q(lo ? 'Press when you can’t hear it:' : 'Press when it goes silent:'); show(['gone']); }
+        if (p === 'rattle') { sound({ f: 20, to: 200, dur: 8 }, vol(), () => { end(); show([]); }, () => { quiet(); end(); q('Did anything rattle?'); show(['ok', 'bad']); }); mark(); draw(8, 150, 40, (t) => 20 * Math.pow(10, t)); q('Press when it rattles:'); show(['bad']); }
+        if (p === 'n' || p === 'f') {
+          b = cd.querySelector<HTMLElement>(`.seg [data-p="${p}"]`)!;
+          if (cd.classList.contains('playing') && flip && ac) { flip.gain.setTargetAtTime(p === 'f' ? -1 : 1, ac.currentTime, 0.02); all('.play').forEach((e) => e.classList.remove('play')); }
+          else sound({ noise: true, dur: 20, invert: p === 'f' }, vol(), end);
+          cd.classList.remove('m-n', 'm-f'); mark(); cd.classList.add('m-' + p); part[p] = '1';
+          if (part.n && part.f) { q('In the middle:'); show(['good', 'bad', 'same']); } else q(`Now press ${p === 'n' ? 'Flipped' : 'Normal'}.`);
+        }
+      }
+      function answer(a: string) {
+        const at = prog; quiet(); show([]);
+        if (mode === 'lr') { const s = $(`[data-p="${last}"] small`); part[last] = a; s.textContent = a === 'ok' ? 'Works' : a === 'other' ? 'Swapped' : 'Silent'; s.className = a === 'ok' ? 'ok' : 'bad';
+          const bad = ['L', 'R'].filter((x) => part[x] && part[x] !== 'ok'), next = ['L', 'R'].find((x) => !part[x]);
+          if (bad.length) { chip(part[bad[0]] === 'other' ? 'Swapped' : `${bad[0] === 'L' ? 'Left' : 'Right'} silent`, false, '', 'lr'); q(part[bad[0]] === 'other' ? 'Wear the side marked L on your left ear.' : 'Push the plug in fully, then try again.', 'bad'); }
+          else if (next) q(`Now tap the ${next === 'L' ? 'left' : 'right'} ear.`); else { chip('Works', true, '', 'lr'); q('Both ears work.', 'ok'); } }
+        if (mode === 'bal') { const v = +bv()!.value, ok = Math.abs(v) <= 10; chip(ok ? 'Even' : `${v > 0 ? 'Left' : 'Right'} louder`, ok, ok ? 'within 10%' : `by about ${Math.abs(v)}%`, 'bal'); q(ok ? 'Both ears play at the same level.' : 'Clean that earbud’s mesh, then check the balance setting.', ok ? 'ok' : 'bad'); }
+        if (mode === 'range') { const lo = last === 'lo', a0 = lo ? 200 : 8000, z = lo ? 20 : 20000, f = Math.round(a0 * Math.pow(z / a0, at) / (lo ? 1 : 100)) * (lo ? 1 : 100); part[last] = String(f);
+          const b = $(`[data-p="${last}"]`); b.querySelector('.ls')!.textContent = fmt(f) + ' Hz'; b.querySelector('[data-live]')!.textContent = lo ? 'Lowest you heard' : 'Highest you heard';
+          if (part.lo && part.hi) { chip(`${fmt(+part.lo)}–${fmt(+part.hi)} Hz`, true, 'what you heard', 'range'); q('Both ends saved.', 'ok'); } else q(`Now press ${lo ? 'Highest' : 'Lowest'}.`); }
+        if (k === 'rattle') { const f = cd.classList.length && at ? Math.round(20 * Math.pow(10, at)) : 0; chip(a === 'ok' ? 'Clean' : 'Rattles', a === 'ok', a === 'ok' ? '20 to 200 Hz' : f ? `near ${f} Hz` : '20 to 200 Hz'); q(a === 'ok' ? 'Clean from 20 to 200 Hz.' : f ? `Rattle near ${f} Hz.` : 'A driver may be loose.', a === 'ok' ? 'ok' : 'bad'); }
+        if (k === 'wire') { if (a === 'same') { q('Try again with the volume a little higher.'); return; } chip(a === 'good' ? 'Correct' : 'Reversed', a === 'good', 'below 600 Hz'); q(a === 'good' ? 'Both ears push together.' : 'One ear is wired backwards.', a === 'good' ? 'ok' : 'bad'); }
+      }
+      cd.addEventListener('input', (e) => { const t = e.target as HTMLInputElement; if (!t.matches('[data-bal]')) return; if (pan && ac && mode === 'bal') pan.pan.setTargetAtTime(+t.value / 100, ac.currentTime, 0.02); const o = cd.querySelector('[data-bv]'); if (o) o.textContent = balText(); });
+      cd.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return;
+        if (b.dataset.p) play(b.dataset.p, b); else if (b.dataset.a) answer(b.dataset.a);
+        else if (b.dataset.reset !== undefined) { quiet(); cd.innerHTML = saved.get(cd)!; Object.keys(part).forEach((x) => delete part[x]); [k, ...(cd.querySelector('.inbal') ? ['bal'] : [])].forEach((x) => setRes(x, null)); }
+      });
+    });
+    pg.querySelector('[data-all]')!.addEventListener('click', () => pg.querySelectorAll<HTMLElement>('[data-reset]').forEach((b) => b.click()));
+  });
+</script>

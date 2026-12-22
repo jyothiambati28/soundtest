@@ -1,0 +1,44 @@
+---
+// MOCK ONLY: the Headphone tool now (before) and with the 5 "fewer choices" fixes (after).
+import Base from '../layouts/Base.astro';
+import '../styles/speaker.css';
+import '../styles/headphone.css';
+import { card, res } from '../scripts/headphone-cards';
+const row = ['bal', 'range', 'rattle'];
+---
+<Base title="Headphone tool: before and after" description="Mock.">
+  <p class="mnote">Mock only. Both versions work and play real sound. Try the “After” one: the glowing ear moves to the next step.</p>
+  {['before', 'after'].map((v) => (
+    <div class="mwrap"><span class="optl">{v === 'before' ? 'Before · now' : 'After · one clear next step'}</span>
+      <div class={`pg hp v-a ${v === 'after' ? 'focus' : ''}`}>
+        <div set:html={card('lr', 'a')} />
+        <div set:html={res(['lr', ...row])} />
+        <div class="row3">{row.map((k) => <div set:html={card(k, 'a')} />)}</div>
+      </div>
+    </div>
+  ))}
+</Base>
+
+<style is:global>
+  .mnote{margin:8px 0;color:#5B6573;font-size:13px}
+  .optl{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#1B2430;border-radius:6px;padding:2px 8px;margin:30px 0 8px}
+  /* 1 and 4: one main action. The next ear to test glows; the other waits. */
+  .focus .pair:not(:has(.eb:first-child small.ok,.eb:first-child small.bad)) .eb:first-child,
+  .focus .pair:has(.eb:first-child small.ok,.eb:first-child small.bad):not(:has(.eb:last-child small.ok,.eb:last-child small.bad)) .eb:last-child{color:#2DD4BF}
+  .focus .pair:not(:has(.eb:first-child small.ok,.eb:first-child small.bad)) .eb:first-child svg,
+  .focus .pair:has(.eb:first-child small.ok,.eb:first-child small.bad):not(:has(.eb:last-child small.ok,.eb:last-child small.bad)) .eb:last-child svg{animation:nudge 1.6s ease-in-out infinite}
+  @keyframes nudge{50%{filter:drop-shadow(0 0 12px rgba(45,212,191,.55))}}
+  .focus .pair:not(:has(.eb:first-child small.ok,.eb:first-child small.bad)) .eb:first-child small,
+  .focus .pair:has(.eb:first-child small.ok,.eb:first-child small.bad):not(:has(.eb:last-child small.ok,.eb:last-child small.bad)) .eb:last-child small{color:#2DD4BF;font-weight:700}
+  /* 2 and 4: the cards below use quieter outline buttons, so the ear test stands out. */
+  .focus .row3 .ctl .pl:not(.play){background:#fff!important;color:#0F766E!important;border:1.5px solid #14B8A6!important;box-shadow:none!important}
+  .focus .row3 .lanes button .ic2{opacity:.75}
+  /* 3 and 5: resets appear only once there is something to reset. Space stays, so nothing moves. */
+  .focus .cd:not(:has(.ch em.ok,.ch em.bad)) .rst{visibility:hidden}
+  .focus .rs:not(:has(.rr em.ok,.rr em.bad)) .rall{visibility:hidden}
+  .focus .cd:has(.eb small.ok,.eb small.bad,.lanes .ls:not(:empty)) .rst{visibility:visible}
+</style>
+
+<script>
+  import '../scripts/headphone-test';
+</script>

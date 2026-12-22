@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/speaker.css';
+import '../styles/headphone.css';
+import { card, res } from '../scripts/headphone-cards';
+import { fixes, faq, flip, ruler, chip, real } from '../data/headphone';
+const schema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, s, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: s + '. ' + a } })) };
+
+const title = 'Headphone Test: Left and Right Ear, Balance, Bass and Range';
+const description = 'Check each ear, find out if one side is louder, see the lowest and highest Hz your headphones play, and catch bass rattle. Free, in your browser.';
+const row = ['bal', 'range', 'rattle'];
+---
+<Base title={title} description={description}>
+  <div class="pg hp v-a focus" id="test">
+    <div set:html={card('lr', 'a')} />
+    <div set:html={res(['lr', ...row])} />
+    <div class="row3">{row.map((k) => <div id={`t-${k}`} set:html={card(k, 'a')} />)}</div>
+  </div>
+
+  <section class="hc m1" id="fix">
+    <h2>Silent ear, uneven volume or weak bass: what to try</h2>
+    <p class="lead">Rows that match your result open first.</p>
+    <div class="rows">{fixes.map((f) => (
+      <details class="row" id={`fr-${f.id}`}>
+        <summary><span class="pic" set:html={f.pic} /><span class="rt"><b>{f.t}</b><small>{f.why}</small></span><span set:html={chip(f)} /></summary>
+        <ol>{f.steps.map((x) => <li>{x}</li>)}</ol>
+      </details>))}
+    </div>
+    <div class="hc-two">
+      <div class="hc-box" id="flip"><h2>Headphones or your ears? Turn them around</h2><p class="lead">Wear the pair backwards and run Balance again.</p><Fragment set:html={flip} /></div>
+      <div class="hc-box" id="range"><h2>Where your range sits from 20 to 20,000 Hz</h2><p class="lead">Your Low and high result next to typical hearing.</p><Fragment set:html={ruler} /></div>
+    </div>
+    <div class="hc-box tipw" id="tips"><div><h2>Which ear tip seals best?</h2><p class="lead">Test your headphones with each tip: fit one, press Lowest in the tool, then save it here. The lowest number seals best.</p></div>
+        <div class="vis"><table class="tip"><thead><tr><th>Tip</th><th>Lowest you heard</th><th></th></tr></thead><tbody>{['Small', 'Medium', 'Large'].map((t) => <tr data-tip={t}><td>{t}</td><td data-tv>Not saved</td><td><button type="button" data-save disabled>Save</button></td></tr>)}</tbody></table><p class="win" data-win aria-live="polite"></p></div></div>
+    <h2>AirPods, Galaxy Buds, PS5 or Teams: find your problem</h2>
+    <p class="lead">Each one comes from real owner posts. Find your case, fix it, then test your headphones again.</p>
+    <div class="rp">{real.map((r) => (
+      <article><div class="ph" set:html={r.pic} /><span class="tag">{r.tag}</span><p>{r.text}</p>{r.tip && <p class="tp">{r.tip}</p>}<a href={`#fr-${r.fix}`} data-open={r.fix}>{r.link} <span aria-hidden="true">→</span></a></article>))}
+    </div>
+    <h2>FAQs</h2>
+    <div class="faq cols">{faq.map(([q, sh, a]) => <details><summary><span>{q}</span><em>{sh}</em></summary><p>{a}</p></details>)}</div>
+  </section>
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+</Base>
+
+<script>
+  import '../scripts/headphone-test';
+  import '../scripts/headphone-fix';
+</script>

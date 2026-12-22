@@ -1,0 +1,168 @@
+---
+// MOCK ONLY: three ways to show the content below the Headphone tool. Same text in each.
+import Base from '../layouts/Base.astro';
+
+type Fix = { id: string; t: string; test: string; you?: string; ok?: boolean; why: string; steps: string[]; pic: string };
+const P = (d: string) => `<svg viewBox="0 0 64 48" aria-hidden="true">${d}</svg>`;
+const cupL = (c = '#CBD2DA', f = '#F6F8FA') => `<rect x="8" y="14" width="18" height="26" rx="8" fill="${f}" stroke="${c}" stroke-width="2.5"/>`;
+const cupR = (c = '#CBD2DA', f = '#F6F8FA') => `<rect x="38" y="14" width="18" height="26" rx="8" fill="${f}" stroke="${c}" stroke-width="2.5"/>`;
+const bandS = '<path d="M14 15V12a18 9 0 0 1 36 0v3" fill="none" stroke="#CBD2DA" stroke-width="3" stroke-linecap="round"/>';
+const fixes: Fix[] = [
+  { id: 'silent', t: 'One ear is silent', test: 'Left and right', why: 'Usually the plug, a phone case or one earbud that lost its pairing.', steps: ['Push the plug in all the way. Take off a thick phone case if it blocks the socket.', 'Wireless: put both earbuds in the case for 10 seconds, then take them out and pair again.', 'Try a second pair on the same device. If that works, the first pair is at fault.'], pic: P(bandS + cupL('#14B8A6', '#E6FAF7') + cupR('#E5484D', '#FDECEC') + '<path d="M44 24l6 6M50 24l-6 6" stroke="#E5484D" stroke-width="2.5" stroke-linecap="round"/>') },
+  { id: 'swap', t: 'Left and right are swapped', test: 'Left and right', why: 'The pair is on backwards, or a swap setting is on.', steps: ['Look for a small L and R inside the band or on each earbud, and wear L on your left ear.', 'Still swapped? Turn off any “swap left and right” option in your audio app.'], pic: P(bandS + cupL() + cupR() + '<path d="M20 8h24M40 4l4 4-4 4M44 44H20M24 40l-4 4 4 4" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>') },
+  { id: 'uneven', t: 'One ear is louder', test: 'Balance', you: 'Right louder by about 30%', ok: false, why: 'Earwax on the mesh, a loose ear tip or a balance setting.', steps: ['Brush the mesh of the quiet side with a dry, soft toothbrush. Do not use water.', 'Try the next ear tip size. A loose tip on one side sounds quieter.', 'Turn off noise cancelling, then run Balance again.', 'Check the balance slider: Windows Sound settings, Mac Sound, iPhone Accessibility, Android Accessibility.'], pic: P(bandS + cupL('#14B8A6', '#E6FAF7') + cupR('#14B8A6', '#14B8A6') + '<path d="M2 27h4M58 21v12M62 23v8" stroke="#14B8A6" stroke-width="2.5" stroke-linecap="round"/>') },
+  { id: 'bass', t: 'Bass sounds weak', test: 'Low and high', you: 'Lowest you heard: 172 Hz', ok: false, why: 'On earbuds, weak bass is almost always a seal problem, not a broken driver.', steps: ['Try a bigger ear tip and push the earbud in with a small twist.', 'Press Lowest again. A better seal brings the number down.', 'Over-ear pair: check the pads are not flat or cracked.'], pic: P('<path d="M4 34c6-14 10-14 16 0s10 14 16 0" fill="none" stroke="#CBD2DA" stroke-width="2.5"/><path d="M4 34c6-6 10-6 16 0" fill="none" stroke="#14B8A6" stroke-width="3"/><circle cx="48" cy="24" r="10" fill="#E6FAF7" stroke="#14B8A6" stroke-width="2.5"/><circle cx="48" cy="24" r="4" fill="#14B8A6"/>') },
+  { id: 'high', t: 'High notes stop early', test: 'Low and high', you: 'Highest you heard: 8,500 Hz', ok: null as any, why: 'This is often your hearing, not the headphones. Many adults stop hearing tones between 15,000 and 17,000 Hz.', steps: ['Run Highest on a second pair. If both stop near the same Hz, it is your ears.', 'If only this pair stops early, its tweeter side may be worn or blocked by wax.'], pic: P('<path d="M4 30c3-8 5-8 8 0s5 8 8 0 4-8 6 0 3 6 4 0 2-5 3 0" fill="none" stroke="#14B8A6" stroke-width="2.5"/><path d="M40 30h20" stroke="#CBD2DA" stroke-width="2.5" stroke-dasharray="3 4"/>') },
+  { id: 'rattle', t: 'A buzz or rattle in the bass', test: 'Bass rattle', you: 'Rattles near 25 Hz', ok: false, why: 'Very deep notes at high volume can make any cup buzz. A rattle at low volume means a loose part.', steps: ['Lower the volume to about 30% and run Bass rattle again.', 'Still rattles? Look for dust or hair on the mesh and check the cup for cracks.', 'If it rattles at the same Hz on every song, the driver is damaged.'], pic: P('<path d="M4 24h8l4-10 6 20 6-16 4 8h4" fill="none" stroke="#E5484D" stroke-width="2.5" stroke-linejoin="round"/>' + cupR('#CBD2DA')) },
+  { id: 'call', t: 'Music sounds like a phone call', test: 'Any test', why: 'Bluetooth headsets switch to a low-quality call mode when an app uses their mic.', steps: ['Windows: in Sound settings, pick the entry named Stereo, not Hands-Free.', 'Close apps that use the mic, such as Zoom or Discord, then play again.', 'Still bad? Forget the device in Bluetooth settings and pair it again.'], pic: P('<rect x="22" y="6" width="20" height="36" rx="4" fill="#F6F8FA" stroke="#CBD2DA" stroke-width="2.5"/><path d="M8 18c-4 4-4 8 0 12M56 18c4 4 4 8 0 12" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>') },
+];
+const faq: [string, string, string][] = [
+  ['Why can’t I hear the highest tones?', 'Usually normal', 'Most adults stop hearing tones somewhere between 15,000 and 17,000 Hz, and the top drops with age. Hearing clinics stop at 8,000 Hz. Run Highest on a second pair: if both stop at the same Hz, the limit is your ears.'],
+  ['Is my lowest number about my headphones or my ears?', 'Mostly the headphones', 'Deep notes depend on the seal and the driver. If the number drops after you change the ear tip, the seal was the problem.'],
+  ['Balance says one side is louder. Is that a fault?', 'Not always', 'Up to 10% either way counts as even. More than that is often earwax, a loose tip or a balance setting. Turn the pair around to see if it’s the ear or the headphones.'],
+  ['Does this work with Bluetooth earbuds?', 'Yes', 'Every test works over Bluetooth. If sound turns thin and flat, the headset is in call mode. Pick the Stereo entry in your sound settings.'],
+  ['Why does the rattle Hz change each time I try?', 'Your press time', 'The tone keeps climbing while you react, so the saved number can move by a few Hz. That’s why it says “near”.'],
+  ['Can these tones damage my ears or headphones?', 'Not at low volume', 'Start at 30% and turn it up slowly. The deep tones are the loudest for the driver, so keep them gentle.'],
+  ['Will it check 7.1 surround on my headset?', 'No, two ears only', 'Headphones have one driver per ear. Virtual surround is made from those two, so if left and right work, surround can work too.'],
+  ['Is my result saved or sent anywhere?', 'No', 'Nothing is recorded and nothing is sent. Your result stays on this page and clears when you leave it.'],
+];
+const chip = (f: Fix) => f.you ? `<em class="yc ${f.ok === false ? 'bad' : 'mid'}">${f.you}</em>` : `<em class="yc">${f.test}</em>`;
+const flipPic = (louder: 'same' | 'moved') => `<svg viewBox="0 0 220 96" aria-hidden="true">
+  <g><circle cx="58" cy="50" r="26" fill="#F6F8FA" stroke="#CBD2DA" stroke-width="2"/><text x="58" y="54" text-anchor="middle" font-size="11" fill="#4B5563">You</text>
+  <rect x="22" y="36" width="12" height="28" rx="5" fill="${louder === 'same' ? '#14B8A6' : '#14B8A6'}"/><rect x="82" y="36" width="12" height="28" rx="5" fill="#E6FAF7" stroke="#14B8A6" stroke-width="2"/><text x="28" y="80" text-anchor="middle" font-size="10" fill="#4B5563">A</text><text x="88" y="80" text-anchor="middle" font-size="10" fill="#4B5563">B</text></g>
+  <path d="M104 50h14" stroke="#9AA4B2" stroke-width="2"/><path d="M114 45l5 5-5 5" fill="none" stroke="#9AA4B2" stroke-width="2"/>
+  <g><circle cx="164" cy="50" r="26" fill="#F6F8FA" stroke="#CBD2DA" stroke-width="2"/><text x="164" y="54" text-anchor="middle" font-size="11" fill="#4B5563">You</text>
+  <rect x="128" y="36" width="12" height="28" rx="5" ${louder === 'same' ? 'fill="#14B8A6"' : 'fill="#E6FAF7" stroke="#14B8A6" stroke-width="2"'}/><rect x="188" y="36" width="12" height="28" rx="5" ${louder === 'same' ? 'fill="#E6FAF7" stroke="#14B8A6" stroke-width="2"' : 'fill="#14B8A6"'}/><text x="134" y="80" text-anchor="middle" font-size="10" fill="#4B5563">B</text><text x="194" y="80" text-anchor="middle" font-size="10" fill="#4B5563">A</text></g></svg>`;
+const flip = `<div class="flip"><div><div class="fp">${flipPic('moved')}</div><b>The loud side moved with cup A</b><p>The headphones are uneven. Clean or replace that side.</p></div><div><div class="fp">${flipPic('same')}</div><b>The loud side stayed on your left ear</b><p>Your ears hear differently. A hearing check can tell you more.</p></div></div>`;
+const ticks = [[20, '20'], [100, '100'], [1000, '1,000'], [8000, '8,000'], [20000, '20,000']] as const;
+const xp = (f: number) => (Math.log10(f / 20) / 3) * 100;
+const ruler = `<div class="rul"><div class="bar"><span class="typ" style="left:${xp(15000)}%;width:${xp(17000) - xp(15000)}%"></span><span class="you" style="left:${xp(172)}%;width:${xp(8500) - xp(172)}%"></span></div>
+  <div class="tk">${ticks.map(([f, l]) => `<span style="left:${xp(f)}%">${l}</span>`).join('')}</div>
+  <ul class="lg"><li><i class="l1"></i>You heard 172 to 8,500 Hz</li><li><i class="l2"></i>Many adults stop between 15,000 and 17,000 Hz</li><li><i class="l3"></i>Hearing clinics test up to 8,000 Hz</li></ul><span class="clin" style="left:${xp(8000)}%"></span></div>`;
+const faqA = (cls = '') => `<div class="faq ${cls}">${faq.map(([q, s, a]) => `<details><summary><span>${q}</span><em>${s}</em></summary><p>${a}</p></details>`).join('')}</div>`;
+---
+<Base title="Headphone content: 3 mocks" description="Mock.">
+  <p class="mnote">Mock only. The marks like “Right louder by about 30%” come from an example result. On the real page they show your own result.</p>
+
+  <span class="optl">Mock 1 · Fix list with your result on each row (like the Speaker page)</span>
+  <section class="hc m1">
+    <h2>Silent ear, uneven volume or weak bass: what to try</h2>
+    <p class="lead">Rows with your result are open first.</p>
+    <div class="rows">{fixes.map((f) => (
+      <details class="row" open={f.ok === false && f.id === 'uneven'}>
+        <summary><span class="pic" set:html={f.pic} /><span class="rt"><b>{f.t}</b><small>{f.why}</small></span><span set:html={chip(f)} /></summary>
+        <ol>{f.steps.map((s) => <li>{s}</li>)}</ol>
+      </details>))}
+    </div>
+    <div class="two">
+      <div class="box"><h2>Headphones or your ears? Turn them around</h2><p class="lead">Wear the pair backwards and run Balance again.</p><Fragment set:html={flip} /></div>
+      <div class="box"><h2>Where your range sits from 20 to 20,000 Hz</h2><p class="lead">Your Low and high result next to typical hearing.</p><Fragment set:html={ruler} /></div>
+    </div>
+    <h2>Headphone FAQs</h2>
+    <Fragment set:html={faqA('cols')} />
+  </section>
+
+  <span class="optl">Mock 2 · Picture cards, steps always visible</span>
+  <section class="hc m2">
+    <h2>Silent ear, uneven volume or weak bass: what to try</h2>
+    <div class="cards">{fixes.map((f) => (
+      <article class={`card ${f.you ? 'has' : ''}`}><div class="ctop"><span class="pic" set:html={f.pic} /><span set:html={chip(f)} /></div><h3>{f.t}</h3><p class="why">{f.why}</p><ol>{f.steps.slice(0, 3).map((s) => <li>{s}</li>)}</ol></article>))}
+    </div>
+    <div class="band2"><div><h2>Headphones or your ears? Turn them around</h2><p class="lead">Wear the pair backwards and run Balance again.</p></div><Fragment set:html={flip} /></div>
+    <div class="band2 r"><div><h2>Where your range sits from 20 to 20,000 Hz</h2><p class="lead">Your Low and high result next to typical hearing.</p></div><Fragment set:html={ruler} /></div>
+    <h2>Headphone FAQs</h2>
+    <Fragment set:html={faqA()} />
+  </section>
+
+  <span class="optl">Mock 3 · Problem list on the left, the fix on the right</span>
+  <section class="hc m3">
+    <h2>Silent ear, uneven volume or weak bass: what to try</h2>
+    <div class="split">
+      <div class="tabs" role="tablist">{fixes.map((f, i) => (
+        <label><input type="radio" name="m3" checked={f.id === 'uneven'} data-i={i} /><span class="pic" set:html={f.pic} /><span class="tt"><b>{f.t}</b>{f.you && <small class={f.ok === false ? 'bad' : ''}>{f.you}</small>}</span></label>))}
+      </div>
+      <div class="panes">{fixes.map((f) => (
+        <div class="pane"><span class="big" set:html={f.pic} /><h3>{f.t}</h3>{f.you && <p class="yb">Your result: <b>{f.you}</b></p>}<p class="why">{f.why}</p><ol>{f.steps.map((s) => <li>{s}</li>)}</ol><p class="rt2">Fixed it? Run <b>{f.test}</b> again.</p></div>))}
+      </div>
+    </div>
+    <div class="two">
+      <div class="box"><h2>Headphones or your ears? Turn them around</h2><Fragment set:html={flip} /></div>
+      <div class="box"><h2>Where your range sits from 20 to 20,000 Hz</h2><Fragment set:html={ruler} /></div>
+    </div>
+    <h2>Headphone FAQs</h2>
+    <Fragment set:html={faqA('cols')} />
+  </section>
+</Base>
+
+<style is:global>
+  .mnote{margin:8px 0;color:#5B6573;font-size:13px}
+  .optl{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#1B2430;border-radius:6px;padding:2px 8px;margin:34px 0 10px}
+  .hc{background:#fff;border:1px solid #E3E8EE;border-radius:16px;padding:24px}
+  .hc h2{font-size:20px;margin:0 0 4px;color:#11161C}.hc h2:not(:first-child){margin-top:28px}
+  .hc .lead{margin:0 0 14px;color:#4B5563;font-size:14px}
+  .hc ol{margin:0;padding-left:20px;color:#1F2937;font-size:14px;line-height:1.55}.hc li+li{margin-top:4px}
+  .pic{display:inline-flex;width:56px;height:42px;flex:none;border-radius:10px;background:#F6F8FA;align-items:center;justify-content:center}.pic svg{width:46px;height:36px}
+  .yc{font-style:normal;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:#F1F4F7;color:#4B5563;white-space:nowrap}
+  .yc.bad{background:#FDECEC;color:#B4232A}.yc.mid{background:#FFF4E0;color:#8A5300}
+  /* mock 1 */
+  .m1 .rows{border:1px solid #E3E8EE;border-radius:12px;overflow:hidden}
+  .hc details{display:block}.m1 summary,.faq summary{width:100%;box-sizing:border-box}.m1 .row+.row{border-top:1px solid #E3E8EE}
+  .m1 summary{display:grid;grid-template-columns:56px minmax(0,1fr) auto 18px;gap:14px;align-items:center;padding:10px 14px;cursor:pointer;list-style:none;min-height:64px}
+  .m1 summary::-webkit-details-marker{display:none}
+  .m1 summary::after,.faq summary::after{content:'';width:8px;height:8px;border-right:2px solid #6B7480;border-bottom:2px solid #6B7480;transform:rotate(45deg);justify-self:center}
+  .m1 details[open] summary::after,.faq details[open] summary::after{transform:rotate(-135deg)}
+  .m1 .rt b{display:block;font-size:15px;color:#11161C}.m1 .rt small{color:#4B5563;font-size:13px}
+  .m1 details[open]{background:#FAFBFC}.m1 .row ol{padding:0 18px 16px 90px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
+  .box{border:1px solid #E3E8EE;border-radius:12px;padding:18px}.box h2{font-size:17px!important;margin-top:0!important}
+  .flip{display:grid;grid-template-columns:1fr 1fr;gap:12px}.flip>div{background:#F6F8FA;border-radius:10px;padding:10px 12px}
+  .flip .fp svg{width:100%;height:auto}.flip b{display:block;font-size:13.5px;color:#11161C;margin-top:4px}.flip p{margin:2px 0 0;font-size:13px;color:#4B5563}
+  .rul{position:relative;padding-top:12px}
+  .rul .bar{position:relative;height:22px;border-radius:99px;background:#EEF1F4}
+  .rul .you{position:absolute;top:0;bottom:0;background:#14B8A6;border-radius:99px}
+  .rul .typ{position:absolute;top:-5px;bottom:-5px;background:repeating-linear-gradient(45deg,#F59E0B 0 4px,#FDE7BF 4px 8px);border-radius:6px}
+  .rul .clin{position:absolute;top:4px;height:38px;border-left:2px dashed #46525F}
+  .rul .tk{position:relative;height:22px;font-size:11.5px;color:#4B5563}.rul .tk span{position:absolute;top:6px;transform:translateX(-50%)}.rul .tk span:first-child{transform:none}.rul .tk span:last-child{transform:translateX(-100%)}
+  .rul .lg{list-style:none;margin:10px 0 0;padding:0;font-size:13px;color:#1F2937;display:grid;gap:6px}
+  .rul .lg i{display:inline-block;width:18px;height:10px;border-radius:4px;margin-right:8px;vertical-align:middle}
+  .l1{background:#14B8A6}.l2{background:repeating-linear-gradient(45deg,#F59E0B 0 4px,#FDE7BF 4px 8px)}.l3{border-left:2px dashed #46525F;width:2px!important;border-radius:0!important;height:14px!important}
+  .faq{display:grid;gap:8px}.faq.cols{grid-template-columns:1fr 1fr;align-items:start}
+  .faq details{border:1px solid #E3E8EE;border-radius:10px;background:#fff}
+  .faq summary{display:grid;grid-template-columns:1fr auto 18px;gap:10px;align-items:center;padding:10px 14px;min-height:48px;cursor:pointer;list-style:none;font-weight:600;font-size:14.5px;color:#11161C}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary em{font-style:normal;font-size:12px;font-weight:600;color:#0F766E;background:#E6FAF7;border-radius:99px;padding:3px 9px;white-space:nowrap}
+  .faq p{margin:0;padding:0 14px 14px;font-size:14px;color:#374151;line-height:1.55}
+  /* mock 2 */
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:12px}
+  .card{border:1px solid #E3E8EE;border-radius:14px;padding:16px;background:#fff}.card.has{border-color:#F3B4B6;box-shadow:0 0 0 3px #FDECEC}
+  .ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .card h3{font-size:16px;margin:12px 0 4px;color:#11161C}.card .why{margin:0 0 10px;font-size:13.5px;color:#4B5563}
+  .band2{display:grid;grid-template-columns:260px 1fr;gap:20px;align-items:center;margin-top:28px;padding:18px;border-radius:14px;background:#F6F8FA}
+  .band2 h2{margin-top:0!important;font-size:18px}.band2 .flip>div{background:#fff}
+  .m2 .faq{max-width:820px}
+  /* mock 3 */
+  .split{display:grid;grid-template-columns:320px 1fr;gap:16px;margin-top:12px}
+  .tabs{display:grid;gap:6px;align-content:start}
+  .tabs label{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid #E3E8EE;border-radius:10px;cursor:pointer;min-height:56px}
+  .tabs input{position:absolute;opacity:0}.tabs label:has(input:checked){border-color:#14B8A6;background:#E6FAF7}
+  .tabs label:has(input:focus-visible){outline:2px solid #0F766E;outline-offset:2px}
+  .tabs .pic{width:44px;height:34px}.tabs .pic svg{width:36px;height:28px}
+  .tt b{display:block;font-size:14px;color:#11161C}.tt small{font-size:12px;color:#4B5563}.tt small.bad{color:#B4232A;font-weight:600}
+  .panes{border:1px solid #E3E8EE;border-radius:14px;padding:22px;min-height:340px}
+  .pane{display:none}.big svg{width:120px;height:90px}
+  .pane h3{font-size:19px;margin:6px 0}.pane .why{color:#4B5563;font-size:14px;margin:0 0 12px}
+  .yb{display:inline-block;margin:0 0 10px;padding:6px 10px;border-radius:8px;background:#FDECEC;color:#B4232A;font-size:13.5px}
+  .rt2{margin:14px 0 0;font-size:13.5px;color:#0F766E}
+
+  @media (max-width:900px){.two,.band2,.split,.faq.cols{grid-template-columns:1fr}.m1 .row ol{padding-left:36px}.panes{min-height:0}}
+  @media (max-width:600px){.rul .tk span:nth-child(4){display:none}.hc{padding:16px}.m1 summary{grid-template-columns:44px 1fr 18px}.m1 summary>span:nth-child(3){grid-column:2;grid-row:2}.m1 .pic{width:44px;height:34px}.flip{grid-template-columns:1fr}.tabs{grid-template-columns:1fr}}
+</style>
+
+<script>
+  // Mock 3: show the pane for the checked problem.
+  const sync = () => document.querySelectorAll<HTMLElement>('.m3').forEach((m) => {
+    const i = [...m.querySelectorAll<HTMLInputElement>('.tabs input')].findIndex((r) => r.checked);
+    m.querySelectorAll<HTMLElement>('.pane').forEach((p, j) => (p.style.display = j === i ? 'block' : 'none'));
+  });
+  document.addEventListener('change', sync); sync();
+</script>
