@@ -1,0 +1,112 @@
+---
+// MOCK ONLY: content cards for below the Mic tool. Each card is numbered so the owner can pick.
+import Base from '../layouts/Base.astro';
+import '../styles/speaker.css';
+import '../styles/headphone.css';
+const s = (d: string, c = '#0F766E') => `<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const mic = '<rect x="19" y="8" width="10" height="20" rx="5"/><path d="M13 24a11 11 0 0 0 22 0M24 35v5"/>';
+const fixes = [
+  ['blocked', 'Mic blocked', 'The browser or the computer is not letting this page use the mic.', mic + '<path d="M8 8l32 32" stroke="#B91C1C"/>', ['Click the lock icon left of the web address and set Microphone to Allow, then reload.', 'Windows: Settings › Privacy & security › Microphone. Turn on Microphone access and Let desktop apps access your microphone.', 'Mac: System Settings › Privacy & Security › Microphone. Turn on your browser.']],
+  ['none', 'No mic found', 'The computer does not see any mic.', mic + '<circle cx="38" cy="10" r="6" stroke="#B91C1C"/>', ['Plug the mic in again, or try another USB port.', 'Using a headset with one plug? It needs a combo jack, or a splitter.', 'Windows: Settings › System › Sound › Input. Pick your mic there.']],
+  ['busy', 'Mic in use by another app', 'Zoom, Teams, Discord or OBS has taken the mic.', mic + '<rect x="30" y="4" width="14" height="10" rx="2" stroke="#B45309"/>', ['Close the other app fully, also from the system tray.', 'Windows: Sound settings › your mic › Properties › Advanced. Untick Allow applications to take exclusive control.']],
+  ['quiet', 'Voice too quiet', 'Your loudest dB stayed below the Good zone.', '<path d="M8 34h6M18 34V28M26 34v-4M34 34v-2" stroke="#B45309"/>', ['Move the mic closer, about a hand width from your mouth.', 'Raise the input level in Sound settings. Windows also has Microphone Boost under Levels.', 'Zoom: Settings › Audio. Turn off Automatically adjust microphone volume.']],
+  ['loud', 'Voice too loud or cracking', 'Your loudest dB reached the red zone, so loud words break up.', '<path d="M8 34V14M16 34V8M24 34V6M32 34V8M40 34V14" stroke="#B91C1C"/>', ['Lower the input level or turn off Microphone Boost.', 'Move the mic a little further away, or to the side of your mouth.']],
+  ['noise', 'Noisy room', 'The mic hears a fan, AC, traffic or a PC fan when you are silent.', '<path d="M6 24c4-8 8 8 12 0s8 8 12 0 8 8 12 0"/>', ['Turn on noise suppression in your call app.', 'Point the mic away from the fan or window.', 'A headset mic close to your mouth picks up less room noise.']],
+  ['call', 'Bluetooth mic makes music sound flat', 'Using a Bluetooth headset mic switches it to Hands-Free mode.', '<path d="M12 30v-6a12 12 0 0 1 24 0v6"/><rect x="9" y="28" width="7" height="10" rx="2"/><rect x="32" y="28" width="7" height="10" rx="2"/>', ['This is normal for Bluetooth. Use the laptop or a USB mic for talking, and keep the headset for listening.', 'Windows: pick the Hands-Free version of the headset only as the input.']],
+];
+const real = [
+  ['AirPods on Windows', 'The mic shows as connected, but Teams or Zoom hears nothing.', 'call', 'Remove AirPods from Bluetooth on the PC and phone, then pair them to the PC first.'],
+  ['Zoom', 'Your voice is loud in the test, then drops during the meeting.', 'quiet', 'Zoom keeps lowering the level. Turn off auto-adjust in Audio settings.'],
+  ['Teams', 'After a Teams call, the mic is quiet in every other app.', 'quiet', 'Teams changes the system mic level. Set it back in Sound settings after the call.'],
+  ['Discord and game chat', 'Works in Discord, but friends can’t hear you in the game’s own voice chat.', 'none', 'The game uses a different input. Pick the same mic in the game’s audio settings.'],
+  ['PS5 controller', 'Friends say you went quiet, or the mic stops after 20 to 30 minutes.', 'busy', 'An orange light on the mute button means muted. Check Settings › Sound › Microphone.'],
+  ['Chrome on a Mac', 'You allowed the mic, but the bar does not move.', 'blocked', 'The Mac itself blocks Chrome. Turn Chrome on in Privacy & Security › Microphone.'],
+];
+const faq = [
+  ['Is my voice recorded or sent anywhere?', 'No', 'Everything runs in your browser. Hear yourself keeps the 5 seconds only until you leave or reset, and nothing is uploaded.'],
+  ['What does the dB number mean?', 'How loud the mic hears', 'It counts down from 0, the loudest the mic can take. -60 is very quiet, -20 is normal talking, and near 0 the sound cracks.'],
+  ['Why does my mic work here but not in Zoom or Discord?', 'App settings', 'This page proves the mic and the browser work. The app is using another input, or its own level is down. Pick the same mic in the app’s audio settings.'],
+  ['What is a good Background noise result?', 'Below -55 dB', 'Below -55 dB is a quiet room. Between -55 and -40 dB people may hear a hum. Above -40 dB, noise suppression or a closer mic helps.'],
+  ['Why is my Bluetooth headset mic so bad?', 'Hands-Free mode', 'Bluetooth sends the mic and the sound together in a low-quality mode. A wired or USB mic sounds clearer.'],
+  ['Why do people hear an echo of themselves?', 'Your speakers', 'The mic picks up the other person from your speakers. Use headphones or turn on echo cancellation.'],
+  ['Can I test a phone mic here?', 'Yes', 'Open this page on the phone and allow the mic. It uses the bottom mic, or the headset mic if one is plugged in.'],
+  ['Which mic is the page using?', 'Your default one', 'The browser uses the default input. Change it in the browser’s site settings or in your system Sound settings, then test again.'],
+];
+---
+<Base title="Mic page: content cards mock" description="Mock.">
+  <p class="mnote">Mock only. Every card has a number. Tell me which numbers to keep.</p>
+  <section class="hc m1">
+
+    <div class="pick"><b>1</b> How to test, in 3 steps</div>
+    <h2>Allow, talk, read your result</h2>
+    <div class="steps3">
+      <div><span>1</span>{''}<Fragment set:html={s('<rect x="10" y="12" width="28" height="22" rx="3"/><path d="M18 24l4 4 8-8"/>')} /><b>Allow the mic</b><small>Press Start mic, then Allow in the browser box.</small></div>
+      <div><span>2</span><Fragment set:html={s(mic)} /><b>Say a sentence</b><small>The bar moves and the card says your mic works.</small></div>
+      <div><span>3</span><Fragment set:html={s('<path d="M10 14h28M10 24h20M10 34h24"/>')} /><b>Run the 3 cards</b><small>Hear yourself, room noise and voice level fill Your result.</small></div>
+    </div>
+
+    <div class="pick"><b>2</b> Fix rows, matched to your result</div>
+    <h2>Blocked, silent, quiet or noisy mic: what to try</h2>
+    <p class="lead">Rows that match your result open first, and show your own number.</p>
+    <div class="rows">{fixes.map(([id, t, why, pic, steps], i) => (
+      <details class="row" open={i === 3}>
+        <summary><span class="pic" set:html={s(pic as string)} /><span class="rt"><b>{t}</b><small>{why}</small></span><em class={`yc ${i === 3 ? 'bad' : ''}`}>{i === 3 ? 'Loudest -38 dB' : 'Not tested'}</em></summary>
+        <ol>{(steps as string[]).map((x) => <li>{x}</li>)}</ol>
+      </details>))}
+    </div>
+
+    <div class="hc-two">
+      <div class="hc-box">
+        <div class="pick"><b>3</b> Your room noise on a scale</div>
+        <h2>How quiet your room is, in dB</h2><p class="lead">Your Background noise result on the scale this page uses.</p>
+        <div class="scale"><span class="q1">Quiet room</span><span class="q2">Some noise</span><span class="q3">Noisy</span><i style="left:30%"><em>You: -61 dB</em></i></div>
+        <div class="ticks"><small>-90</small><small>-55</small><small>-40</small><small>0 dB</small></div>
+      </div>
+      <div class="hc-box">
+        <div class="pick"><b>4</b> Your voice next to the target</div>
+        <h2>Is your voice in the good zone?</h2><p class="lead">Your loudest word from Voice level, next to the zone calls sound best in.</p>
+        <div class="scale"><span class="q2" style="flex:4">Too quiet</span><span class="q1" style="flex:2.4">Good</span><span class="q3" style="flex:.6">Cracks</span><i style="left:46%"><em>You: -38 dB</em></i></div>
+        <div class="ticks"><small>-70</small><small>-30</small><small>-6</small><small>0 dB</small></div>
+      </div>
+    </div>
+
+    <div class="pick"><b>5</b> Mic or app? One check tells you</div>
+    <h2>Works here but not in your app?</h2>
+    <div class="flow">
+      <div class="fb"><b>Mic test on this page</b></div>
+      <div class="fy"><span class="ok">Bar moves</span><p>The mic is fine. The app is set to another input or a low level. Open the app’s audio settings and pick the same mic.</p></div>
+      <div class="fy"><span class="bad">Bar stays flat</span><p>The mic, cable or system settings are at fault. Open the matching fix row above.</p></div>
+    </div>
+
+    <div class="pick"><b>6</b> Real problems by device and app</div>
+    <h2>AirPods, Zoom, Teams or PS5: find your mic problem</h2>
+    <p class="lead">Each one comes from real owner posts on support forums.</p>
+    <div class="rp">{real.map(([tag, text, fix, tip]) => (
+      <article><span class="tag">{tag}</span><p>{text}</p><p class="tp">{tip}</p><a href={`#fr-${fix}`}>See the fix <span aria-hidden="true">→</span></a></article>))}
+    </div>
+
+    <div class="pick"><b>7</b> FAQs</div>
+    <h2>FAQs</h2>
+    <div class="faq cols">{faq.map(([q, sh, a]) => <details><summary><span>{q}</span><em>{sh}</em></summary><p>{a}</p></details>)}</div>
+  </section>
+</Base>
+
+<style is:global>
+  .mnote{margin:8px 0 14px;color:#5B6573;font-size:13px}
+  .pick{display:inline-flex;align-items:center;gap:8px;margin:34px 0 6px;padding:4px 12px 4px 4px;border-radius:99px;background:#FEF3C7;color:#78350F;font-size:13px;font-weight:600}
+  .pick b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#92400E;color:#fff;font-size:12px}
+  .hc-box .pick{margin-top:0}
+  .steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .steps3>div{position:relative;display:flex;flex-direction:column;gap:6px;padding:18px;border:1px solid #E3E8EE;border-radius:14px;background:#fff}
+  .steps3 span{position:absolute;top:12px;right:14px;font-size:28px;font-weight:700;color:#E3E8EE}.steps3 small{color:#4B5563;font-size:14px}
+  .scale{position:relative;display:flex;height:34px;margin-top:38px;border-radius:8px;font-size:12px}
+  .scale span{flex:1;display:flex;align-items:center;justify-content:center;color:#1F2937}.scale span:first-child{border-radius:8px 0 0 8px}.scale span:last-of-type{border-radius:0 8px 8px 0}
+  .q1{background:#CCFBF1}.q2{background:#FEF3C7}.q3{background:#FEE2E2}
+  .scale:first-of-type span:nth-child(1){flex:35}.scale:first-of-type span:nth-child(2){flex:15}.scale:first-of-type span:nth-child(3){flex:40}
+  .scale i{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1px;background:#111827}.scale i em{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:12px;font-weight:600;background:#111827;color:#fff;padding:2px 8px;border-radius:6px;margin-bottom:4px}
+  .ticks{display:flex;justify-content:space-between;margin-top:6px;color:#4B5563}
+  .flow{display:grid;grid-template-columns:1fr 1.4fr 1.4fr;gap:12px;align-items:stretch}
+  .flow>div{padding:16px;border:1px solid #E3E8EE;border-radius:14px;background:#fff}.fb{display:flex;align-items:center;justify-content:center;text-align:center;background:#0F172A!important;color:#fff}
+  .fy span{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600}.fy .ok{background:#CCFBF1;color:#115E59}.fy .bad{background:#FEE2E2;color:#991B1B}.fy p{margin:8px 0 0;font-size:14px;color:#374151}
+  @media (max-width:700px){.steps3,.flow{grid-template-columns:1fr}}
+</style>

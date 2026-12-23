@@ -1,0 +1,105 @@
+---
+// MOCK ONLY: Mic page info-gain and how-to sections, numbered so the owner can pick.
+import Base from '../layouts/Base.astro';
+const ic = (d: string) => `<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="#3F8F87" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const mic = '<rect x="19" y="8" width="10" height="20" rx="5"/><path d="M13 24a11 11 0 0 0 22 0M24 35v5"/>';
+---
+<Base title="Mic page: extra sections mock" description="Mock.">
+  <p class="mnote">Mock only. 5 numbered sections. Example results are shown. Tell me which numbers to keep.</p>
+
+  <div class="pick"><b>1</b> How to test, in 3 steps</div>
+  <section class="g-box"><h2>Allow, talk, then read your result</h2>
+    <div class="g-steps">
+      <div><span class="n">1</span><Fragment set:html={ic('<rect x="8" y="12" width="32" height="24" rx="3"/><path d="M17 24l5 5 9-9"/>')} /><b>Press Start mic</b><small>Then press Allow in the box your browser shows.</small></div>
+      <i aria-hidden="true"></i>
+      <div><span class="n">2</span><Fragment set:html={ic(mic)} /><b>Say one sentence</b><small>The bar moves and Mic works turns green.</small></div>
+      <i aria-hidden="true"></i>
+      <div><span class="n">3</span><Fragment set:html={ic('<path d="M10 14h28M10 24h20M10 34h24"/>')} /><b>Run the 3 cards</b><small>Hear yourself, room noise and voice level fill Your result.</small></div>
+    </div>
+  </section>
+
+  <div class="pick"><b>2</b> Which mic the page heard</div>
+  <section class="g-box"><h2>The mic your browser is using</h2>
+    <p class="lead">Most “no sound” problems are the wrong mic picked. After the test, this shows the name your browser reports.</p>
+    <div class="g-dev">
+      <div class="on"><Fragment set:html={ic(mic)} /><span><b>Headset Microphone (USB)</b><small>Used for this test</small></span><em>In use</em></div>
+      <div><Fragment set:html={ic('<rect x="8" y="10" width="32" height="22" rx="2"/><path d="M4 38h40"/>')} /><span><b>Laptop built-in mic</b><small>Also found</small></span></div>
+      <div><Fragment set:html={ic('<path d="M16 30v-6a8 8 0 0 1 16 0v6"/><rect x="12" y="28" width="6" height="10" rx="2"/><rect x="30" y="28" width="6" height="10" rx="2"/>')} /><span><b>AirPods Hands-Free</b><small>Also found</small></span></div>
+    </div>
+    <p class="g-tip">Want another one? Pick it in your app or system sound settings, then press Start mic again.</p>
+  </section>
+
+  <div class="pick"><b>3</b> Ready for your call or exam</div>
+  <section class="g-box"><h2>Is your mic ready for a call?</h2>
+    <p class="lead">One verdict from your four results.</p>
+    <div class="g-ready">
+      <div class="ring" style="--p:75"><b>3 of 4</b><small>ready</small></div>
+      <ul>
+        <li class="ok">Mic works <span>picks up your voice</span></li>
+        <li class="ok">Hear yourself <span>sounds clear</span></li>
+        <li class="ok">Background noise <span>-58 dB, quiet room</span></li>
+        <li class="warn">Voice level <span>-38 dB, a bit quiet. Move closer.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="pick"><b>4</b> Find your best mic distance</div>
+  <section class="g-box"><h2>How far should the mic be?</h2>
+    <p class="lead">Say the same sentence at three distances. The page shows which one lands in the Good zone.</p>
+    <div class="g-dist">
+      {[['Close', 'one finger', '-9 dB', 'loud', 82], ['Hand width', 'about 10 cm', '-18 dB', 'good', 64], ['Arm length', 'about 50 cm', '-36 dB', 'quiet', 32]].map(([t, s, d, k, w]) => (
+        <div class={`d ${k}`}><b>{t}</b><small>{s}</small><span class="bar"><i style={`width:${w}%`}></i></span><em>{d}</em>{k === 'good' && <strong>Best</strong>}</div>
+      ))}
+    </div>
+  </section>
+
+  <div class="pick"><b>5</b> What each test checks</div>
+  <section class="g-box"><h2>From your mic to the person listening</h2>
+    <p class="lead">Each card checks one part of the path, so you know which part to fix.</p>
+    <div class="g-path">
+      {[['Mic', 'Mic works'], ['Your room', 'Background noise'], ['Your voice', 'Voice level'], ['What others hear', 'Hear yourself']].map(([a, b], i) => (
+        <><div><span class="dot">{i + 1}</span><b>{a}</b><small>{b}</small></div>{i < 3 && <i aria-hidden="true"></i>}</>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style is:global>
+  .mnote{margin:8px 0 14px;color:#5B6573;font-size:13px}
+  .pick{display:inline-flex;align-items:center;gap:8px;margin:30px 0 8px;padding:4px 12px 4px 4px;border-radius:99px;background:#FEF3C7;color:#78350F;font-size:13px;font-weight:600}
+  .pick b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#92400E;color:#fff;font-size:12px}
+  .g-box{background:#fff;border:1px solid #E3E8EE;border-radius:14px;padding:20px}
+  .g-box h2{margin:0 0 4px}.g-box .lead{margin:0 0 14px;color:#5B6573;font-size:14px}
+  .g-steps{display:flex;align-items:center;gap:10px;margin-top:12px}
+  .g-steps>div{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:#F8FAFC;border:1px solid #EEF2F6;border-radius:12px;padding:16px 12px}
+  .g-steps>i{flex:0 0 22px;height:2px;background:#C9D4DD}
+  .g-steps .n{position:absolute;top:8px;left:10px;width:22px;height:22px;border-radius:50%;background:#E6F4F2;color:#0F5F58;font-size:12px;font-weight:700;display:grid;place-items:center}
+  .g-steps small,.g-dev small,.g-path small{color:#5B6573;font-size:13px}
+  .g-dev{display:flex;flex-direction:column;gap:8px}
+  .g-dev>div{display:flex;align-items:center;gap:12px;border:1px solid #E3E8EE;border-radius:10px;padding:8px 12px}
+  .g-dev>div span{display:flex;flex-direction:column;flex:1}
+  .g-dev>div.on{border-color:#9CC9C4;background:#F4FAF9}
+  .g-dev em{font-style:normal;font-size:12px;font-weight:700;color:#0F5F58;background:#E6F4F2;border-radius:99px;padding:3px 10px}
+  .g-tip{margin:10px 0 0;font-size:13px;color:#5B6573}
+  .g-ready{display:flex;gap:24px;align-items:center}
+  .ring{flex:0 0 120px;height:120px;border-radius:50%;background:conic-gradient(#3F8F87 calc(var(--p)*1%),#E8EDF2 0);display:grid;place-content:center;text-align:center;position:relative}
+  .ring::before{content:'';position:absolute;inset:12px;border-radius:50%;background:#fff}
+  .ring b,.ring small{position:relative}.ring b{font-size:22px}.ring small{color:#5B6573}
+  .g-ready ul{list-style:none;margin:0;padding:0;flex:1;display:flex;flex-direction:column;gap:8px}
+  .g-ready li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #EEF2F6;padding-bottom:6px;font-weight:600;font-size:14px}
+  .g-ready li span{font-weight:400;color:#5B6573;text-align:right}
+  .g-ready li::before{content:'';flex:0 0 10px;height:10px;border-radius:50%;background:#10B981;margin-top:5px}
+  .g-ready li.warn::before{background:#E59A2F}.g-ready li{justify-content:flex-start}.g-ready li span{margin-left:auto}
+  .g-dist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .g-dist .d{position:relative;border:1px solid #E3E8EE;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+  .g-dist .d small{color:#5B6573;font-size:13px}
+  .g-dist .bar{height:10px;border-radius:99px;background:#EEF2F6;overflow:hidden}.g-dist .bar i{display:block;height:100%;background:#94A3B8}
+  .g-dist .good{border-color:#9CC9C4;background:#F4FAF9}.g-dist .good .bar i{background:#3F8F87}.g-dist .loud .bar i{background:#D9A0A0}
+  .g-dist em{font-style:normal;font-weight:700;font-size:14px}
+  .g-dist strong{position:absolute;top:10px;right:10px;font-size:12px;color:#0F5F58;background:#E6F4F2;border-radius:99px;padding:2px 9px}
+  .g-path{display:flex;align-items:center;gap:8px}
+  .g-path>div{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px;border:1px solid #E3E8EE;border-radius:12px}
+  .g-path .dot{width:28px;height:28px;border-radius:50%;background:#E6F4F2;color:#0F5F58;font-weight:700;display:grid;place-items:center}
+  .g-path>i{flex:0 0 18px;height:2px;background:#C9D4DD}
+  @media (max-width:700px){.g-steps,.g-path{flex-direction:column;align-items:stretch}.g-steps>i,.g-path>i{flex:0 0 14px;width:2px;height:14px;align-self:center}.g-ready{flex-direction:column;align-items:stretch}.ring{align-self:center}.g-dist{grid-template-columns:1fr}}
+</style>

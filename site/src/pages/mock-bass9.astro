@@ -1,0 +1,134 @@
+---
+// MOCK ONLY: 3 visual designs for the Bass page fixes.
+import Base from '../layouts/Base.astro';
+import { fixes } from '../data/bass';
+const T = (x: number, y: number, t: string, a = 'middle') => `<text x="${x}" y="${y}" font-size="10" fill="#475569" text-anchor="${a}" font-family="system-ui">${t}</text>`;
+// Small scene per problem, light style.
+const scene: Record<string, string> = {
+  rat: `<rect x="20" y="78" width="120" height="7" rx="2" fill="#CBD5E1"/><rect x="40" y="34" width="34" height="44" rx="5" fill="#475569"/><circle cx="57" cy="62" r="10" fill="#94A3B8"/><circle cx="57" cy="44" r="4" fill="#94A3B8"/><rect x="96" y="60" width="14" height="18" rx="2" fill="#fff" stroke="#94A3B8"/><path class="zz" d="M82 40l6 4-6 4 6 4-6 4M118 52l6 4-6 4 6 4" stroke="#D97706" stroke-width="2" fill="none"/>${T(80, 102, 'something shakes')}`,
+  boom: `<path d="M20 20V90H150" stroke="#CBD5E1" stroke-width="4" fill="none"/><rect x="26" y="62" width="22" height="24" rx="3" fill="#475569"/><g fill="none" stroke="#D97706" stroke-width="2"><path d="M54 74a20 20 0 0 1 0 0"/><path d="M58 60a28 28 0 0 1 4 30" opacity=".9"/><path d="M68 50a40 40 0 0 1 6 44" opacity=".6"/><path d="M80 40a54 54 0 0 1 8 52" opacity=".35"/></g>${T(96, 18, 'corner = louder bass')}`,
+  dip: `<rect x="14" y="14" width="140" height="80" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/><rect x="22" y="22" width="20" height="16" rx="3" fill="#475569"/><path d="M44 30Q80 10 104 58" stroke="#3F8F87" stroke-width="2" fill="none"/><path d="M150 70Q130 40 108 58" stroke="#3F8F87" stroke-width="2" fill="none" stroke-dasharray="4 3"/><rect x="96" y="56" width="24" height="18" rx="5" fill="#E2E8F0" stroke="#94A3B8"/><path d="M102 44l12 12M114 44l-12 12" stroke="#D97706" stroke-width="2.5"/>${T(84, 106, 'bounces cancel at your seat')}`,
+  thin: `<rect x="20" y="50" width="30" height="34" rx="4" fill="#0F766E"/>${T(35, 98, 'sub')}<rect x="122" y="36" width="24" height="48" rx="4" fill="#475569"/>${T(134, 98, 'speaker')}<path d="M54 60q8-12 16 0t16 0 16 0" stroke="#5FB3AA" stroke-width="2" fill="none"/><path d="M70 74q8 12 16 0t16 0 16 0" stroke="#D97706" stroke-width="2" fill="none"/>${T(86, 22, 'out of step at 80 Hz')}`,
+  early: `<path d="M40 72h70l10 10H30z" fill="#CBD5E1"/><rect x="46" y="30" width="58" height="42" rx="4" fill="#475569"/><g fill="#5FB3AA"><rect x="128" y="70" width="8" height="12"/><rect x="138" y="58" width="8" height="24"/></g><g fill="#E2E8F0"><rect x="148" y="46" width="8" height="36"/><rect x="158" y="34" width="8" height="48"/></g>${T(146, 98, 'low notes missing')}`,
+  seal: `<ellipse cx="70" cy="56" rx="26" ry="30" fill="#F1F5F9" stroke="#CBD5E1"/><rect x="84" y="44" width="34" height="24" rx="12" fill="#475569"/><rect x="74" y="48" width="12" height="16" rx="5" fill="#94A3B8"/><path d="M78 40q-6-8 0-14M76 74q-6 8 0 14" stroke="#D97706" stroke-width="2" fill="none"/>${T(80, 104, 'air leaks out')}`,
+};
+const chart = (d: string) => `<svg viewBox="0 0 60 22" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FB3AA" stop-opacity=".35"/><stop offset="1" stop-color="#5FB3AA" stop-opacity="0"/></linearGradient></defs><path d="${d}V22H0z" fill="url(#g)"/><path d="${d}" fill="none" stroke="#0F766E" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>`;
+const sc = (k: string) => `<svg viewBox="0 0 170 110" aria-hidden="true">${scene[k]}</svg>`;
+const demo = { rat: 'Near 23 Hz', thin: 'Keep 180°' } as Record<string, string>;
+---
+<Base title="Bass test: fix design mocks" description="Mock.">
+  <p class="v-note">Mock only. 3 designs for the fixes, with the same content. In each one, Rattle and Subwoofer show as if you already tested ("Near 23 Hz", "Keep 180°").</p>
+
+  <div class="pick"><b>F1</b> Picture cards: a scene and a sound chart, steps open below</div>
+  <section class="v-sec">
+    <h2>Rattles, booms or thin bass? Find the fix</h2>
+    <p class="lead">Your bass check marks the card that matches. Open it for the steps, in order.</p>
+    <div class="v1">{fixes.map(([k, t, cause, sig, steps]) => (
+      <details class:list={['v1c', demo[k] && 'mine']} open={k === 'rat'}>
+        <summary>
+          <div class="v1art"><Fragment set:html={sc(k)} /><div class="v1ch"><Fragment set:html={chart(sig)} /><span>20 Hz</span><span>200 Hz</span></div></div>
+          <div class="v1h"><b>{t}</b><em class:list={[demo[k] && 'warn']}>{demo[k] ?? 'Not tested'}</em></div>
+          <small>{cause}</small>
+          <span class="v1go">{steps.length} steps <i>⌄</i></span>
+        </summary>
+        <ol>{steps.map(([st, when, how, time]) => <li><b>{st}</b><em>{when} · {time}</em><p>{how}</p></li>)}</ol>
+      </details>
+    ))}</div>
+  </section>
+
+  <div class="pick"><b>F2</b> Pick a problem, see one big fix</div>
+  <section class="v-sec">
+    <h2>Rattles, booms or thin bass? Find the fix</h2>
+    <p class="lead">Your bass check picks the matching problem. Tap another to see its fix.</p>
+    <div class="v2" data-v2>
+      <div class="v2l" role="tablist">{fixes.map(([k, t, cause, sig], i) => (
+        <button type="button" role="tab" class:list={['v2t', i === 0 && 'on', demo[k] && 'mine']} data-k={k}><span class="v2s"><Fragment set:html={chart(sig)} /></span><span><b>{t}</b><small>{demo[k] ?? 'Not tested'}</small></span></button>
+      ))}</div>
+      {fixes.map(([k, t, cause, sig, steps], i) => (
+        <div class="v2p" data-p={k} hidden={i !== 0}>
+          <div class="v2top"><div class="v2art"><Fragment set:html={sc(k)} /></div><div><span class="v2tag">{demo[k] ? 'Your result: ' + demo[k] : 'Why it happens'}</span><h3>{t}</h3><p>{cause}.</p><div class="v2ch"><Fragment set:html={chart(sig)} /></div></div></div>
+          <ol class="v2steps">{steps.map(([st, when, how, time]) => <li><span class="v2n"></span><div><b>{st}</b> <em>{when}</em><p>{how}</p></div><small>{time}</small></li>)}</ol>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <div class="pick"><b>F3</b> Homepage rows with a picture tile and a step path</div>
+  <section class="v-sec">
+    <h2>Rattles, booms or thin bass? Find the fix</h2>
+    <p class="lead">Your bass check marks the row that matches. Open a row for the steps, in order.</p>
+    <div class="v3">{fixes.map(([k, t, cause, sig, steps]) => (
+      <details class:list={['v3r', demo[k] && 'mine']} open={k === 'rat'}>
+        <summary><span class="v3art"><Fragment set:html={sc(k)} /></span><span class="v3t"><b>{t}</b><small>{cause}</small></span><span class="v3ch"><Fragment set:html={chart(sig)} /></span><em class:list={[demo[k] && 'warn']}>{demo[k] ?? 'Not tested'}</em><i>⌄</i></summary>
+        <ol class="v3path">{steps.map(([st, when, how, time]) => <li><span class="v3n"></span><b>{st}</b><em>{when}</em><p>{how}</p><small>{time}</small></li>)}</ol>
+      </details>
+    ))}</div>
+  </section>
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-v2]').forEach((w) => w.querySelectorAll<HTMLElement>('.v2t').forEach((b) => b.addEventListener('click', () => {
+    w.querySelectorAll('.v2t').forEach((x) => x.classList.toggle('on', x === b));
+    w.querySelectorAll<HTMLElement>('.v2p').forEach((p) => (p.hidden = p.dataset.p !== b.dataset.k));
+  })));
+</script>
+
+<style is:global>
+  .v-note{margin:8px 0 4px;color:#5B6573;font-size:13px}
+  .pick{display:inline-flex;align-items:center;gap:8px;margin:28px 0 8px;padding:4px 12px 4px 4px;border-radius:99px;background:#FEF3C7;color:#78350F;font-size:13px;font-weight:600}
+  .pick b{display:grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:99px;background:#92400E;color:#fff;font-size:12px}
+  .v-sec{background:#fff;border:1px solid #E3E8EE;border-radius:16px;padding:22px}.v-sec h2{margin:0 0 4px;font-size:20px}.v-sec .lead{margin:0 0 16px;color:#4B5563;font-size:14px}
+  .v-sec em{font-style:normal}
+  /* F1 */
+  .v1{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+  .v1c{border:1px solid #E3E8EE;border-radius:14px;overflow:hidden;background:#fff}
+  .v1c summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:0 0 12px}.v1c summary::-webkit-details-marker{display:none}
+  .v1art{position:relative;background:linear-gradient(180deg,#F1F7F6,#F8FAFC);border-bottom:1px solid #EEF2F6;padding:8px 12px 0}
+  .v1art>svg{width:100%;height:110px;display:block}
+  .v1ch{position:absolute;right:10px;top:10px;width:96px;height:44px;background:#fff;border:1px solid #E3E8EE;border-radius:8px;padding:4px 4px 12px}
+  .v1ch svg{width:100%;height:100%;display:block}.v1ch span{position:absolute;bottom:1px;font-size:8px;color:#6B7280}.v1ch span:first-of-type{left:4px}.v1ch span:last-of-type{right:4px}
+  .v1h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 14px 0}.v1h b{font-size:15px}
+  .v1c summary>small{padding:0 14px;font-size:13px;color:#5B6573}
+  .v1h em,.v3r summary>em{font-size:12px;font-weight:600;color:#374151;background:#F1F5F9;border-radius:99px;padding:3px 9px;white-space:nowrap}.v1h em.warn,.v3r summary>em.warn{color:#92400E;background:#FEF3C7}
+  .v1go{margin:2px 14px 0;font-size:13px;font-weight:600;color:#0F766E}.v1go i{font-style:normal;display:inline-block;transition:transform .2s}.v1c[open] .v1go i{transform:rotate(180deg)}
+  .v1c.mine{border-color:#E5A54B;box-shadow:0 0 0 3px #FDE7C2}
+  .v1c ol{list-style:none;margin:0;padding:0 14px 14px;counter-reset:s;display:flex;flex-direction:column;gap:8px}
+  .v1c li{counter-increment:s;position:relative;padding:8px 10px 8px 38px;background:#F8FAFC;border-radius:10px}
+  .v1c li::before{content:counter(s);position:absolute;left:10px;top:9px;width:20px;height:20px;border-radius:50%;background:#0F766E;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+  .v1c li b{font-size:14px;display:block}.v1c li em{font-size:12px;color:#B45309;font-weight:600}.v1c li p{margin:2px 0 0;font-size:13px;color:#374151;line-height:1.45}
+  /* F2 */
+  .v2{display:grid;grid-template-columns:280px 1fr;gap:16px}
+  .v2l{display:flex;flex-direction:column;gap:6px}
+  .v2t{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid #E3E8EE;background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer;font:inherit;min-height:52px}
+  .v2t b{display:block;font-size:14px;color:#111827}.v2t small{font-size:12px;color:#6B7280}.v2t.mine small{color:#92400E;font-weight:600}
+  .v2s{flex:none;width:54px;height:30px;background:#F8FAFC;border-radius:6px;padding:3px}.v2s svg{width:100%;height:100%;display:block}
+  .v2t.on{border-color:#0F766E;background:#F0FAF8;box-shadow:0 0 0 3px #CDEBE6}
+  .v2p{border:1px solid #E3E8EE;border-radius:14px;padding:16px;background:linear-gradient(180deg,#F8FBFB,#fff 40%)}
+  .v2top{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:center;margin-bottom:12px}
+  .v2art{background:#fff;border:1px solid #EEF2F6;border-radius:12px;padding:8px}.v2art svg{width:100%;display:block}
+  .v2tag{display:inline-block;font-size:12px;font-weight:700;color:#0F5F58;background:#E6F4F2;border-radius:99px;padding:2px 10px}
+  .v2p .v2tag:not(:empty){}.v2top h3{margin:6px 0 2px;font-size:20px}.v2top p{margin:0 0 8px;color:#4B5563;font-size:14px}
+  .v2ch{height:44px;background:#fff;border:1px solid #EEF2F6;border-radius:8px;padding:4px}.v2ch svg{width:100%;height:100%;display:block}
+  .v2steps{list-style:none;margin:0;padding:0;counter-reset:s;position:relative}
+  .v2steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr auto;gap:10px;padding:10px 0;position:relative}
+  .v2steps li:not(:last-child)::after{content:'';position:absolute;left:14px;top:40px;bottom:-6px;width:2px;background:#CDEBE6}
+  .v2n::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:#0F766E;color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center}
+  .v2steps b{font-size:15px}.v2steps em{font-size:12px;font-weight:600;color:#B45309}.v2steps p{margin:2px 0 0;font-size:14px;color:#374151;line-height:1.45}.v2steps small{font-size:12px;color:#6B7280;white-space:nowrap}
+  /* F3 */
+  .v3{border:1px solid #E3E8EE;border-radius:12px;overflow:hidden}
+  .v3r+.v3r{border-top:1px solid #EEF2F6}.v3r.mine{background:#FFFBEB}
+  .v3r summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:96px minmax(0,1fr) 110px 130px 20px;gap:14px;align-items:center;padding:10px 16px}.v3r summary::-webkit-details-marker{display:none}
+  .v3art{width:96px;height:62px;border-radius:10px;background:linear-gradient(180deg,#F1F7F6,#F8FAFC);border:1px solid #EEF2F6;overflow:hidden}.v3art svg{width:100%;height:100%;display:block}
+  .v3t b{display:block;font-size:15px}.v3t small{font-size:13px;color:#5B6573}
+  .v3ch{height:34px;background:#fff;border:1px solid #EEF2F6;border-radius:6px;padding:3px}.v3ch svg{width:100%;height:100%;display:block}
+  .v3r summary>em{justify-self:start}.v3r summary i{font-style:normal;color:#9AA4B2;transition:transform .2s}.v3r[open] summary i{transform:rotate(180deg)}
+  .v3path{list-style:none;margin:0;padding:6px 16px 18px;counter-reset:s;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;position:relative}
+  .v3path li{counter-increment:s;position:relative;background:#fff;border:1px solid #E3E8EE;border-radius:12px;padding:30px 12px 12px;display:flex;flex-direction:column;gap:3px}
+  .v3n::before{content:counter(s);position:absolute;top:-12px;left:12px;width:26px;height:26px;border-radius:50%;background:#0F766E;color:#fff;font-weight:700;font-size:12px;display:grid;place-items:center;box-shadow:0 0 0 4px #fff}
+  .v3path li:not(:last-child)::after{content:'';position:absolute;top:0;left:38px;right:-14px;height:2px;background:#CDEBE6;z-index:-1}
+  .v3path b{font-size:14px}.v3path em{font-size:12px;font-weight:600;color:#B45309}.v3path p{margin:0;font-size:13px;color:#374151;line-height:1.45}.v3path small{margin-top:auto;font-size:12px;color:#6B7280}
+  .zz{animation:v-z .15s linear infinite alternate}@keyframes v-z{to{transform:translateX(1px)}}
+  @media (prefers-reduced-motion:reduce){.zz{animation:none}}
+  @media (max-width:1000px){.v1{grid-template-columns:1fr 1fr}.v2{grid-template-columns:1fr}.v2l{display:grid;grid-template-columns:1fr 1fr}.v3path{grid-template-columns:1fr 1fr}}
+  @media (max-width:640px){.v-sec{padding:16px}.v1,.v2l,.v3path{grid-template-columns:1fr}.v2top{grid-template-columns:1fr}.v3r summary{grid-template-columns:64px minmax(0,1fr) 20px}.v3art{width:64px;height:44px}.v3ch{display:none}.v3r summary>em{grid-column:2;grid-row:2}.v3path li::after{display:none}}
+</style>

@@ -1,0 +1,146 @@
+---
+// MOCK ONLY: three above-the-fold layouts for the Mic page, in the Speaker and Headphone style.
+import Base from '../layouts/Base.astro';
+import '../styles/speaker.css';
+import '../styles/headphone.css';
+const ic = (d: string) => `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const MIC = '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>';
+const RST = '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/>';
+const bigMic = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">' + MIC + '</svg>';
+const INFO: Record<string, [string, string, string, string]> = {
+  rec: ['Hear yourself', 'Record 5 seconds, then listen', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>', 'Press Record and say a sentence.'],
+  noise: ['Background noise', 'How quiet is your room?', '<path d="M3 12h2l2-5 3 10 3-7 2 4 2-2h4"/>', 'Stay quiet for 3 seconds.'],
+  voice: ['Voice level', 'Too quiet, good or too loud?', '<path d="M4 18V14M9 18V9M14 18V5M19 18v-6"/>', 'Press Start and talk normally.'],
+};
+const BODY: Record<string, string> = {
+  rec: `<div class="slot"><p class="say">Your voice plays back right after, so you hear what others hear.</p><div class="lv"><div class="cbar"><i></i></div><small class="hzn" data-st>Recording… 5</small></div></div><div class="ctl"><button class="pl" data-p="rec">Record</button></div>`,
+  noise: `<div class="slot"><p class="say">The page listens to the room while you stay silent.</p><div class="lv"><div class="hzv"><span data-db>–</span> <small>dB</small></div><small class="hzn">Listening…</small></div></div><div class="ctl"><button class="pl" data-p="noise">Start</button></div>`,
+  voice: `<div class="slot"><p class="say">Talk like you would on a call for 4 seconds.</p><div class="lv"><div class="zones"><span>Quiet</span><span>Good</span><span>Loud</span><i data-pk></i></div><small class="hzn" data-db2>–</small></div></div><div class="ctl"><button class="pl" data-p="voice">Start</button></div>`,
+};
+const card = (k: string) => `<section class="cd" data-k="${k}"><div class="ch"><span class="ci">${ic(INFO[k][2])}</span><span class="ctt"><h2>${INFO[k][0]}</h2><small>${INFO[k][1]}</small></span><em>Not tested</em><button class="rst" data-reset aria-label="Reset ${INFO[k][0]}">${ic(RST)}</button></div><div class="bd">${BODY[k]}</div><div class="cf"><span class="q" aria-live="polite">${INFO[k][3]}</span></div></section>`;
+const wave = '<div class="wv">' + Array.from({ length: 32 }, () => '<i></i>').join('') + '</div>';
+const top = (v: string) => `<section class="cd dk mic-top v${v}" data-k="mic"><div class="ch"><span class="ci">${ic(MIC)}</span><span class="ctt"><h1>Mic test</h1></span><em>Not tested</em><button class="rst" data-reset aria-label="Reset mic test">${ic(RST)}</button></div>
+<div class="bd mstage">
+  <button class="mbtn" data-p="mic"><span class="ring"></span>${bigMic}<b data-mt>Start mic</b></button>
+  ${v === 'A' ? '<div class="mtr"><i data-lvl></i></div>' : ''}
+  ${v === 'B' ? `<div class="wvw">${wave}<div class="dbn"><span data-live>–</span><small>dB</small></div></div>` : ''}
+  ${v === 'C' ? '<div class="mtr z"><span>Quiet</span><span>Good</span><span>Loud</span><i data-lvl></i></div>' : ''}
+</div>
+<div class="cf"><span class="q" aria-live="polite">Press Start mic, then allow it.</span>${v === 'B' ? '<select class="dev" aria-label="Choose a mic" data-dev><option>Default mic</option></select>' : '<a class="ns" href="#blocked">Mic blocked?</a>'}</div></section>`;
+const res = `<aside class="cd rs"><div class="rh"><h2>Your result</h2><small data-cnt>0 of 4 done</small><button class="rall" data-all>Reset all</button></div>${[['mic', 'Mic works'], ['rec', 'Hear yourself'], ['noise', 'Background noise'], ['voice', 'Voice level']].map(([k, l]) => `<div class="rr" data-r="${k}"><span>${l}</span><em>Not tested<small></small></em></div>`).join('')}<div class="also">Also test: <a href="/speaker-test">Speakers</a><a href="/headphone-test">Headphones</a><a href="/bass-test">Bass</a></div></aside>`;
+const MOCKS: [string, string, string][] = [
+  ['A', 'Mock A: big mic button and a level bar', 'One button. The bar moves as you talk, and the card says “Your mic works” by itself.'],
+  ['B', 'Mock B: live wave and dB number', 'Shows the sound wave and a dB number while you talk. A mic picker sits in the footer.'],
+  ['C', 'Mock C: level bar with zones', 'The bar shows Quiet, Good and Loud zones, so you see at once if your mic is set right.'],
+];
+---
+<Base title="Mic test: 3 above-the-fold mocks" description="Mock.">
+  <p class="mnote">Mock only. Pick A, B or C. Start mic asks your browser for the mic; nothing is recorded or sent.</p>
+  {MOCKS.map(([v, t, d]) => (
+    <section class="mk">
+      <h2 class="mkh">{t}</h2><p class="mkd">{d}</p>
+      <div class="pg mic">
+        <div class="mtop" set:html={top(v)} />
+        <div set:html={res} />
+        <div class="row3"><div set:html={card('rec')} /><div set:html={card('noise')} /><div set:html={card('voice')} /></div>
+      </div>
+    </section>
+  ))}
+</Base>
+
+<style is:global>
+  .mnote{margin:8px 0 14px;color:#5B6573;font-size:13px}.mk{margin:0 0 44px}.mkh{font-size:19px;margin:0 0 2px}.mkd{margin:0 0 12px;color:#4B5563;font-size:14px}
+  .mstage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:250px}
+  .mbtn{position:relative;width:132px;height:132px;border-radius:50%;border:2px solid #14B8A6;background:#171C23;color:#E6EBF0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;font:inherit;animation:nudge 2s ease-in-out infinite}
+  .mbtn b{font-size:14px;font-weight:600}.mbtn .ring{position:absolute;inset:-8px;border-radius:50%;border:3px solid #14B8A6;opacity:0;transform:scale(var(--s,1));transition:transform .08s}
+  .mic-top.on .mbtn{animation:none;background:#0F2E2B}.mic-top.on .ring{opacity:.6}
+  .mtr{position:relative;width:min(340px,86%);height:12px;border-radius:99px;background:#2A323C;overflow:hidden;visibility:hidden}
+  .mtr i{position:absolute;inset:0 auto 0 0;width:var(--l,0%);background:#14B8A6;border-radius:99px;transition:width .06s}
+  .mtr.z{height:28px;display:flex;overflow:visible}.mtr.z span{flex:1;display:flex;align-items:center;justify-content:center;font-size:12px;color:#C9D1DA;border-right:1px solid #11161C;z-index:1}.mtr.z span:last-of-type{border:0}
+  .mtr.z i{background:rgba(20,184,166,.45)}
+  .wvw{display:flex;align-items:center;gap:14px;visibility:hidden}.wv{display:flex;align-items:center;gap:3px;height:48px}.wv i{width:5px;height:calc(4px + var(--h,0) * 44px);background:#14B8A6;border-radius:3px}
+  .dbn{display:flex;flex-direction:column;align-items:center;min-width:58px;color:#E6EBF0}.dbn span{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.dbn small{color:#9AA4B2;font-size:12px}
+  .mic-top.on .mtr,.mic-top.on .wvw,.mic-top.done .mtr,.mic-top.done .wvw{visibility:visible}
+  .mic-top .cf .ns{margin-left:auto;color:#5EEAD4;font-size:13px}.dev{margin-left:auto;height:36px;border-radius:8px;border:1px solid #46525F;background:#171C23;color:#E6EBF0;padding:0 8px;font:inherit;font-size:13px;max-width:52%}
+  .mic-top .cf .q.bad{color:#FCA5A5}.mic-top .cf .q.ok{color:#5EEAD4}
+  .cbar{width:min(260px,90%);height:10px;border-radius:99px;background:#E3E8EE;overflow:hidden}.cbar i{display:block;height:100%;width:var(--p,0%);background:#14B8A6}
+  .zones{position:relative;display:flex;width:min(280px,92%);height:26px;border-radius:8px;overflow:hidden;font-size:12px}.zones span{flex:1;display:flex;align-items:center;justify-content:center;color:#374151}
+  .zones span:nth-child(1){background:#FEF3C7}.zones span:nth-child(2){background:#CCFBF1}.zones span:nth-child(3){background:#FEE2E2}
+  .zones i{position:absolute;top:-2px;bottom:-2px;left:var(--x,0%);width:3px;margin-left:-1px;background:#111827}
+  .hzn{display:block;text-align:center;margin-top:10px;font-size:13px;color:#4B5563}
+  .cd.done .lv{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}.cd.done .say{display:none}
+</style>
+
+<script>
+  // Mock logic: one mic stream shared by all tests. Nothing is stored or sent.
+  let stream: MediaStream | null = null, ctx: AudioContext | null = null, an: AnalyserNode | null = null, raf = 0;
+  const buf = new Float32Array(2048);
+  const rms = () => { an!.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; return Math.sqrt(s / buf.length); };
+  const db = (r: number) => Math.max(-90, Math.round(20 * Math.log10(r || 1e-5)));
+  const pct = (d: number) => Math.min(100, Math.max(0, ((d + 70) / 70) * 100));
+  async function open() {
+    if (stream) return true;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); ctx = new AudioContext(); an = ctx.createAnalyser(); an.fftSize = 2048; ctx.createMediaStreamSource(stream).connect(an); return true; }
+    catch (e) { const n = (e as DOMException).name; return n === 'NotAllowedError' ? 'blocked' : n === 'NotFoundError' ? 'none' : n === 'NotReadableError' ? 'busy' : 'blocked'; }
+  }
+  const MSG: Record<string, string> = { blocked: 'Mic blocked. Click the lock icon in the address bar and allow the mic.', none: 'No mic found. Plug one in, then press Start mic again.', busy: 'Another app is using your mic. Close Zoom, Teams or Discord and try again.' };
+  document.querySelectorAll<HTMLElement>('.pg.mic').forEach((pg) => {
+    const total = 4, saved = new Map<HTMLElement, string>();
+    pg.querySelectorAll<HTMLElement>('.cd[data-k]').forEach((c) => saved.set(c, c.innerHTML));
+    const setRes = (k: string, ok: boolean | null, w = 'Not tested', n = '') => {
+      const card = pg.querySelector<HTMLElement>(`.cd[data-k="${k}"] .ch em`)!; card.textContent = w; card.className = ok === null ? '' : ok ? 'ok' : 'bad';
+      const r = pg.querySelector(`[data-r="${k}"] em`)!; r.className = card.className; r.innerHTML = `${w}<small>${n}</small>`;
+      pg.querySelector('[data-cnt]')!.textContent = `${pg.querySelectorAll('[data-r] em.ok,[data-r] em.bad').length} of ${total} done`;
+    };
+    const q = (cd: HTMLElement, t: string, c = '') => { const e = cd.querySelector<HTMLElement>('.cf .q')!; e.textContent = t; e.className = 'q ' + c; };
+    let stopAll = () => {};
+    async function micTop(cd: HTMLElement) {
+      if (cd.classList.contains('on')) { stopAll(); return; }
+      stopAll(); const ok = await open();
+      if (ok !== true) { q(cd, MSG[ok], 'bad'); setRes('mic', false, ok === 'busy' ? 'In use' : ok === 'none' ? 'No mic' : 'Blocked'); return; }
+      const dev = cd.querySelector<HTMLSelectElement>('[data-dev]');
+      if (dev && dev.options.length < 2) { const list = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput'); dev.innerHTML = list.map((d, i) => `<option>${d.label || 'Mic ' + (i + 1)}</option>`).join(''); }
+      cd.classList.add('on'); cd.querySelector('[data-mt]')!.textContent = 'Stop'; q(cd, 'Say something…');
+      let heard = 0; const bars = [...cd.querySelectorAll<HTMLElement>('.wv i')];
+      const loop = () => { const d = db(rms()), p = pct(d);
+        cd.style.setProperty('--l', p + '%'); cd.querySelector<HTMLElement>('.ring')!.style.setProperty('--s', String(1 + p / 400));
+        if (bars.length) { bars.forEach((b, i) => b.style.setProperty('--h', bars[i + 1]?.style.getPropertyValue('--h') || String(p / 100))); const lv = cd.querySelector('[data-live]'); if (lv) lv.textContent = String(d); }
+        if (d > -45 && !heard) { heard = 1; q(cd, 'Your mic works. Keep talking to watch the level.', 'ok'); setRes('mic', true, 'Works', 'picks up your voice'); }
+        raf = requestAnimationFrame(loop); };
+      loop();
+      stopAll = () => { cancelAnimationFrame(raf); cd.classList.remove('on'); cd.classList.add('done'); cd.querySelector('[data-mt]')!.textContent = 'Start mic'; if (!heard) q(cd, 'No sound reached the page. Check the mic is not muted.', 'bad'); stopAll = () => {}; };
+    }
+    async function timed(cd: HTMLElement, k: string, secs: number, tick: (t: number, d: number) => void, end: (vals: number[]) => void) {
+      stopAll(); const ok = await open(); if (ok !== true) { q(cd, MSG[ok], 'bad'); return; }
+      cd.classList.add('playing'); const vals: number[] = [], t0 = performance.now();
+      const loop = () => { const t = (performance.now() - t0) / 1000, d = db(rms()); vals.push(d); tick(t, d); if (t < secs) raf = requestAnimationFrame(loop); else { cd.classList.remove('playing'); cd.classList.add('done'); end(vals); stopAll = () => {}; } };
+      stopAll = () => { cancelAnimationFrame(raf); cd.classList.remove('playing'); stopAll = () => {}; }; loop();
+    }
+    function rec(cd: HTMLElement) {
+      timed(cd, 'rec', 5, (t) => { cd.style.setProperty('--p', (t / 5) * 100 + '%'); cd.querySelector('[data-st]')!.textContent = 'Recording… ' + Math.max(0, Math.ceil(5 - t)); }, () => {});
+      if (!stream) return;
+      const mr = new MediaRecorder(stream), parts: Blob[] = []; mr.ondataavailable = (e) => parts.push(e.data);
+      mr.onstop = () => { const a = new Audio(URL.createObjectURL(new Blob(parts))); a.play(); cd.querySelector('[data-st]')!.textContent = 'Playing back…'; q(cd, 'Did your voice sound clear?');
+        a.onended = () => { cd.querySelector('[data-st]')!.textContent = 'Done'; setRes('rec', true, 'Played back', '5 seconds'); q(cd, 'Press Record to try again.', 'ok'); }; };
+      mr.start(); setTimeout(() => mr.state === 'recording' && mr.stop(), 5000); q(cd, 'Talk now…');
+    }
+    function noise(cd: HTMLElement) {
+      q(cd, 'Stay quiet…');
+      timed(cd, 'noise', 3, (_t, d) => (cd.querySelector('[data-db]')!.textContent = String(d)), (v) => { const avg = Math.round(v.reduce((a, b) => a + b, 0) / v.length);
+        cd.querySelector('[data-db]')!.textContent = String(avg); const w = avg < -55 ? 'Quiet room' : avg < -40 ? 'Some noise' : 'Noisy';
+        setRes('noise', avg < -40, w, `${avg} dB`); q(cd, avg < -40 ? 'Good for calls and recording.' : 'A fan, AC or traffic may be picked up.', avg < -40 ? 'ok' : 'bad'); });
+    }
+    function voice(cd: HTMLElement) {
+      q(cd, 'Talk now…'); let pk = -90;
+      timed(cd, 'voice', 4, (_t, d) => { pk = Math.max(pk, d); cd.style.setProperty('--x', pct(d) + '%'); cd.querySelector('[data-db2]')!.textContent = d + ' dB'; }, () => {
+        const w = pk < -30 ? 'Too quiet' : pk > -6 ? 'Too loud' : 'Good'; cd.style.setProperty('--x', pct(pk) + '%'); cd.querySelector('[data-db2]')!.textContent = 'Loudest: ' + pk + ' dB';
+        setRes('voice', w === 'Good', w, `loudest ${pk} dB`); q(cd, w === 'Good' ? 'People will hear you clearly.' : w === 'Too quiet' ? 'Move closer or raise the mic level.' : 'Move back or lower the mic level.', w === 'Good' ? 'ok' : 'bad'); });
+    }
+    pg.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return; const cd = b.closest<HTMLElement>('.cd[data-k]');
+      if (b.dataset.p === 'mic') micTop(cd!); else if (b.dataset.p === 'rec') rec(cd!); else if (b.dataset.p === 'noise') noise(cd!); else if (b.dataset.p === 'voice') voice(cd!);
+      else if (b.dataset.reset !== undefined && cd) { stopAll(); cd.className = cd.className.replace(/\b(on|done|playing)\b/g, '').trim(); cd.innerHTML = saved.get(cd)!; cd.removeAttribute('style'); setRes(cd.dataset.k!, null); }
+      else if (b.dataset.all !== undefined) pg.querySelectorAll<HTMLElement>('[data-reset]').forEach((x) => x.click());
+    });
+  });
+</script>

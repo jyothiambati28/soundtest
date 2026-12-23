@@ -10,18 +10,69 @@ export const fixes: Fix[] = [
   { id: 'uneven', t: 'One ear is louder', test: 'Balance', why: 'Earwax on the mesh, a loose ear tip or a balance setting.', steps: ['Brush the mesh of the quiet side with a dry, soft toothbrush. Do not use water.', 'Try the next ear tip size. A loose tip on one side sounds quieter.', 'Turn off noise cancelling, then run Balance again.', 'Check the balance slider. Windows: Settings › Sound › your headphones. Mac: System Settings › Sound › Output. iPhone: Settings › Accessibility › Audio & Visual. Android: Settings › Accessibility › Audio adjustment.'], pic: P(bandS + cupL('#14B8A6', '#E6FAF7') + cupR('#14B8A6', '#14B8A6') + '<path d="M2 27h4M58 21v12M62 23v8" stroke="#14B8A6" stroke-width="2.5" stroke-linecap="round"/>') },
   { id: 'bass', t: 'Bass sounds weak', test: 'Low and high', why: 'On earbuds, weak bass is almost always a seal problem, not a broken driver.', steps: ['Try a bigger ear tip and push the earbud in with a small twist.', 'Press Lowest again. A better seal brings the number down.', 'Over-ear pair: check the pads are not flat or cracked.'], pic: P('<path d="M4 34c6-14 10-14 16 0s10 14 16 0" fill="none" stroke="#CBD2DA" stroke-width="2.5"/><path d="M4 34c6-6 10-6 16 0" fill="none" stroke="#14B8A6" stroke-width="3"/><circle cx="48" cy="24" r="10" fill="#E6FAF7" stroke="#14B8A6" stroke-width="2.5"/><circle cx="48" cy="24" r="4" fill="#14B8A6"/>') },
   { id: 'high', t: 'High notes stop early', test: 'Low and high', why: 'This is often your hearing, not the headphones. Many adults stop hearing tones between 15,000 and 17,000 Hz.', steps: ['Run Highest on a second pair. If both stop near the same Hz, it is your ears.', 'If only this pair stops early, its tweeter side may be worn or blocked by wax.'], pic: P('<path d="M4 30c3-8 5-8 8 0s5 8 8 0 4-8 6 0 3 6 4 0 2-5 3 0" fill="none" stroke="#14B8A6" stroke-width="2.5"/><path d="M40 30h20" stroke="#CBD2DA" stroke-width="2.5" stroke-dasharray="3 4"/>') },
-  { id: 'rattle', t: 'A buzz or rattle in the bass', test: 'Bass rattle', why: 'Very deep notes at high volume can make any cup buzz. A rattle at low volume means a loose part.', steps: ['Lower the volume to about 30% and run Bass rattle again.', 'Still rattles? Look for dust or hair on the mesh and check the cup for cracks.', 'If it rattles at the same Hz on every song, the driver is damaged.'], pic: P('<path d="M4 24h8l4-10 6 20 6-16 4 8h4" fill="none" stroke="#E5484D" stroke-width="2.5" stroke-linejoin="round"/>' + cupR('#CBD2DA')) },
-  { id: 'call', t: 'Music sounds like a phone call', test: 'Any test', why: 'Bluetooth headsets switch to a low-quality call mode when an app uses their mic.', steps: ['Windows: in Sound settings, pick the entry named Stereo, not Hands-Free.', 'Close apps that use the mic, such as Zoom or Discord, then play again.', 'Still bad? Forget the device in Bluetooth settings and pair it again.'], pic: P('<rect x="22" y="6" width="20" height="36" rx="4" fill="#F6F8FA" stroke="#CBD2DA" stroke-width="2.5"/><path d="M8 18c-4 4-4 8 0 12M56 18c4 4 4 8 0 12" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>') },
+  { id: 'call', t: 'Sound is flat, the same in both ears', test: 'Stereo or mono', why: 'A Bluetooth call mode, a cheap adapter or the Mono audio setting sends one signal to both ears.', steps: ['Windows: in Sound settings, pick the entry named Stereo, not Hands-Free.', 'Close apps that use the mic, such as Zoom or Discord, then play again.', 'Turn off Mono audio. iPhone: Settings › Accessibility › Audio & Visual. Android: Settings › Accessibility. Windows: Settings › Accessibility › Audio.', 'Wired with a USB-C adapter? Try another adapter.'], pic: P('<rect x="22" y="6" width="20" height="36" rx="4" fill="#F6F8FA" stroke="#CBD2DA" stroke-width="2.5"/><path d="M8 18c-4 4-4 8 0 12M56 18c4 4 4 8 0 12" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>') },
 ];
-export const faq: [string, string, string][] = [
-  ['Why can’t I hear the highest tones?', 'Usually normal', 'Most adults stop hearing tones somewhere between 15,000 and 17,000 Hz, and the top drops with age. Hearing clinics stop at 8,000 Hz. Run Highest on a second pair: if both stop at the same Hz, the limit is your ears.'],
-  ['Is my lowest number about my headphones or my ears?', 'Mostly the headphones', 'Deep notes depend on the seal and the driver. If the number drops after you change the ear tip, the seal was the problem.'],
-  ['Balance says one side is louder. Is that a fault?', 'Not always', 'Up to 10% either way counts as even. More than that is often earwax, a loose tip or a balance setting. Turn the pair around to see if it’s the ear or the headphones.'],
-  ['Does this work with Bluetooth earbuds?', 'Yes', 'Every test works over Bluetooth. If sound turns thin and flat, the headset is in call mode. Pick the Stereo entry in your sound settings.'],
-  ['Why does the rattle Hz change each time I try?', 'Your press time', 'The tone keeps climbing while you react, so the saved number can move by a few Hz. That’s why it says “near”.'],
-  ['Can these tones damage my ears or headphones?', 'Not at low volume', 'Start at 30% and turn it up slowly. The deep tones are the loudest for the driver, so keep them gentle.'],
-  ['Will it check 7.1 surround on my headset?', 'No, two ears only', 'Headphones have one driver per ear. Virtual surround is made from those two, so if left and right work, surround can work too.'],
-  ['Is my result saved or sent anywhere?', 'No', 'Nothing from your headphone check is recorded or sent. Your result stays on this page and clears when you leave it.'],
+export const faq: [string, string, 'ok' | 'warn' | 'bad', string][] = [
+  [
+  "Why is one of my ears quieter than the other?",
+  "Check Balance first",
+  "ok",
+  "Open the Balance card and press Start. A steady tone plays in both ears, and you drag the slider until it sits in the middle of your head. If you must push toward L or R, your gear is uneven. Check your device’s balance setting, then retest."
+  ],
+  [
+  "Why do I hear nothing in one ear?",
+  "Test each ear separately",
+  "ok",
+  "Tap the left ear on the headphone diagram, then the right. Each tap plays a sound in that ear only, so you’ll hear which side is silent. If one stays quiet, raise the volume slider and open the No sound? link, then try another device."
+  ],
+  [
+  "How do I know if my left and right are swapped?",
+  "Tap left ear first",
+  "ok",
+  "Follow the instruction to tap the left ear first. The sound should play in the left side of your headphones. If it comes from the right, your headphones are on backwards or your device has the channels reversed. Flip them around, then tap both ears again."
+  ],
+  [
+  "Why doesn’t the sound move between my ears?",
+  "Likely mono or wrong output",
+  "warn",
+  "Use the Stereo or mono card and press Start. It takes 6 seconds, and a sound glides from your left ear to your right, twice. If it stays in the middle or one side, your audio is mono or the wrong output is chosen. Check your device settings and retest."
+  ],
+  [
+  "Why do my earbuds have no bass?",
+  "Often a poor seal",
+  "warn",
+  "Press the Lowest button in the Low and high card. It plays from 200 down to 20 Hz, and you stop it the moment the sound is gone. If it fades early, try a bigger ear tip or a tighter fit, then press it again."
+  ],
+  [
+  "Why can’t I hear the highest tones?",
+  "Often normal",
+  "ok",
+  "Press Highest in the Low and high card. It runs from 8,000 up to 20,000 Hz. Stop it the moment the sound is gone and note where that happens. Many people lose the top end, so retest on another pair before blaming yours."
+  ],
+  [
+  "Why does my result still say Not tested?",
+  "That row isn’t finished",
+  "ok",
+  "Each row in the Your result panel stays Not tested until you finish its card. Progress reads 0 of 4 done at the start, covering the ear test, Balance, Low and high, and Stereo or mono. Run each one, or press Reset all to start over."
+  ],
+  [
+  "How do I redo a test I messed up?",
+  "Use that card’s reset",
+  "ok",
+  "Each card has its own reset button next to the Not tested badge. Press it to clear just that test, like Balance or Stereo or mono, and run it again. Reset all in the Your result panel clears every row, so use it only to start fresh."
+  ],
+  [
+  "Where do I test my speakers or mic instead?",
+  "Use the menu at the top",
+  "ok",
+  "This page is built for headphones, with one sound per ear. For loudspeakers, use Speaker test in the menu at the top, or the Speakers link under Also test. Mic test and Bass test in the same menu cover the microphone and low end."
+  ],
+  [
+  "Is it safe to play the tones through my headphones?",
+  "Yes, keep it low",
+  "warn",
+  "Start with the volume slider low; it shows 30% on the page. Tap one ear and raise it only until you hear the tone. Loud steady tones can hurt, so turn it down if anything feels uncomfortable, especially before you press Start in Balance."
+  ]
 ];
 export const chip = (f: Fix) => `<em class="yc" data-chip="${f.id}">${f.test}</em>`;
 const flipPic = (louder: 'same' | 'moved') => `<svg viewBox="0 0 220 96" aria-hidden="true">

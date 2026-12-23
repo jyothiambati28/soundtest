@@ -1,0 +1,220 @@
+---
+// MOCK ONLY: 3 full above-the-fold Bass page layouts (layout ideas from mousetests.io and soundtest.io, our own look).
+import Base from '../layouts/Base.astro';
+const bands = [['up', 'Upper bass', 150, 'Voices, guitar body'], ['mid', 'Mid-bass', 80, 'Kick drum thump'], ['deep', 'Deep bass', 40, 'Bass guitar low notes'], ['sub', 'Sub-bass', 25, 'Felt more than heard']] as const;
+const L = (f: number) => (Math.log(f / 20) / Math.log(10)) * 100;
+const cone = (s = 160) => `<svg class="zcone" viewBox="0 0 160 160" width="${s}" height="${s}" aria-hidden="true"><circle cx="80" cy="80" r="76" fill="#1A2028" stroke="#2F3944" stroke-width="2"/><circle cx="80" cy="80" r="66" fill="none" stroke="#2A333E" stroke-width="6"/><g class="zcmv"><circle cx="80" cy="80" r="54" fill="#222A34" stroke="#3F8F87" stroke-width="3"/><circle cx="80" cy="80" r="34" fill="#1A2028" stroke="#4B5664" stroke-width="2"/><circle cx="80" cy="80" r="14" fill="#3F8F87"/></g><g class="zrip"><circle cx="80" cy="80" r="60"/><circle cx="80" cy="80" r="70"/></g></svg>`;
+const vol = '<label class="zmv">Volume <input type="range" min="0" max="100" value="30" data-vol aria-label="Volume"/> <span>30%</span></label>';
+---
+<Base title="Bass test: full layout mocks" description="Mock.">
+  <p class="mnote">Mock only. 3 layouts for the whole top of the Bass page: the 4 bass bands (layout F), the Rattle check and Subwoofer phase. All buttons play real bass, so start low.</p>
+
+  <!-- M1 -->
+  <div class="pick"><b>1</b> Big stage with side tiles (like mousetests.io's layout)</div>
+  <div class="zmk m1" data-mk>
+    <section class="zst">
+      <div class="zsh"><span><h1>Bass test</h1><small>Tap a band around the speaker, then say if you heard it</small></span><span class="zbadge" data-prog>0 of 4 bands</span></div>
+      <div class="m1-stage">
+        <div class="m1-col">{bands.slice(0, 2).map(([k, t, f, s]) => <button class="zbd" type="button" data-band={f} data-k={k}><b>{t}</b><span class="zhzv">{f}<small> Hz</small></span><small>{s}</small><i class="zbar"><em></em></i><span class="zstt">Not tested</span></button>)}</div>
+        <div class="m1-mid"><Fragment set:html={cone(180)} /><div class="znow"><b data-hz>–</b> Hz</div><div class="zans"><button type="button" data-yes disabled>Heard it</button><button type="button" data-no disabled>Silent</button></div></div>
+        <div class="m1-col">{bands.slice(2).map(([k, t, f, s]) => <button class="zbd" type="button" data-band={f} data-k={k}><b>{t}</b><span class="zhzv">{f}<small> Hz</small></span><small>{s}</small><i class="zbar"><em></em></i><span class="zstt">Not tested</span></button>)}</div>
+      </div>
+      <div class="zsf"><span class="zres-in">Lowest band <em data-r="low">Not tested</em></span><Fragment set:html={vol} /><button class="zrs" type="button" data-all>Reset all</button></div>
+    </section>
+    <aside class="m1-side">
+      <div class="ztile" data-tile="rat"><div class="zth"><b>Rattle check</b><button class="ztr" type="button" data-reset-one="rat" aria-label="Reset rattle check">↺</button></div><div class="ztv"><b data-r="rat">–</b><small>Hz</small></div><div class="ztmini"><i class="ztdot"></i></div><div class="zta"><button class="zgo" type="button" data-rat-go>Start 20 → 200 Hz</button><button class="zsec" type="button" data-rat disabled>It rattled</button></div></div>
+      <div class="ztile" data-tile="ph"><div class="zth"><b>Subwoofer phase</b><button class="ztr" type="button" data-reset-one="ph" aria-label="Reset subwoofer phase">↺</button></div><div class="ztv"><b data-r="ph">–</b><small>keep</small></div><p class="ztt">80 Hz plays. Flip the phase switch on your subwoofer.</p><div class="zta"><button class="zgo" type="button" data-ph-go>Play 80 Hz</button><button class="zsec" type="button" data-ph="0" disabled>0° louder</button><button class="zsec" type="button" data-ph="180" disabled>180°</button></div></div>
+      <div class="ztile zsoft"><b>Also test</b><span><a href="/speaker-test">Speakers</a> · <a href="/headphone-test">Headphones</a></span></div>
+    </aside>
+  </div>
+
+  <!-- M2 -->
+  <div class="pick"><b>2</b> Wide stage with a Hz ruler (like soundtest.io's layout)</div>
+  <div class="zmk m2" data-mk>
+    <section class="zst">
+      <div class="zsh"><span><h1>Bass test</h1><small>Tap a band on the ruler, then say if you heard it</small></span><span class="zbadge" data-prog>0 of 4 bands</span></div>
+      <div class="m2-top">
+        <Fragment set:html={cone(150)} />
+        <div class="m2-read"><div class="zbig"><b data-hz>–</b><small>Hz</small></div><span class="zlab" data-lab>Pick a band below</span><div class="zans"><button type="button" data-yes disabled>Heard it</button><button type="button" data-no disabled>Silent</button></div></div>
+        <div class="m2-sum"><div><small>Lowest band</small><b data-r="low">–</b></div><div><small>Bands heard</small><b data-r="cnt">0 of 4</b></div></div>
+      </div>
+      <div class="m2-rul">
+        <svg class="m2-wave" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20 Q 15 0 30 20 T 60 20 T 90 20 T 120 20 T 150 20 T 180 20 T 210 20 T 240 20 T 270 20 T 300 20 T 330 20 T 360 20 T 390 20 T 420 20 T 450 20 T 480 20 T 510 20 T 540 20 T 570 20 T 600 20"/></svg>
+        <div class="m2-bands">{bands.slice().reverse().map(([k, t, f]) => <button class="zbd2" type="button" data-band={f} data-k={k} style={`left:${L(f)}%`}><b>{t}</b><small>{f} Hz</small><span class="zstt">Not tested</span></button>)}</div>
+        <div class="m2-tk">{[20, 30, 50, 80, 100, 150, 200].map((t) => <small style={`left:${L(t)}%`}>{t}</small>)}</div>
+      </div>
+      <div class="zsf"><span>Start quiet. Phones and laptops rarely play below 100 Hz.</span><Fragment set:html={vol} /><button class="zrs" type="button" data-all>Reset all</button></div>
+    </section>
+    <div class="m2-row">
+      <div class="ztile zwide" data-tile="rat"><div class="zth"><b>Rattle check</b><span class="zbadge" data-r="rat">Not tested</span><button class="ztr" type="button" data-reset-one="rat" aria-label="Reset rattle check">↺</button></div><p class="ztt">A tone climbs from 20 to 200 Hz. Press It rattled the moment anything buzzes.</p><div class="ztmini"><i class="ztdot"></i></div><div class="zta"><button class="zgo" type="button" data-rat-go>Start</button><button class="zsec" type="button" data-rat disabled>It rattled</button><span class="ztlive"><b data-hz2>–</b> Hz</span></div></div>
+      <div class="ztile zwide" data-tile="ph"><div class="zth"><b>Subwoofer phase</b><span class="zbadge" data-r="ph">Not tested</span><button class="ztr" type="button" data-reset-one="ph" aria-label="Reset subwoofer phase">↺</button></div><p class="ztt">80 Hz plays for 20 seconds. Flip the phase switch on your subwoofer and keep the louder one.</p><div class="zta"><button class="zgo" type="button" data-ph-go>Play 80 Hz</button><button class="zsec" type="button" data-ph="0" disabled>0° louder</button><button class="zsec" type="button" data-ph="180" disabled>180° louder</button></div></div>
+    </div>
+  </div>
+
+  <!-- M3 -->
+  <div class="pick"><b>3</b> One step at a time with a report</div>
+  <div class="zmk m3" data-mk>
+    <section class="zst">
+      <div class="zsh"><h1>Bass test</h1><div class="zsteps"><button type="button" class="on" data-go-step="0"><i>1</i>Bands</button><button type="button" data-go-step="1"><i>2</i>Rattle</button><button type="button" data-go-step="2"><i>3</i>Subwoofer</button></div></div>
+      <div class="zpane on" data-pane="0">
+        <div class="m3-b">
+          <Fragment set:html={cone(140)} />
+          <div class="m3-g">{bands.map(([k, t, f, s]) => <button class="zbd" type="button" data-band={f} data-k={k}><b>{t}</b><span class="zhzv">{f}<small> Hz</small></span><small>{s}</small><span class="zstt">Not tested</span></button>)}</div>
+        </div>
+        <div class="zans zcenter"><span class="znow"><b data-hz>–</b> Hz</span><button type="button" data-yes disabled>Heard it</button><button type="button" data-no disabled>Silent</button></div>
+      </div>
+      <div class="zpane" data-pane="1">
+        <div class="m3-rat" data-tile="rat"><Fragment set:html={cone(120)} /><div><p class="ztt">A tone climbs from 20 to 200 Hz. Press It rattled the moment anything buzzes.</p><div class="ztmini"><i class="ztdot"></i></div><div class="zta"><button class="zgo" type="button" data-rat-go>Start</button><button class="zsec" type="button" data-rat disabled>It rattled</button><span class="ztlive"><b data-hz2>–</b> Hz</span></div></div></div>
+      </div>
+      <div class="zpane" data-pane="2">
+        <div class="m3-rat" data-tile="ph"><svg viewBox="0 0 140 70" width="140" aria-hidden="true"><rect x="2" y="2" width="136" height="66" rx="10" fill="#1E252E" stroke="#3A4450" stroke-width="2"/><rect x="34" y="22" width="72" height="26" rx="13" fill="#123B37" stroke="#3F8F87" stroke-width="2"/><circle class="zknob" cx="48" cy="35" r="9" fill="#2DD4BF"/><text x="20" y="40" fill="#9AA4B2" font-size="11">0°</text><text x="110" y="40" fill="#9AA4B2" font-size="11">180°</text></svg><div><p class="ztt">80 Hz plays. Flip the phase switch on the back of your subwoofer. Keep the louder one.</p><div class="zta"><button class="zgo" type="button" data-ph-go>Play 80 Hz</button><button class="zsec" type="button" data-ph="0" disabled>0° louder</button><button class="zsec" type="button" data-ph="180" disabled>180° louder</button></div></div></div>
+      </div>
+      <div class="zsf"><span data-tip>Step 1 of 3. Start with the highest band and go lower.</span><Fragment set:html={vol} /></div>
+    </section>
+    <aside class="zrep">
+      <div class="zrh"><h2>Bass report</h2><span class="zbadge" data-done>0 of 3 done</span></div>
+      <ol>
+        <li><span><b>Bands</b><small>Lowest band you heard</small></span><em data-r="low">Not tested</em></li>
+        <li><span><b>Rattle</b><small>Buzz from 20 to 200 Hz</small></span><em data-r="rat">Not tested</em></li>
+        <li><span><b>Subwoofer phase</b><small>The louder setting</small></span><em data-r="ph">Not tested</em></li>
+      </ol>
+      <button class="zrs" type="button" data-all>Reset all</button>
+      <p class="zalso">Also test: <a href="/speaker-test">Speakers</a><a href="/headphone-test">Headphones</a></p>
+    </aside>
+  </div>
+</Base>
+
+<script>
+  let ctx: AudioContext | null = null, osc: OscillatorNode | null = null, raf = 0, timer = 0, live: Element | null = null;
+  const lg = (f: number) => (Math.log(f / 20) / Math.log(10)) * 100;
+  const stop = () => { cancelAnimationFrame(raf); clearTimeout(timer); try { osc?.stop(); } catch {} osc = null; live?.classList.remove('on'); live = null; };
+  const tone = (mk: Element, f: number, to = f, secs = 2.5, tick?: (f: number) => void, done?: () => void) => {
+    stop(); live = mk; mk.classList.add('on'); const a = (ctx ??= new AudioContext()), g = a.createGain(); osc = a.createOscillator(); const o = osc, t0 = a.currentTime;
+    const v = +(mk.querySelector('[data-vol]') as HTMLInputElement).value / 100;
+    osc.frequency.value = f; if (to !== f) osc.frequency.exponentialRampToValueAtTime(to, t0 + secs);
+    g.gain.value = 0; g.gain.linearRampToValueAtTime(0.5 * v, t0 + 0.1); g.gain.setValueAtTime(0.5 * v, t0 + secs - 0.15); g.gain.linearRampToValueAtTime(0, t0 + secs);
+    osc.connect(g).connect(a.destination); osc.start();
+    const step = () => { if (osc !== o) return; const k = Math.min(1, (a.currentTime - t0) / secs); tick?.(Math.round(f * Math.pow(to / f, k))); if (k < 1) raf = requestAnimationFrame(step); else { stop(); done?.(); } }; step();
+  };
+  const R = (mk: Element, k: string, t: string, c = 'ok') => mk.querySelectorAll(`[data-r="${k}"]`).forEach((e) => { e.textContent = t; e.className = c ? "z" + c : ""; });
+  const done = (mk: Element) => { const n = ['low', 'rat', 'ph'].filter((k) => { const e = mk.querySelector(`[data-r="${k}"]`); return e && !['Not tested', '–'].includes(e.textContent!); }).length; const d = mk.querySelector('[data-done]'); if (d) d.textContent = `${n} of 3 done`; };
+  const name = (f: number) => (f <= 30 ? 'Sub-bass' : f <= 50 ? 'Deep bass' : f <= 100 ? 'Mid-bass' : 'Upper bass');
+  document.querySelectorAll<HTMLElement>('[data-mk]').forEach((mk) => {
+    const vol = mk.querySelector('[data-vol]') as HTMLInputElement; vol.addEventListener('input', () => (vol.nextElementSibling!.textContent = vol.value + '%'));
+    const ans = (on: boolean) => mk.querySelectorAll<HTMLButtonElement>('[data-yes],[data-no]').forEach((b) => (b.disabled = !on));
+    const upd = () => {
+      const heard = [...mk.querySelectorAll<HTMLElement>('[data-band].heard')].map((b) => +b.dataset.band!), all = mk.querySelectorAll('[data-band].heard,[data-band].silent').length;
+      mk.querySelectorAll('[data-prog]').forEach((p) => (p.textContent = `${all} of 4 bands`)); R(mk, 'cnt', `${heard.length} of 4`, heard.length >= 3 ? 'ok' : 'warn');
+      if (heard.length) { const lo = Math.min(...heard); R(mk, 'low', `${name(lo)}, ${lo} Hz`, lo <= 40 ? 'ok' : 'warn'); } else if (all) R(mk, 'low', 'None heard', 'warn');
+      done(mk);
+    };
+    mk.querySelectorAll<HTMLButtonElement>('[data-band]').forEach((b) => b.addEventListener('click', () => {
+      mk.querySelectorAll('[data-band]').forEach((x) => x.classList.toggle('cur', x === b)); const f = +b.dataset.band!;
+      mk.querySelectorAll('[data-hz]').forEach((e) => (e.textContent = String(f))); const lab = mk.querySelector('[data-lab]'); if (lab) lab.textContent = `${b.querySelector('b')!.textContent}. Did you hear it?`;
+      tone(mk, f); ans(true);
+    }));
+    mk.querySelectorAll<HTMLButtonElement>('[data-yes],[data-no]').forEach((b) => b.addEventListener('click', () => {
+      const c = mk.querySelector<HTMLElement>('[data-band].cur'); if (!c) return; stop(); const y = b.matches('[data-yes]');
+      c.classList.remove('cur', 'heard', 'silent'); c.classList.add(y ? 'heard' : 'silent'); c.querySelector('.zstt')!.textContent = y ? 'Heard' : 'Silent'; ans(false); upd();
+      const lab = mk.querySelector('[data-lab]'); if (lab) lab.textContent = 'Pick the next band';
+    }));
+    mk.querySelectorAll<HTMLElement>('[data-tile="rat"]').forEach((t) => {
+      const go = t.querySelector('[data-rat-go]')!, hit = t.querySelector<HTMLButtonElement>('[data-rat]')!, dot = t.querySelector<HTMLElement>('.ztdot')!; let cur = 20;
+      go.addEventListener('click', () => { hit.disabled = false; t.classList.add('run'); tone(mk, 20, 200, 15, (f) => { cur = f; dot.style.left = lg(f) + '%'; t.querySelectorAll('[data-hz2]').forEach((e) => (e.textContent = String(f))); const big = t.querySelector('.ztv [data-r="rat"]'); if (big && t.dataset.hit !== '1') big.textContent = String(f); }, () => { hit.disabled = true; if (t.dataset.hit !== '1') { R(mk, 'rat', 'No rattle'); done(mk); } }); });
+      hit.addEventListener('click', () => { stop(); hit.disabled = true; t.dataset.hit = '1'; t.classList.add('hit'); t.style.setProperty('--m', lg(cur) + '%'); R(mk, 'rat', `Near ${cur} Hz`, 'warn'); done(mk); });
+    });
+    mk.querySelectorAll<HTMLElement>('[data-tile="ph"]').forEach((t) => {
+      const bs = t.querySelectorAll<HTMLButtonElement>('[data-ph]');
+      t.querySelector('[data-ph-go]')!.addEventListener('click', () => { bs.forEach((b) => (b.disabled = false)); tone(mk, 80, 80, 20); });
+      bs.forEach((b) => b.addEventListener('click', () => { stop(); bs.forEach((x) => (x.disabled = true)); R(mk, 'ph', `${b.dataset.ph}°`); done(mk); }));
+    });
+    const resetOne = (k: string) => { stop(); const t = mk.querySelector<HTMLElement>(`[data-tile="${k}"]`); if (t) { t.classList.remove('run', 'hit'); delete t.dataset.hit; t.querySelectorAll<HTMLButtonElement>('[data-rat],[data-ph]').forEach((b) => (b.disabled = true)); t.querySelectorAll('[data-hz2]').forEach((e) => (e.textContent = '–')); }
+      mk.querySelectorAll(`[data-r="${k}"]`).forEach((e) => { e.textContent = e.closest('.ztv') ? '–' : 'Not tested'; e.className = ''; }); done(mk); };
+    mk.querySelectorAll<HTMLElement>('[data-reset-one]').forEach((b) => b.addEventListener('click', () => resetOne(b.dataset.resetOne!)));
+    mk.querySelectorAll('[data-all]').forEach((b) => b.addEventListener('click', () => {
+      resetOne('rat'); resetOne('ph'); mk.querySelectorAll('[data-band]').forEach((x) => { x.classList.remove('cur', 'heard', 'silent'); x.querySelector('.zstt')!.textContent = 'Not tested'; });
+      mk.querySelectorAll('[data-hz]').forEach((e) => (e.textContent = '–')); mk.querySelectorAll('[data-r="low"],[data-r="cnt"]').forEach((e) => { e.textContent = mk.classList.contains('m2') ? (e.dataset.r === 'cnt' ? '0 of 4' : '–') : 'Not tested'; e.className = ''; });
+      mk.querySelectorAll('[data-prog]').forEach((p) => (p.textContent = '0 of 4 bands')); ans(false); done(mk);
+    }));
+    const tips = ['Step 1 of 3. Start with the highest band and go lower.', 'Step 2 of 3. Listen for buzzing from the speaker or things nearby.', 'Step 3 of 3. Only if you have a subwoofer.'];
+    mk.querySelectorAll<HTMLElement>('[data-go-step]').forEach((b) => b.addEventListener('click', () => { stop(); const n = +b.dataset.goStep!; mk.querySelectorAll('[data-go-step]').forEach((x, i) => x.classList.toggle('on', i === n)); mk.querySelectorAll('[data-pane]').forEach((p, i) => p.classList.toggle('on', i === n)); mk.querySelector('[data-tip]')!.textContent = tips[n]; }));
+  });
+</script>
+
+<style is:global>
+  .mnote{margin:8px 0 14px;color:#5B6573;font-size:13px}
+  .pick{display:inline-flex;align-items:center;gap:8px;margin:30px 0 8px;padding:4px 12px 4px 4px;border-radius:99px;background:#FEF3C7;color:#78350F;font-size:13px;font-weight:600}
+  .pick b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#92400E;color:#fff;font-size:12px}
+  .zmk{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:stretch}
+  .zst{background:#171C23;color:#E6EAF0;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:14px;background-image:radial-gradient(circle at 50% 45%,#1F2A30 0,#171C23 60%)}
+  .zsh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.zsh h1{margin:0;font-size:24px;color:#fff}.zsh small{display:block;color:#9AA4B2;font-size:13px}
+  .zbadge{font-size:12px;font-weight:600;color:#C9D1DB;background:#252D37;border:1px solid #333C47;border-radius:99px;padding:3px 10px;white-space:nowrap}
+  .zbadge.zok{color:#7FE0D3;background:#123B37;border-color:#2F6E66}.zbadge.zwarn{color:#F3C77A;background:#3A2E17;border-color:#6B5426}
+  .zsf{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:#B4BDC8;border-top:1px solid #2A333E;padding-top:12px}
+  .zmv{display:flex;align-items:center;gap:8px;color:#C9D1DB}.zmv input{accent-color:#2DD4BF;width:110px}
+  .zrs{min-height:36px;border:1px solid #333C47;background:#1E252E;color:#E6EAF0;border-radius:8px;padding:0 12px;cursor:pointer;font:600 13px system-ui}
+  .zres-in em,.zrep em{font-style:normal;font-size:12px;font-weight:600;color:#C9D1DB;background:#252D37;border-radius:99px;padding:3px 9px;margin-left:6px}
+  .zres-in em.zok,.zrep em.zok{color:#7FE0D3;background:#123B37}.zres-in em.zwarn,.zrep em.zwarn{color:#F3C77A;background:#3A2E17}
+  .zcone .zcmv{transform-origin:80px 80px}.zmk.on .zcone .zcmv{animation:cpl .1s ease-in-out infinite alternate}@keyframes cpl{to{transform:scale(1.05)}}
+  .zcone .zrip circle{fill:none;stroke:#2DD4BF;stroke-width:1.5;opacity:0}.zmk.on .zcone .zrip circle{animation:rp 1.2s ease-out infinite}.zmk.on .zcone .zrip circle+circle{animation-delay:.6s}@keyframes rp{0%{opacity:.7}100%{opacity:0}}
+  .zans{display:flex;gap:6px}.zans button,.zgo,.zsec{min-height:40px;border-radius:8px;padding:0 14px;font:600 14px system-ui;cursor:pointer;border:1px solid #3A4450;background:#252D37;color:#E6EAF0}
+  .zans button:not(:disabled),.zsec:not(:disabled){border-color:#2DD4BF}.zans button:disabled,.zsec:disabled{opacity:.45;cursor:default}
+  .zgo{background:#0F766E;border-color:#0F766E;color:#fff}
+  .zbd{border:1px solid #333C47;background:#1E252E;color:#E6EAF0;border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;font:inherit}
+  .zbd b{font-size:14px}.zbd small{color:#9AA4B2;font-size:12px}.zhzv{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.zhzv small{font-size:12px;font-weight:400}
+  .zstt{font-size:12px;color:#9AA4B2;margin-top:2px}
+  .zbd.cur,.zbd2.cur{border-color:#2DD4BF;box-shadow:0 0 0 3px #2DD4BF33}.zbd.heard,.zbd2.heard{background:#123B37;border-color:#2F6E66}.zbd.heard .zstt,.zbd2.heard .zstt{color:#7FE0D3}.zbd.silent,.zbd2.silent{opacity:.5}
+  .ztile{background:#171C23;color:#E6EAF0;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;--m:0%}
+  .ztile.zsoft{background:#fff;color:#111827;border:1px solid #E3E8EE;flex-direction:row;justify-content:space-between;font-size:13px}.ztile.zsoft a{color:#0F766E;font-weight:600}
+  .zth{display:flex;align-items:center;gap:8px}.zth b{font-size:15px;flex:1}
+  .ztr{width:36px;height:36px;border-radius:8px;border:1px solid #333C47;background:#1E252E;color:#C9D1DB;cursor:pointer}
+  .ztv{display:flex;align-items:baseline;gap:4px}.ztv b{font-size:30px;font-variant-numeric:tabular-nums}.ztv b.zwarn{color:#F3C77A}.ztv b.zok{color:#7FE0D3}.ztv small{color:#9AA4B2}
+  .ztt{margin:0;color:#B4BDC8;font-size:13px}
+  .zta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .ztmini{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,#2A333E,#2F6E66)}
+  .ztdot{position:absolute;top:50%;left:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:3px solid #2DD4BF;visibility:hidden}
+  .ztile.run .ztdot,.m3-rat.run .ztdot{visibility:visible}
+  .ztmini::after{content:'';position:absolute;top:-5px;left:var(--m);width:4px;height:18px;margin-left:-2px;border-radius:2px;background:#E5A54B;visibility:hidden}
+  .hit .ztmini::after{visibility:visible}
+  .ztlive{margin-left:auto;color:#9AA4B2;font-size:13px}.ztlive b{font-size:20px;color:#fff}
+  /* M1 */
+  .m1-stage{display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center}
+  .m1-col{display:flex;flex-direction:column;gap:10px}.m1-col .zbd{min-height:118px}
+  .zbar{display:block;width:100%;height:4px;border-radius:99px;background:#2A333E;margin-top:4px}.zbar em{display:block;height:100%;width:0;border-radius:99px;background:#3F8F87}.zbd.heard .zbar em{width:100%}
+  .m1-mid{display:flex;flex-direction:column;align-items:center;gap:10px}.znow{color:#9AA4B2}.znow b{font-size:28px;color:#fff;font-variant-numeric:tabular-nums}
+  .m1-side{display:flex;flex-direction:column;gap:10px}
+  /* M2 */
+  .m2-top{display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center}
+  .m2-read{display:flex;flex-direction:column;gap:8px}.zbig{display:flex;align-items:baseline;gap:6px}.zbig b{font-size:56px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}.zbig small{color:#9AA4B2}.zlab{color:#B4BDC8;font-size:14px}
+  .m2-sum{display:flex;flex-direction:column;gap:8px}.m2-sum div{background:#1E252E;border:1px solid #333C47;border-radius:10px;padding:8px 14px;min-width:130px}.m2-sum small{display:block;color:#9AA4B2;font-size:12px}.m2-sum b{font-size:15px}.m2-sum b.zwarn{color:#F3C77A}.m2-sum b.zok{color:#7FE0D3}
+  .m2-rul{position:relative;background:#1A2028;border:1px solid #2A333E;border-radius:12px;padding:10px 70px 8px}
+  .m2-wave{width:100%;height:40px;display:block}.m2-wave path{fill:none;stroke:#2F6E66;stroke-width:2;opacity:.35}.zmk.on .m2-wave path{stroke:#2DD4BF;opacity:1}
+  .m2-bands{position:relative;height:84px}
+  .zbd2{position:absolute;top:4px;transform:translateX(-50%);width:120px;border:1px solid #333C47;background:#1E252E;color:#E6EAF0;border-radius:10px;padding:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit}
+  .zbd2 b{font-size:13px}.zbd2 small{font-size:12px;color:#9AA4B2}
+  .m2-tk{position:relative;height:16px;border-top:1px solid #2A333E}.m2-tk small{position:absolute;top:2px;transform:translateX(-50%);font-size:11px;color:#9AA4B2}
+  .m2-row{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .m2 .zst{grid-column:1/-1}
+  /* M3 */
+  .zsteps{display:flex;gap:6px;background:#1E252E;border-radius:99px;padding:4px}
+  .zsteps button{display:flex;align-items:center;gap:6px;min-height:36px;border:0;background:none;color:#B4BDC8;border-radius:99px;padding:0 14px 0 6px;cursor:pointer;font:600 13px system-ui}
+  .zsteps i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#2A333E;display:grid;place-items:center;font-size:12px}
+  .zsteps .on{background:#2C3540;color:#fff}.zsteps .on i{background:#0F766E}
+  .zpane{display:none;min-height:230px}.zpane.on{display:flex;flex-direction:column;gap:12px;justify-content:center}
+  .m3-b{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+  .m3-g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.m3-g .zbd{min-height:118px}
+  .zcenter{justify-content:center;align-items:center}.zcenter .znow{margin-right:10px}
+  .m3-rat{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}.m3-rat>div{display:flex;flex-direction:column;gap:12px}
+  .zknob{transition:transform .3s}.zmk.on .zknob{animation:flp 3s steps(1) infinite}@keyframes flp{50%{transform:translateX(44px)}}
+  .zrep{background:#fff;border:1px solid #E3E8EE;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .zrh{display:flex;justify-content:space-between;align-items:center}.zrh h2{margin:0;font-size:16px}.zrep .zbadge{color:#374151;background:#F1F5F9;border-color:#E3E8EE}
+  .zrep ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+  .zrep li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #EEF2F6}
+  .zrep li span{display:flex;flex-direction:column}.zrep li b{font-size:14px}.zrep li small{font-size:12px;color:#5B6573}
+  .zrep .zrs{background:#fff;color:#111827;border-color:#E3E8EE;align-self:flex-start}
+  .zrep .zalso{margin:0;font-size:13px;color:#5B6573;display:flex;gap:10px}.zrep .zalso a{color:#0F766E;font-weight:600}
+  @media (prefers-reduced-motion:reduce){.zmk.on .zcone .zcmv,.zmk.on .zcone .zrip circle,.zmk.on .zknob{animation:none}}
+  @media (max-width:900px){.zmk{grid-template-columns:1fr}.m1-stage{grid-template-columns:1fr 1fr}.m1-mid{grid-column:1/-1;order:-1}.m2-top{grid-template-columns:1fr}.m2-top .zcone{display:none}.m2-sum{flex-direction:row}.m2-row{grid-template-columns:1fr}
+    .m2-rul{padding:10px}.m2-bands{height:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px}.zbd2{position:static;transform:none;width:auto}.m2-tk{display:none}
+    .m3-b,.m3-rat{grid-template-columns:1fr;justify-items:center}.m3-g{grid-template-columns:1fr 1fr;width:100%}.m1-col .zbd,.m3-g .zbd{min-height:0}}
+</style>

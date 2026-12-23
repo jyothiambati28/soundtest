@@ -8,11 +8,11 @@ const rule: Record<string, (t: string, bad: boolean) => [string, string] | null>
 function update() {
   const get = (k: string) => document.querySelector<HTMLElement>(`[data-r="${k}"] em`);
   const marks: Record<string, [string, string] | null> = {};
-  const lr = get('lr'), bal = get('bal'), rg = get('range'), rt = get('rattle');
+  const lr = get('lr'), bal = get('bal'), rg = get('range'), st = get('stereo');
   for (const id of ['silent', 'swap']) marks[id] = lr && lr.className === 'bad' ? rule[id](lr.firstChild?.textContent || '', true) : null;
   if (lr?.className === 'ok') marks.silent = marks.swap = ['Both ears work', 'ok'];
   if (bal?.className) marks.uneven = [bal.innerText.replace(/\n/g, ' '), bal.className];
-  if (rt?.className) marks.rattle = [rt.innerText.replace(/\n/g, ' '), rt.className];
+  if (st?.className) marks.call = [st.innerText.replace(/\n/g, ' '), st.className];
   const r = rg?.className ? num(rg.firstChild?.textContent || '') : [];
   marks.bass = r[0] ? [`Lowest you heard: ${r[0].toLocaleString('en-US')} Hz`, 'mid'] : null;
   marks.high = r[1] ? [`Highest you heard: ${r[1].toLocaleString('en-US')} Hz`, 'mid'] : null;
@@ -32,33 +32,9 @@ function update() {
 const panel = document.querySelector('[data-r]')?.parentElement;
 if (panel) new MutationObserver(update).observe(panel, { subtree: true, childList: true, characterData: true, attributes: true });
 
-// Ear tip check: save the current Lowest result against each tip size.
-const tips: Record<string, number> = {};
-let lowest = 0;
-function tipView() {
-  document.querySelectorAll<HTMLElement>('[data-tip]').forEach((tr) => {
-    const t = tr.dataset.tip!, v = tips[t];
-    tr.querySelector('[data-tv]')!.textContent = v ? `${v.toLocaleString('en-US')} Hz` : 'Not saved';
-    tr.querySelector<HTMLButtonElement>('[data-save]')!.disabled = !lowest;
-  });
-  const saved = Object.entries(tips), best = saved.sort((a, b) => a[1] - b[1])[0];
-  document.querySelectorAll('[data-tip]').forEach((tr) => tr.classList.toggle('best', saved.length > 1 && (tr as HTMLElement).dataset.tip === best[0]));
-  const w = document.querySelector('[data-win]');
-  if (w) w.textContent = saved.length > 1 ? `${best[0]} seals best so far` : saved.length ? 'Now change the tip, press Lowest again and save.' : '';
-}
+// Problem card links open their fix row.
 document.addEventListener('click', (e) => {
-  const b = (e.target as HTMLElement).closest<HTMLElement>('[data-save]');
-  if (b && lowest) { tips[b.closest<HTMLElement>('[data-tip]')!.dataset.tip!] = lowest; tipView(); }
   const a = (e.target as HTMLElement).closest<HTMLElement>('[data-open]');
   if (a) { const row = document.getElementById('fr-' + a.dataset.open) as HTMLDetailsElement | null; if (row) row.open = true; }
 });
-function extra() {
-  const t = document.querySelector('.cd[data-k="range"] [data-p="lo"] .ls')?.textContent || '';
-  lowest = (t.match(/[\d,]+/) || [''])[0] ? +(t.match(/[\d,]+/)![0].replace(/,/g, '')) : 0;
-  tipView();
-}
-const rcard = document.querySelector('.cd[data-k="range"]');
-if (rcard) new MutationObserver(extra).observe(rcard, { subtree: true, childList: true, characterData: true });
-if (panel) new MutationObserver(extra).observe(panel, { subtree: true, childList: true, characterData: true, attributes: true });
-extra();
 if (location.hash.startsWith('#fr-')) { const row = document.getElementById(location.hash.slice(1)) as HTMLDetailsElement | null; if (row) row.open = true; }

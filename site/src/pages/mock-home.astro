@@ -1,0 +1,154 @@
+---
+// MOCK ONLY: homepage with a wider, taller top (sizes measured from mousetests.io, our own look and text).
+import Base from '../layouts/Base.astro';
+import FaultFinder from '../components/FaultFinder.astro';
+import WhoItHelps from '../components/WhoItHelps.astro';
+import AppOutput from '../components/AppOutput.astro';
+import Faq from '../components/Faq.astro';
+import Glossary from '../components/Glossary.astro';
+import Plugs from '../components/Plugs.astro';
+import Safety from '../components/Safety.astro';
+const spk = (x: number, id: string, name: string) => `<g class="hm-spk" id="hm${id}" transform="translate(${x} 34)"><rect width="104" height="168" rx="14" fill="#1C232C" stroke="#465362" stroke-width="2"/><circle cx="52" cy="42" r="17" fill="#12171D" stroke="#5B6878" stroke-width="2"/><circle cx="52" cy="42" r="6" fill="#5B6878"/><g class="hm-cone"><circle cx="52" cy="112" r="38" fill="#12171D" stroke="#5B6878" stroke-width="2"/><circle cx="52" cy="112" r="25" fill="#1C232C" stroke="#465362" stroke-width="2"/><circle cx="52" cy="112" r="10" fill="#5B6878"/></g><rect x="16" y="168" width="14" height="7" fill="#465362"/><rect x="74" y="168" width="14" height="7" fill="#465362"/><text x="52" y="200" text-anchor="middle" fill="#E6EAF0" font-size="16" font-weight="600">${name}</text></g>`;
+const tiles = [
+  ['/speaker-test', 'Speaker test', 'Low to high notes, buzz, sync', '<rect x="26" y="6" width="30" height="48" rx="5" fill="#E6F4F2" stroke="#3F8F87" stroke-width="2"/><circle cx="41" cy="18" r="4" fill="#3F8F87"/><circle cx="41" cy="38" r="9" fill="#fff" stroke="#3F8F87" stroke-width="2"/><path d="M66 22q8 8 0 18M76 15q14 15 0 32" fill="none" stroke="#9CCBC5" stroke-width="2.5" stroke-linecap="round"/>'],
+  ['/headphone-test', 'Headphone test', 'Each ear, balance, stereo', '<path d="M24 38V30a26 26 0 0 1 52 0v8" fill="none" stroke="#3F8F87" stroke-width="3"/><rect x="18" y="33" width="14" height="22" rx="6" fill="#3F8F87"/><rect x="68" y="33" width="14" height="22" rx="6" fill="#E6F4F2" stroke="#3F8F87" stroke-width="2"/>'],
+  ['/mic-test', 'Mic test', 'Can others hear you?', '<rect x="20" y="6" width="18" height="30" rx="9" fill="#E6F4F2" stroke="#3F8F87" stroke-width="2"/><path d="M13 26a16 16 0 0 0 32 0M29 42v11M21 54h16" fill="none" stroke="#3F8F87" stroke-width="2" stroke-linecap="round"/><path d="M58 34v-8M66 40V20M74 46V14M82 38V22M90 33v-6" stroke="#9CCBC5" stroke-width="4" stroke-linecap="round"/>'],
+  ['/bass-test', 'Bass test', 'Low notes, rattle, subwoofer', '<path d="M18 48a34 34 0 1 1 64 0" fill="none" stroke="#CDE7E3" stroke-width="7"/><path d="M18 48a34 34 0 0 1 10-32" fill="none" stroke="#3F8F87" stroke-width="7"/><path d="M50 40L33 24" stroke="#334155" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="40" r="5" fill="#334155"/>'],
+];
+const how = [
+  ['Start quiet', 'The volume starts at 30%.', '<path d="M4 12h16"/><circle cx="9" cy="12" r="3" fill="#E6F4F2"/>'],
+  ['Press Play left', 'Two beeps play on one side.', '<path d="M8 5l11 7-11 7z" fill="#E6F4F2"/>'],
+  ['Tap where you heard it', 'Left, Both, Right or Nothing.', '<path d="M9 11V5a1.8 1.8 0 0 1 3.6 0v6l5 1.4a2 2 0 0 1 1.4 2.3L18 20H9.500l-4-5a1.600 1.600 0 0 1 2.400-2z"/>'],
+  ['Get your result', 'A problem opens its own fix.', '<path d="M4 12.500l5 5L20 6.500"/>'],
+];
+const ic = (d: string) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+---
+<Base title="Homepage layout mock" description="Mock.">
+  <div class="hm-top">
+    <section class="hm-tool" id="test" aria-labelledby="hmh">
+      <div class="hm-h"><h1 id="hmh">Sound test</h1><span class="hm-badge" data-step>Step 1 of 3</span><button class="hm-ic" type="button" data-reset aria-label="Reset"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button></div>
+      <div class="hm-stage">
+        <p class="hm-say" aria-live="polite"><b data-say>Play the left speaker</b><span data-sub>You’ll hear two beeps</span></p>
+        <svg viewBox="0 0 760 246" role="img" aria-label="A left speaker, you in the middle, and a right speaker" font-family="system-ui">
+          <ellipse cx="380" cy="216" rx="350" ry="22" fill="#151B22"/>
+          <Fragment set:html={spk(70, 'L', 'Left')} /><Fragment set:html={spk(586, 'R', 'Right')} />
+          <g class="hm-wv" id="hmwL"><path d="M194 92q22 34 0 68"/><path d="M220 78q32 48 0 96"/><path d="M246 64q42 62 0 124"/></g>
+          <g class="hm-wv" id="hmwR"><path d="M566 92q-22 34 0 68"/><path d="M540 78q-32 48 0 96"/><path d="M514 64q-42 62 0 124"/></g>
+          <g fill="#2B3540" stroke="#5B6878" stroke-width="2"><path d="M316 212c0-40 26-56 64-56s64 16 64 56z"/><rect x="368" y="140" width="24" height="26" fill="#2B3540" stroke="none"/><circle id="hmeL" cx="346" cy="108" r="9"/><circle id="hmeR" cx="414" cy="108" r="9"/><ellipse cx="380" cy="106" rx="33" ry="40"/></g>
+          <text x="380" y="234" text-anchor="middle" fill="#E6EAF0" font-size="16" font-weight="600">You</text>
+        </svg>
+        <div class="hm-act">
+          <button class="hm-play" type="button" data-play><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span data-playt>Play left</span></button>
+          <div class="hm-ask" data-ask hidden><button type="button" data-a="L">Left</button><button type="button" data-a="B">Both</button><button type="button" data-a="R">Right</button><button type="button" data-a="N">Nothing</button><button class="hm-again" type="button" data-again>Play again</button></div>
+        </div>
+      </div>
+      <div class="hm-f"><label>Volume <input type="range" min="0" max="100" value="30" data-vol aria-label="Volume" /> <span>30%</span></label><a href="#fr-nosound" data-fix="nosound">No sound?</a></div>
+    </section>
+
+    <aside class="hm-more" aria-label="More tests"><p>More tests</p>
+      {tiles.map(([href, name, note, art]) => <a href={href}><span class="hm-art"><svg viewBox="0 0 100 60" aria-hidden="true" set:html={art} /></span><span><b>{name}</b><small>{note}</small></span><i aria-hidden="true">→</i></a>)}
+    </aside>
+
+    <section class="hm-card hm-res">
+      <div class="hm-ch"><h2>Your result</h2><span class="hm-badge2" data-done>0 of 3 done</span></div>
+      <div class="hm-bar"><i data-bar></i></div>
+      <ol>{[['L', 'Left speaker', 'Beeps on the left only'], ['R', 'Right speaker', 'Beeps on the right only'], ['B', 'Both together', 'Beeps on both sides']].map(([k, t, s], i) => <li data-row={k}><button type="button" data-one={k} aria-label={`Play: ${t}`}><span class="hm-n">{i + 1}</span><span><b>{t}</b><small>{s}</small></span><em data-st>{i === 0 ? 'Next' : 'Not tested'}</em></button></li>)}</ol>
+    </section>
+
+    <section class="hm-card hm-how" id="how">
+      <div class="hm-ch"><h2>Play a beep, say where you heard it</h2><span class="hm-badge2">30 seconds</span></div>
+      <p>A sound check with no sign-up. Nothing is recorded.</p>
+      <div class="hm-st">{how.map(([t, s, d], i) => <div><span class="hm-si" set:html={ic(d)} /><span><b>{i + 1}. {t}</b><small>{s}</small></span></div>)}</div>
+    </section>
+  </div>
+
+  <FaultFinder /><WhoItHelps /><Glossary /><Plugs /><AppOutput /><Safety /><Faq />
+</Base>
+
+<script>
+  type K = 'L' | 'R' | 'B';
+  const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const $$ = <T extends Element = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
+  const order: K[] = ['L', 'R', 'B'], nm = { L: 'left', R: 'right', B: 'both' }, full = { L: 'the left speaker', R: 'the right speaker', B: 'both speakers' };
+  let res: Record<K, { t: string; f: string } | null> = { L: null, R: null, B: null }, cur: K | null = null, ac: AudioContext | null = null, tm = 0;
+  const open = (k: string, go = true) => { const r = document.getElementById('fr-' + k); if (!r) return; r.classList.add('open'); r.querySelector('button')!.setAttribute('aria-expanded', 'true'); if (go) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  $$('.fr>button').forEach((b) => b.addEventListener('click', () => { const o = b.parentElement!.classList.toggle('open'); b.setAttribute('aria-expanded', String(o)); }));
+  $$<HTMLElement>('[data-open],[data-row][href],[data-fix]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); open(a.dataset.open || a.dataset.row || a.dataset.fix!); }));
+  const quiet = () => { clearTimeout(tm); ac?.close(); ac = null; $$('.hm-on').forEach((e) => e.classList.remove('hm-on')); };
+  const faults = () => order.map((k) => res[k]?.f).filter(Boolean) as string[];
+  const next = () => order.find((k) => !res[k]);
+  const play = (p: K) => {
+    quiet(); cur = p; ac = new AudioContext(); const a = ac, v = (+$<HTMLInputElement>('[data-vol]').value / 100) * 0.4;
+    [0, 0.45].forEach((d) => { const o = a.createOscillator(), g = a.createGain(), pn = a.createStereoPanner(), t = a.currentTime + d; o.frequency.value = 880; pn.pan.value = p === 'L' ? -1 : p === 'R' ? 1 : 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.02); g.gain.linearRampToValueAtTime(0, t + 0.3); o.connect(g).connect(pn).connect(a.destination); o.start(t); o.stop(t + 0.32); });
+    (p === 'B' ? ['L', 'R'] : [p]).forEach((k) => ['#hm' + k, '#hmw' + k, '#hme' + k].forEach((s) => $(s).classList.add('hm-on')));
+    tm = window.setTimeout(quiet, 1100); draw();
+  };
+  const draw = () => {
+    const n = next(), bad = faults(), done = order.filter((k) => res[k]).length;
+    $('[data-ask]').hidden = !cur; $('[data-play]').hidden = !!cur;
+    $('[data-step]').textContent = cur || n ? `Step ${order.indexOf((cur || n)!) + 1} of 3` : 'Done';
+    $('[data-say]').textContent = cur ? 'Where did you hear the beeps?' : n ? `Play ${full[n]}` : bad.length ? 'Something is wrong' : 'Your speakers work';
+    $('[data-sub]').textContent = cur ? `Played on ${full[cur]}` : n ? 'You’ll hear two beeps' : bad.length ? 'Your fix is marked below' : 'Left, right and both are fine';
+    $('[data-playt]').textContent = n ? `Play ${nm[n]}` : bad.length ? 'See the fix' : 'Test again';
+    $('[data-done]').textContent = `${done} of 3 done`; $('[data-bar]').style.width = (done / 3) * 100 + '%';
+    order.forEach((k) => { const e = $(`[data-row="${k}"] [data-st]`), r = res[k]; e.textContent = r ? r.t : k === (cur || n) ? 'Next' : 'Not tested'; e.className = r ? (r.f ? 'bad' : 'good') : k === (cur || n) ? 'nx' : ''; });
+    ['L', 'R'].forEach((k) => { const r = res[k as K]; $('#hm' + k).classList.toggle('good', !!r && !r.f); $('#hm' + k).classList.toggle('bad', !!r && !!r.f); $('#hm' + k).classList.toggle('nx', !cur && (n === k || n === 'B')); });
+    $$('.fr').forEach((r) => { const k = r.id.slice(3), c = document.getElementById('sc-' + k); if (!c) return; const y = bad.includes(k), none = !n && ['silent', 'swapped', 'mono', 'nosound'].includes(k); c.className = 'stc' + (y ? ' you' : none ? ' none' : ''); c.textContent = y ? 'Your result' : none ? 'Not found' : 'Not tested'; });
+  };
+  const clear = () => { quiet(); cur = null; res = { L: null, R: null, B: null }; draw(); };
+  $('[data-play]').addEventListener('click', () => { const n = next(); if (n) play(n); else if (faults().length) open(faults()[0]); else clear(); });
+  $('[data-again]').addEventListener('click', () => cur && play(cur));
+  $$('[data-one]').forEach((b) => b.addEventListener('click', () => play(b.dataset.one as K)));
+  $$('[data-a]').forEach((b) => b.addEventListener('click', () => {
+    if (!cur) return; const a = b.dataset.a!;
+    res[cur] = a === cur ? { t: 'Works', f: '' } : a === 'N' ? { t: 'Silent', f: cur === 'B' ? 'nosound' : 'silent' } : cur === 'B' ? { t: 'One side only', f: 'silent' } : a === 'B' ? { t: 'Both sides', f: 'mono' } : { t: 'Swapped', f: 'swapped' };
+    cur = null; quiet(); draw();
+  }));
+  $('[data-reset]').addEventListener('click', clear);
+  const vol = $<HTMLInputElement>('[data-vol]'); vol.addEventListener('input', () => (vol.nextElementSibling!.textContent = vol.value + '%'));
+  draw();
+</script>
+
+<style is:global>
+  .hd,main{max-width:1280px}
+  .hm-top{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+  .hm-top [hidden]{display:none!important}
+  .hm-tool{grid-column:span 4;min-height:527px;display:flex;flex-direction:column;background:#12161C;color:#E6EAF0;border-radius:16px;overflow:hidden}
+  .hm-h{display:flex;align-items:center;gap:10px;height:56px;padding:0 10px 0 18px;border-bottom:1px solid #252D37}.hm-h h1{font-size:20px;margin-right:auto}
+  .hm-badge{font-size:13px;color:#C9D1DB;background:#1E252E;border-radius:99px;padding:3px 11px}
+  .hm-ic{width:40px;height:40px;border-radius:10px;border:1px solid #333C47;background:#1A2028;color:#C9D1DB;display:grid;place-items:center}
+  .hm-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 18px 20px;background:radial-gradient(ellipse at 50% 60%,#1B232C 0,#12161C 70%)}
+  .hm-stage>svg{width:100%;max-width:760px;display:block}
+  .hm-say{text-align:center}.hm-say b{display:block;font-size:22px;line-height:1.3;color:#fff}.hm-say span{color:#B4BDC8;font-size:14px}
+  .hm-act{height:52px;display:flex;align-items:center;justify-content:center;width:100%}
+  .hm-play{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:220px;height:52px;border:0;border-radius:12px;background:#2DD4BF;color:#062B27;font-size:17px;font-weight:700}.hm-play:hover{background:#5EEAD4}
+  .hm-ask{display:flex;gap:8px;justify-content:center}.hm-ask button{height:48px;min-width:96px;border-radius:10px;border:1px solid #3F8F87;background:#17302E;color:#E6EAF0;font-size:15px;font-weight:600}.hm-ask button:hover{background:#1E4642}
+  .hm-ask .hm-again{border-color:transparent;background:none;color:#B4BDC8;font-weight:500;min-width:0;padding:0 8px;text-decoration:underline}
+  .hm-spk rect,.hm-spk circle{transition:stroke .2s}
+  .hm-spk.nx>rect:first-child{stroke:#2DD4BF}.hm-spk.good>rect:first-child{stroke:#3F8F87}.hm-spk.good text{fill:#7FE0D3}.hm-spk.bad>rect:first-child{stroke:#E5A54B}.hm-spk.bad text{fill:#F3C77A}
+  .hm-spk.hm-on>rect:first-child,.hm-spk.hm-on .hm-cone circle{stroke:#2DD4BF}.hm-spk.hm-on .hm-cone{animation:hm-p .12s infinite alternate;transform-origin:52px 112px}@keyframes hm-p{to{transform:scale(1.05)}}
+  .hm-wv path{fill:none;stroke:#2DD4BF;stroke-width:4;stroke-linecap:round;opacity:0}.hm-wv.hm-on path{animation:hm-w .55s ease-out 2}.hm-wv path:nth-child(2){animation-delay:.1s!important}.hm-wv path:nth-child(3){animation-delay:.2s!important}@keyframes hm-w{30%{opacity:1}100%{opacity:0}}
+  #hmeL.hm-on,#hmeR.hm-on{fill:#2DD4BF}
+  .hm-f{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 18px;border-top:1px solid #252D37;font-size:14px;color:#C9D1DB}.hm-f label{display:flex;align-items:center;gap:10px}.hm-f input{width:180px;accent-color:#2DD4BF}.hm-f a{color:#5EEAD4;padding:10px 0}
+  .hm-more{grid-column:span 2;display:flex;flex-direction:column;gap:10px}.hm-more p{font-size:14px;font-weight:600;color:#4B5563;line-height:20px;margin-bottom:-4px}
+  .hm-more a{flex:1;display:flex;align-items:center;gap:16px;padding:10px 18px 10px 10px;background:#fff;border:1px solid #E3E7EC;border-radius:14px;text-decoration:none;color:inherit;transition:border-color .15s}.hm-more a:hover{border-color:#3F8F87}
+  .hm-art{align-self:stretch;flex:0 0 124px;display:grid;place-items:center;background:#F3F8F7;border-radius:10px}.hm-art svg{width:96px}
+  .hm-more b{display:block;font-size:16px}.hm-more small{font-size:13px;color:#5B6573;display:block}.hm-more i{margin-left:auto;font-style:normal;color:#0F766E;font-size:18px}
+  .hm-card{grid-column:span 3;background:#fff;border:1px solid #E3E7EC;border-radius:16px;padding:16px 18px}
+  .hm-ch{display:flex;justify-content:space-between;align-items:center;gap:10px}.hm-ch h2{font-size:17px}.hm-badge2{font-size:13px;font-weight:600;color:#4B5563;background:#F1F4F7;border-radius:99px;padding:3px 10px;white-space:nowrap}
+  .hm-bar{height:6px;border-radius:99px;background:#EEF1F4;margin:12px 0 4px;overflow:hidden}.hm-bar i{display:block;height:100%;width:0;background:#3F8F87;transition:width .3s}
+  .hm-res ol{list-style:none}.hm-res li+li{border-top:1px solid #EEF1F4}
+  .hm-res button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:11px 4px;cursor:pointer}.hm-res button:hover{background:#F8FAFB}.hm-res button:focus-visible{outline:2px solid #0F766E}
+  .hm-n{flex:none;width:28px;height:28px;border-radius:50%;background:#E6F4F2;color:#0F5F58;font-size:13px;font-weight:700;display:grid;place-items:center}
+  .hm-res b{display:block;font-size:15px}.hm-res small{font-size:13px;color:#5B6573}
+  .hm-res em{margin-left:auto;font-style:normal;font-size:13px;font-weight:600;color:#4B5563;background:#F1F4F7;border-radius:99px;padding:3px 10px}.hm-res em.nx{background:#0F766E;color:#fff}.hm-res em.good{background:#E6F4F2;color:#0F5F58}.hm-res em.bad{background:#FEF3C7;color:#92400E!important}
+  .hm-how{display:flex;flex-direction:column}.hm-how>p{color:#5B6573;font-size:14px;margin:4px 0 12px}
+  .hm-st{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px}.hm-st>div{display:flex;align-items:center;gap:12px;background:#F8FAFB;border:1px solid #EEF1F4;border-radius:12px;padding:12px}
+  .hm-si{flex:none;width:44px;height:44px;border-radius:10px;background:#fff;border:1px solid #DCEBE9;display:grid;place-items:center}.hm-st b{display:block;font-size:14px}.hm-st small{font-size:13px;color:#5B6573;display:block}
+  @media (prefers-reduced-motion:reduce){.hm-spk.hm-on .hm-cone{animation:none}.hm-wv.hm-on path{animation:none;opacity:1}}
+  @media (max-width:900px){.hm-top{grid-template-columns:minmax(0,1fr)}.hm-top>*{grid-column:auto}.hm-res{order:1}.hm-more{order:2}.hm-how{order:3}}
+  @media (max-width:560px){
+    .hm-tool{min-height:470px}.hm-stage{padding:16px 10px}.hm-say b{font-size:20px}.hm-stage>svg text{font-size:26px}.hm-stage>svg{margin:0 -6px}
+    .hm-act{height:104px}.hm-play{width:100%}.hm-ask{flex-wrap:wrap;width:100%;gap:6px 6px}.hm-ask button{flex:1 0 21%;min-width:0;padding:0}.hm-ask .hm-again{flex:0 0 auto;height:44px}
+    .hm-f input{width:100px}.hm-more a{min-height:84px;padding-right:14px;gap:12px}.hm-art{flex-basis:92px}.hm-art svg{width:76px}.hm-st{grid-template-columns:1fr}}
+</style>

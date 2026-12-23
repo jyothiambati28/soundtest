@@ -1,0 +1,38 @@
+/* Homepage test area: 70% / 30%, one bright action at a time (Hick's Law). Adds to global.css. */
+.hk .top{grid-template-columns:minmax(0,7fr) minmax(0,3fr)}
+.hk .msg{font-size:16px;color:#C9D1DB}.hk .stage{min-height:214px}
+.hk .sn{font-size:14px}.hk .st,.hk .you{color:#A3AEBB}.hk .st.ok{color:#34D399!important}.hk .st.bad{color:#F3B661!important}
+.hk .spk{transition:border-color .2s}.hk .side.next .spk{border-color:#2DD4BF}
+.hk .ic{width:40px;height:40px}
+/* Only the next play button is bright. The other two stay, as quiet text. */
+.hk .pick button{height:62px;background:none;border-color:transparent;color:#B4BDC8}
+.hk .pick button small{color:#98A3B0}.hk .pick kbd{visibility:hidden}
+.hk .pick button:hover{border-color:#333C47}.hk .pick button:hover kbd,.hk .pick button:focus-visible kbd{visibility:visible}
+.hk .pick button.go{background:#2DD4BF;border-color:#2DD4BF;color:#062B27;font-size:17px;font-weight:700}
+.hk .pick button.go small{color:#0B4039;font-weight:500}.hk .pick button.go kbd{visibility:visible;color:#0B4039;border-color:#0F766E}
+.hk .pick button.go:hover{background:#5EEAD4}
+.hk .pick button.on{background:#17201F;border-color:#28504B;color:#E6EAF0}
+/* Answers appear only after a sound has played. */
+.hk .ans{height:56px;background:none;border-color:transparent;transition:background .15s}
+.hk .ans .q{color:#98A3B0}
+.hk .ans button{height:40px;min-width:72px;font-size:14px;font-weight:600;background:#17302E;border-color:#3F8F87}
+.hk .ans button:hover{background:#1E4642}
+.hk .ans [data-a]{display:none}.hk .asking .ans [data-a],.hk.asking .ans [data-a]{display:block}
+.hk.asking .ans{background:#171C23;border-color:#3F8F87}.hk.asking .ans .q{color:#fff;font-size:16px;font-weight:600}
+.hk .ans .hk-fix{display:none;min-width:140px;background:#2DD4BF;border-color:#2DD4BF;color:#062B27;font-size:16px;font-weight:700}.hk .ans .hk-fix:hover{background:#5EEAD4}
+.hk.done-bad .ans .hk-fix{display:block}.hk.done-bad .ans{background:#171C23;border-color:#2B3540}.hk.done-bad .ans .q,.hk.done-ok .ans .q{color:#fff;font-size:16px;font-weight:600}
+.hk .row a{visibility:hidden}.hk.played .row a{visibility:visible}
+/* Result first. Other tests stay quiet until this one is finished. */
+.hk .ri span:last-child{color:#5B6573}.hk .ri span.bad{color:#92400E!important}.hk .ri span.ok{color:#0F766E!important}
+.hk .res{min-height:60px}
+.hk .lt{min-height:44px;transition:background .15s}
+.hk .lt b{font-weight:600;color:#4B5563}.hk .lt .ti{background:#F1F4F7;color:#6B7280}.hk .lt .ar{visibility:hidden}
+.hk .lt:hover b,.hk.done-ok .lt b{color:#1B2430}.hk .lt:hover .ti,.hk.done-ok .lt .ti{background:#E6F7F4;color:#0F7A6C}.hk .lt:hover .ar,.hk.done-ok .lt .ar{visibility:visible;color:#0F766E}
+.hk .more-t p{text-transform:none;letter-spacing:0;font-size:13px}.hk.done-ok .more-t p{color:#0F766E}
+@media (max-width:900px){.hk .top{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){
+  .hk .msg{font-size:13px;padding:0 10px}.hk .stage{padding-top:34px}
+  .hk .pick button{padding:8px 10px}.hk .pick small,.hk .pick kbd{display:none}.hk .pick button{justify-content:center}
+  .hk .pick button{height:52px}.hk .ans{height:92px;flex-wrap:wrap;align-content:center;gap:6px;padding:0 8px}.hk .ans .q{display:block;flex:1 0 100%;white-space:normal;text-align:center}
+  .hk .ans button{flex:1;min-width:0;padding:0}
+}

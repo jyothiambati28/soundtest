@@ -1,0 +1,90 @@
+---
+// MOCK ONLY: 4 extra test cards for the Bass page, under layout F. Buttons play real tones.
+import Base from '../layouts/Base.astro';
+const cards = [
+  { k: 'rattle', n: 1, t: 'Rattle check', sub: 'For speakers and subwoofers', start: 'A tone climbs from 20 to 200 Hz in 15 seconds.', ans: [['rat', 'It rattled']], who: 'Buzz, clack or a shaking shelf' },
+  { k: 'phase', n: 2, t: 'Subwoofer phase', sub: 'For a subwoofer with speakers', start: '80 Hz plays for 20 seconds. Flip the phase switch on your subwoofer.', ans: [['p0', '0° louder'], ['p180', '180° louder']], who: 'Bass sounds thin with a subwoofer' },
+  { k: 'boom', n: 3, t: 'Boomy note finder', sub: 'For your room', start: 'A slow tone from 30 to 120 Hz. Press Boom each time it jumps louder.', ans: [['bm', 'Boom']], who: 'One note booms, the next vanishes' },
+  { k: 'seal', n: 4, t: 'Headphone seal', sub: 'For earbuds and closed headphones', start: '30 Hz plays. Gently press the ear cups or tips.', ans: [['sy', 'Got louder'], ['sn', 'No change']], who: 'Earbuds with weak bass' },
+];
+---
+<Base title="Bass test: extra test cards mock" description="Mock.">
+  <p class="mnote">Mock only. The top of the page stays layout F (speaker cone and 4 bands). These 4 numbered cards would sit in one row below it. Tell me which numbers to keep. All play real bass, so start low.</p>
+  <div class="x-top"><b>Layout F stays at the top</b><span>Speaker cone · 4 bass bands · Your result</span></div>
+  <div class="x-grid">{cards.map((c) => (
+    <section class="xc" data-k={c.k}>
+      <span class="pick"><b>{c.n}</b> {c.who}</span>
+      <div class="xh"><span><h2>{c.t}</h2><small>{c.sub}</small></span><button class="xr" type="button" data-reset aria-label={`Reset ${c.t}`}>↺</button></div>
+      <div class="xg"><div class="xline"><i class="xdot"></i></div><div class="xhz"><b data-hz>–</b> Hz</div><div class="xmarks"></div></div>
+      <p class="xq" data-q>{c.start}</p>
+      <div class="xa"><button class="xgo" type="button" data-go>Start</button>{c.ans.map(([d, l]) => <button class="xsec" type="button" data-a={d} disabled>{l}</button>)}</div>
+      <p class="xres"><span>Result</span><em data-res>Not tested</em></p>
+    </section>
+  ))}</div>
+  <div class="xvol"><label>Volume <input type="range" min="0" max="100" value="30" data-vol aria-label="Volume" /> <span>30%</span></label></div>
+</Base>
+
+<script>
+  let ctx: AudioContext | null = null, osc: OscillatorNode | null = null, raf = 0, timer = 0, live: HTMLElement | null = null;
+  const vol = document.querySelector('[data-vol]') as HTMLInputElement;
+  vol.addEventListener('input', () => (vol.nextElementSibling!.textContent = vol.value + '%'));
+  const end = () => { cancelAnimationFrame(raf); clearTimeout(timer); try { osc?.stop(); } catch {} osc = null; if (live) { live.classList.remove('on'); live.querySelectorAll<HTMLButtonElement>('[data-a]').forEach((b) => (b.disabled = true)); } live = null; };
+  const hz = (c: HTMLElement, f: number, from: number, to: number) => { c.querySelector('[data-hz]')!.textContent = String(f); (c.querySelector('.xdot') as HTMLElement).style.left = (Math.log(f / from) / Math.log(to / from)) * 100 + '%'; };
+  const set = (c: HTMLElement, t: string, cl = 'ok') => { const e = c.querySelector('[data-res]')!; e.textContent = t; e.className = cl; };
+  const q = (c: HTMLElement, t: string) => (c.querySelector('[data-q]')!.textContent = t);
+  const play = (c: HTMLElement, from: number, to: number, secs: number, done: () => void) => {
+    end(); live = c; c.classList.add('on'); c.querySelectorAll<HTMLButtonElement>('[data-a]').forEach((b) => (b.disabled = false));
+    const a = (ctx ??= new AudioContext()), g = a.createGain(); osc = a.createOscillator(); const o = osc, t0 = a.currentTime;
+    osc.frequency.value = from; if (to !== from) osc.frequency.exponentialRampToValueAtTime(to, t0 + secs);
+    g.gain.value = 0; g.gain.linearRampToValueAtTime(0.5 * +vol.value / 100, t0 + 0.1); osc.connect(g).connect(a.destination); osc.start();
+    const tick = () => { if (osc !== o) return; const k = Math.min(1, (a.currentTime - t0) / secs); const f = Math.round(from * Math.pow(to / from, k)); c.dataset.f = String(f); if (to !== from) hz(c, f, from, to); if (k < 1) raf = requestAnimationFrame(tick); else { end(); done(); } };
+    if (to === from) c.querySelector('[data-hz]')!.textContent = String(from); tick();
+  };
+  document.querySelectorAll<HTMLElement>('.xc').forEach((c) => {
+    const k = c.dataset.k!, marks = c.querySelector('.xmarks')!;
+    c.querySelector('[data-go]')!.addEventListener('click', () => {
+      if (k === 'rattle') { q(c, 'Listening… press It rattled if anything buzzes.'); play(c, 20, 200, 15, () => { if (c.querySelector('[data-res]')!.textContent === 'Not tested') { set(c, 'No rattle, 20 to 200 Hz'); q(c, 'Clean all the way up.'); } }); }
+      if (k === 'phase') { q(c, 'Flip the switch while it plays. Which way was louder at your seat?'); play(c, 80, 80, 20, () => q(c, 'Done. Answer, or press Start to hear it again.')); c.querySelectorAll<HTMLButtonElement>('[data-a]').forEach((b) => (b.disabled = false)); }
+      if (k === 'boom') { marks.innerHTML = ''; q(c, 'Press Boom each time the note jumps louder.'); play(c, 30, 120, 20, () => { const n = marks.children.length; if (!n) set(c, 'Even bass, 30 to 120 Hz'); q(c, n ? 'Move your seat or the speaker, then retest.' : 'No boomy notes. Your room is even.'); }); }
+      if (k === 'seal') { q(c, 'Press the cups or tips gently. Did the bass get louder?'); play(c, 30, 30, 12, () => q(c, 'Done. Answer, or press Start to hear it again.')); }
+    });
+    c.querySelectorAll<HTMLButtonElement>('[data-a]').forEach((b) => b.addEventListener('click', () => {
+      const a = b.dataset.a, f = +(c.dataset.f || 0);
+      if (a === 'rat') { end(); set(c, `Rattle near ${f} Hz`, 'warn'); q(c, `Play ${f} Hz again and press on panels or move nearby objects.`); }
+      if (a === 'bm') { const i = document.createElement('i'); i.style.left = (Math.log(f / 30) / Math.log(4)) * 100 + '%'; marks.append(i); const all = [...marks.children].length; set(c, `Booms near ${f} Hz${all > 1 ? ` (+${all - 1})` : ''}`, 'warn'); }
+      if (a === 'p0' || a === 'p180') { end(); set(c, `Keep it at ${a === 'p0' ? '0°' : '180°'}`); q(c, 'The louder setting means your subwoofer and speakers work together.'); }
+      if (a === 'sy') { end(); set(c, 'Seal leaks', 'warn'); q(c, 'Try a bigger ear tip or adjust the fit, then test again.'); }
+      if (a === 'sn') { end(); set(c, 'Good seal'); q(c, 'Your earbuds or cups already seal well.'); }
+    }));
+    c.querySelector('[data-reset]')!.addEventListener('click', () => { if (live === c) end(); set(c, 'Not tested', ''); marks.innerHTML = ''; c.querySelector('[data-hz]')!.textContent = '–'; (c.querySelector('.xdot') as HTMLElement).style.left = '0%'; q(c, (c.querySelector('[data-q]') as HTMLElement).dataset.start || 'Press Start.'); });
+    (c.querySelector('[data-q]') as HTMLElement).dataset.start = c.querySelector('[data-q]')!.textContent!;
+  });
+</script>
+
+<style is:global>
+  .mnote{margin:8px 0 14px;color:#5B6573;font-size:13px}
+  .x-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#171C23;color:#E6EAF0;border-radius:14px;padding:14px 18px;margin-bottom:14px}.x-top span{color:#9AA4B2;font-size:13px}
+  .x-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .xc{background:#171C23;color:#E6EAF0;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:330px}
+  .pick{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:99px;background:#FEF3C7;color:#78350F;font-size:12px;font-weight:600}
+  .pick b{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#92400E;color:#fff;font-size:11px}
+  .xh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.xh h2{margin:0;font-size:17px;color:#fff}.xh small{color:#9AA4B2;font-size:12px}
+  .xr{flex:0 0 40px;height:40px;border-radius:10px;border:1px solid #333C47;background:#1E252E;color:#C9D1DB;font-size:18px;cursor:pointer}
+  .xg{background:#1E252E;border-radius:10px;padding:12px;height:74px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:8px;position:relative}
+  .xline{position:relative;height:6px;border-radius:99px;background:#2A333E;visibility:hidden}
+  .xdot{position:absolute;top:50%;left:0;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#2DD4BF}
+  .xhz{color:#9AA4B2;font-size:13px;visibility:hidden}.xhz b{font-size:24px;color:#fff;font-variant-numeric:tabular-nums}
+  .xc.on .xline,.xc.on .xhz,.xc[data-f] .xline,.xc[data-f] .xhz{visibility:visible}
+  [data-k=phase] .xline,[data-k=seal] .xline{display:none}
+  .xmarks{position:absolute;left:12px;right:12px;top:12px;height:6px;pointer-events:none}.xmarks i{position:absolute;top:-4px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:#E5A54B}
+  .xq{margin:0;color:#B4BDC8;font-size:13px;min-height:54px}
+  .xa{display:flex;gap:6px;flex-wrap:wrap}
+  .xgo,.xsec{min-height:40px;border-radius:8px;padding:0 12px;font:600 14px system-ui;cursor:pointer;border:0}
+  .xgo{background:#0F766E;color:#fff}.xsec{background:#252D37;color:#E6EAF0;border:1px solid #3A4450}.xsec:not(:disabled){border-color:#2DD4BF}.xsec:disabled{opacity:.45;cursor:default}
+  .xres{margin:auto 0 0;display:flex;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid #2A333E;padding-top:8px;font-size:13px;color:#9AA4B2}
+  .xres em{font-style:normal;font-weight:600;font-size:12px;color:#C9D1DB;background:#252D37;border-radius:99px;padding:3px 9px}
+  .xres em.ok{color:#7FE0D3;background:#123B37}.xres em.warn{color:#F3C77A;background:#3A2E17}
+  .xvol{margin-top:12px;font-size:13px;color:#374151}.xvol label{display:inline-flex;gap:8px;align-items:center}.xvol input{accent-color:#0F766E}
+  @media (max-width:1000px){.x-grid{grid-template-columns:1fr 1fr}}
+  @media (max-width:560px){.x-grid{grid-template-columns:1fr}.xc{min-height:0}}
+</style>

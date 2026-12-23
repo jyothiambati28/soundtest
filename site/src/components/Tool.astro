@@ -1,25 +1,27 @@
 ---
 // The left/right/both check and its result card. Logic: src/scripts/sound-test.js
+import '../styles/home.css';
 ---
+<div class="hk" id="hk">
 <div class="top">
  <section class="tool" id="test" aria-labelledby="h1">
   <div class="th"><h1 id="h1">Sound test</h1><span class="sub">Left, right and both</span>
-   <span class="chip" id="chip"><b></b><span id="chipT">Not started</span></span>
+   <span class="chip" id="chip"><b></b><span id="chipT">Step 1 of 3</span></span>
    <button class="ic" id="reset" aria-label="Reset"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
   </div>
   <div class="stage">
    <p class="msg" id="msg">Start with <b>Left</b>. You'll hear two beeps · about 30 s in all.</p>
-   <div class="side" id="sL"><div class="spk"><i></i><i></i></div><span class="sn">Left</span><span class="st" id="stL">Not played</span></div>
+   <div class="side next" id="sL"><div class="spk"><i></i><i></i></div><span class="sn">Left</span><span class="st" id="stL">Not played</span></div>
    <div class="you"><span></span>You</div>
    <div class="side" id="sR"><div class="spk"><i></i><i></i></div><span class="sn">Right</span><span class="st" id="stR">Not played</span></div>
   </div>
   <div class="pick">
-   <button data-p="L"><span>Left<small>Left speaker only</small></span><kbd>←</kbd></button>
+   <button data-p="L" class="go"><span>Left<small>Left speaker only</small></span><kbd>←</kbd></button>
    <button data-p="B"><span>Both<small>Both speakers</small></span><kbd>Space</kbd></button>
    <button data-p="R"><span>Right<small>Right speaker only</small></span><kbd>→</kbd></button>
   </div>
-  <div class="ans"><span class="q" id="q">Play a sound first, then tell us where you heard it.</span>
-   <button data-a="L" disabled>Left</button><button data-a="B" disabled>Both</button><button data-a="R" disabled>Right</button><button data-a="N" disabled>Nothing</button>
+  <div class="ans"><span class="q" id="q">Your answer goes here after the beeps.</span>
+   <button data-a="L" disabled>Left</button><button data-a="B" disabled>Both</button><button data-a="R" disabled>Right</button><button data-a="N" disabled>Nothing</button><button type="button" class="hk-fix" id="hkFix">See the fix</button>
   </div>
   <div class="row"><span>Volume</span><input type="range" min="0" max="100" value="30" id="vol" aria-label="Volume"><span id="vv">30%</span><a href="#fix" data-open="nosound">No sound?</a></div>
  </section>
@@ -28,7 +30,7 @@
   <div class="ri"><span>Left speaker</span><span id="rL">Not tested</span></div>
   <div class="ri"><span>Right speaker</span><span id="rR">Not tested</span></div>
   <div class="ri"><span>Both together</span><span id="rB">Not tested</span></div>
-  <div class="res" id="res" hidden></div>
+  <div class="res" id="res"><b>Next: Left</b>Press it in the test.</div>
   <div class="more-t"><p>More tests</p>
    <a class="lt" href="/speaker-test"><span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="14" r="4"/><circle cx="12" cy="6.5" r="1.2"/></svg></span><span><b>Speaker test</b><small>Bass, buzz, wiring</small></span><span class="ar">→</span></a>
    <a class="lt" href="/headphone-test"><span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg></span><span><b>Headphone test</b><small>Each ear, bass, phase</small></span><span class="ar">→</span></a>
@@ -36,4 +38,5 @@
    <a class="lt" href="/bass-test"><span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12c2.5-7 5-7 7.5 0s5 7 7.5 0 3.5-4 5-4"/></svg></span><span><b>Bass test</b><small>Deep notes, buzz</small></span><span class="ar">→</span></a>
   </div>
  </aside>
+</div>
 </div>

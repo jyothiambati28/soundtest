@@ -1,0 +1,139 @@
+---
+// MOCK ONLY: 4 above-the-fold layouts for /bass-test. Buttons play real tones.
+import Base from '../layouts/Base.astro';
+const notes = [20, 25, 30, 40, 50, 60, 80, 100, 150];
+const vol = '<label class="bv">Volume <input type="range" min="0" max="100" value="30" data-vol /> <span>30%</span></label>';
+const res = (rows: string[]) => `<aside class="bres"><div class="brh"><h2>Your result</h2><button data-all>Reset all</button></div>${rows.map((r) => `<div class="brr"><span>${r}</span><em>Not tested</em></div>`).join('')}<p class="also">Also test: <a href="/speaker-test">Speakers</a><a href="/headphone-test">Headphones</a></p></aside>`;
+const wave = '<svg class="bw" viewBox="0 0 300 60" aria-hidden="true"><path d="M0 30 Q 37 0 75 30 T 150 30 T 225 30 T 300 30" fill="none" stroke="#5FBFB4" stroke-width="3"/></svg>';
+---
+<Base title="Bass test: above-the-fold mocks" description="Mock.">
+  <p class="mnote">Mock only. 4 layouts for the top of the Bass test page. Buttons play real bass tones, so start quiet.</p>
+
+  <div class="pick"><b>A</b> One sweep, find your lowest note</div>
+  <div class="bpg" data-m="A">
+    <section class="bdk" data-card>
+      <div class="bh"><h1>Bass test</h1><button class="brst" data-reset aria-label="Reset">↺</button></div>
+      <p class="bsub">A tone slides from 200 down to 20 Hz. Press Sound gone when you stop hearing it.</p>
+      <div class="bstage"><div class="bhz"><b data-hz>200</b><small>Hz</small></div>{''}<Fragment set:html={wave} /></div>
+      <div class="bact"><button class="bgo" data-sweep>Play sweep</button><button class="bsec" data-gone disabled>Sound gone</button></div>
+      <div class="bft"><span data-q>Takes 20 seconds. Use headphones for the truest result.</span><Fragment set:html={vol} /></div>
+    </section>
+    <Fragment set:html={res(['Lowest note', 'Your bass reach'])} />
+  </div>
+
+  <div class="pick"><b>B</b> Tap the notes you can hear</div>
+  <div class="bpg" data-m="B">
+    <section class="bdk" data-card>
+      <div class="bh"><h1>Bass test</h1><button class="brst" data-reset aria-label="Reset">↺</button></div>
+      <p class="bsub">Tap a note to play it for 2 seconds. Start at 150 Hz and go lower.</p>
+      <div class="bgrid">{notes.slice().reverse().map((n) => <button class="bnote" data-note={n}><b>{n}</b><small>Hz</small></button>)}</div>
+      <div class="bft"><span data-q>Tap a note, then Heard it or Silent.</span><span class="bans"><button data-yes disabled>Heard it</button><button data-no disabled>Silent</button></span><Fragment set:html={vol} /></div>
+    </section>
+    <Fragment set:html={res(['Lowest note heard', 'Notes heard'])} />
+  </div>
+
+  <div class="pick"><b>C</b> Three quick checks for speakers or a subwoofer</div>
+  <div class="bpg" data-m="C">
+    <section class="bdk" data-card>
+      <div class="bh"><h1>Bass test</h1><span class="bchips"><button class="on">Speakers</button><button>Subwoofer</button><button>Headphones</button></span></div>
+      <div class="b3">
+        <button class="bt" data-tone="40"><b>Deep hum</b><small>40 Hz, 4 seconds</small></button>
+        <button class="bt" data-beat="60"><b>Bass beat</b><small>60 Hz kick, 4 seconds</small></button>
+        <button class="bt" data-rattle><b>Rattle sweep</b><small>20 up to 200 Hz</small></button>
+      </div>
+      <div class="bstage sm">{''}<Fragment set:html={wave} /></div>
+      <div class="bft"><span data-q>Pick one. Start with Deep hum.</span><Fragment set:html={vol} /></div>
+    </section>
+    <Fragment set:html={res(['Deep hum', 'Bass beat', 'Rattle sweep'])} />
+  </div>
+
+  <div class="pick"><b>D</b> Drag down until the bass is gone</div>
+  <div class="bpg" data-m="D">
+    <section class="bdk" data-card>
+      <div class="bh"><h1>Bass test</h1><button class="brst" data-reset aria-label="Reset">↺</button></div>
+      <p class="bsub">Hold Play and drag the slider down. Stop where the sound disappears.</p>
+      <div class="bruler">
+        <div class="bz"><span style="flex:40">Sub-bass, felt more than heard</span><span style="flex:190">Bass, kick drum and bass guitar</span></div>
+        <input type="range" min="20" max="250" value="120" data-drag aria-label="Frequency" />
+        <div class="btk"><small>20 Hz</small><small>60</small><small>120</small><small>250 Hz</small></div>
+      </div>
+      <div class="bact"><button class="bgo" data-hold>Hold to play <span data-hz>120</span> Hz</button><button class="bsec" data-save>Save this note</button></div>
+      <div class="bft"><span data-q>Tip: phones and laptops rarely play below 100 Hz.</span><Fragment set:html={vol} /></div>
+    </section>
+    <Fragment set:html={res(['Lowest note', 'Device'])} />
+  </div>
+</Base>
+
+<script>
+  let ctx: AudioContext | null = null, osc: OscillatorNode | null = null, g: GainNode | null = null, timer = 0, raf = 0;
+  const A = () => (ctx ??= new AudioContext());
+  const level = (el: Element) => Number((el.closest('.bpg')!.querySelector('[data-vol]') as HTMLInputElement).value) / 100;
+  const stop = () => { cancelAnimationFrame(raf); clearTimeout(timer); try { osc?.stop(); } catch {} osc = null; document.querySelectorAll('.bdk.on').forEach((c) => c.classList.remove('on')); };
+  const start = (el: Element, f: number) => { stop(); const a = A(); osc = a.createOscillator(); g = a.createGain(); osc.frequency.value = f; g.gain.value = 0; g.gain.linearRampToValueAtTime(0.5 * level(el), a.currentTime + 0.1); osc.connect(g).connect(a.destination); osc.start(); el.closest('.bdk')!.classList.add('on'); return a; };
+  const row = (el: Element, i: number, t: string, cls = 'ok') => { const e = el.closest('.bpg')!.querySelectorAll('.brr em')[i]; e.textContent = t; e.className = cls; };
+  const q = (el: Element, t: string) => (el.closest('.bdk')!.querySelector('[data-q]')!.textContent = t);
+  document.querySelectorAll<HTMLInputElement>('[data-vol]').forEach((v) => v.addEventListener('input', () => (v.nextElementSibling!.textContent = v.value + '%')));
+  document.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('button'); if (!b) return;
+    const pg = b.closest('.bpg');
+    if (b.matches('[data-sweep]')) { const a = start(b, 200), t0 = a.currentTime; osc!.frequency.exponentialRampToValueAtTime(20, t0 + 20); (pg!.querySelector('[data-gone]') as HTMLButtonElement).disabled = false; q(b, 'Listening… press Sound gone when it fades.');
+      const tick = () => { const hz = Math.round(osc ? osc.frequency.value : 20); pg!.querySelector('[data-hz]')!.textContent = String(hz); if (osc && a.currentTime < t0 + 20) raf = requestAnimationFrame(tick); else stop(); }; tick(); }
+    else if (b.matches('[data-gone]')) { const hz = pg!.querySelector('[data-hz]')!.textContent; stop(); b.setAttribute('disabled', ''); row(b, 0, `${hz} Hz`); row(b, 1, Number(hz) < 40 ? 'Deep sub-bass' : Number(hz) < 70 ? 'Good bass' : 'Little deep bass', Number(hz) < 70 ? 'ok' : 'warn'); q(b, `Lowest note you heard: ${hz} Hz.`); }
+    else if (b.matches('[data-note]')) { pg!.querySelectorAll('.bnote').forEach((x) => x.classList.remove('cur')); b.classList.add('cur'); start(b, +b.dataset.note!); timer = window.setTimeout(stop, 2000); pg!.querySelectorAll<HTMLButtonElement>('[data-yes],[data-no]').forEach((x) => (x.disabled = false)); q(b, `Playing ${b.dataset.note} Hz. Did you hear it?`); }
+    else if (b.matches('[data-yes],[data-no]')) { const cur = pg!.querySelector('.bnote.cur') as HTMLElement; if (!cur) return; cur.classList.remove('cur'); cur.classList.add(b.matches('[data-yes]') ? 'heard' : 'silent'); const heard = [...pg!.querySelectorAll<HTMLElement>('.bnote.heard')].map((x) => +x.dataset.note!); if (heard.length) { row(b, 0, `${Math.min(...heard)} Hz`); row(b, 1, `${heard.length} of 9`); } pg!.querySelectorAll<HTMLButtonElement>('[data-yes],[data-no]').forEach((x) => (x.disabled = true)); q(b, 'Tap the next lower note.'); }
+    else if (b.matches('[data-tone]')) { start(b, 40); timer = window.setTimeout(() => { stop(); row(b, 0, 'Played at 40 Hz'); }, 4000); q(b, 'Deep hum at 40 Hz. Feel it more than hear it.'); }
+    else if (b.matches('[data-beat]')) { const a = start(b, 60); const t = a.currentTime; g!.gain.cancelScheduledValues(t); for (let i = 0; i < 8; i++) { g!.gain.setValueAtTime(0.6 * level(b), t + i * 0.5); g!.gain.exponentialRampToValueAtTime(0.001, t + i * 0.5 + 0.35); } timer = window.setTimeout(() => { stop(); row(b, 1, 'Played at 60 Hz'); }, 4000); q(b, 'Bass beat at 60 Hz.'); }
+    else if (b.matches('[data-rattle]')) { const a = start(b, 20); osc!.frequency.exponentialRampToValueAtTime(200, a.currentTime + 15); timer = window.setTimeout(() => { stop(); row(b, 2, '20 to 200 Hz'); }, 15000); q(b, 'Listen for buzzing from the speaker or things nearby.'); }
+    else if (b.matches('[data-save]')) { const hz = (pg!.querySelector('[data-drag]') as HTMLInputElement).value; row(b, 0, `${hz} Hz`); row(b, 1, Number(hz) > 100 ? 'Phone or laptop range' : 'Speakers reach deep', 'ok'); q(b, `Saved ${hz} Hz.`); }
+    else if (b.matches('[data-reset]')) { stop(); pg!.querySelectorAll('.brr em').forEach((x) => { x.textContent = 'Not tested'; x.className = ''; }); pg!.querySelectorAll('.bnote').forEach((x) => (x.className = 'bnote')); }
+    else if (b.matches('[data-all]')) (pg!.querySelector('[data-reset]') as HTMLElement | null)?.click() ?? stop();
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-hold]').forEach((b) => {
+    const pg = b.closest('.bpg')!, sl = pg.querySelector('[data-drag]') as HTMLInputElement;
+    b.addEventListener('pointerdown', () => start(b, +sl.value)); ['pointerup', 'pointerleave'].forEach((ev) => b.addEventListener(ev, stop));
+    sl.addEventListener('input', () => { pg.querySelectorAll('[data-hz]').forEach((x) => (x.textContent = sl.value)); if (osc) osc.frequency.value = +sl.value; });
+  });
+  document.querySelectorAll('.bchips button').forEach((c) => c.addEventListener('click', () => { c.parentElement!.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === c)); }));
+</script>
+
+<style is:global>
+  .mnote{margin:8px 0 14px;color:#5B6573;font-size:13px}
+  .pick{display:inline-flex;align-items:center;gap:8px;margin:30px 0 8px;padding:4px 12px 4px 4px;border-radius:99px;background:#FEF3C7;color:#78350F;font-size:13px;font-weight:600}
+  .pick b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#92400E;color:#fff;font-size:12px}
+  .bpg{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}
+  .bdk{background:#171C23;color:#E6EAF0;border-radius:16px;padding:18px;min-height:330px;display:flex;flex-direction:column;gap:12px}
+  .bh{display:flex;align-items:center;justify-content:space-between;gap:10px}.bh h1{margin:0;font-size:22px;color:#fff}
+  .brst{width:40px;height:40px;border-radius:10px;border:1px solid #333C47;background:#1E252E;color:#C9D1DB;font-size:18px;cursor:pointer}
+  .bsub{margin:0;color:#B4BDC8;font-size:14px}
+  .bstage{height:110px;border-radius:12px;background:#1E252E;display:flex;align-items:center;justify-content:center;gap:16px;overflow:hidden}
+  .bstage.sm{height:70px}
+  .bw{width:55%;height:60px;opacity:0;transition:opacity .2s}.bdk.on .bw{opacity:1;animation:bwv 1s linear infinite}
+  @keyframes bwv{from{transform:translateX(-6px)}to{transform:translateX(6px)}}
+  .bhz{display:flex;align-items:baseline;gap:4px}.bhz b{font-size:46px;color:#fff;font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}.bhz small{color:#9AA4B2}
+  .bact{display:flex;gap:10px}
+  .bgo,.bsec{min-height:44px;border-radius:10px;padding:0 18px;font:600 15px system-ui;cursor:pointer;border:0}
+  .bgo{background:#0F766E;color:#fff;flex:1}.bsec{background:#252D37;color:#E6EAF0;border:1px solid #3A4450}.bsec:disabled,.bans button:disabled{opacity:.45;cursor:default}
+  .bft{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:#B4BDC8}
+  .bv{display:flex;align-items:center;gap:8px;color:#C9D1DB}.bv input{accent-color:#2DD4BF;width:110px}
+  .bgrid{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}
+  .bnote{min-height:64px;border-radius:10px;border:1px solid #333C47;background:#1E252E;color:#E6EAF0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .bnote b{font-size:18px}.bnote small{color:#9AA4B2;font-size:11px}
+  .bnote.cur{border-color:#2DD4BF}.bnote.heard{background:#123B37;border-color:#2DD4BF}.bnote.silent{opacity:.45}
+  .bans{display:flex;gap:6px}.bans button{min-height:40px;border-radius:8px;border:1px solid #3A4450;background:#252D37;color:#E6EAF0;padding:0 12px;cursor:pointer}
+  .bchips{display:flex;gap:4px;background:#1E252E;border-radius:99px;padding:3px}.bchips button{border:0;background:none;color:#B4BDC8;border-radius:99px;min-height:36px;padding:0 12px;cursor:pointer;font:600 13px system-ui}.bchips button.on{background:#2C3540;color:#fff}
+  .b3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .bt{min-height:84px;border-radius:12px;border:1px solid #333C47;background:#1E252E;color:#E6EAF0;cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:flex-start;justify-content:center;padding:12px;text-align:left}
+  .bt b{font-size:16px}.bt small{color:#9AA4B2}
+  .bruler{display:flex;flex-direction:column;gap:6px}
+  .bz{display:flex;gap:4px;font-size:12px}.bz span{border-radius:6px;padding:6px 8px;background:#1E3A37;color:#9EDBD3}.bz span+span{background:#26303B;color:#C9D1DB}
+  .bruler input{width:100%;accent-color:#2DD4BF;height:28px}
+  .btk{display:flex;justify-content:space-between;color:#9AA4B2}
+  .bres{background:#fff;border:1px solid #E3E8EE;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .brh{display:flex;align-items:center;justify-content:space-between}.brh h2{margin:0;font-size:16px}
+  .brh button{border:1px solid #E3E8EE;background:#fff;border-radius:8px;min-height:36px;padding:0 10px;cursor:pointer;font-size:13px}
+  .brr{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EEF2F6;padding-top:8px;font-size:14px;font-weight:600}
+  .brr em{font-style:normal;font-size:12px;font-weight:600;color:#5B6573;background:#F1F5F9;border-radius:99px;padding:3px 9px}
+  .brr em.ok{color:#0F5F58;background:#E6F4F2}.brr em.warn{color:#92400E;background:#FEF3C7}
+  .also{margin:6px 0 0;font-size:13px;color:#5B6573;display:flex;gap:10px;flex-wrap:wrap}.also a{color:#0F766E;font-weight:600}
+  @media (max-width:800px){.bpg{grid-template-columns:1fr}.bgrid{grid-template-columns:repeat(5,1fr)}.b3{grid-template-columns:1fr}}
+</style>

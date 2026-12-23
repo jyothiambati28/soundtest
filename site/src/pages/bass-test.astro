@@ -1,0 +1,119 @@
+---
+// Bass page: 4 bass bands, Rattle check and Subwoofer phase, with Your result.
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import BassFixes from '../components/BassFixes.astro';
+import '../styles/bass.css';
+import { bands, steps, who, reach, faq } from '../data/bass';
+const title = 'Bass Test: Check How Low Your Speakers Go, Rattles and Subwoofer Phase';
+const description = 'Play 4 bass bands from 150 down to 25 Hz, find the Hz where something rattles, and set your subwoofer phase. Free, in your browser.';
+const L = (f: number, max = 200) => (Math.log(f / 20) / Math.log(max / 20)) * 100;
+// Dial: 240° arc from 20 Hz (bottom left) to 200 Hz (bottom right).
+const pt = (t: number, r: number) => { const a = ((150 + 240 * t) * Math.PI) / 180; return [(110 + r * Math.cos(a)).toFixed(1), (110 + r * Math.sin(a)).toFixed(1)]; };
+const arc = (a: number, b: number, r: number) => `M${pt(a, r).join(' ')} A${r} ${r} 0 ${(b - a) * 240 > 180 ? 1 : 0} 1 ${pt(b, r).join(' ')}`;
+const at = (f: number) => L(f) / 100;
+const dial = `<svg class="bs-dial" viewBox="0 0 220 176" aria-hidden="true"><path d="${arc(0, 1, 100)}" fill="none" stroke="#2A333E" stroke-width="2"/>${bands.map(([k, , , , r]) => { const [a, b] = r.replace(' Hz', '').split('–').map(Number); return `<path data-arc="${k}" d="${arc(at(a) + 0.006, at(b) - 0.006, 90)}" fill="none" stroke-width="12"/>`; }).join('')}${[20, 30, 60, 100, 200].map((f) => { const [x, y] = pt(at(f), 68); return `<text x="${x}" y="${+y + 4}" fill="#B4BDC8" font-size="12" text-anchor="middle" font-family="system-ui">${f}</text>`; }).join('')}<g class="bs-ndl"><path d="M110 106.5L162 110L110 113.5z" fill="#E6EAF0"/></g><circle cx="110" cy="110" r="8" fill="#2DD4BF"/></svg>`;
+const cone = `<svg class="bs-cone" viewBox="0 0 160 160" aria-hidden="true"><rect x="4" y="4" width="152" height="152" rx="14" fill="#1A2028" stroke="#333C47" stroke-width="2"/><g fill="#4B5664"><circle cx="17" cy="17" r="3"/><circle cx="143" cy="17" r="3"/><circle cx="17" cy="143" r="3"/><circle cx="143" cy="143" r="3"/></g><circle cx="80" cy="80" r="62" fill="#151A20" stroke="#2A333E" stroke-width="4"/><g class="bs-mv"><circle cx="80" cy="80" r="50" fill="#1E252E" stroke="#3F8F87" stroke-width="2"/><circle cx="80" cy="80" r="33" fill="none" stroke="#333C47" stroke-width="2"/><circle cx="80" cy="80" r="16" fill="#263039" stroke="#4B5664" stroke-width="2"/></g></svg>`;
+// Rattle wave: 20 Hz wide on the left, 200 Hz tight on the right.
+let wave = ''; for (let x = 0; x <= 600; x += 1.5) wave += `${x ? 'L' : 'M'}${x} ${(40 - 33 * Math.sin((2 * Math.PI * 34 * (Math.pow(10, x / 600) - 1)) / 9)).toFixed(1)}`;
+const ic = (d: string) => `<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="#3F8F87" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const box = '<rect x="8" y="6" width="134" height="62" rx="5" fill="#F1F5F9" stroke="#D5DCE3"/>';
+const spk = (x: number, y: number) => `<g transform="translate(${x} ${y})"><rect width="26" height="40" rx="4" fill="#475569"/><circle cx="13" cy="26" r="8" fill="#94A3B8"/><circle cx="13" cy="10" r="4" fill="#94A3B8"/></g>`;
+const art: Record<string, string> = {
+  sub: `<svg viewBox="0 0 150 74">${box}<rect x="22" y="16" width="40" height="40" rx="5" fill="#475569"/><circle cx="42" cy="36" r="13" fill="#94A3B8"/><circle cx="42" cy="36" r="5" fill="#475569"/><path d="M74 30h20M74 42h12" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/><rect x="102" y="20" width="30" height="13" rx="6.5" fill="#CCFBF1" stroke="#0F766E"/><circle cx="109" cy="26.5" r="4" fill="#0F766E"/><text x="117" y="50" fill="#475569" font-family="system-ui" font-size="9" text-anchor="middle">0° / 180°</text></svg>`,
+  car: `<svg viewBox="0 0 150 74">${box}<path d="M20 50l8-16h50l14 10h26a6 6 0 0 1 6 6v6H20z" fill="#94A3B8"/><circle cx="40" cy="56" r="7" fill="#475569"/><circle cx="106" cy="56" r="7" fill="#475569"/><path d="M98 16l4 4-4 4 4 4-4 4M110 16l4 4-4 4 4 4-4 4" fill="none" stroke="#DC2626" stroke-width="2"/></svg>`,
+  laptop: `<svg viewBox="0 0 150 74">${box}<rect x="28" y="14" width="60" height="38" rx="3" fill="#475569"/><rect x="32" y="18" width="52" height="30" fill="#E2E8F0"/><path d="M22 52h72l-4 6H26z" fill="#94A3B8"/><path d="M104 46h6M114 42h6M124 38h6" stroke="#CBD5E1" stroke-width="3"/><path d="M102 30l28 18" stroke="#DC2626" stroke-width="2"/><text x="117" y="24" fill="#475569" font-family="system-ui" font-size="9" text-anchor="middle">no low end</text></svg>`,
+  studio: `<svg viewBox="0 0 150 74">${box}${spk(16, 18)}${spk(108, 18)}<rect x="50" y="22" width="50" height="30" rx="3" fill="#E2E8F0" stroke="#94A3B8"/><path d="M54 44l8-8 6 6 8-12 8 10 10-6" fill="none" stroke="#0F766E" stroke-width="2"/></svg>`,
+  used: `<svg viewBox="0 0 150 74">${box}${spk(26, 18)}${spk(60, 18)}<rect x="96" y="22" width="36" height="18" rx="4" fill="#FEF3C7" stroke="#B45309"/><text x="114" y="35" fill="#92400E" font-family="system-ui" font-size="10" font-weight="700" text-anchor="middle">USED</text><path d="M100 50h28" stroke="#CBD5E1" stroke-width="3"/></svg>`,
+  buds: `<svg viewBox="0 0 150 74">${box}<path d="M34 20a9 9 0 0 1 9 9v6a7 7 0 0 1-7 7h-2z" fill="#94A3B8"/><rect x="34" y="40" width="5" height="16" rx="2.5" fill="#94A3B8"/><path d="M64 20a9 9 0 0 0-9 9v6a7 7 0 0 0 7 7h2z" fill="#94A3B8"/><rect x="59" y="40" width="5" height="16" rx="2.5" fill="#94A3B8"/><path d="M88 46h6v-6h6v-8h6v-4h6" fill="none" stroke="#0F766E" stroke-width="2"/><text x="108" y="58" fill="#475569" font-family="system-ui" font-size="9" text-anchor="middle">weak bass</text></svg>`,
+};
+const schema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, , , a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+---
+<Base title={title} description={description}>
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <div class="bs-top" id="test" data-mk>
+    <section class="bs-st">
+      <div class="bs-sh">
+        <span><h1>Bass test</h1><small>Tap a band to play its note, then say if you heard it. Start with Upper bass.</small></span>
+        <span class="bs-hr"><span class="bs-badge" data-prog>0 of 4 bands</span><button class="bs-tr" type="button" data-reset-one="bands" aria-label="Reset bass bands">↺</button></span>
+      </div>
+      <div class="bs-main">
+        <Fragment set:html={dial} />
+        <div class="bs-now">
+          <div class="bs-big"><b data-hz>–</b><small>Hz</small></div>
+          <span class="bs-lab" data-lab>Pick a band below</span>
+          <div class="bs-chips"><span><small>Range</small><b data-rng>–</b></span><span><small>Sounds like</small><b data-ex>–</b></span></div>
+          <div class="bs-ans"><button type="button" data-yes disabled>Heard it</button><button type="button" data-no disabled>Silent</button></div>
+        </div>
+        <Fragment set:html={cone} />
+      </div>
+      <div class="bs-bands">{bands.map(([k, t, f, s, r]) => (
+        <button class="bs-bd" type="button" data-band={f} data-name={t} data-k={k} data-r2={r} data-s={s}><i></i><b>{t}</b><small>{r}</small><span class="bs-pl">Plays {f} Hz</span><span class="bs-stt">Not tested</span></button>
+      ))}</div>
+      <div class="bs-sf"><span>Start quiet. Phones and laptops rarely play below 100 Hz.</span><label class="bs-vol">Volume <input type="range" min="0" max="100" value="30" data-vol aria-label="Volume" /> <span>30%</span></label></div>
+    </section>
+    <aside class="bs-rep" aria-label="Your result">
+      <div class="bs-rh"><h2>Your result</h2><span class="bs-badge" data-done>0 of 3 done</span></div>
+      <div class="bs-sum"><small>Lowest band you heard</small><b data-sum>–</b><div>{[...bands].reverse().map(([k]) => <i data-seg={k}></i>)}</div></div>
+      <ol>
+        <li><span><b>Bass bands</b><small>4 notes, 150 to 25 Hz</small><a href="#reach" data-more="low" hidden>See what’s normal ↓</a></span><em data-r="low">Not tested</em></li>
+        <li><span><b>Rattle check</b><small>Buzz from 20 to 200 Hz</small><a href="#fix-rat" data-more="rat" hidden>See the fix ↓</a></span><em data-r="rat">Not tested</em></li>
+        <li><span><b>Subwoofer phase</b><small>The louder setting</small></span><em data-r="ph">Not tested</em></li>
+      </ol>
+      <button class="bs-all" type="button" data-all>Reset all</button>
+      <p class="bs-also">Also test: <a href="/speaker-test">Speakers</a><a href="/headphone-test">Headphones</a><a href="/mic-test">Mic</a></p>
+    </aside>
+    <div class="bs-row">
+      <div class="bs-tile" id="t-rat" data-tile="rat">
+        <div class="bs-th"><b>Rattle check</b><span class="bs-badge" data-r="rat">Not tested</span><button class="bs-tr" type="button" data-reset-one="rat" aria-label="Reset rattle check">↺</button></div>
+        <p>A tone climbs from 20 to 200 Hz in 15 seconds. Press It rattled the moment anything buzzes.</p>
+        <div class="bs-wv"><svg viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true"><path d={wave} /></svg><i class="bs-hd"></i><i class="bs-mk2"><span data-mkhz></span></i></div>
+        <div class="bs-tk" aria-hidden="true">{[20, 30, 50, 80, 120, 200].map((t) => <small style={`left:${L(t)}%`}>{t}</small>)}</div>
+        <div class="bs-ta"><button class="bs-go" type="button" data-rat-go>Start</button><button class="bs-sec" type="button" data-rat disabled>It rattled</button><span class="bs-live"><b data-hz2>–</b> Hz</span></div>
+      </div>
+      <div class="bs-tile" id="t-ph" data-tile="ph">
+        <div class="bs-th"><b>Subwoofer phase</b><span class="bs-badge" data-r="ph">Not tested</span><button class="bs-tr" type="button" data-reset-one="ph" aria-label="Reset subwoofer phase">↺</button></div>
+        <p>80 Hz plays for 20 seconds. Sit in your usual seat and use the switch on the back of your subwoofer.</p>
+        <div class="bs-phw">
+          <svg viewBox="0 0 140 70" width="150" aria-hidden="true"><rect x="2" y="2" width="136" height="66" rx="10" fill="#fff" stroke="#CBD5E1" stroke-width="2"/><rect x="36" y="22" width="60" height="26" rx="13" fill="#E6F4F2" stroke="#3F8F87" stroke-width="2"/><circle class="bs-knob" cx="49" cy="35" r="9" fill="#0F766E"/><text x="14" y="39" fill="#475569" font-size="12" font-family="system-ui">0°</text><text x="102" y="39" fill="#475569" font-size="12" font-family="system-ui">180°</text></svg>
+          <div aria-live="polite"><b data-now>Press Play 80 Hz</b><small data-next>This card tells you when to flip the switch.</small><span class="bs-cnt"><i data-cnt></i></span></div>
+        </div>
+        <div class="bs-ta"><button class="bs-go" type="button" data-ph-go>Play 80 Hz</button><button class="bs-sec" type="button" data-ph="0" disabled>0° louder</button><button class="bs-sec" type="button" data-ph="180" disabled>180° louder</button></div>
+      </div>
+    </div>
+  </div>
+
+  <section class="bs-box" id="how">
+    <h2>Set the volume, tap the bands, then listen for buzz</h2>
+    <p class="lead">Four steps, about two minutes. Your result fills in as you go.</p>
+    <div class="bs-steps">{steps.map(([t, s, d], i) => (
+      <>{i > 0 && <i aria-hidden="true"></i>}<div><span class="n">{i + 1}</span><Fragment set:html={ic(d)} /><b>{t}</b><small>{s}</small></div></>
+    ))}</div>
+  </section>
+
+  <BassFixes />
+
+  <section class="bs-box" id="reach">
+    <h2>How low common speakers go, next to your result</h2>
+    <p class="lead">Typical lowest notes. Your own speakers may go a little higher or lower. <span data-you-note>Tap the bands above to add your line.</span></p>
+    <div class="bs-chart">
+      {reach.map(([n, f]) => (
+        <div class="bs-cr"><span>{n}</span><div class="bs-cb"><i style={`left:${L(f, 400)}%`}></i><small class={L(f, 400) > 80 ? "end" : ""} style={`left:${L(f, 400)}%`}>{f} Hz</small></div></div>
+      ))}
+      <div class="bs-cr bs-ax"><span></span><div class="bs-cb">{[20, 50, 100, 200, 400].map((t) => <small style={`left:${L(t, 400)}%`}>{t}</small>)}</div></div>
+      <div class="bs-yl"><div class="bs-you" data-you hidden><span>You: <b data-you-hz></b></span></div></div>
+    </div>
+  </section>
+
+  <section class="bs-box" id="who">
+    <h2>Subwoofers, car boots and earbuds: where low notes go wrong</h2>
+    <p class="lead">Common reasons people check their low end, and the part of this page that helps.</p>
+    <div class="bs-who">{who.map(([img, tag, text, link, href]) => (
+      <div class="bs-wc"><div class="bs-wp" aria-hidden="true" set:html={art[img]} /><div class="bs-wt"><span class="bs-tag">{tag}</span><span class="bs-ws">{text}</span><a href={href}>{link} →</a></div></div>
+    ))}</div>
+  </section>
+
+  <Faq items={faq} title="FAQs" lead="Short answer first. Open one for what to press next." />
+</Base>
+
+<script src="../scripts/bass-test.ts"></script>

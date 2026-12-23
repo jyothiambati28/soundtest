@@ -1,0 +1,230 @@
+---
+// MOCK ONLY: 2 extra Bass tests (Rattle check, Subwoofer phase), 3 visual versions each. Buttons play real tones.
+import Base from '../layouts/Base.astro';
+const L = (f: number) => Math.log(f / 20) / Math.log(10); // 20..200 Hz -> 0..1
+const ticks = [20, 50, 100, 200];
+const wave = (amp: number, y: number, w = 240) => { let d = `M0 ${y}`; for (let x = 0; x <= w; x += 6) d += ` L${x} ${(y - amp * Math.sin((x / w) * Math.PI * 6)).toFixed(1)}`; return d; };
+const arc = (p: number, r = 88) => { const a = Math.PI * (1 - p); return [110 + r * Math.cos(a), 112 - r * Math.sin(a)]; };
+---
+<Base title="Bass test: visual mocks for extra tests" description="Mock.">
+  <p class="mnote">Mock only. Pick one version for each test. Graphics move only while a tone plays. All play real bass, so start low.</p>
+
+  <section class="why">
+    <h2>Which extra tests are worth it?</h2>
+    <div class="why-g">
+      <div class="y"><b>Keep: Rattle check</b><small>The most common bass problem. soundtest.io and theaudiostuff.com both have a rattle sweep, and buzzing speakers are a top forum question.</small></div>
+      <div class="y"><b>Keep: Subwoofer phase</b><small>theaudiostuff.com has a phase test and soundtest.io covers it in setup. Subwoofer owners ask why bass sounds thin.</small></div>
+      <div class="n"><b>Drop: Boomy note finder</b><small>Hard for beginners to judge. Better as a fix row: "One note booms".</small></div>
+      <div class="n"><b>Drop: Headphone seal</b><small>Only an FAQ tip on competitors, and you removed the ear tip check from the Headphone page.</small></div>
+    </div>
+  </section>
+
+  <h2 class="grp">Test 1: Rattle check</h2>
+  <div class="g3">
+    <section class="vc" data-t="rat">
+      <span class="pick"><b>1A</b> Speaker that shakes</span>
+      <div class="vh"><h3>Rattle check</h3><button class="vr" type="button" data-reset aria-label="Reset">↺</button></div>
+      <svg class="art" viewBox="0 0 260 150" aria-hidden="true">
+        <g class="zz"><path d="M62 40l-10 8 10 8-10 8 10 8-10 8" /><path d="M198 40l10 8-10 8 10 8-10 8 10 8" /></g>
+        <rect x="90" y="8" width="80" height="134" rx="10" fill="#1E252E" stroke="#3A4450" stroke-width="2"/>
+        <circle cx="130" cy="38" r="10" fill="#252D37" stroke="#4B5664" stroke-width="2"/>
+        <g class="cone"><circle cx="130" cy="96" r="32" fill="#252D37" stroke="#3F8F87" stroke-width="3"/><circle cx="130" cy="96" r="18" fill="#1E252E" stroke="#4B5664" stroke-width="2"/><circle cx="130" cy="96" r="7" fill="#3F8F87"/></g>
+      </svg>
+      <div class="track"><span class="fill"></span><i class="dot"></i><i class="mk"></i></div>
+      <div class="tk">{ticks.map((t) => <small style={`left:${L(t) * 100}%`}>{t}</small>)}</div>
+      <p class="vq" data-q>Press Start. Press It rattled the moment anything buzzes.</p>
+      <div class="va"><button class="go" type="button" data-go>Start</button><button class="sec" type="button" data-a="rat" disabled>It rattled</button><span class="hz"><b data-hz>–</b> Hz</span></div>
+      <p class="vres"><span>Result</span><em data-res>Not tested</em></p>
+    </section>
+
+    <section class="vc" data-t="rat">
+      <span class="pick"><b>1B</b> Dial with a red mark</span>
+      <div class="vh"><h3>Rattle check</h3><button class="vr" type="button" data-reset aria-label="Reset">↺</button></div>
+      <div class="gauge">
+        <svg class="art" viewBox="0 0 220 124" aria-hidden="true">
+          <path d={`M22 112 A88 88 0 0 1 198 112`} fill="none" stroke="#2A333E" stroke-width="14" stroke-linecap="round"/>
+          <path class="garc" d={`M22 112 A88 88 0 0 1 198 112`} fill="none" stroke="#3F8F87" stroke-width="14" stroke-linecap="round" pathLength="100"/>
+          {ticks.map((t) => { const [x, y] = arc(L(t), 64); return <text x={x} y={y + 4} text-anchor="middle">{t}</text>; })}
+          <g class="needle"><line x1="110" y1="112" x2="110" y2="34" stroke="#E6EAF0" stroke-width="3" stroke-linecap="round"/><circle cx="110" cy="112" r="7" fill="#E6EAF0"/></g>
+          <circle class="gmk" r="9" fill="#E5A54B" cx="0" cy="0"/>
+        </svg>
+        <div class="gnum"><b data-hz>–</b><small>Hz</small></div>
+      </div>
+      <p class="vq" data-q>Press Start. Press It rattled the moment anything buzzes.</p>
+      <div class="va"><button class="go" type="button" data-go>Start</button><button class="sec" type="button" data-a="rat" disabled>It rattled</button></div>
+      <p class="vres"><span>Result</span><em data-res>Not tested</em></p>
+    </section>
+
+    <section class="vc" data-t="rat">
+      <span class="pick"><b>1C</b> Find what shook</span>
+      <div class="vh"><h3>Rattle check</h3><button class="vr" type="button" data-reset aria-label="Reset">↺</button></div>
+      <svg class="art" viewBox="0 0 260 150" aria-hidden="true">
+        <g class="obj o1"><rect x="40" y="20" width="44" height="34" rx="3" fill="#1E252E" stroke="#4B5664" stroke-width="2"/><path d="M46 48l12-14 9 9 6-6 8 11" fill="none" stroke="#4B5664" stroke-width="2"/></g>
+        <g class="obj o2"><rect x="110" y="60" width="44" height="62" rx="6" fill="#1E252E" stroke="#3A4450" stroke-width="2"/><circle cx="132" cy="98" r="14" fill="#252D37" stroke="#3F8F87" stroke-width="2.5"/><circle cx="132" cy="74" r="5" fill="#252D37" stroke="#4B5664" stroke-width="2"/></g>
+        <g class="obj o3"><path d="M184 98h22l-3 24h-16z" fill="#1E252E" stroke="#4B5664" stroke-width="2"/><path d="M206 104h6a5 5 0 0 1 0 10h-5" fill="none" stroke="#4B5664" stroke-width="2"/></g>
+        <rect x="24" y="122" width="212" height="8" rx="2" fill="#2A333E"/>
+        <path d="M44 130v14M216 130v14" stroke="#2A333E" stroke-width="4"/>
+      </svg>
+      <div class="chips"><button type="button" data-a="w:Speaker" disabled>Speaker</button><button type="button" data-a="w:Shelf or desk" disabled>Shelf or desk</button><button type="button" data-a="w:Something nearby" disabled>Something nearby</button></div>
+      <p class="vq" data-q>Press Start, then tap what shook while the tone climbs.</p>
+      <div class="va"><button class="go" type="button" data-go>Start</button><span class="hz"><b data-hz>–</b> Hz</span></div>
+      <p class="vres"><span>Result</span><em data-res>Not tested</em></p>
+    </section>
+  </div>
+
+  <h2 class="grp">Test 2: Subwoofer phase</h2>
+  <div class="g3">
+    <section class="vc" data-t="ph">
+      <span class="pick"><b>2A</b> Waves that add up or cancel</span>
+      <div class="vh"><h3>Subwoofer phase</h3><button class="vr" type="button" data-reset aria-label="Reset">↺</button></div>
+      <div class="w2">
+        <div><svg class="art" viewBox="0 0 120 80" aria-hidden="true"><path class="wv" d={wave(10, 22, 120)} stroke="#7FB8B1"/><path class="wv" d={wave(10, 22, 120)} stroke="#3F8F87" transform="translate(0 3)"/><path class="wv big" d={wave(18, 58, 120)} stroke="#2DD4BF"/></svg><b>In step</b><small>Bass adds up: louder</small></div>
+        <div><svg class="art" viewBox="0 0 120 80" aria-hidden="true"><path class="wv" d={wave(10, 22, 120)} stroke="#7FB8B1"/><path class="wv" d={wave(-10, 22, 120)} stroke="#E5A54B"/><path d="M0 58h120" stroke="#4B5664" stroke-width="3"/></svg><b>Out of step</b><small>Bass cancels: thin</small></div>
+      </div>
+      <p class="vq" data-q>Press Start. While 80 Hz plays, flip the phase switch on your subwoofer.</p>
+      <div class="va"><button class="go" type="button" data-go>Start</button><button class="sec" type="button" data-a="0" disabled>0° louder</button><button class="sec" type="button" data-a="180" disabled>180° louder</button></div>
+      <p class="vres"><span>Result</span><em data-res>Not tested</em></p>
+    </section>
+
+    <section class="vc" data-t="ph">
+      <span class="pick"><b>2B</b> Listen from your seat</span>
+      <div class="vh"><h3>Subwoofer phase</h3><button class="vr" type="button" data-reset aria-label="Reset">↺</button></div>
+      <svg class="art" viewBox="0 0 260 150" aria-hidden="true">
+        <rect x="10" y="6" width="240" height="138" rx="10" fill="#1A2028" stroke="#2A333E" stroke-width="2"/>
+        <rect x="40" y="18" width="20" height="26" rx="3" fill="#252D37" stroke="#4B5664" stroke-width="2"/><rect x="200" y="18" width="20" height="26" rx="3" fill="#252D37" stroke="#4B5664" stroke-width="2"/>
+        <rect x="104" y="14" width="52" height="8" rx="2" fill="#2A333E"/>
+        <g class="rings"><circle cx="40" cy="112" r="16"/><circle cx="40" cy="112" r="30"/><circle cx="40" cy="112" r="44"/></g>
+        <rect x="26" y="98" width="28" height="28" rx="4" fill="#252D37" stroke="#3F8F87" stroke-width="2.5"/><text x="40" y="140" text-anchor="middle">Sub</text>
+        <rect x="104" y="104" width="56" height="22" rx="6" fill="#123B37" stroke="#3F8F87" stroke-width="2"/><text x="132" y="140" text-anchor="middle">Your seat</text>
+      </svg>
+      <p class="vq" data-q>Sit in your seat. Press Start, then flip the switch on the subwoofer.</p>
+      <div class="va"><button class="go" type="button" data-go>Start</button><button class="sec" type="button" data-a="0" disabled>0° louder</button><button class="sec" type="button" data-a="180" disabled>180° louder</button></div>
+      <p class="vres"><span>Result</span><em data-res>Not tested</em></p>
+    </section>
+
+    <section class="vc" data-t="ph">
+      <span class="pick"><b>2C</b> The switch on the back</span>
+      <div class="vh"><h3>Subwoofer phase</h3><button class="vr" type="button" data-reset aria-label="Reset">↺</button></div>
+      <div class="sw">
+        <svg class="art" viewBox="0 0 140 130" aria-hidden="true">
+          <rect x="8" y="6" width="124" height="118" rx="10" fill="#1E252E" stroke="#3A4450" stroke-width="2"/>
+          <circle cx="40" cy="38" r="14" fill="#252D37" stroke="#4B5664" stroke-width="2"/><path d="M40 38l6-9" stroke="#C9D1DB" stroke-width="2.5"/><text x="40" y="66" text-anchor="middle">Level</text>
+          <circle cx="100" cy="38" r="14" fill="#252D37" stroke="#4B5664" stroke-width="2"/><path d="M100 38l-8-6" stroke="#C9D1DB" stroke-width="2.5"/><text x="100" y="66" text-anchor="middle">Crossover</text>
+          <rect x="34" y="82" width="72" height="24" rx="12" fill="#123B37" stroke="#3F8F87" stroke-width="2"/><circle class="knob" cx="48" cy="94" r="9" fill="#2DD4BF"/>
+          <text x="34" y="120" text-anchor="start">0°</text><text x="106" y="120" text-anchor="end">180°</text>
+        </svg>
+        <div class="bars"><div data-b="0"><span>0°</span><i></i></div><div data-b="180"><span>180°</span><i></i></div></div>
+      </div>
+      <p class="vq" data-q>Find the Phase switch on the back. Press Start and flip it.</p>
+      <div class="va"><button class="go" type="button" data-go>Start</button><button class="sec" type="button" data-a="0" disabled>0° louder</button><button class="sec" type="button" data-a="180" disabled>180° louder</button></div>
+      <p class="vres"><span>Result</span><em data-res>Not tested</em></p>
+    </section>
+  </div>
+  <div class="xvol"><label>Volume <input type="range" min="0" max="100" value="30" data-vol aria-label="Volume" /> <span>30%</span></label></div>
+</Base>
+
+<script>
+  let ctx: AudioContext | null = null, osc: OscillatorNode | null = null, raf = 0, live: HTMLElement | null = null;
+  const vol = document.querySelector('[data-vol]') as HTMLInputElement;
+  vol.addEventListener('input', () => (vol.nextElementSibling!.textContent = vol.value + '%'));
+  const L = (f: number) => Math.log(f / 20) / Math.log(10);
+  const stop = () => { cancelAnimationFrame(raf); try { osc?.stop(); } catch {} osc = null; live?.classList.remove('on'); live = null; };
+  const set = (c: HTMLElement, t: string, cl = 'ok') => { const e = c.querySelector('[data-res]')!; e.textContent = t; e.className = cl; };
+  const q = (c: HTMLElement, t: string) => (c.querySelector('[data-q]')!.textContent = t);
+  const btns = (c: HTMLElement, on: boolean) => c.querySelectorAll<HTMLButtonElement>('[data-a]').forEach((b) => (b.disabled = !on));
+  const play = (c: HTMLElement, from: number, to: number, secs: number, tick: (f: number) => void, done: () => void) => {
+    stop(); live = c; c.classList.add('on', 'run'); const a = (ctx ??= new AudioContext()), g = a.createGain(); osc = a.createOscillator(); const o = osc, t0 = a.currentTime;
+    osc.frequency.value = from; if (to !== from) osc.frequency.exponentialRampToValueAtTime(to, t0 + secs);
+    g.gain.value = 0; g.gain.linearRampToValueAtTime(0.5 * +vol.value / 100, t0 + 0.1); osc.connect(g).connect(a.destination); osc.start();
+    const step = () => { if (osc !== o) return; const k = Math.min(1, (a.currentTime - t0) / secs); tick(Math.round(from * Math.pow(to / from, k))); if (k < 1) raf = requestAnimationFrame(step); else { stop(); done(); } }; step();
+  };
+  document.querySelectorAll<HTMLElement>('.vc').forEach((c) => {
+    const t = c.dataset.t, start = c.querySelector('[data-q]')!.textContent!;
+    const show = (f: number) => { c.dataset.f = String(f); c.querySelectorAll('[data-hz]').forEach((e) => (e.textContent = String(f))); c.style.setProperty('--p', String(L(f))); };
+    const mark = (f: number) => { c.style.setProperty('--m', String(L(f))); c.classList.add('hit'); const m = c.querySelector('.gmk'); if (m) { const a = Math.PI * (1 - L(f)); m.setAttribute('cx', String(110 + 88 * Math.cos(a))); m.setAttribute('cy', String(112 - 88 * Math.sin(a))); } };
+    c.querySelector('[data-go]')!.addEventListener('click', () => {
+      c.classList.remove('hit'); btns(c, true);
+      if (t === 'rat') { q(c, 'Listening… 20 up to 200 Hz.'); play(c, 20, 200, 15, show, () => { btns(c, false); if (c.querySelector('[data-res]')!.textContent === 'Not tested') { set(c, 'No rattle, 20 to 200 Hz'); q(c, 'Clean all the way up.'); } }); }
+      else { show(80); q(c, 'Flip the switch now. Which way was louder at your seat?'); play(c, 80, 80, 20, () => {}, () => q(c, 'Tone ended. Answer, or press Start to hear it again.')); btns(c, true); }
+    });
+    c.querySelectorAll<HTMLButtonElement>('[data-a]').forEach((b) => b.addEventListener('click', () => {
+      const a = b.dataset.a!, f = +(c.dataset.f || 0);
+      if (a === 'rat') { stop(); btns(c, false); mark(f); set(c, `Rattle near ${f} Hz`, 'warn'); q(c, `Something buzzed at ${f} Hz. Press on panels or move nearby things, then retest.`); }
+      else if (a.startsWith('w:')) { stop(); btns(c, false); mark(f); c.querySelectorAll('.chips button').forEach((x) => x.classList.toggle('sel', x === b)); set(c, `${a.slice(2)}, near ${f} Hz`, 'warn'); q(c, a === 'w:Speaker' ? 'Tighten the screws and check the grille, then retest.' : a === 'w:Shelf or desk' ? 'Put a pad under the speaker or move it, then retest.' : 'Move loose things away from the speaker, then retest.'); }
+      else { stop(); btns(c, false); c.querySelectorAll('[data-b]').forEach((x) => x.classList.toggle('win', (x as HTMLElement).dataset.b === a)); c.classList.add('done'); set(c, `Keep it at ${a}°`); q(c, 'The louder setting means your subwoofer and speakers play together.'); }
+    }));
+    c.querySelector('[data-reset]')!.addEventListener('click', () => { if (live === c) stop(); c.classList.remove('run', 'hit', 'done'); delete c.dataset.f; c.querySelectorAll('[data-hz]').forEach((e) => (e.textContent = '–')); c.querySelectorAll('.sel,.win').forEach((x) => x.classList.remove('sel', 'win')); btns(c, false); set(c, 'Not tested', ''); q(c, start); });
+  });
+</script>
+
+<style is:global>
+  .mnote{margin:8px 0 14px;color:#5B6573;font-size:13px}
+  .why{background:#fff;border:1px solid #E3E8EE;border-radius:14px;padding:16px 18px}.why h2{margin:0 0 10px;font-size:18px}
+  .why-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .why-g div{border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;border:1px solid #E3E8EE}
+  .why-g b{font-size:14px}.why-g small{font-size:13px;color:#5B6573;line-height:1.45}
+  .why-g .y{background:#F4FAF9;border-color:#9CC9C4}.why-g .y b{color:#0F5F58}.why-g .n{background:#F8FAFC}.why-g .n b{color:#6B7280}
+  .grp{margin:26px 0 10px;font-size:18px}
+  .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .vc{background:#171C23;color:#E6EAF0;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:440px;--p:0;--m:0}
+  .pick{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:99px;background:#FEF3C7;color:#78350F;font-size:12px;font-weight:600}
+  .pick b{display:grid;place-items:center;min-width:24px;height:20px;border-radius:99px;background:#92400E;color:#fff;font-size:11px;padding:0 4px}
+  .vh{display:flex;justify-content:space-between;align-items:center}.vh h3{margin:0;font-size:17px;color:#fff}
+  .vr{width:40px;height:40px;border-radius:10px;border:1px solid #333C47;background:#1E252E;color:#C9D1DB;font-size:18px;cursor:pointer}
+  .art{width:100%;height:auto;display:block}
+  .art text{fill:#9AA4B2;font:11px system-ui}
+  .vq{margin:0;color:#B4BDC8;font-size:13px;min-height:38px}
+  .va{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .go,.sec{min-height:40px;border-radius:8px;padding:0 12px;font:600 14px system-ui;cursor:pointer;border:0}
+  .go{background:#0F766E;color:#fff}.sec{background:#252D37;color:#E6EAF0;border:1px solid #3A4450}.sec:not(:disabled){border-color:#2DD4BF}.sec:disabled,.chips button:disabled{opacity:.45;cursor:default}
+  .hz{margin-left:auto;color:#9AA4B2;font-size:13px;visibility:hidden}.hz b{font-size:22px;color:#fff;font-variant-numeric:tabular-nums}
+  .vc.run .hz{visibility:visible}
+  .vres{margin:auto 0 0;display:flex;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid #2A333E;padding-top:8px;font-size:13px;color:#9AA4B2}
+  .vres em{font-style:normal;font-weight:600;font-size:12px;color:#C9D1DB;background:#252D37;border-radius:99px;padding:3px 9px}
+  .vres em.ok{color:#7FE0D3;background:#123B37}.vres em.warn{color:#F3C77A;background:#3A2E17}
+  /* 1A */
+  .zz path{fill:none;stroke:#E5A54B;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+  .vc.hit .zz path{opacity:1}
+  .cone{transform-origin:130px 96px}.vc.on .cone{animation:shk .09s ease-in-out infinite alternate}
+  @keyframes shk{to{transform:scale(1.06)}}
+  .track{position:relative;height:10px;border-radius:99px;background:#2A333E;margin:4px 8px 0}
+  .track .fill{position:absolute;inset:0 auto 0 0;width:calc(var(--p)*100%);border-radius:99px;background:#3F8F87;visibility:hidden}
+  .track .dot{position:absolute;top:50%;left:calc(var(--p)*100%);width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:3px solid #2DD4BF;visibility:hidden}
+  .track .mk{position:absolute;top:-6px;left:calc(var(--m)*100%);width:4px;height:22px;margin-left:-2px;border-radius:2px;background:#E5A54B;visibility:hidden}
+  .vc.run .fill,.vc.run .dot{visibility:visible}.vc.hit .mk{visibility:visible}
+  .tk{position:relative;height:14px;margin:0 8px}.tk small{position:absolute;transform:translateX(-50%);color:#9AA4B2;font-size:11px}
+  .tk small:first-child{transform:none}.tk small:last-child{transform:translateX(-100%)}
+  /* 1B */
+  .gauge{position:relative;max-width:260px;margin:0 auto;width:100%}
+  .garc{stroke-dasharray:calc(var(--p)*100) 100;visibility:hidden}.vc.run .garc{visibility:visible}
+  .needle{transform-origin:110px 112px;transform:rotate(calc(-90deg + var(--p)*180deg));visibility:hidden}.vc.run .needle{visibility:visible}
+  .gmk{visibility:hidden}.vc.hit .gmk{visibility:visible}
+  .gnum{position:absolute;left:0;right:0;bottom:22%;text-align:center;display:flex;justify-content:center;align-items:baseline;gap:3px}.gnum b{font-size:30px;font-variant-numeric:tabular-nums}.gnum small{color:#9AA4B2}
+  /* 1C */
+  .vc.on .obj{animation:wob .12s ease-in-out infinite alternate}.o1{transform-origin:62px 20px}.o2{transform-origin:132px 122px}.o3{transform-origin:195px 122px}
+  @keyframes wob{to{transform:rotate(1.6deg)}}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{min-height:40px;border-radius:99px;border:1px solid #3A4450;background:#1E252E;color:#E6EAF0;padding:0 12px;font:600 13px system-ui;cursor:pointer}
+  .chips button:not(:disabled){border-color:#2DD4BF}.chips button.sel{background:#3A2E17;border-color:#E5A54B;color:#F3C77A;opacity:1}
+  /* 2A */
+  .w2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .w2>div{background:#1E252E;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:2px}
+  .w2 b{font-size:13px}.w2 small{font-size:12px;color:#9AA4B2}
+  .wv{fill:none;stroke-width:2.5}.wv.big{stroke-width:3.5}
+  .vc.on .wv{animation:wsl 1s linear infinite}@keyframes wsl{to{transform:translateX(-40px)}}
+  .w2 svg{overflow:hidden}
+  /* 2B */
+  .rings circle{fill:none;stroke:#3F8F87;stroke-width:2;opacity:0}
+  .vc.on .rings circle{animation:rng 1.5s ease-out infinite}.vc.on .rings circle:nth-child(2){animation-delay:.5s}.vc.on .rings circle:nth-child(3){animation-delay:1s}
+  @keyframes rng{0%{opacity:.9}100%{opacity:0}}
+  /* 2C */
+  .sw{display:grid;grid-template-columns:140px 1fr;gap:12px;align-items:center}
+  .knob{transition:transform .3s}.vc.on .knob{animation:flp 3s steps(1) infinite}@keyframes flp{50%{transform:translateX(44px)}}
+  .bars{display:flex;flex-direction:column;gap:10px}
+  .bars div{display:grid;grid-template-columns:40px 1fr;align-items:center;gap:8px;font-size:13px;color:#9AA4B2}
+  .bars i{height:14px;border-radius:99px;background:#2A333E}.bars .win i{background:#3F8F87}.bars .win span{color:#7FE0D3;font-weight:700}
+  .vc.done .bars div:not(.win) i{background:#2A333E;width:45%}
+  .xvol{margin-top:12px;font-size:13px;color:#374151}.xvol label{display:inline-flex;gap:8px;align-items:center}.xvol input{accent-color:#0F766E}
+  @media (prefers-reduced-motion:reduce){.vc.on .cone,.vc.on .obj,.vc.on .wv,.vc.on .rings circle,.vc.on .knob{animation:none}.vc.on .rings circle{opacity:.6}}
+  @media (max-width:1000px){.g3{grid-template-columns:1fr 1fr}.why-g{grid-template-columns:1fr 1fr}}
+  @media (max-width:600px){.g3,.why-g{grid-template-columns:1fr}.vc{min-height:0}}
+</style>

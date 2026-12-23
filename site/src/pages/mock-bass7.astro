@@ -1,0 +1,241 @@
+---
+// MOCK ONLY: more graphic Bass page. A = dial, B = LED meter. Visual rattle and phase cards. Fixes with mini charts.
+import Base from '../layouts/Base.astro';
+import { bands } from '../data/bass';
+const L = (f: number) => Math.log(f / 20) / Math.log(10);
+// Dial: 240° arc, 20 Hz bottom-left to 200 Hz bottom-right.
+const C = 110, Rr = 88;
+const ang = (t: number) => ((150 + 240 * t) * Math.PI) / 180;
+const pt = (t: number, r = Rr) => `${(C + r * Math.cos(ang(t))).toFixed(1)} ${(C + r * Math.sin(ang(t))).toFixed(1)}`;
+const arc = (a: number, b: number, r = Rr) => `M${pt(a, r)} A${r} ${r} 0 ${(b - a) * 240 > 180 ? 1 : 0} 1 ${pt(b, r)}`;
+const ranges = [[20, 30], [30, 60], [60, 100], [100, 200]];
+const shades = ['#1F5F58', '#2A7A71', '#3F8F87', '#5FB3AA'];
+const dial = `<svg class="q-dial" viewBox="0 0 220 200" aria-hidden="true">
+<path d="${arc(0, 1, 96)}" fill="none" stroke="#232B35" stroke-width="2"/>
+${ranges.map(([a, b], i) => `<path d="${arc(L(a), L(b))}" fill="none" stroke="${shades[i]}" stroke-width="12" opacity=".55" data-arc="${i}"/>`).join('')}
+${[20, 30, 50, 80, 100, 150, 200].map((f) => `<path d="M${pt(L(f), 70)} L${pt(L(f), 76)}" stroke="#6B7685" stroke-width="2"/><text x="${pt(L(f), 56).split(' ')[0]}" y="${+pt(L(f), 56).split(' ')[1] + 4}" fill="#9AA4B2" font-size="11" text-anchor="middle" font-family="system-ui">${f}</text>`).join('')}
+<circle cx="${C}" cy="${C}" r="30" fill="#1E252E" stroke="#333C47"/>
+<g class="q-needle" style="transform-origin:${C}px ${C}px"><path d="M${C} ${C - 3} L${C + 82} ${C} L${C} ${C + 3}z" fill="#E6EAF0"/></g>
+<circle cx="${C}" cy="${C}" r="6" fill="#2DD4BF"/>
+<text x="${C}" y="186" fill="#9AA4B2" font-size="11" text-anchor="middle" font-family="system-ui">Hz</text></svg>`;
+const cone = (s: number) => `<svg class="q-cone" width="${s}" height="${s}" viewBox="0 0 160 160" aria-hidden="true"><rect x="4" y="4" width="152" height="152" rx="14" fill="#1A2028" stroke="#333C47" stroke-width="2"/><circle cx="16" cy="16" r="3" fill="#4B5664"/><circle cx="144" cy="16" r="3" fill="#4B5664"/><circle cx="16" cy="144" r="3" fill="#4B5664"/><circle cx="144" cy="144" r="3" fill="#4B5664"/><circle cx="80" cy="80" r="62" fill="#151A20" stroke="#2A333E" stroke-width="4"/><g class="q-mv"><circle cx="80" cy="80" r="50" fill="#1E252E" stroke="#3F8F87" stroke-width="2"/><circle cx="80" cy="80" r="34" fill="none" stroke="#333C47" stroke-width="2"/><circle cx="80" cy="80" r="16" fill="#263039" stroke="#4B5664" stroke-width="2"/></g></svg>`;
+// Chirp wave: few cycles on the left (20 Hz), many on the right (200 Hz).
+const chirp = (w = 600, h = 80, cyc = 34) => { let d = ''; for (let x = 0; x <= w; x += 2) { const p = (Math.exp(2.3 * x / w) - 1) / (Math.exp(2.3) - 1); d += `${x ? 'L' : 'M'}${x} ${(h / 2 - (h / 2 - 6) * Math.sin(2 * Math.PI * cyc * p)).toFixed(1)}`; } return d; };
+const sine = (amp: number, ph: number, w = 220, h = 60) => { let d = ''; for (let x = 0; x <= w; x += 3) d += `${x ? 'L' : 'M'}${x} ${(h / 2 - amp * Math.sin((x / w) * 4 * Math.PI + ph)).toFixed(1)}`; return d; };
+const ticks = [20, 30, 50, 80, 100, 150, 200];
+const vol = '<label class="q-vol">Volume <input type="range" min="0" max="100" value="30" data-vol aria-label="Volume"/> <span>30%</span></label>';
+const result = `<aside class="q-rep" aria-label="Your result"><div class="q-rsum"><span>Your bass</span><b data-r="low">–</b><small>Lowest band you heard</small><div class="q-mini">${ranges.map((_, i) => `<i data-seg="${3 - i}"></i>`).join('')}</div></div>
+<div class="q-rh"><h2>Your result</h2><span class="q-badge" data-done>0 of 3 done</span></div>
+<ol><li><span><b>Bass bands</b><small>Lowest band you heard</small></span><em data-r="low">Not tested</em></li><li><span><b>Rattle check</b><small>Buzz from 20 to 200 Hz</small></span><em data-r="rat">Not tested</em></li><li><span><b>Subwoofer phase</b><small>The louder setting</small></span><em data-r="ph">Not tested</em></li></ol>
+<button class="q-all" type="button" data-all>Reset all</button></aside>`;
+const ratCard = `<div class="q-card" data-tile="rat"><div class="q-ch"><span class="q-ic">~</span><b>Rattle check</b><small>20 → 200 Hz in 15 s</small><span class="q-badge" data-r="rat">Not tested</span><button class="q-tr" type="button" data-reset-one="rat" aria-label="Reset rattle check">↺</button></div>
+<div class="q-wave"><svg viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true"><path d="${chirp()}"/></svg><i class="q-head"></i><i class="q-mark"><span data-markhz></span></i></div>
+<div class="q-tk">${ticks.map((t) => `<small style="left:${L(t) * 100}%">${t}</small>`).join('')}</div>
+<div class="q-ta"><button class="q-go" type="button" data-rat-go>Start</button><button class="q-sec" type="button" data-rat disabled>It rattled</button><span class="q-help">Press the moment anything buzzes.</span><span class="q-live"><b data-hz2>–</b> Hz</span></div></div>`;
+const phCard = `<div class="q-card" data-tile="ph"><div class="q-ch"><span class="q-ic">∿</span><b>Subwoofer phase</b><small>80 Hz for 20 s</small><span class="q-badge" data-r="ph">Not tested</span><button class="q-tr" type="button" data-reset-one="ph" aria-label="Reset subwoofer phase">↺</button></div>
+<div class="q-ph"><div><svg viewBox="0 0 220 60" aria-hidden="true"><path d="${sine(12, 0)}" stroke="#5FB3AA"/><path d="${sine(12, 0.25)}" stroke="#8B95A3" stroke-dasharray="3 3"/><path class="q-sum" d="${sine(24, 0.12)}" stroke="#2DD4BF" stroke-width="3"/></svg><small><b>In step</b> bass adds up</small></div>
+<div><svg viewBox="0 0 220 60" aria-hidden="true"><path d="${sine(12, 0)}" stroke="#5FB3AA"/><path d="${sine(12, Math.PI)}" stroke="#8B95A3" stroke-dasharray="3 3"/><path d="M0 30H220" stroke="#E5A54B" stroke-width="3"/></svg><small><b>Out of step</b> bass cancels</small></div></div>
+<div class="q-ta"><button class="q-go" type="button" data-ph-go>Play 80 Hz</button><button class="q-sec" type="button" data-ph="0" disabled>0° louder</button><button class="q-sec" type="button" data-ph="180" disabled>180° louder</button><span class="q-help">Flip the switch on your subwoofer, keep the louder one.</span></div></div>`;
+// Fixes: [key, title, tag, cause, fix, chart path, mark x, result key]
+const fixes = [
+  ['rat', 'Rattle or buzz', 'Rattle', 'A loose part, shelf, grille or object near the speaker shakes at one note.', 'Run Rattle check again and press on nearby things. Pad under the speaker, tighten loose screws.', 'M0 34H70L74 20L78 46L82 22L86 44L90 34H160', 80],
+  ['boom', 'One note booms', 'Boom', 'Your room boosts that note, often with the speaker in a corner or against a wall.', 'Move the speaker about 30 cm from the wall, or move your seat, then tap the bands again.', 'M0 34H50Q70 34 76 12Q82 34 100 34H160', 76],
+  ['dip', 'One note vanishes', 'Dip', 'Sound bouncing off walls cancels that note where you sit.', 'Move your seat or the subwoofer a little. Try the other phase setting.', 'M0 34H50Q70 34 76 54Q82 34 100 34H160', 76],
+  ['early', 'Bass stops early', 'Roll-off', 'Small speakers can’t play low notes. Normal for phones and laptops.', 'Use headphones or bigger speakers, or add a subwoofer for notes below 60 Hz.', 'M0 58Q40 56 60 34H160', 50],
+  ['thin', 'Thin bass with a subwoofer', 'Phase', 'The subwoofer and speakers fight around 80 Hz because of phase or crossover.', 'Run Subwoofer phase and keep the louder setting. Set the crossover to 80 Hz.', 'M0 34H60Q76 34 80 50Q84 34 100 34H160', 80],
+  ['seal', 'Weak bass in earbuds', 'Seal', 'Air leaks past the ear tip, so low notes escape.', 'Try a bigger ear tip and press it in gently. Tap Deep bass again.', 'M0 50Q30 48 50 34H160', 40],
+] as const;
+---
+<Base title="Bass test: graphic mocks" description="Mock.">
+  <p class="q-note">Mock only. 2 layouts for the top of the Bass page (A and B), then the same Rattle, Subwoofer and fixes sections under both. All buttons play real bass, so start low.</p>
+
+  <div class="pick"><b>A</b> Dial: the needle points at the note that plays</div>
+  <div class="q-mk" data-mk>
+    <section class="q-st">
+      <div class="q-sh"><span><h1>Bass test</h1><small>Tap a band. The needle shows its note. Then say if you heard it.</small></span><span class="q-hr"><span class="q-badge" data-prog>0 of 4 bands</span><button class="q-tr" type="button" data-reset-one="bands" aria-label="Reset bass bands">↺</button></span></div>
+      <div class="q-a-stage">
+        <Fragment set:html={dial} />
+        <div class="q-read"><div class="q-big"><b data-hz>–</b><small>Hz</small></div><span class="q-lab" data-lab>Pick a band below</span><div class="q-chips"><span><small>Range</small><b data-range>–</b></span><span><small>You hear</small><b data-ex>–</b></span></div><div class="q-ans"><button type="button" data-yes disabled>Heard it</button><button type="button" data-no disabled>Silent</button></div></div>
+        <Fragment set:html={cone(150)} />
+      </div>
+      <div class="q-bands">{bands.map(([k, t, f, s, r], i) => <button class="q-bd" type="button" data-band={f} data-i={i} data-range={r} data-ex={s}><i></i><b>{t}</b><small>{r}</small><span class="q-stt">Not tested</span></button>)}</div>
+      <div class="q-sf"><span>Start quiet. Loud sub-bass can strain small speakers.</span><Fragment set:html={vol} /></div>
+    </section>
+    <Fragment set:html={result} />
+    <div class="q-row"><Fragment set:html={ratCard} /><Fragment set:html={phCard} /></div>
+  </div>
+
+  <div class="pick"><b>B</b> Meter: each band is a column that lights up</div>
+  <div class="q-mk" data-mk>
+    <section class="q-st">
+      <div class="q-sh"><span><h1>Bass test</h1><small>Tap a column to play its note, then say if you heard it.</small></span><span class="q-hr"><span class="q-badge" data-prog>0 of 4 bands</span><button class="q-tr" type="button" data-reset-one="bands" aria-label="Reset bass bands">↺</button></span></div>
+      <div class="q-b-stage">
+        <div class="q-cols">{bands.map(([k, t, f, s, r], i) => (
+          <button class="q-col" type="button" data-band={f} data-i={i} data-range={r} data-ex={s}><span class="q-led">{Array.from({ length: 9 }, () => <i></i>)}</span><b>{t}</b><small>{f} Hz</small><span class="q-stt">Not tested</span></button>
+        ))}</div>
+        <div class="q-side"><Fragment set:html={cone(120)} /><div class="q-big"><b data-hz>–</b><small>Hz</small></div><span class="q-lab" data-lab>Pick a column</span><div class="q-ans"><button type="button" data-yes disabled>Heard it</button><button type="button" data-no disabled>Silent</button></div></div>
+      </div>
+      <div class="q-sf"><span>Start with Upper bass and go lower.</span><Fragment set:html={vol} /></div>
+    </section>
+    <Fragment set:html={result} />
+    <div class="q-row"><Fragment set:html={ratCard} /><Fragment set:html={phCard} /></div>
+  </div>
+
+  <div class="pick"><b>Fixes</b> Below the test, on both: your result opens the matching fix</div>
+  <section class="q-fix" id="fixes">
+    <h2>Rattles, booms and thin bass: what each one looks like</h2>
+    <p class="lead">Each picture shows sound level from low to high notes. The orange line marks the problem.</p>
+    <div class="q-fg">{fixes.map(([k, t, tag, cause, fix, d, mx]) => (
+      <div class="q-fc" data-fix={k}>
+        <div class="q-fh"><b>{t}</b><span>{tag}</span></div>
+        <svg viewBox="0 0 160 66" aria-hidden="true"><path d="M0 34H160" stroke="#E3E8EE" stroke-dasharray="3 3"/><path d={d} fill="none" stroke="#3F8F87" stroke-width="2.5"/><path d={`M${mx} 6V62`} stroke="#E5A54B" stroke-width="1.5" stroke-dasharray="2 2"/><text x="2" y="64" fill="#6B7280" font-size="9" font-family="system-ui">20 Hz</text><text x="158" y="64" fill="#6B7280" font-size="9" text-anchor="end" font-family="system-ui">200 Hz</text></svg>
+        <p><b>Cause</b> {cause}</p><p><b>Fix</b> {fix}</p>
+        <em class="q-yours" hidden>Your result</em>
+      </div>
+    ))}</div>
+  </section>
+</Base>
+
+<script>
+  let ctx: AudioContext | null = null, osc: OscillatorNode | null = null, raf = 0, live: HTMLElement | null = null;
+  const lg = (f: number) => Math.log(f / 20) / Math.log(10);
+  const stop = () => { cancelAnimationFrame(raf); try { osc?.stop(); } catch {} osc = null; live?.classList.remove('on'); live?.querySelectorAll('.run').forEach((e) => e.classList.remove('run')); live = null; };
+  const tone = (mk: HTMLElement, f: number, to = f, secs = 2.5, tick?: (f: number, k: number) => void, done?: () => void) => {
+    stop(); live = mk; mk.classList.add('on');
+    const a = (ctx ??= new AudioContext()), g = a.createGain(), o = (osc = a.createOscillator()), t0 = a.currentTime, v = (+(mk.querySelector('[data-vol]') as HTMLInputElement).value / 100) * 0.5;
+    o.frequency.value = f; if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t0 + secs);
+    g.gain.value = 0; g.gain.linearRampToValueAtTime(v, t0 + 0.1); g.gain.setValueAtTime(v, t0 + secs - 0.15); g.gain.linearRampToValueAtTime(0, t0 + secs);
+    o.connect(g).connect(a.destination); o.start();
+    const step = () => { if (osc !== o) return; const k = Math.min(1, (a.currentTime - t0) / secs); tick?.(Math.round(f * Math.pow(to / f, k)), k); if (k < 1) raf = requestAnimationFrame(step); else { stop(); done?.(); } }; step();
+  };
+  const fixMark = (k: string, on: boolean, txt = '') => { const c = document.querySelector<HTMLElement>(`[data-fix="${k}"]`)!; c.classList.toggle('mine', on); const e = c.querySelector<HTMLElement>('.q-yours')!; e.hidden = !on; e.textContent = 'Your result: ' + txt; };
+  const name = (f: number) => (f <= 30 ? 'Sub-bass' : f <= 50 ? 'Deep bass' : f <= 100 ? 'Mid-bass' : 'Upper bass');
+  document.querySelectorAll<HTMLElement>('[data-mk]').forEach((mk) => {
+    const $ = (s: string) => mk.querySelector<HTMLElement>(s)!, $$ = (s: string) => [...mk.querySelectorAll<HTMLElement>(s)];
+    const R = (k: string, t: string, c = '') => $$(`[data-r="${k}"]`).forEach((e) => { e.textContent = t; e.className = c ? 'q-' + c : ''; });
+    const done = () => { const n = ['low', 'rat', 'ph'].filter((k) => $(`.q-rep em[data-r="${k}"]`).textContent !== 'Not tested').length; $('[data-done]').textContent = `${n} of 3 done`; };
+    const needle = (f: number | null) => { const n = mk.querySelector<HTMLElement>('.q-needle'); if (n) n.style.transform = `rotate(${150 + 240 * (f ? lg(f) : 0)}deg)`; };
+    needle(null);
+    const vol = $('[data-vol]') as HTMLInputElement; vol.addEventListener('input', () => (vol.nextElementSibling!.textContent = vol.value + '%'));
+    const ans = (on: boolean) => $$('[data-yes],[data-no]').forEach((b) => ((b as HTMLButtonElement).disabled = !on));
+    const upd = () => {
+      const heard = $$('[data-band].heard').map((b) => +b.dataset.band!), all = $$('[data-band].heard,[data-band].silent').length;
+      $('[data-prog]').textContent = `${all} of 4 bands`;
+      $$('[data-seg]').forEach((s) => s.classList.toggle('on', $$(`[data-band][data-i="${s.dataset.seg}"].heard`).length > 0));
+      if (heard.length) { const lo = Math.min(...heard); R('low', `${name(lo)}, ${lo} Hz`, lo <= 40 ? 'ok' : 'warn'); fixMark('early', lo >= 80, `lowest ${lo} Hz`); }
+      else if (all) R('low', 'None heard', 'warn');
+      done();
+    };
+    $$('[data-band]').forEach((b) => b.addEventListener('click', () => {
+      $$('[data-band]').forEach((x) => x.classList.toggle('cur', x === b)); const f = +b.dataset.band!;
+      $$('[data-hz]').forEach((e) => (e.textContent = String(f))); needle(f);
+      $('[data-lab]').textContent = `${b.querySelector('b')!.textContent}. Did you hear it?`;
+      const rg = mk.querySelector('[data-range]:not(button)'); if (rg) { rg.textContent = b.dataset.range!; $('[data-ex]:not(button)').textContent = b.dataset.ex!; }
+      $$('[data-arc]').forEach((a) => a.setAttribute('opacity', a.dataset.arc === b.dataset.i ? '1' : '.55'));
+      tone(mk, f); ans(true);
+    }));
+    $$('[data-yes],[data-no]').forEach((b) => b.addEventListener('click', () => {
+      const c = $$('[data-band].cur')[0]; if (!c) return; stop(); const y = b.matches('[data-yes]');
+      c.classList.remove('cur', 'heard', 'silent'); c.classList.add(y ? 'heard' : 'silent'); c.querySelector('.q-stt')!.textContent = y ? 'Heard' : 'Silent'; ans(false); upd();
+      $('[data-lab]').textContent = $$('[data-band]:not(.heard):not(.silent)').length ? 'Pick the next band' : 'All 4 bands done';
+    }));
+    // Rattle
+    const rt = $('[data-tile="rat"]'), hit = $('[data-rat]') as HTMLButtonElement; let cur = 20, found = false;
+    $('[data-rat-go]').addEventListener('click', () => { found = false; hit.disabled = false; rt.classList.remove('hit'); tone(mk, 20, 200, 15, (f, k) => { rt.classList.add('run'); cur = f; rt.style.setProperty('--p', lg(f) * 100 + '%'); $('[data-hz2]').textContent = String(f); }, () => { hit.disabled = true; if (!found) { R('rat', 'No rattle', 'ok'); done(); } }); });
+    hit.addEventListener('click', () => { stop(); found = true; hit.disabled = true; rt.classList.add('hit'); rt.style.setProperty('--m', lg(cur) * 100 + '%'); $('[data-markhz]').textContent = `${cur} Hz`; R('rat', `Near ${cur} Hz`, 'warn'); fixMark('rat', true, `near ${cur} Hz`); done(); });
+    // Phase
+    const pt = $('[data-tile="ph"]'), pb = $$('[data-ph]') as HTMLButtonElement[];
+    $('[data-ph-go]').addEventListener('click', () => { pb.forEach((b) => (b.disabled = false)); tone(mk, 80, 80, 20); pt.classList.add('run'); });
+    pb.forEach((b) => b.addEventListener('click', () => { stop(); pb.forEach((x) => (x.disabled = true)); R('ph', `Keep ${b.dataset.ph}°`, 'ok'); done(); }));
+    const reset = (k: string) => { stop();
+      if (k === 'bands') { $$('[data-band]').forEach((x) => { x.classList.remove('cur', 'heard', 'silent'); x.querySelector('.q-stt')!.textContent = 'Not tested'; }); $$('[data-hz]').forEach((e) => (e.textContent = '–')); needle(null); $('[data-lab]').textContent = 'Pick a band'; $('[data-prog]').textContent = '0 of 4 bands'; ans(false); $$('[data-seg]').forEach((s) => s.classList.remove('on')); R('low', 'Not tested'); $$('.q-rsum [data-r="low"]').forEach((e) => (e.textContent = '–')); fixMark('early', false); }
+      if (k === 'rat') { rt.classList.remove('run', 'hit'); hit.disabled = true; $('[data-hz2]').textContent = '–'; R('rat', 'Not tested'); fixMark('rat', false); }
+      if (k === 'ph') { pt.classList.remove('run'); pb.forEach((b) => (b.disabled = true)); R('ph', 'Not tested'); }
+      done(); };
+    $$('[data-reset-one]').forEach((b) => b.addEventListener('click', () => reset(b.dataset.resetOne!)));
+    $('[data-all]').addEventListener('click', () => ['bands', 'rat', 'ph'].forEach(reset));
+  });
+</script>
+
+<style is:global>
+  .q-note{margin:8px 0 14px;color:#5B6573;font-size:13px}
+  .pick{display:inline-flex;align-items:center;gap:8px;margin:30px 0 8px;padding:4px 12px 4px 4px;border-radius:99px;background:#FEF3C7;color:#78350F;font-size:13px;font-weight:600}
+  .pick b{display:grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:99px;background:#92400E;color:#fff;font-size:12px}
+  .q-mk{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px}
+  .q-st{background:#171C23;color:#E6EAF0;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:14px;background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);background-size:22px 22px}
+  .q-sh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.q-sh h1{margin:0;font-size:24px;color:#fff}.q-sh small{display:block;color:#B4BDC8;font-size:13px}
+  .q-hr{display:flex;gap:8px;align-items:center;flex:none}
+  .q-badge{font-size:12px;font-weight:600;color:#C9D1DB;background:#252D37;border:1px solid #333C47;border-radius:99px;padding:3px 10px;white-space:nowrap}
+  .q-badge.q-ok{color:#7FE0D3;background:#123B37;border-color:#2F6E66}.q-badge.q-warn{color:#F3C77A;background:#3A2E17;border-color:#6B5426}
+  .q-tr{width:38px;height:38px;border-radius:8px;border:1px solid #333C47;background:#1E252E;color:#C9D1DB;cursor:pointer;font-size:16px}
+  .q-a-stage{display:grid;grid-template-columns:220px 1fr 150px;gap:16px;align-items:center;background:#151A20;border:1px solid #2A333E;border-radius:12px;padding:12px 16px}
+  .q-dial{width:220px;height:200px}.q-needle{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+  .q-read{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+  .q-big{display:flex;align-items:baseline;gap:4px}.q-big b{font-size:52px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}.q-big small{color:#9AA4B2}
+  .q-lab{color:#7FE0D3;font-size:14px;font-weight:600;min-height:20px}
+  .q-chips{display:flex;gap:6px}.q-chips span{background:#1E252E;border:1px solid #333C47;border-radius:8px;padding:6px 12px;min-width:104px}.q-chips small{display:block;font-size:11px;color:#9AA4B2}.q-chips b{font-size:13px}
+  .q-ans{display:flex;gap:6px}
+  .q-ans button,.q-go,.q-sec{min-height:40px;border-radius:8px;padding:0 14px;font:600 14px system-ui;cursor:pointer;border:1px solid #3A4450;background:#252D37;color:#E6EAF0}
+  .q-ans button:not(:disabled),.q-sec:not(:disabled){border-color:#2DD4BF}.q-ans button:disabled,.q-sec:disabled{opacity:.45;cursor:default}
+  .q-go{background:#0F766E;border-color:#0F766E;color:#fff}
+  .q-cone .q-mv{transform-origin:80px 80px}.q-mk.on .q-mv{animation:q-pl .1s ease-in-out infinite alternate}@keyframes q-pl{to{transform:scale(1.06)}}
+  .q-bands{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .q-bd{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid #333C47;background:#1E252E;color:#E6EAF0;border-radius:10px;padding:10px 12px;cursor:pointer;font:inherit;position:relative}
+  .q-bd i{width:10px;height:10px;border-radius:3px;background:#3F8F87;margin-bottom:4px}.q-bd[data-i="0"] i{background:#1F5F58}.q-bd[data-i="1"] i{background:#2A7A71}.q-bd[data-i="3"] i{background:#5FB3AA}
+  .q-bd small,.q-col small{color:#9AA4B2;font-size:12px}.q-stt{font-size:12px;color:#9AA4B2;margin-top:4px}
+  .q-bd.cur,.q-col.cur{border-color:#2DD4BF;box-shadow:0 0 0 3px #2DD4BF33}.q-bd.heard,.q-col.heard{background:#123B37;border-color:#2F6E66}.q-bd.heard .q-stt,.q-col.heard .q-stt{color:#7FE0D3}.q-bd.silent,.q-col.silent{opacity:.5}
+  .q-sf{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:#B4BDC8;border-top:1px solid #2A333E;padding-top:12px}
+  .q-vol{display:flex;align-items:center;gap:8px;color:#C9D1DB}.q-vol input{accent-color:#2DD4BF;width:120px}
+  /* B: LED columns */
+  .q-b-stage{display:grid;grid-template-columns:1fr 200px;gap:16px}
+  .q-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;background:#151A20;border:1px solid #2A333E;border-radius:12px;padding:14px}
+  .q-col{display:flex;flex-direction:column;align-items:center;gap:3px;border:1px solid #2A333E;background:#1A2028;color:#E6EAF0;border-radius:10px;padding:10px 6px;cursor:pointer;font:inherit}
+  .q-led{display:flex;flex-direction:column-reverse;gap:4px;width:44px;margin-bottom:8px}.q-led i{height:12px;border-radius:3px;background:#262E38}
+  .q-col.heard .q-led i{background:#2F8F85}.q-col.heard .q-led i:nth-child(n+7){background:#5FB3AA}
+  .q-col.silent .q-led i:first-child{background:#6B5426}
+  .q-mk.on .q-col.cur .q-led i{animation:q-led .5s ease-in-out infinite alternate}.q-mk.on .q-col.cur .q-led i:nth-child(n+5){animation-delay:.15s}.q-mk.on .q-col.cur .q-led i:nth-child(n+8){animation-delay:.3s}
+  @keyframes q-led{from{background:#262E38}to{background:#2DD4BF}}
+  .q-side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#151A20;border:1px solid #2A333E;border-radius:12px;padding:12px;text-align:center}
+  .q-side .q-big b{font-size:44px}
+  /* Your result */
+  .q-rep{background:#fff;border:1px solid #E3E8EE;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+  .q-rsum{background:#171C23;color:#E6EAF0;padding:14px 16px;display:flex;flex-direction:column;gap:2px}.q-rsum>span{font-size:12px;color:#9AA4B2}.q-rsum b{font-size:20px;color:#fff}.q-rsum b.q-ok{color:#7FE0D3}.q-rsum b.q-warn{color:#F3C77A}.q-rsum small{font-size:12px;color:#9AA4B2}
+  .q-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:8px}.q-mini i{height:6px;border-radius:99px;background:#2A333E}.q-mini i.on{background:#2DD4BF}
+  .q-rh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 0}.q-rh h2{margin:0;font-size:16px}.q-rep .q-badge{color:#374151;background:#F1F5F9;border-color:#E3E8EE}
+  .q-rep ol{list-style:none;margin:0;padding:0 16px}.q-rep li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #EEF2F6}.q-rep li:first-child{border-top:0}
+  .q-rep li span{display:flex;flex-direction:column}.q-rep li b{font-size:14px}.q-rep li small{font-size:12px;color:#5B6573}
+  .q-rep em{font-style:normal;font-size:12px;font-weight:600;color:#374151;background:#F1F5F9;border-radius:99px;padding:3px 9px}.q-rep em.q-ok{color:#0F5F58;background:#E6F4F2}.q-rep em.q-warn{color:#92400E;background:#FEF3C7}
+  .q-all{margin:auto 16px 16px;align-self:flex-start;min-height:38px;border:1px solid #D5DCE3;background:#fff;border-radius:8px;padding:0 14px;font:600 13px system-ui;cursor:pointer}
+  /* Rattle and phase */
+  .q-row{grid-column:1/-1;display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
+  .q-card{background:#fff;border:1px solid #E3E8EE;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;--p:0%;--m:0%}
+  .q-ch{display:flex;align-items:center;gap:8px}.q-ch b{font-size:16px}.q-ch small{color:#5B6573;font-size:12px;flex:1}
+  .q-ic{width:28px;height:28px;border-radius:8px;background:#E6F4F2;color:#0F766E;display:grid;place-items:center;font-weight:700}
+  .q-card .q-badge{color:#374151;background:#F1F5F9;border-color:#E3E8EE}.q-card .q-badge.q-ok{color:#0F5F58;background:#E6F4F2;border-color:#B7DDD8}.q-card .q-badge.q-warn{color:#92400E;background:#FEF3C7;border-color:#F3D69A}
+  .q-card .q-tr{background:#fff;border-color:#E3E8EE;color:#374151}
+  .q-wave{position:relative;height:80px;background:#F8FAFC;border:1px solid #EEF2F6;border-radius:10px;overflow:hidden}
+  .q-wave svg{width:100%;height:100%;display:block}.q-wave path{fill:none;stroke:#B9D8D4;stroke-width:1.5}
+  .q-card.run .q-wave path{stroke:#3F8F87}
+  .q-head{position:absolute;top:0;bottom:0;left:var(--p);width:2px;background:#0F766E;visibility:hidden}.q-card.run .q-head{visibility:visible}
+  .q-mark{position:absolute;top:0;bottom:0;left:var(--m);width:2px;background:#D97706;visibility:hidden}.q-card.hit .q-mark{visibility:visible}
+  .q-mark span{position:absolute;top:4px;left:6px;font:600 11px system-ui;color:#92400E;background:#FEF3C7;border-radius:99px;padding:1px 6px;white-space:nowrap}
+  .q-tk{position:relative;height:14px}.q-tk small{position:absolute;transform:translateX(-50%);font-size:11px;color:#6B7280}.q-tk small:first-child{transform:none}.q-tk small:last-child{transform:translateX(-100%)}
+  .q-ta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:auto}
+  .q-card .q-sec{background:#fff;color:#111827;border-color:#D5DCE3}.q-card .q-sec:not(:disabled){border-color:#0F766E;color:#0F5F58}
+  .q-help{font-size:12px;color:#5B6573}.q-live{margin-left:auto;color:#5B6573;font-size:13px}.q-live b{font-size:20px;color:#111827;font-variant-numeric:tabular-nums}
+  .q-ph{display:grid;grid-template-columns:1fr 1fr;gap:8px}.q-ph>div{background:#F8FAFC;border:1px solid #EEF2F6;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px}
+  .q-ph svg{width:100%;height:60px}.q-ph path{fill:none;stroke-width:2}.q-ph small{font-size:12px;color:#5B6573}.q-ph small b{color:#111827}
+  .q-card.run .q-sum{animation:q-sm 1s ease-in-out infinite alternate}@keyframes q-sm{to{opacity:.4}}
+  /* Fixes */
+  .q-fix{background:#fff;border:1px solid #E3E8EE;border-radius:16px;padding:22px}.q-fix h2{margin:0 0 4px;font-size:20px}.q-fix .lead{margin:0 0 14px;color:#4B5563;font-size:14px}
+  .q-fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .q-fc{position:relative;border:1px solid #E3E8EE;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+  .q-fc.mine{border-color:#D97706;box-shadow:0 0 0 3px #FDE7C2}
+  .q-fh{display:flex;justify-content:space-between;align-items:center}.q-fh b{font-size:15px}.q-fh span{font-size:11px;font-weight:700;color:#0F5F58;background:#E6F4F2;border-radius:99px;padding:2px 8px}
+  .q-fc svg{width:100%;height:66px;background:#F8FAFC;border-radius:8px}
+  .q-fc p{margin:0;font-size:13px;color:#374151;line-height:1.45}.q-fc p b{color:#111827}
+  .q-yours{position:absolute;top:-10px;right:12px;font-style:normal;font-size:11px;font-weight:700;color:#92400E;background:#FEF3C7;border:1px solid #F3D69A;border-radius:99px;padding:1px 8px}
+  @media (prefers-reduced-motion:reduce){.q-mk.on .q-mv,.q-mk.on .q-col.cur .q-led i,.q-card.run .q-sum{animation:none}.q-needle{transition:none}}
+  @media (max-width:980px){.q-mk{grid-template-columns:1fr}.q-row,.q-fg{grid-template-columns:1fr 1fr}.q-a-stage{grid-template-columns:200px 1fr}.q-a-stage .q-cone{display:none}}
+  @media (max-width:640px){.q-a-stage,.q-b-stage{grid-template-columns:1fr;justify-items:center}.q-bands{grid-template-columns:1fr 1fr}.q-row,.q-fg,.q-ph{grid-template-columns:1fr}.q-cols{gap:6px;padding:8px}.q-led{width:30px}.q-col b{font-size:12px}.q-sh{flex-direction:column}.q-side .q-cone{display:none}.q-help{display:none}}
+</style>

@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/speaker.css';
+import '../styles/headphone.css';
+import '../styles/mic.css';
+import { card, top, res } from '../scripts/mic-cards';
+import MicWho from '../components/MicWho.astro';
+import MicWorks from '../components/MicWorks.astro';
+const title = 'Mic Test: Check Your Microphone, Room Noise and Voice Level';
+const description = 'Check your microphone works, hear yourself back, measure background noise and see if your voice is too quiet or too loud. Free, in your browser.';
+---
+<Base title={title} description={description}>
+  <div class="pg mic" id="test">
+    <div class="mtop" set:html={top('A')} />
+    <div set:html={res} />
+    <div class="row3">{['rec', 'noise', 'voice'].map((k) => <div id={`t-${k}`} set:html={card(k)} />)}</div>
+  </div>
+  <MicWorks />
+  <MicWho />
+</Base>
+
+<script>
+  import '../scripts/mic-test';
+</script>

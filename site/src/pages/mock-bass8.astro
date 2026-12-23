@@ -1,0 +1,260 @@
+---
+// MOCK ONLY: 3 Rattle check cards, 3 Subwoofer phase cards, and fixes in the homepage style.
+import Base from '../layouts/Base.astro';
+const L = (f: number) => Math.log(f / 20) / Math.log(10);
+const ticks = [20, 30, 50, 80, 100, 150, 200];
+const chirp = (w = 600, h = 80, cyc = 34) => { let d = ''; for (let x = 0; x <= w; x += 2) { const p = (Math.exp(2.3 * x / w) - 1) / (Math.exp(2.3) - 1); d += `${x ? 'L' : 'M'}${x} ${(h / 2 - (h / 2 - 6) * Math.sin(2 * Math.PI * cyc * p)).toFixed(1)}`; } return d; };
+const sine = (amp: number, ph: number, w = 220, h = 60) => { let d = ''; for (let x = 0; x <= w; x += 3) d += `${x ? 'L' : 'M'}${x} ${(h / 2 - amp * Math.sin((x / w) * 4 * Math.PI + ph)).toFixed(1)}`; return d; };
+const head = (t: string, sub: string) => `<div class="r-ch"><b>${t}</b><small>${sub}</small><span class="r-badge" data-res>Not tested</span><button class="r-tr" type="button" data-reset aria-label="Reset">↺</button></div>`;
+// Ring for R3: 270° arc.
+const RC = 70, RR = 58, RLEN = 2 * Math.PI * RR * 0.75;
+// Fixes in the homepage style: [key, symptom, cause, signal svg path, steps[title, when, how, time]]
+const fixes: [string, string, string, string, [string, string, string, string][]][] = [
+  ['rat', 'Rattle or buzz at one note', 'A loose panel, screw, grille or object shakes', 'M0 11H20L23 3L26 19L29 4L32 18L35 11H60', [
+    ['Find the Hz', 'First thing to check', 'Run Rattle check and press It rattled the moment it buzzes. Note the Hz.', '20 s'],
+    ['Press on nearby parts', 'The buzz is near the speaker', 'Replay the tone and press on the shelf, grille, door panel or trim one at a time. When the buzz stops, you found it.', '2 min'],
+    ['Tighten or pad it', 'A part was loose', 'Tighten screws and clips, or add foam tape or a rubber pad under the speaker.', '5 min'],
+    ['Check the speaker itself', 'Still buzzes with nothing touching', 'Look for a torn cone or a loose rim. A damaged speaker buzzes at any volume and needs repair.', '5 min'],
+  ]],
+  ['boom', 'One note booms', 'Your room boosts that note, often from a corner', 'M0 15H18Q26 15 30 3Q34 15 42 15H60', [
+    ['Find the loud band', 'One band jumps out', 'Tap the bass bands again and note which one sounds much louder.', '1 min'],
+    ['Pull it out of the corner', 'Speaker or subwoofer in a corner', 'Move it at least 30 cm from the walls. Corners boost every room boom.', '5 min'],
+    ['Do the subwoofer crawl', 'You have a subwoofer', 'Put the sub on your seat, play the loud band, and crawl around the room. Where the bass sounds even, put the sub there.', '10 min'],
+    ['Lower it with EQ', 'Moving it didn’t help', 'Turn that note down in your app, TV or receiver EQ, or run its room correction.', '5 min'],
+  ]],
+  ['dip', 'One note vanishes at your seat', 'Sound bouncing off walls cancels it where you sit', 'M0 7H18Q26 7 30 20Q34 7 42 7H60', [
+    ['Move your seat', 'First thing to check', 'Move your chair 30 to 50 cm forward or back and tap that band again.', '1 min'],
+    ['Try the other phase', 'You have a subwoofer', 'Run Subwoofer phase and keep the louder setting.', '1 min'],
+    ['Move the subwoofer', 'Still missing', 'Turning the EQ up can’t fill a gap like this. Moving the sub or your seat is the fix.', '10 min'],
+  ]],
+  ['thin', 'Thin bass with a subwoofer', 'Phase or crossover makes the sub and speakers fight', 'M0 8H22Q28 8 30 16Q32 8 38 8H60', [
+    ['Set the phase by ear', 'First thing to check', 'Run Subwoofer phase, flip 0° and 180° and keep the louder one.', '1 min'],
+    ['Start both at 0°', 'The sub has a switch and an app setting', 'Set both to 0°, then flip only one of them.', '1 min'],
+    ['Set the crossover to 80 Hz', 'Bass sounds thin or doubled', 'In your receiver or sub settings, set the crossover to 80 Hz, a common starting point.', '2 min'],
+    ['Rerun room correction', 'Sonos Trueplay or similar', 'Room correction sets the phase for you, so the phase switch may be greyed out.', '5 min'],
+  ]],
+  ['early', 'Bass stops early', 'Small speakers can’t play low notes', 'M0 20Q14 19 22 9H60', [
+    ['Check what is normal', 'Phone or laptop', 'Laptops often stop around 150 Hz. That is normal, not broken.', '10 s'],
+    ['Use headphones', 'You want deep bass now', 'Plug in over-ear headphones and tap the bands again.', '1 min'],
+    ['Add a subwoofer', 'Speakers stop above 60 Hz', 'A subwoofer plays the notes below 60 Hz that small speakers miss.', '—'],
+  ]],
+  ['seal', 'Weak bass in earbuds', 'Air leaks past the ear tip', 'M0 18Q12 17 18 9H60', [
+    ['Press the tips in', 'Deep bass sounds faint', 'Play Deep bass and gently press each earbud. If the bass grows, the seal leaks.', '20 s'],
+    ['Try a bigger tip', 'Bass grew when you pressed', 'Swap to the next tip size and tap Deep bass again.', '1 min'],
+    ['Check the EQ', 'Still weak', 'Turn off any bass-reducing EQ in Spotify, your phone or the earbud app.', '1 min'],
+  ]],
+];
+---
+<Base title="Bass test: rattle, subwoofer and fixes mocks" description="Mock.">
+  <p class="r-note">Mock only. These sit under the dial (layout A). Pick one Rattle card (R1 to R3) and one Subwoofer card (P1 to P3). Then the fixes, in the homepage style. All buttons play real bass, so start low.</p>
+  <label class="r-vol">Volume <input type="range" min="0" max="100" value="30" data-vol aria-label="Volume" /> <span>30%</span></label>
+
+  <h2 class="r-sec">Rattle check: 3 options</h2>
+  <div class="r-grid">
+    <div class="r-wrap"><div class="pick"><b>R1</b> Wave sweep with a marker</div>
+      <div class="r-card" data-rat="1"><Fragment set:html={head('Rattle check', '20 → 200 Hz in 15 s')} />
+        <div class="r-wave"><svg viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true"><path d={chirp()} /></svg><i class="r-head"></i><i class="r-mark"><span data-markhz></span></i></div>
+        <div class="r-tk">{ticks.map((t) => <small style={`left:${L(t) * 100}%`}>{t}</small>)}</div>
+        <div class="r-ta"><button class="r-go" type="button" data-go>Start</button><button class="r-sec2" type="button" data-hit disabled>It rattled</button><span class="r-live"><b data-hz>–</b> Hz</span></div>
+      </div></div>
+
+    <div class="r-wrap"><div class="pick"><b>R2</b> Find what shook, then get its fix</div>
+      <div class="r-card" data-rat="2"><Fragment set:html={head('Rattle check', 'Then tap what shook')} />
+        <div class="r-scene">
+          <svg viewBox="0 0 300 110" aria-hidden="true"><rect x="0" y="92" width="300" height="18" fill="#EEF2F6"/><rect x="20" y="70" width="130" height="8" rx="2" fill="#CBD5E1"/><rect x="26" y="78" width="6" height="14" fill="#CBD5E1"/><rect x="138" y="78" width="6" height="14" fill="#CBD5E1"/>
+            <g class="r-shake" data-part="speaker"><rect x="40" y="22" width="40" height="48" rx="5" fill="#475569"/><circle cx="60" cy="52" r="12" fill="#94A3B8"/><circle cx="60" cy="32" r="5" fill="#94A3B8"/></g>
+            <g class="r-shake" data-part="near"><rect x="100" y="52" width="16" height="18" rx="2" fill="#E2E8F0" stroke="#94A3B8"/><rect x="104" y="46" width="8" height="6" fill="#94A3B8"/></g>
+            <g class="r-shake" data-part="panel"><rect x="190" y="14" width="90" height="70" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2"/><rect x="200" y="26" width="70" height="10" rx="3" fill="#E2E8F0"/><circle cx="235" cy="60" r="14" fill="#E2E8F0" stroke="#94A3B8"/></g>
+            <text x="235" y="104" text-anchor="middle" font-size="10" fill="#475569" font-family="system-ui">door or wall panel</text><text x="85" y="104" text-anchor="middle" font-size="10" fill="#475569" font-family="system-ui">speaker on a shelf</text>
+          </svg>
+        </div>
+        <div class="r-ta"><button class="r-go" type="button" data-go>Start</button><button class="r-sec2" type="button" data-hit disabled>It rattled</button><span class="r-live"><b data-hz>–</b> Hz</span></div>
+        <div class="r-what" data-what hidden><span>What shook?</span>{[['speaker', 'The speaker'], ['shelf', 'Shelf or desk'], ['panel', 'Door or panel'], ['near', 'Something nearby']].map(([k, t]) => <button type="button" data-shook={k}>{t}</button>)}</div>
+        <p class="r-tip" data-tip hidden></p>
+      </div></div>
+
+    <div class="r-wrap"><div class="pick"><b>R3</b> Ring with one big button</div>
+      <div class="r-card" data-rat="3"><Fragment set:html={head('Rattle check', 'Press the middle when it buzzes')} />
+        <div class="r-ringw">
+          <svg class="r-ring" viewBox="0 0 140 140" aria-hidden="true"><circle cx={RC} cy={RC} r={RR} fill="none" stroke="#EEF2F6" stroke-width="12" stroke-dasharray={`${RLEN} 999`} transform={`rotate(135 ${RC} ${RC})`} stroke-linecap="round"/><circle class="r-prog" cx={RC} cy={RC} r={RR} fill="none" stroke="#3F8F87" stroke-width="12" stroke-dasharray={`0 999`} transform={`rotate(135 ${RC} ${RC})`} stroke-linecap="round" data-len={RLEN}/><circle class="r-dot" r="7" fill="#D97706" stroke="#fff" stroke-width="2" cx="-20" cy="-20"/>
+            <text x="22" y="132" font-size="10" fill="#6B7280" font-family="system-ui">20 Hz</text><text x="118" y="132" font-size="10" fill="#6B7280" text-anchor="end" font-family="system-ui">200 Hz</text></svg>
+          <button class="r-big" type="button" data-hit disabled><b data-hz>–</b><small>Hz</small><span>It rattled</span></button>
+        </div>
+        <div class="r-ta"><button class="r-go" type="button" data-go>Start</button><span class="r-help">A tone climbs for 15 seconds.</span></div>
+      </div></div>
+  </div>
+
+  <h2 class="r-sec">Subwoofer phase: 3 options</h2>
+  <div class="r-grid">
+    <div class="r-wrap"><div class="pick"><b>P1</b> Waves that add up or cancel</div>
+      <div class="r-card" data-ph="1"><Fragment set:html={head('Subwoofer phase', '80 Hz for 20 s')} />
+        <div class="r-ph"><div><svg viewBox="0 0 220 60" aria-hidden="true"><path d={sine(12, 0)} stroke="#5FB3AA"/><path d={sine(12, 0.25)} stroke="#8B95A3" stroke-dasharray="3 3"/><path class="r-sum" d={sine(24, 0.12)} stroke="#2DD4BF" stroke-width="3"/></svg><small><b>In step</b> bass adds up</small></div>
+          <div><svg viewBox="0 0 220 60" aria-hidden="true"><path d={sine(12, 0)} stroke="#5FB3AA"/><path d={sine(12, Math.PI)} stroke="#8B95A3" stroke-dasharray="3 3"/><path d="M0 30H220" stroke="#E5A54B" stroke-width="3"/></svg><small><b>Out of step</b> bass cancels</small></div></div>
+        <div class="r-ta"><button class="r-go" type="button" data-go>Play 80 Hz</button><button class="r-sec2" type="button" data-ans="0" disabled>0° louder</button><button class="r-sec2" type="button" data-ans="180" disabled>180° louder</button></div>
+      </div></div>
+
+    <div class="r-wrap"><div class="pick"><b>P2</b> Your room from above</div>
+      <div class="r-card" data-ph="2"><Fragment set:html={head('Subwoofer phase', 'Listen from your seat')} />
+        <div class="r-room"><svg viewBox="0 0 300 120" aria-hidden="true"><rect x="2" y="2" width="296" height="116" rx="8" fill="#F8FAFC" stroke="#E3E8EE"/>
+          <rect x="30" y="14" width="22" height="14" rx="3" fill="#475569"/><rect x="248" y="14" width="22" height="14" rx="3" fill="#475569"/><text x="41" y="42" font-size="9" fill="#6B7280" text-anchor="middle" font-family="system-ui">L</text><text x="259" y="42" font-size="9" fill="#6B7280" text-anchor="middle" font-family="system-ui">R</text>
+          <rect x="20" y="84" width="30" height="26" rx="4" fill="#0F766E"/><text x="35" y="101" font-size="9" fill="#fff" text-anchor="middle" font-family="system-ui">SUB</text>
+          <g class="r-rings"><circle cx="35" cy="97" r="30"/><circle cx="35" cy="97" r="60"/><circle cx="35" cy="97" r="90"/></g>
+          <rect x="130" y="70" width="44" height="30" rx="8" fill="#E2E8F0" stroke="#94A3B8"/><circle cx="152" cy="84" r="7" fill="#475569"/><text x="152" y="114" font-size="10" fill="#374151" text-anchor="middle" font-family="system-ui">your seat</text></svg></div>
+        <p class="r-p">Sit here. Flip the 0° / 180° switch on the back of the sub while 80 Hz plays.</p>
+        <div class="r-ta"><button class="r-go" type="button" data-go>Play 80 Hz</button><button class="r-sec2" type="button" data-ans="0" disabled>0° louder</button><button class="r-sec2" type="button" data-ans="180" disabled>180° louder</button></div>
+      </div></div>
+
+    <div class="r-wrap"><div class="pick"><b>P3</b> The page tells you when to flip</div>
+      <div class="r-card" data-ph="3"><Fragment set:html={head('Subwoofer phase', 'Follow the switch')} />
+        <div class="r-guide">
+          <svg viewBox="0 0 140 70" width="150" aria-hidden="true"><rect x="2" y="2" width="136" height="66" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2"/><rect x="34" y="22" width="72" height="26" rx="13" fill="#E6F4F2" stroke="#3F8F87" stroke-width="2"/><circle class="r-knob" cx="48" cy="35" r="9" fill="#0F766E"/><text x="18" y="40" fill="#475569" font-size="11" font-family="system-ui">0°</text><text x="110" y="40" fill="#475569" font-size="11" font-family="system-ui">180°</text></svg>
+          <div><b data-now>Press Play</b><small data-next>The page tells you when to flip the switch.</small><span class="r-cnt"><i data-cnt></i></span></div>
+        </div>
+        <div class="r-ta"><button class="r-go" type="button" data-go>Play 80 Hz</button><button class="r-sec2" type="button" data-ans="0" disabled>0° louder</button><button class="r-sec2" type="button" data-ans="180" disabled>180° louder</button></div>
+      </div></div>
+  </div>
+
+  <div class="pick"><b>Fixes</b> Homepage style: your result marks the row, open it for the steps</div>
+  <section class="r-fix" id="fixes">
+    <h2>Rattles, booms or thin bass? Find the fix</h2>
+    <p class="lead">Your bass check marks the row that matches. Open a row for the steps, in order.</p>
+    <div class="r-tbl">
+      <div class="r-thd"><span>Problem</span><span>Signal</span><span>Status</span><span></span></div>
+      {fixes.map(([k, t, cause, sig, steps]) => (
+        <details class="r-row" data-fix={k}>
+          <summary><span><b>{t}</b><small>{cause}</small></span><svg viewBox="0 0 60 22" width="60" height="22" aria-hidden="true"><path d={sig} fill="none" stroke="#3F8F87" stroke-width="2"/></svg><em data-st>Not tested</em><i aria-hidden="true">⌄</i></summary>
+          <div class="r-steps">{steps.map(([st, when, how, time], i) => (
+            <div><span class="r-n">{i + 1}</span><b>{st}</b><em>{when}</em><p>{how}</p><small>{time}</small></div>
+          ))}</div>
+        </details>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<script>
+  let ctx: AudioContext | null = null, osc: OscillatorNode | null = null, raf = 0, liveCard: HTMLElement | null = null, guide = 0;
+  const lg = (f: number) => Math.log(f / 20) / Math.log(10);
+  const vol = document.querySelector<HTMLInputElement>('[data-vol]')!;
+  vol.addEventListener('input', () => (vol.nextElementSibling!.textContent = vol.value + '%'));
+  const stop = () => { cancelAnimationFrame(raf); clearInterval(guide); try { osc?.stop(); } catch {} osc = null; liveCard?.classList.remove('run'); liveCard = null; };
+  const tone = (card: HTMLElement, f: number, to: number, secs: number, tick?: (f: number, k: number) => void, done?: () => void) => {
+    stop(); liveCard = card; card.classList.add('run');
+    const a = (ctx ??= new AudioContext()), g = a.createGain(), o = (osc = a.createOscillator()), t0 = a.currentTime, v = (+vol.value / 100) * 0.5;
+    o.frequency.value = f; if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t0 + secs);
+    g.gain.value = 0; g.gain.linearRampToValueAtTime(v, t0 + 0.1); g.gain.setValueAtTime(v, t0 + secs - 0.15); g.gain.linearRampToValueAtTime(0, t0 + secs);
+    o.connect(g).connect(a.destination); o.start();
+    const step = () => { if (osc !== o) return; const k = Math.min(1, (a.currentTime - t0) / secs); tick?.(Math.round(f * Math.pow(to / f, k)), k); if (k < 1) raf = requestAnimationFrame(step); else { stop(); done?.(); } }; step();
+  };
+  const badge = (c: HTMLElement, t: string, cls = '') => { const b = c.querySelector<HTMLElement>('[data-res]')!; b.textContent = t; b.className = 'r-badge' + (cls ? ' ' + cls : ''); };
+  const row = (k: string, t: string | null) => { const r = document.querySelector<HTMLDetailsElement>(`[data-fix="${k}"]`)!; const e = r.querySelector<HTMLElement>('[data-st]')!; e.textContent = t ?? 'Not tested'; e.className = t ? 'warn' : ''; r.classList.toggle('mine', !!t); if (t) r.open = true; };
+  const tips: Record<string, string> = { speaker: 'Lower the volume and check the speaker for a torn cone or loose rim. See step 4 below.', shelf: 'Put a rubber pad or foam under the speaker, then test again.', panel: 'Press on the panel while the tone plays. Tighten its screws or clips, or add foam tape.', near: 'Move loose things away from the speaker: frames, glasses, cables.' };
+  // Rattle cards
+  document.querySelectorAll<HTMLElement>('[data-rat]').forEach((c) => {
+    const v = c.dataset.rat, hit = c.querySelector<HTMLButtonElement>('[data-hit]')!, hz = c.querySelector('[data-hz]')!; let cur = 20, found = false;
+    const prog = c.querySelector<SVGCircleElement>('.r-prog'), dot = c.querySelector<SVGCircleElement>('.r-dot');
+    const ringAt = (k: number) => { if (!prog) return; const len = +prog.dataset.len!; prog.setAttribute('stroke-dasharray', `${len * k} 999`); };
+    const dotAt = (k: number) => { if (!dot) return; const a = ((135 + 270 * k) * Math.PI) / 180; dot.setAttribute('cx', String(70 + 58 * Math.cos(a))); dot.setAttribute('cy', String(70 + 58 * Math.sin(a))); };
+    c.querySelector('[data-go]')!.addEventListener('click', () => {
+      found = false; hit.disabled = false; c.classList.remove('hit'); dotAt(-1);
+      const w = c.querySelector<HTMLElement>('[data-what]'); if (w) { w.hidden = true; c.querySelector<HTMLElement>('[data-tip]')!.hidden = true; }
+      tone(c, 20, 200, 15, (f, k) => { cur = f; hz.textContent = String(f); c.style.setProperty('--p', k * 100 + '%'); ringAt(k); }, () => { hit.disabled = true; if (!found) badge(c, 'No rattle', 'ok'); });
+    });
+    hit.addEventListener('click', () => {
+      stop(); found = true; hit.disabled = true; c.classList.add('hit'); c.style.setProperty('--m', lg(cur) * 100 + '%');
+      const m = c.querySelector('[data-markhz]'); if (m) m.textContent = `${cur} Hz`;
+      dotAt(lg(cur)); badge(c, `Near ${cur} Hz`, 'warn'); row('rat', `Near ${cur} Hz`);
+      const w = c.querySelector<HTMLElement>('[data-what]'); if (w) w.hidden = false;
+    });
+    c.querySelectorAll<HTMLButtonElement>('[data-shook]').forEach((b) => b.addEventListener('click', () => {
+      c.querySelectorAll('[data-shook]').forEach((x) => x.classList.toggle('on', x === b));
+      const t = c.querySelector<HTMLElement>('[data-tip]')!; t.hidden = false; t.textContent = tips[b.dataset.shook!];
+    }));
+    c.querySelector('[data-reset]')!.addEventListener('click', () => { stop(); hit.disabled = true; c.classList.remove('hit'); hz.textContent = '–'; c.style.setProperty('--p', '0%'); ringAt(0); dotAt(-1); badge(c, 'Not tested'); row('rat', null);
+      const w = c.querySelector<HTMLElement>('[data-what]'); if (w) { w.hidden = true; c.querySelector<HTMLElement>('[data-tip]')!.hidden = true; c.querySelectorAll('[data-shook]').forEach((x) => x.classList.remove('on')); } });
+  });
+  // Phase cards
+  document.querySelectorAll<HTMLElement>('[data-ph]').forEach((c) => {
+    const ans = [...c.querySelectorAll<HTMLButtonElement>('[data-ans]')];
+    const now = c.querySelector<HTMLElement>('[data-now]'), next = c.querySelector<HTMLElement>('[data-next]'), cnt = c.querySelector<HTMLElement>('[data-cnt]');
+    c.querySelector('[data-go]')!.addEventListener('click', () => {
+      ans.forEach((b) => (b.disabled = false));
+      tone(c, 80, 80, 20, (f, k) => { if (cnt) cnt.style.width = k * 100 + '%'; });
+      if (now) { let s = 0; const set = () => { const at180 = Math.floor(s / 5) % 2 === 1; c.classList.toggle('flip', at180); now.textContent = at180 ? 'Now set it to 180°' : 'Set the switch to 0°'; next.textContent = at180 ? 'Is the bass louder or quieter than at 0°?' : 'Listen to how loud the bass is.'; s++; }; set(); guide = window.setInterval(set, 1000); }
+    });
+    ans.forEach((b) => b.addEventListener('click', () => { stop(); ans.forEach((x) => (x.disabled = true)); badge(c, `Keep ${b.dataset.ans}°`, 'ok'); row('thin', `Tested: keep ${b.dataset.ans}°`); if (now) { now.textContent = `Keep it at ${b.dataset.ans}°`; next.textContent = 'Done. Leave the switch there.'; c.classList.toggle('flip', b.dataset.ans === '180'); } }));
+    c.querySelector('[data-reset]')!.addEventListener('click', () => { stop(); ans.forEach((x) => (x.disabled = true)); badge(c, 'Not tested'); row('thin', null); c.classList.remove('flip'); if (now) { now.textContent = 'Press Play'; next.textContent = 'The page tells you when to flip the switch.'; cnt!.style.width = '0'; } });
+  });
+</script>
+
+<style is:global>
+  .r-note{margin:8px 0 10px;color:#5B6573;font-size:13px}
+  .r-vol{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#374151}.r-vol input{accent-color:#0F766E}
+  .r-sec{font-size:18px;margin:26px 0 0}
+  .pick{display:inline-flex;align-items:center;gap:8px;margin:14px 0 8px;padding:4px 12px 4px 4px;border-radius:99px;background:#FEF3C7;color:#78350F;font-size:13px;font-weight:600}
+  .pick b{display:grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:99px;background:#92400E;color:#fff;font-size:12px}
+  .r-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}
+  .r-wrap{display:flex;flex-direction:column}
+  .r-card{flex:1;background:#fff;border:1px solid #E3E8EE;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;--p:0%;--m:0%;min-height:330px}
+  .r-ch{display:flex;align-items:center;gap:8px}.r-ch b{font-size:16px}.r-ch small{flex:1;font-size:12px;color:#5B6573}
+  .r-badge{font-size:12px;font-weight:600;color:#374151;background:#F1F5F9;border:1px solid #E3E8EE;border-radius:99px;padding:3px 9px;white-space:nowrap}
+  .r-badge.ok{color:#0F5F58;background:#E6F4F2;border-color:#B7DDD8}.r-badge.warn{color:#92400E;background:#FEF3C7;border-color:#F3D69A}
+  .r-tr{width:36px;height:36px;border-radius:8px;border:1px solid #E3E8EE;background:#fff;color:#374151;cursor:pointer;font-size:15px}
+  .r-ta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:auto}
+  .r-go,.r-sec2{min-height:40px;border-radius:8px;padding:0 14px;font:600 14px system-ui;cursor:pointer}
+  .r-go{background:#0F766E;border:1px solid #0F766E;color:#fff}
+  .r-sec2{background:#fff;border:1px solid #D5DCE3;color:#111827}.r-sec2:not(:disabled){border-color:#0F766E;color:#0F5F58}.r-sec2:disabled{opacity:.45;cursor:default}
+  .r-live{margin-left:auto;font-size:13px;color:#5B6573}.r-live b{font-size:20px;color:#111827;font-variant-numeric:tabular-nums}
+  .r-help{font-size:12px;color:#5B6573}
+  /* R1 */
+  .r-wave{position:relative;height:96px;background:#F8FAFC;border:1px solid #EEF2F6;border-radius:10px;overflow:hidden}
+  .r-wave svg{width:100%;height:100%;display:block}.r-wave path{fill:none;stroke:#B9D8D4;stroke-width:1.5}.r-card.run .r-wave path{stroke:#3F8F87}
+  .r-head{position:absolute;top:0;bottom:0;left:var(--p);width:2px;background:#0F766E;visibility:hidden}.r-card.run .r-head{visibility:visible}
+  .r-mark{position:absolute;top:0;bottom:0;left:var(--m);width:2px;background:#D97706;visibility:hidden}.r-card.hit .r-mark{visibility:visible}
+  .r-mark span{position:absolute;top:4px;left:6px;font:600 11px system-ui;color:#92400E;background:#FEF3C7;border-radius:99px;padding:1px 6px;white-space:nowrap}
+  .r-tk{position:relative;height:14px}.r-tk small{position:absolute;transform:translateX(-50%);font-size:11px;color:#6B7280}.r-tk small:first-child{transform:none}.r-tk small:last-child{transform:translateX(-100%)}
+  /* R2 */
+  .r-scene{background:#F8FAFC;border:1px solid #EEF2F6;border-radius:10px;padding:6px}.r-scene svg{width:100%;display:block}
+  .r-card.run .r-shake{animation:r-sh .12s linear infinite alternate}.r-card.run .r-shake+.r-shake{animation-delay:.05s}
+  @keyframes r-sh{from{transform:translate(0,0)}to{transform:translate(1px,-1px)}}
+  .r-what{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;font-weight:600}
+  .r-what button{min-height:36px;border:1px solid #D5DCE3;background:#fff;border-radius:99px;padding:0 12px;font:600 13px system-ui;cursor:pointer;color:#374151}.r-what button.on{border-color:#D97706;background:#FEF3C7;color:#92400E}
+  .r-tip{margin:0;font-size:13px;color:#374151;background:#F1F5F9;border-radius:8px;padding:8px 10px}
+  /* R3 */
+  .r-ringw{position:relative;display:grid;place-items:center;height:190px}
+  .r-ring{width:190px;height:190px}
+  .r-big{position:absolute;width:110px;height:110px;border-radius:50%;border:2px solid #D5DCE3;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font:inherit;color:#111827}
+  .r-big b{font-size:30px;line-height:1;font-variant-numeric:tabular-nums}.r-big small{font-size:12px;color:#6B7280}.r-big span{margin-top:4px;font-size:12px;font-weight:700;color:#6B7280}
+  .r-big:not(:disabled){border-color:#D97706;background:#FFFBEB}.r-big:not(:disabled) span{color:#92400E}.r-big:disabled{cursor:default}
+  /* P */
+  .r-ph{display:grid;grid-template-columns:1fr 1fr;gap:8px}.r-ph>div{background:#F8FAFC;border:1px solid #EEF2F6;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:4px}
+  .r-ph svg{width:100%;height:70px}.r-ph path{fill:none;stroke-width:2}.r-ph small{font-size:12px;color:#5B6573}.r-ph small b{color:#111827}
+  .r-card.run .r-sum{animation:r-op 1s ease-in-out infinite alternate}@keyframes r-op{to{opacity:.35}}
+  .r-room svg{width:100%;display:block}.r-rings circle{fill:none;stroke:#2DD4BF;stroke-width:1.5;opacity:0}
+  .r-card.run .r-rings circle{animation:r-rg 1.8s ease-out infinite}.r-card.run .r-rings circle:nth-child(2){animation-delay:.6s}.r-card.run .r-rings circle:nth-child(3){animation-delay:1.2s}
+  @keyframes r-rg{0%{opacity:.8}100%{opacity:0}}
+  .r-p{margin:0;font-size:13px;color:#374151}
+  .r-guide{display:flex;gap:12px;align-items:center;background:#F8FAFC;border:1px solid #EEF2F6;border-radius:10px;padding:12px}
+  .r-guide>div{display:flex;flex-direction:column;gap:4px;flex:1}.r-guide b{font-size:16px}.r-guide small{font-size:13px;color:#5B6573}
+  .r-knob{transition:transform .4s}.r-card.flip .r-knob{transform:translateX(44px)}
+  .r-cnt{height:6px;border-radius:99px;background:#E3E8EE;overflow:hidden;margin-top:4px}.r-cnt i{display:block;height:100%;width:0;background:#3F8F87}
+  /* Fixes, homepage style */
+  .r-fix{margin-top:8px;background:#fff;border:1px solid #E3E8EE;border-radius:16px;padding:22px}.r-fix h2{margin:0 0 4px;font-size:20px}.r-fix .lead{margin:0 0 14px;color:#4B5563;font-size:14px}
+  .r-tbl{border:1px solid #E3E8EE;border-radius:12px;overflow:hidden}
+  .r-thd,.r-row summary{display:grid;grid-template-columns:minmax(0,1fr) 90px 150px 24px;gap:10px;align-items:center;padding:12px 16px}
+  .r-thd{background:#F8FAFC;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6B7280}
+  .r-row{border-top:1px solid #EEF2F6}.r-row summary{cursor:pointer;list-style:none}.r-row summary::-webkit-details-marker{display:none}
+  .r-row summary>span{display:flex;flex-direction:column}.r-row summary b{font-size:15px}.r-row summary small{font-size:13px;color:#5B6573}
+  .r-row summary em{justify-self:start;font-style:normal;font-size:12px;font-weight:600;color:#374151;background:#F1F5F9;border-radius:99px;padding:3px 9px}.r-row summary em.warn{color:#92400E;background:#FEF3C7}
+  .r-row summary i{font-style:normal;color:#9AA4B2;transition:transform .2s}.r-row[open] summary i{transform:rotate(180deg)}
+  .r-row.mine{background:#FFFBEB}
+  .r-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0 16px 16px}
+  .r-steps>div{background:#fff;border:1px solid #E3E8EE;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px}
+  .r-n{width:22px;height:22px;border-radius:50%;background:#E6F4F2;color:#0F5F58;font-size:12px;font-weight:700;display:grid;place-items:center}
+  .r-steps b{font-size:14px}.r-steps em{font-style:normal;font-size:12px;font-weight:600;color:#B45309}.r-steps p{margin:0;font-size:13px;color:#374151;line-height:1.45}.r-steps small{margin-top:auto;font-size:12px;color:#6B7280}
+  .r-card[data-rat]{min-height:420px}
+  @media (max-width:640px){.r-card[data-rat="2"]{min-height:480px}}
+  @media (prefers-reduced-motion:reduce){.r-card.run .r-shake,.r-card.run .r-sum,.r-card.run .r-rings circle{animation:none}}
+  @media (max-width:1000px){.r-grid{grid-template-columns:1fr 1fr}.r-steps{grid-template-columns:1fr 1fr}}
+  @media (max-width:640px){.r-grid,.r-steps{grid-template-columns:1fr}.r-thd{display:none}.r-row summary{grid-template-columns:minmax(0,1fr) auto 20px}.r-row summary svg{display:none}.r-fix{padding:16px}.r-card{min-height:0}}
+</style>

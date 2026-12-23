@@ -19,28 +19,32 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 - No source lines ("From: ...") on cards. Fewer choices: one main action per screen, and the next step stands out.
 
 ## Design rules
+- Hick's Law, for every above-the-fold test area: (1) one obvious main action, (2) the main button stands out more than everything around it, (3) hide advanced options until needed, (4) never two buttons that look equally important, (5) don't show an option that isn't relevant yet. Keep the existing options; change only when and how strongly they show.
+- Homepage top: keep the original layout, test card 70% on the left, result and other tests 30% on the right (the owner chose this over the wider layout).
 - No emoji icons. Text contrast at least 4.5:1. Tap targets about 40px. No external requests.
 - Test cards never move or change height while testing. Graphics appear only once a test starts.
 - Each test has its own reset. Hz is shown everywhere except the main left and right test.
 - No wiring pictures with crossing wires.
 
 ## Where things are
-- Homepage: `src/pages/index.astro`, text in `src/data/home.ts`, logic in `src/scripts/sound-test.js`.
+- Homepage: `src/pages/index.astro`, text in `src/data/home.ts`, logic in `src/scripts/sound-test.js`, test area styles in `src/styles/home.css`.
 - Speaker page: `src/pages/speaker-test.astro`, text in `src/data/speaker.ts`, card markup in `src/scripts/speaker-cards.ts`, logic in `src/scripts/speaker-test.ts`, styles in `src/styles/speaker.css`.
 - Shared: `src/layouts/Base.astro`, `src/styles/global.css`, `src/components/`.
-- Headphone page: `src/pages/headphone-test.astro`, text in `src/data/headphone.ts`, card markup in `src/scripts/headphone-cards.ts`, logic in `src/scripts/headphone-test.ts` and `src/scripts/headphone-fix.ts` (links results to the fix rows, range ruler and ear tip check), styles in `src/styles/headphone.css` on top of `speaker.css`.
-- The Mic page is still a single HTML file in `src/pages`, in the older design.
-- `site/old-pages` holds the previous Speaker page.
+- Headphone page: `src/pages/headphone-test.astro`, text in `src/data/headphone.ts`, card markup in `src/scripts/headphone-cards.ts`, logic in `src/scripts/headphone-test.ts` and `src/scripts/headphone-fix.ts` (links results to the fix rows and range ruler), styles in `src/styles/headphone.css` on top of `speaker.css`.
+- Bass page: `src/pages/bass-test.astro`, text in `src/data/bass.ts`, fix rows in `src/components/BassFixes.astro`, logic in `src/scripts/bass-test.ts`, styles in `src/styles/bass.css`.
+- Mic page: `src/pages/mic-test.astro`, card markup in `src/scripts/mic-cards.ts`, logic in `src/scripts/mic-test.ts`, sections in `src/components/Mic*.astro`, styles in `src/styles/mic.css`. The full version, with fix rows, scales, steps, distance check and FAQs, is still a mock: `src/pages/mock-mic-full.astro`.
+- `site/old-pages` holds the previous Speaker, Headphone and Mic pages.
 
-## Status (22 December 2026)
-Done: homepage, Speaker page and Headphone page. The Speaker and Headphone sounds have not been checked by ear.
+## Status (23 December 2026)
+Done: homepage (70/30 with Hick's Law), Speaker, Headphone and Bass pages. The Mic page has its tests, "Works here but not in your app?" and audience cards. No sounds have been checked by ear, and the mic tests have not been tried with a real mic.
 
 Next:
-1. Rebuild the Mic page in the Speaker page's style.
-2. Build /bass-test, /about, /privacy and /terms. They are linked but don't exist yet.
+1. Build the full Mic mock as the real Mic page, once the owner approves it.
+2. Check the Speaker, Headphone, Mic and Bass test areas against the Hick's Law rules.
+3. Build /about, /privacy and /terms. They are linked but don't exist yet.
 
 Before going live:
-- Put the real domain in `site/astro.config.mjs`, and fix the www.example.com canonical in the Mic page.
+- Put the real domain in `site/astro.config.mjs`.
 - Delete every `site/src/pages/mock-*.astro` page.
 - Confirm the Samsung diagnostics menu name in the homepage phone fixes.
 - Later: add real Search Console questions and own device measurements.

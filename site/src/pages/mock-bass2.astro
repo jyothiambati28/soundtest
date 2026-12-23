@@ -1,0 +1,187 @@
+---
+// MOCK ONLY: 4 more visual Bass test layouts (E to H). Buttons play real tones.
+import Base from '../layouts/Base.astro';
+const cols = [200, 150, 100, 80, 60, 50, 40, 30, 20];
+const pos = (f: number) => ((Math.log(200) - Math.log(f)) / Math.log(10)) * 100;
+const devices = [['Phone', 200, 'above 200 Hz'], ['Laptop', 150, 'about 150 Hz'], ['Bookshelf speakers', 50, 'about 50 Hz'], ['Subwoofer', 25, 'about 25 Hz']] as const;
+const bands = [['Upper bass', 150, 'Voices, guitar body'], ['Mid-bass', 80, 'The kick drum thump'], ['Deep bass', 40, 'Bass guitar low notes'], ['Sub-bass', 25, 'Felt more than heard']] as const;
+const vol = '<label class="b2v">Volume <input type="range" min="0" max="100" value="30" data-vol aria-label="Volume" /> <span>30%</span></label>';
+const res = (rows: string[]) => `<aside class="b2r"><div class="b2rh"><h2>Your result</h2><button type="button" data-all>Reset all</button></div>${rows.map((r, i) => `<div class="b2rr"><span>${r}</span><em data-r="${i}">Not tested</em></div>`).join('')}<p class="b2also">Also test: <a href="/speaker-test">Speakers</a><a href="/headphone-test">Headphones</a></p></aside>`;
+---
+<Base title="Bass test: more visual mocks" description="Mock.">
+  <p class="mnote">Mock only. 4 more layouts for the top of the Bass test page. All play real bass, so start with the volume low.</p>
+
+  <div class="pick"><b>E</b> Bass bars: watch how low it goes</div>
+  <div class="b2pg" data-m="E">
+    <section class="b2c">
+      <div class="b2h"><h1>Bass test</h1><button class="b2x" type="button" data-reset aria-label="Reset">↺</button></div>
+      <p class="b2s">A tone slides from 200 down to 20 Hz. Press <b>Sound gone</b> when you stop hearing it.</p>
+      <div class="e-bars">{cols.map((c, i) => <div class="e-col" data-f={c}><span style={`height:${28 + i * 8}%`}></span><small>{c}</small></div>)}</div>
+      <div class="b2a"><button class="b2go" type="button" data-sweep>Play sweep</button><button class="b2sec" type="button" data-gone disabled>Sound gone</button></div>
+      <div class="b2f"><span data-q>Takes 20 seconds. Headphones give the truest result.</span><Fragment set:html={vol} /></div>
+    </section>
+    <Fragment set:html={res(['Lowest note', 'Bass type'])} />
+  </div>
+
+  <div class="pick"><b>F</b> Speaker cone and 4 bass bands</div>
+  <div class="b2pg" data-m="F">
+    <section class="b2c">
+      <div class="b2h"><h1>Bass test</h1><button class="b2x" type="button" data-reset aria-label="Reset">↺</button></div>
+      <div class="f-top">
+        <svg class="f-cone" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#1E252E" stroke="#333C47" stroke-width="2"/><g class="f-mv"><circle cx="60" cy="60" r="40" fill="none" stroke="#3F8F87" stroke-width="3"/><circle cx="60" cy="60" r="24" fill="#252D37" stroke="#4B5664" stroke-width="2"/><circle cx="60" cy="60" r="10" fill="#3F8F87"/></g></svg>
+        <div class="f-hz"><b data-hz>–</b><small>Hz</small><span data-band>Tap a band to play it</span></div>
+      </div>
+      <div class="f-bands">{bands.map(([t, f, s]) => <button type="button" class="f-b" data-band-f={f}><b>{t}</b><small>{f} Hz · {s}</small><i data-st>Not tested</i></button>)}</div>
+      <div class="b2f"><span class="b2ans"><button type="button" data-yes disabled>Heard it</button><button type="button" data-no disabled>Silent</button></span><Fragment set:html={vol} /></div>
+    </section>
+    <Fragment set:html={res(['Bands heard', 'Lowest band'])} />
+  </div>
+
+  <div class="pick"><b>G</b> Your result next to common speakers</div>
+  <div class="b2pg" data-m="G">
+    <section class="b2c">
+      <div class="b2h"><h1>Bass test</h1><button class="b2x" type="button" data-reset aria-label="Reset">↺</button></div>
+      <p class="b2s">Play the sweep and press <b>Sound gone</b>. Your mark lands next to the speakers that go as low.</p>
+      <div class="g-rul">
+        <div class="g-line"><i class="g-dot"></i></div>
+        <div class="g-ticks">{[200, 100, 50, 20].map((f) => <small style={`left:${pos(f)}%`}>{f} Hz</small>)}</div>
+        <div class="g-devs">{devices.map(([n, f, s]) => <div data-dev={f}><b>{n}</b><small>{s}</small></div>)}</div>
+      </div>
+      <div class="b2a"><button class="b2go" type="button" data-sweep>Play sweep</button><button class="b2sec" type="button" data-gone disabled>Sound gone</button></div>
+      <div class="b2f"><span data-q>Typical figures. Your own speakers may differ.</span><Fragment set:html={vol} /></div>
+    </section>
+    <Fragment set:html={res(['Lowest note', 'Goes as low as'])} />
+  </div>
+
+  <div class="pick"><b>H</b> Two steps: lowest note, then rattles</div>
+  <div class="b2pg" data-m="H">
+    <section class="b2c">
+      <div class="b2h"><h1>Bass test</h1><button class="b2x" type="button" data-reset aria-label="Reset">↺</button></div>
+      <div class="h-steps">
+        <div class="h-s on" data-step="1"><span class="n">1</span><b>Lowest note</b><small>200 down to 20 Hz. Press Gone when it fades.</small><div class="h-hz"><b data-hz1>200</b> Hz</div><div class="b2a"><button class="b2go" type="button" data-sweep>Start</button><button class="b2sec" type="button" data-gone disabled>Gone</button></div></div>
+        <div class="h-s" data-step="2"><span class="n">2</span><b>Rattle check</b><small>20 up to 200 Hz. Press It rattled if anything buzzes.</small><div class="h-hz"><b data-hz2>20</b> Hz</div><div class="b2a"><button class="b2go" type="button" data-up disabled>Start</button><button class="b2sec" type="button" data-rat disabled>It rattled</button></div></div>
+      </div>
+      <div class="b2f"><span data-q>Step 2 opens after step 1.</span><Fragment set:html={vol} /></div>
+    </section>
+    <Fragment set:html={res(['Lowest note', 'Rattles'])} />
+  </div>
+</Base>
+
+<script>
+  let ctx: AudioContext | null = null, osc: OscillatorNode | null = null, raf = 0, timer = 0;
+  const pos = (f: number) => ((Math.log(200) - Math.log(f)) / Math.log(10)) * 100;
+  const lvl = (pg: Element) => +(pg.querySelector('[data-vol]') as HTMLInputElement).value / 100;
+  const stop = () => { cancelAnimationFrame(raf); clearTimeout(timer); try { osc?.stop(); } catch {} osc = null; document.querySelectorAll('.b2c.on').forEach((c) => c.classList.remove('on')); };
+  const tone = (pg: Element, f: number) => { stop(); const a = (ctx ??= new AudioContext()), g = a.createGain(); osc = a.createOscillator(); osc.frequency.value = f; g.gain.value = 0; g.gain.linearRampToValueAtTime(0.5 * lvl(pg), a.currentTime + 0.1); osc.connect(g).connect(a.destination); osc.start(); pg.querySelector('.b2c')!.classList.add('on'); return a; };
+  const sweep = (pg: Element, from: number, to: number, secs: number, tick: (f: number) => void, end: () => void) => {
+    const a = tone(pg, from), t0 = a.currentTime; osc!.frequency.exponentialRampToValueAtTime(to, t0 + secs); const o = osc;
+    const step = () => { if (osc !== o) return; const k = Math.min(1, (a.currentTime - t0) / secs); tick(Math.round(from * Math.pow(to / from, k))); if (k < 1) raf = requestAnimationFrame(step); else { stop(); end(); } }; step();
+  };
+  const R = (pg: Element, i: number, t: string, c = 'ok') => { const e = pg.querySelector(`[data-r="${i}"]`)!; e.textContent = t; e.className = c; };
+  const Q = (pg: Element, t: string) => { const q = pg.querySelector('[data-q]'); if (q) q.textContent = t; };
+  const kind = (f: number) => (f <= 30 ? 'Sub-bass' : f <= 60 ? 'Deep bass' : f <= 100 ? 'Mid-bass' : 'Upper bass');
+  let cur = 200;
+  document.querySelectorAll<HTMLInputElement>('[data-vol]').forEach((v) => v.addEventListener('input', () => (v.nextElementSibling!.textContent = v.value + '%')));
+  document.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest('button'); if (!b) return; const pg = b.closest('.b2pg'); if (!pg) return; const m = (pg as HTMLElement).dataset.m;
+    const gone = pg.querySelector<HTMLButtonElement>('[data-gone]');
+    if (b.matches('[data-sweep]')) {
+      if (gone) gone.disabled = false; Q(pg, 'Listening… press when the sound is gone.');
+      sweep(pg, 200, 20, 20, (f) => {
+        cur = f;
+        if (m === 'E') pg.querySelectorAll<HTMLElement>('.e-col').forEach((c) => c.classList.toggle('lit', +c.dataset.f! >= f));
+        if (m === 'G') { const d = pg.querySelector<HTMLElement>('.g-dot')!; d.style.left = pos(f) + '%'; d.dataset.f = String(f); }
+        if (m === 'H') pg.querySelector('[data-hz1]')!.textContent = String(f);
+      }, () => { if (gone) gone.disabled = true; Q(pg, 'You heard it all the way to 20 Hz.'); });
+    } else if (b.matches('[data-gone]')) {
+      stop(); b.disabled = true; const f = cur;
+      R(pg, 0, `${f} Hz`, f <= 60 ? 'ok' : 'warn');
+      if (m === 'E') { R(pg, 1, kind(f), f <= 60 ? 'ok' : 'warn'); Q(pg, `Lowest note: ${f} Hz, ${kind(f).toLowerCase()}.`); }
+      if (m === 'G') { const near = f > 170 ? 'Phone' : f > 90 ? 'Laptop' : f > 35 ? 'Bookshelf speakers' : 'Subwoofer'; R(pg, 1, near, f <= 60 ? 'ok' : 'warn'); pg.querySelectorAll<HTMLElement>('[data-dev]').forEach((d) => d.classList.toggle('near', d.querySelector('b')!.textContent === near)); Q(pg, `${f} Hz, about as low as ${near.toLowerCase()}.`); }
+      if (m === 'H') { pg.querySelector('[data-step="1"]')!.classList.remove('on'); pg.querySelector('[data-step="2"]')!.classList.add('on'); (pg.querySelector('[data-up]') as HTMLButtonElement).disabled = false; Q(pg, 'Now step 2: the rattle check.'); }
+    } else if (b.matches('[data-up]')) {
+      (pg.querySelector('[data-rat]') as HTMLButtonElement).disabled = false; Q(pg, 'Listen for buzzing from the speaker or things nearby.');
+      sweep(pg, 20, 200, 15, (f) => { cur = f; pg.querySelector('[data-hz2]')!.textContent = String(f); }, () => { (pg.querySelector('[data-rat]') as HTMLButtonElement).disabled = true; if (pg.querySelector('[data-r="1"]')!.textContent === 'Not tested') { R(pg, 1, 'None'); Q(pg, 'No rattles. Your speakers are clean.'); } });
+    } else if (b.matches('[data-rat]')) { stop(); b.disabled = true; R(pg, 1, `Near ${cur} Hz`, 'warn'); Q(pg, `Rattle near ${cur} Hz. Press on panels or move objects, then retest.`); }
+    else if (b.matches('[data-band-f]')) {
+      const f = +b.dataset.bandF!; pg.querySelectorAll('.f-b').forEach((x) => x.classList.toggle('cur', x === b)); tone(pg, f); timer = window.setTimeout(stop, 2500);
+      pg.querySelector('[data-hz]')!.textContent = String(f); pg.querySelector('[data-band]')!.textContent = b.querySelector('b')!.textContent + '. Did you hear it?';
+      pg.querySelectorAll<HTMLButtonElement>('[data-yes],[data-no]').forEach((x) => (x.disabled = false));
+    } else if (b.matches('[data-yes],[data-no]')) {
+      const c = pg.querySelector<HTMLElement>('.f-b.cur'); if (!c) return; stop(); const yes = b.matches('[data-yes]');
+      c.classList.remove('cur', 'heard', 'silent'); c.classList.add(yes ? 'heard' : 'silent'); c.querySelector('[data-st]')!.textContent = yes ? 'Heard' : 'Silent';
+      pg.querySelectorAll<HTMLButtonElement>('[data-yes],[data-no]').forEach((x) => (x.disabled = true));
+      const heard = [...pg.querySelectorAll<HTMLElement>('.f-b.heard')]; R(pg, 0, `${heard.length} of 4`, heard.length >= 3 ? 'ok' : 'warn');
+      if (heard.length) { const lo = heard.reduce((a, x) => (+x.dataset.bandF! < +a.dataset.bandF! ? x : a)); R(pg, 1, lo.querySelector('b')!.textContent!, +lo.dataset.bandF! <= 40 ? 'ok' : 'warn'); }
+      pg.querySelector('[data-band]')!.textContent = 'Tap the next band.';
+    } else if (b.matches('[data-reset],[data-all]')) {
+      stop(); pg.querySelectorAll('[data-r]').forEach((x) => { x.textContent = 'Not tested'; x.className = ''; });
+      pg.querySelectorAll('.e-col').forEach((x) => x.classList.remove('lit')); pg.querySelectorAll('.f-b').forEach((x) => { x.className = 'f-b'; x.querySelector('[data-st]')!.textContent = 'Not tested'; });
+      pg.querySelectorAll('[data-dev]').forEach((x) => x.classList.remove('near')); const d = pg.querySelector<HTMLElement>('.g-dot'); if (d) d.style.left = '0%';
+      pg.querySelectorAll<HTMLButtonElement>('[data-gone],[data-up],[data-rat],[data-yes],[data-no]').forEach((x) => (x.disabled = true));
+      pg.querySelectorAll('.h-s').forEach((s, i) => s.classList.toggle('on', i === 0)); const h1 = pg.querySelector('[data-hz1]'), h2 = pg.querySelector('[data-hz2]'); if (h1) h1.textContent = '200'; if (h2) h2.textContent = '20';
+      const hz = pg.querySelector('[data-hz]'); if (hz) { hz.textContent = '–'; pg.querySelector('[data-band]')!.textContent = 'Tap a band to play it'; }
+      Q(pg, 'Reset. Start again when ready.');
+    }
+  });
+</script>
+
+<style is:global>
+  .mnote{margin:8px 0 14px;color:#5B6573;font-size:13px}
+  .pick{display:inline-flex;align-items:center;gap:8px;margin:30px 0 8px;padding:4px 12px 4px 4px;border-radius:99px;background:#FEF3C7;color:#78350F;font-size:13px;font-weight:600}
+  .pick b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#92400E;color:#fff;font-size:12px}
+  .b2pg{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}
+  .b2c{background:#171C23;color:#E6EAF0;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;min-height:340px}
+  .b2h{display:flex;align-items:center;justify-content:space-between}.b2h h1{margin:0;font-size:24px;color:#fff}
+  .b2x{width:40px;height:40px;border-radius:10px;border:1px solid #333C47;background:#1E252E;color:#C9D1DB;font-size:18px;cursor:pointer}
+  .b2s{margin:0;color:#B4BDC8;font-size:14px}.b2s b{color:#E6EAF0}
+  .b2a{display:flex;gap:10px}
+  .b2go,.b2sec{min-height:44px;border-radius:10px;padding:0 18px;font:600 15px system-ui;cursor:pointer;border:0}
+  .b2go{background:#0F766E;color:#fff;flex:1}.b2sec{background:#252D37;color:#E6EAF0;border:1px solid #3A4450}
+  .b2sec:not(:disabled){border-color:#2DD4BF}.b2sec:disabled,.b2go:disabled,.b2ans button:disabled{opacity:.45;cursor:default}
+  .b2f{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:#B4BDC8}
+  .b2v{display:flex;align-items:center;gap:8px;color:#C9D1DB}.b2v input{accent-color:#2DD4BF;width:110px}
+  .b2ans{display:flex;gap:6px}.b2ans button{min-height:40px;border-radius:8px;border:1px solid #3A4450;background:#252D37;color:#E6EAF0;padding:0 14px;cursor:pointer;font:600 14px system-ui}.b2ans button:not(:disabled){border-color:#2DD4BF}
+  .b2r{background:#fff;border:1px solid #E3E8EE;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+  .b2rh{display:flex;align-items:center;justify-content:space-between}.b2rh h2{margin:0;font-size:16px}
+  .b2rh button{border:1px solid #E3E8EE;background:#fff;border-radius:8px;min-height:36px;padding:0 10px;cursor:pointer;font-size:13px}
+  .b2rr{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #EEF2F6;padding-top:8px;font-size:14px;font-weight:600}
+  .b2rr em{font-style:normal;font-size:12px;font-weight:600;color:#5B6573;background:#F1F5F9;border-radius:99px;padding:3px 9px;white-space:nowrap}
+  .b2rr em.ok{color:#0F5F58;background:#E6F4F2}.b2rr em.warn{color:#92400E;background:#FEF3C7}
+  .b2also{margin:6px 0 0;font-size:13px;color:#5B6573;display:flex;gap:10px}.b2also a{color:#0F766E;font-weight:600}
+  /* E */
+  .e-bars{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;align-items:end;height:130px;background:#1E252E;border-radius:12px;padding:12px}
+  .e-col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
+  .e-col span{width:100%;border-radius:6px;background:#2A333E;transition:background .2s}.e-col small{color:#9AA4B2;font-size:12px}
+  .e-col.lit span{background:#3F8F87}
+  /* F */
+  .f-top{display:flex;align-items:center;gap:20px}
+  .f-cone{width:110px;height:110px;flex:0 0 110px}
+  .f-mv{transform-origin:60px 60px}.b2c.on .f-mv{animation:fcone .12s ease-in-out infinite alternate}
+  @keyframes fcone{to{transform:scale(1.07)}}
+  .f-hz{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px}.f-hz b{font-size:44px;color:#fff;min-width:2.2ch}.f-hz small{color:#9AA4B2}.f-hz span{flex-basis:100%;color:#B4BDC8;font-size:14px}
+  .f-bands{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .f-b{min-height:92px;border-radius:12px;border:1px solid #333C47;background:#1E252E;color:#E6EAF0;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px;text-align:left;font:inherit}
+  .f-b b{font-size:15px}.f-b small{color:#9AA4B2;font-size:12px}.f-b i{margin-top:auto;font-style:normal;font-size:12px;color:#9AA4B2}
+  .f-b.cur{border-color:#2DD4BF}.f-b.heard{background:#123B37;border-color:#2DD4BF}.f-b.heard i{color:#7FE0D3}.f-b.silent{opacity:.5}
+  /* G */
+  .g-rul{position:relative;padding:8px 4px 0;height:120px}
+  .g-line{position:relative;height:12px;border-radius:99px;background:linear-gradient(90deg,#2A333E,#3F8F87)}
+  .g-dot{position:absolute;top:50%;left:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;border:4px solid #2DD4BF;visibility:hidden;transition:left .1s linear}
+  .b2c.on .g-dot,.g-dot[data-f]{visibility:visible}
+  .g-ticks{position:relative;height:18px;margin-top:6px}.g-ticks small{position:absolute;white-space:nowrap;transform:translateX(-50%);color:#9AA4B2;font-size:12px}
+  .g-devs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .g-devs div{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 8px;border-radius:8px;border:1px solid #333C47;background:#1E252E;}
+  .g-ticks small:first-child{transform:none}.g-ticks small:last-child{transform:translateX(-100%)}
+  .g-devs b{font-size:12px}.g-devs small{font-size:11px;color:#9AA4B2}.g-devs .near{border-color:#2DD4BF;background:#123B37}
+  /* H */
+  .h-steps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .h-s{position:relative;border:1px solid #333C47;background:#1E252E;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;opacity:.55}
+  .h-s.on{opacity:1;border-color:#3F8F87}
+  .h-s .n{width:24px;height:24px;border-radius:50%;background:#123B37;color:#7FE0D3;font-size:12px;font-weight:700;display:grid;place-items:center}
+  .h-s>b{font-size:16px}.h-s small{color:#9AA4B2;font-size:13px}
+  .h-hz{color:#9AA4B2}.h-hz b{font-size:36px;color:#fff;font-variant-numeric:tabular-nums}
+  @media (max-width:800px){.b2pg{grid-template-columns:1fr}.e-bars{gap:4px;padding:8px}.f-bands,.h-steps{grid-template-columns:1fr 1fr}.g-devs{grid-template-columns:1fr 1fr}.g-rul{height:auto}}
+  @media (max-width:480px){.h-steps{grid-template-columns:1fr}.f-cone{width:80px;height:80px;flex-basis:80px}}
+  @media (prefers-reduced-motion:reduce){.b2c.on .f-mv{animation:none}}
+</style>
