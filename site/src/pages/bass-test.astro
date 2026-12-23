@@ -41,7 +41,7 @@ const schema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntit
         <Fragment set:html={dial} />
         <div class="bs-now">
           <div class="bs-big"><b data-hz>–</b><small>Hz</small></div>
-          <span class="bs-lab" data-lab>Pick a band below</span>
+          <span class="bs-lab" data-lab>Start with Upper bass</span>
           <div class="bs-chips"><span><small>Range</small><b data-rng>–</b></span><span><small>Sounds like</small><b data-ex>–</b></span></div>
           <div class="bs-ans"><button type="button" data-yes disabled>Heard it</button><button type="button" data-no disabled>Silent</button></div>
         </div>
@@ -69,7 +69,7 @@ const schema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntit
         <p>A tone climbs from 20 to 200 Hz in 15 seconds. Press It rattled the moment anything buzzes.</p>
         <div class="bs-wv"><svg viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true"><path d={wave} /></svg><i class="bs-hd"></i><i class="bs-mk2"><span data-mkhz></span></i></div>
         <div class="bs-tk" aria-hidden="true">{[20, 30, 50, 80, 120, 200].map((t) => <small style={`left:${L(t)}%`}>{t}</small>)}</div>
-        <div class="bs-ta"><button class="bs-go" type="button" data-rat-go>Start</button><button class="bs-sec" type="button" data-rat disabled>It rattled</button><span class="bs-live"><b data-hz2>–</b> Hz</span></div>
+        <div class="bs-ta"><button class="bs-go" type="button" data-rat-go>Start</button><button class="bs-sec" type="button" data-rat disabled>It rattled</button><button class="bs-sec bs-fixb" type="button" data-fixgo hidden>See the fix</button><span class="bs-live"><b data-hz2>–</b> Hz</span></div>
       </div>
       <div class="bs-tile" id="t-ph" data-tile="ph">
         <div class="bs-th"><b>Subwoofer phase</b><span class="bs-badge" data-r="ph">Not tested</span><button class="bs-tr" type="button" data-reset-one="ph" aria-label="Reset subwoofer phase">↺</button></div>

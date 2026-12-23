@@ -86,7 +86,7 @@ const faq: [string, string, 'ok' | 'warn' | 'bad', string][] = [
   ];
 ---
 <Base title={'MOCK full Mic page'} description={description}>
-  <div class="pg mic" id="test">
+  <div class="pg mic hs" id="test">
     <div class="mtop" set:html={top('A')} />
     <div set:html={res} />
     <div class="row3">{['rec', 'noise', 'voice'].map((k) => <div id={`t-${k}`} set:html={card(k)} />)}</div>

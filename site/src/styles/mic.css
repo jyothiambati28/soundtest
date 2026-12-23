@@ -18,3 +18,7 @@
   .zones i{position:absolute;top:-2px;bottom:-2px;left:var(--x,0%);width:3px;margin-left:-1px;background:#111827}
   .hzn{display:block;text-align:center;margin-top:10px;font-size:13px;color:#4B5563}
   .cd.done .lv{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}.cd.done .say{display:none}
+/* One bright action at a time (Hick's Law), on top of the .hs rules in speaker.css */
+.hs .mbtn:not(.nx){animation:none;border-color:#46525F}.hs .mic-top:not(.on) .mbtn.nx{background:#2DD4BF;border-color:#2DD4BF;color:#062B27}.hs .mic-top.on .mbtn{border-color:#14B8A6}
+.hs .mic-top .cf .ns{visibility:hidden;white-space:nowrap}.hs.played .mic-top .cf .ns{visibility:visible}
+.hs.played .mic-top:has(.ch em.ok) .cf .ns{visibility:hidden}

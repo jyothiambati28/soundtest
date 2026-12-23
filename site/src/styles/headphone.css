@@ -59,18 +59,10 @@
   
   .rp .tp{font-size:13px;color:#374151;background:#F6F8FA;border-radius:8px;padding:8px 10px}.hc .rp{margin-top:6px}@media (max-width:900px){.rp{grid-template-columns:1fr 1fr}}@media (max-width:600px){.rp{grid-template-columns:1fr}}
 
-/* One clear next step: the next ear glows, the cards below use outline buttons */
-  /* 1 and 4: one main action. The next ear to test glows; the other waits. */
-  .focus .pair:not(:has(.eb:first-child small.ok,.eb:first-child small.bad)) .eb:first-child,
-  .focus .pair:has(.eb:first-child small.ok,.eb:first-child small.bad):not(:has(.eb:last-child small.ok,.eb:last-child small.bad)) .eb:last-child{color:#2DD4BF}
-  .focus .pair:not(:has(.eb:first-child small.ok,.eb:first-child small.bad)) .eb:first-child svg,
-  .focus .pair:has(.eb:first-child small.ok,.eb:first-child small.bad):not(:has(.eb:last-child small.ok,.eb:last-child small.bad)) .eb:last-child svg{animation:nudge 1.6s ease-in-out infinite}
-  @keyframes nudge{50%{filter:drop-shadow(0 0 12px rgba(45,212,191,.55))}}
-  .focus .pair:not(:has(.eb:first-child small.ok,.eb:first-child small.bad)) .eb:first-child small,
-  .focus .pair:has(.eb:first-child small.ok,.eb:first-child small.bad):not(:has(.eb:last-child small.ok,.eb:last-child small.bad)) .eb:last-child small{color:#2DD4BF;font-weight:700}
-  /* 2 and 4: the cards below use quieter outline buttons, so the ear test stands out. */
-  .focus .row3 .ctl .pl:not(.play){background:#fff!important;color:#0F766E!important;border:1.5px solid #14B8A6!important;box-shadow:none!important}
-  .focus .row3 .lanes button .ic2{opacity:.75}
+/* One bright action at a time (Hick's Law), on top of the .hs rules in speaker.css */
+.hs .eb:not(.nx):not(.play){color:#8A94A1}.hs .eb.nx{color:#2DD4BF}.hs .eb.nx svg{animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{filter:drop-shadow(0 0 12px rgba(45,212,191,.55))}}
+.hs .asking .cf [data-a]:only-of-type{background:#0F7A6C;border-color:#0F7A6C;color:#fff}
 
 /* Stereo or mono card: the line and dot show only once the test starts */
 .trk{display:flex;align-items:center;gap:10px;width:100%;max-width:300px;margin:0 auto}.trk b{font-size:13px;color:#4B5563;width:12px;text-align:center}

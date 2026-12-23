@@ -1,5 +1,5 @@
 // Speaker page: four tests, one sound at a time, results in the panel and in the fix list.
-import { cardHTML, resultHTML, hz, TONES, START, type Res } from './speaker-cards';
+import { cardHTML, resultHTML, hz, TONES, START, KEYS, type Res } from './speaker-cards';
 
 type Play = { f?: number; to?: number; dur: number; pan?: number; invert?: boolean; noise?: number };
 const pg = document.querySelector<HTMLElement>('.pg')!;
@@ -77,12 +77,53 @@ const showNote = (saved?: boolean) => {
 holdPlay.addEventListener('click', () => {
   if (holdPlay.classList.contains('play')) { quiet(); return; }
   sound({ f: note, dur: 20 }, () => { holdPlay.classList.remove('play'); holdPlay.textContent = 'Play'; });
-  holdPlay.classList.add('play'); holdPlay.textContent = 'Stop';
+  holdPlay.classList.add('play'); holdPlay.textContent = 'Playing';
 });
 hold.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => {
   note = Math.max(40, Math.min(900, note + +b.dataset.step!)); showNote();
   if (osc && ac && holdPlay.classList.contains('play')) osc.frequency.setTargetAtTime(note, ac.currentTime, 0.02);
 }));
+
+/* ---------- Hick's Law: one bright action at a time ---------- */
+let lastCard = 'lr', played = false;
+const cardOf = (k: string) => pg.querySelector<HTMLElement>(`[data-t="${k}"]>.cd`)!;
+const asks = (c: HTMLElement) => !!c.querySelector('.cf [data-a]:not([hidden])');
+function sync() {
+  pg.querySelectorAll('.nx').forEach((e) => e.classList.remove('nx'));
+  pg.querySelectorAll('.fixb').forEach((e) => e.remove());
+  pg.querySelectorAll<HTMLElement>('.q[data-was]').forEach((e) => { e.textContent = e.dataset.was!; delete e.dataset.was; });
+  KEYS.forEach((k) => cardOf(k).classList.toggle('asking', asks(cardOf(k))));
+  const untested = (s: string) => pg.querySelector<HTMLElement>(s);
+  const silent = res.lr?.word === 'Both silent', asking = KEYS.find((k) => asks(cardOf(k)));
+  const bad = KEYS.filter((k) => res[k]?.fix), main = !!(res.lr && res.tone && res.buzz);
+  const lr = ['L', 'R'].map((p) => pg.querySelector<HTMLElement>(`.sbtn[data-p="${p}"]`)!).find((b) => !b.querySelector('small.ok,small.bad'));
+  const lane = untested('.lanes button:not(.ok):not(.bad)');
+  let el: HTMLElement | null = null, row = '', fix = false;
+  if (asking) row = asking;
+  else if (cardOf('wire').classList.contains('playing')) { row = 'wire'; el = untested('.seg button:not(.heard)'); }
+  else if (silent) el = pg.querySelector<HTMLElement>('.vol a');
+  else if (lr) { row = 'lr'; el = lr; }
+  else if (lane) { row = 'tone'; el = lane; }
+  else if (!res.buzz) { row = 'buzz'; el = cardOf('buzz').querySelector<HTMLElement>('.pl'); }
+  else if (main && bad.length) fix = true; // the sync test is optional, so a found problem comes first
+  else if (!res.wire) { row = 'wire'; el = cardOf('wire').querySelector<HTMLElement>('.pl'); }
+  el?.classList.add('nx');
+  if (fix) {
+    const k = bad.includes(lastCard) ? lastCard : bad[0], c = cardOf(lastCard), q = c.querySelector<HTMLElement>('.q')!;
+    if (k !== lastCard) { q.dataset.was = q.textContent!; q.textContent = `To fix: ${res[k].word}.`; }
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'fixb'; b.textContent = 'See the fix'; b.dataset.row = res[k].fix!;
+    c.querySelector('.cf')!.append(b);
+  }
+  // Result panel: point at the next test.
+  pg.querySelectorAll<HTMLElement>('.rr').forEach((r, i) => {
+    const k = KEYS[i], em = r.querySelector('em')!, on = k === row && !res[k];
+    r.classList.toggle('now', on);
+    if (!res[k]) em.innerHTML = !on ? 'Not tested' : k === 'lr' ? 'Next' : `<a href="#t-${k}">Next ↓</a>`;
+  });
+  pg.classList.toggle('played', played);
+  pg.classList.toggle('all-ok', KEYS.every((k) => res[k]?.ok));
+}
 
 /* ---------- the four tests ---------- */
 function reset(k?: string) {
@@ -92,7 +133,8 @@ function reset(k?: string) {
     delete res[t]; delete marks[t]; h.innerHTML = cardHTML(t); init(h);
     if (t === 'buzz') { note = 100; showNote(false); }
   });
-  volume().value = old; pg.querySelector('[data-vv]')!.textContent = old + '%'; render();
+  if (!k) played = false;
+  volume().value = old; pg.querySelector('[data-vv]')!.textContent = old + '%'; render(); sync();
   pg.querySelector<HTMLElement>(k ? `[data-t="${k}"] [data-reset]` : '[data-all]')!.focus({ preventScroll: true });
 }
 
@@ -108,6 +150,7 @@ function init(host: HTMLElement) {
   const end = () => {
     all('.play').forEach((e) => e.classList.remove('play')); cd.classList.remove('playing', 'm-n', 'm-f');
     const b = cd.querySelector<HTMLElement>('.pl'); if (b) b.textContent = 'Start';
+    if (cd.isConnected) sync();
   };
   const climb = () => 40 * Math.pow(22.5, prog);
 
@@ -125,8 +168,10 @@ function init(host: HTMLElement) {
 
   function play(p: string, b: HTMLElement) {
     if (b.classList.contains('play')) { quiet(); return; }
-    const mark = () => { b.classList.add('play'); cd.classList.add('playing'); if (b.classList.contains('pl')) b.textContent = 'Stop'; };
-    last = p;
+    const mark = () => { b.classList.add('play'); cd.classList.add('playing'); if (b.classList.contains('pl')) b.textContent = 'Playing'; };
+    last = p; played = true;
+    // Leaving another test unanswered puts its question away.
+    hosts.forEach((h) => { if (h === host) return; const o = h.querySelectorAll<HTMLElement>('.cf [data-a]:not([hidden])'); if (o.length) { o.forEach((x) => (x.hidden = true)); h.querySelector('.q')!.textContent = START[h.dataset.t!]; } });
     if (k === 'lr') {
       const s = b.querySelector('small')!;
       sound({ f: 660, dur: 1.1, pan: p === 'L' ? -1 : 1 }, () => { end(); if (s.textContent === 'Playing') s.textContent = 'Played'; });
@@ -135,7 +180,7 @@ function init(host: HTMLElement) {
     if (k === 'tone') { sound({ f: TONES[p][1], dur: 1.8 }, end); mark(); q(`${hz(TONES[p][1])} sounds:`); show(true); }
     if (k === 'buzz') {
       prog = 0;
-      sound({ f: 40, to: 900, dur: 10 }, () => { end(); show(false); q(START.buzz); }, () => { quiet(); end(); q('Did anything buzz?'); show(['ok', 'bad']); });
+      sound({ f: 40, to: 900, dur: 10 }, () => { end(); show(false); q(START.buzz); }, () => { quiet(); end(); q('Did anything buzz?'); show(['ok', 'bad']); sync(); });
       mark(); draw(10); q('Press when it buzzes:'); show(['bad']);
     }
     if (k === 'wire') {
@@ -144,14 +189,14 @@ function init(host: HTMLElement) {
         flip.gain.setValueAtTime(flip.gain.value, ac.currentTime); flip.gain.linearRampToValueAtTime(p === 'f' ? -1 : 1, ac.currentTime + 0.04);
         all('.play').forEach((e) => e.classList.remove('play'));
       } else sound({ noise: 350, dur: 20, invert: p === 'f' }, end);
-      cd.classList.remove('m-n', 'm-f'); mark(); cd.classList.add('m-' + p); part[p] = 'heard';
+      cd.classList.remove('m-n', 'm-f'); mark(); cd.classList.add('m-' + p); part[p] = 'heard'; b.classList.add('heard');
       const both = !!(part.n && part.f); show(both); q(both ? 'More bass in:' : `Now press ${p === 'n' ? 'Flipped' : 'Normal'}.`);
     }
   }
 
   function answer(a: string) {
     const at = k === 'buzz' && cd.classList.contains('playing') ? Math.max(40, Math.round(climb() / 5) * 5) : 0;
-    quiet(); show(false); const ok = a === 'ok';
+    quiet(); show(false); lastCard = k; const ok = a === 'ok';
     if (k === 'lr') {
       part[last] = a; const L = last === 'L', o = L ? 'R' : 'L', s = $(`[data-p="${last}"] small`);
       s.textContent = ok ? 'Works' : a === 'other' ? 'Swapped' : 'Silent'; s.className = ok ? 'ok' : 'bad';
@@ -195,10 +240,11 @@ function init(host: HTMLElement) {
   cd.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return;
     if (b.dataset.p) play(b.dataset.p, b); else if (b.dataset.a) answer(b.dataset.a); else if (b.dataset.reset !== undefined) reset(k);
+    sync();
   });
 }
 
-hosts.forEach(init);
+hosts.forEach(init); sync();
 volume().value = '30'; // some browsers restore the old slider position
 pg.addEventListener('input', (e) => (pg.querySelector('[data-vv]')!.textContent = (e.target as HTMLInputElement).value + '%'));
 pg.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-all]')) reset(); });

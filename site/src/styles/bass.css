@@ -1,5 +1,5 @@
 /* Bass page. Every class starts with bs- so the site's global styles don't clash. */
-.bs-top{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;margin-top:16px}
+.bs-top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:12px;margin-top:16px}
 .bs-st{background:#171C23 radial-gradient(circle at 30% 40%,#1F2A30 0,#171C23 60%);color:#E6EAF0;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
 .bs-sh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .bs-sh h1{margin:0;font-size:24px;color:#fff}.bs-sh small{display:block;color:#B4BDC8;font-size:13px;margin-top:2px}
@@ -112,3 +112,18 @@
   .bs-steps{flex-direction:column;align-items:stretch}.bs-steps>i{flex:0 0 12px;width:2px;height:12px;align-self:center}
   .bs-cr{grid-template-columns:110px minmax(0,1fr);font-size:13px}.bs-yl{left:122px}
   .bs-wp{flex:0 0 108px;align-self:flex-start}.bs-box{padding:16px}}
+/* One bright action at a time (Hick's Law) */
+.bs-row [id^=t-]{scroll-margin-top:70px}
+.bs-bd .bs-pl{align-self:flex-start;height:26px;line-height:26px;border-radius:13px;white-space:nowrap}
+.bs-bd.nx{border-color:#2DD4BF}.bs-bd.nx .bs-pl{background:#2DD4BF;color:#062B27;font-weight:700;padding:0 12px}
+.bs-ans button:disabled,.bs-sec:disabled,.bs-top:not(.picked) .bs-chips{visibility:hidden}
+.bs-ans button:not(:disabled){background:#17302E;border-color:#3F8F87;color:#fff}
+.bs-tile .bs-go.nx,.bs-tile .bs-fixb{background:#0F766E;border-color:#0F766E;color:#fff}
+.bs-tile [data-ph]:not(:disabled){background:#ECFBF8;border-color:#14B8A6;color:#111827}
+.bs-sec[hidden]{display:none}
+.bs-all{border-color:transparent;color:#4B5563;padding:0 8px;margin-left:-8px}.bs-all:hover{border-color:#D5DCE3}
+.bs-rep li.now{background:#F3FBF9;box-shadow:inset 3px 0 #14B8A6;margin:0 -16px;padding-left:16px;padding-right:16px}
+.bs-rep li.now em{background:none;color:#0F7A6C}.bs-rep li.now em a{font-size:13px;color:#0F7A6C;padding:11px 0;margin:0}
+.bs-also a{color:#4B5563}.bs-top.all-ok .bs-also a{color:#0F766E;font-weight:700}
+@media (max-width:960px){.bs-top{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.bs-top:not(.picked) .bs-chips{visibility:visible}}

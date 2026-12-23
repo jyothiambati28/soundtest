@@ -41,13 +41,13 @@ export const faq: [string, string, 'ok' | 'warn' | 'bad', string][] = [
   "Why do my earbuds have no bass?",
   "Often a poor seal",
   "warn",
-  "Press the Lowest button in the Low and high card. It plays from 200 down to 20 Hz, and you stop it the moment the sound is gone. If it fades early, try a bigger ear tip or a tighter fit, then press it again."
+  "Press the Lowest button in the Low and high card. It plays from 200 down to 20 Hz, and you press It’s gone the moment the sound disappears. If it fades early, try a bigger ear tip or a tighter fit, then press it again."
   ],
   [
   "Why can’t I hear the highest tones?",
   "Often normal",
   "ok",
-  "Press Highest in the Low and high card. It runs from 8,000 up to 20,000 Hz. Stop it the moment the sound is gone and note where that happens. Many people lose the top end, so retest on another pair before blaming yours."
+  "Press Highest in the Low and high card. It runs from 8,000 up to 20,000 Hz. Press It’s gone the moment the sound disappears, and the page saves that number. Many people lose the top end, so retest on another pair before blaming yours."
   ],
   [
   "Why does my result still say Not tested?",

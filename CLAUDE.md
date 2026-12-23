@@ -36,11 +36,11 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 - `site/old-pages` holds the previous Speaker, Headphone and Mic pages.
 
 ## Status (23 December 2026)
-Done: homepage (70/30 with Hick's Law), Speaker, Headphone and Bass pages. The Mic page has its tests, "Works here but not in your app?" and audience cards. No sounds have been checked by ear, and the mic tests have not been tried with a real mic.
+Done: homepage, Speaker, Headphone and Bass pages. All five test areas, Mic included, use 70/30 with Hick's Law. The Mic page has its tests, "Works here but not in your app?" and audience cards. No sounds have been checked by ear, and the mic tests have not been tried with a real mic.
 
 Next:
 1. Build the full Mic mock as the real Mic page, once the owner approves it.
-2. Check the Speaker, Headphone, Mic and Bass test areas against the Hick's Law rules.
+2. Keep the 70/30 layout and Hick's Law on every test page (all five are done). Speaker, Headphone and Mic share the `.hs` rules in `speaker.css`; Headphone and Mic also use `src/scripts/next-step.ts`; Bass has its own `sync()` in `bass-test.ts`.
 3. Build /about, /privacy and /terms. They are linked but don't exist yet.
 
 Before going live:

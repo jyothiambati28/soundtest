@@ -12,7 +12,7 @@ const description = 'Check each ear, find out if one side is louder, see the low
 const row = ['bal', 'range', 'stereo'];
 ---
 <Base title={title} description={description}>
-  <div class="pg hp v-a focus" id="test">
+  <div class="pg hp v-a hs" id="test">
     <div set:html={card('lr', 'a')} />
     <div set:html={res(['lr', ...row])} />
     <div class="row3">{row.map((k) => <div id={`t-${k}`} set:html={card(k, 'a')} />)}</div>

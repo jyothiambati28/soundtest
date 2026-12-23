@@ -10,7 +10,7 @@ const title = 'Mic Test: Check Your Microphone, Room Noise and Voice Level';
 const description = 'Check your microphone works, hear yourself back, measure background noise and see if your voice is too quiet or too loud. Free, in your browser.';
 ---
 <Base title={title} description={description}>
-  <div class="pg mic" id="test">
+  <div class="pg mic hs" id="test">
     <div class="mtop" set:html={top('A')} />
     <div set:html={res} />
     <div class="row3">{['rec', 'noise', 'voice'].map((k) => <div id={`t-${k}`} set:html={card(k)} />)}</div>
