@@ -27,10 +27,12 @@ const row = ['bal', 'range', 'stereo'];
         <ol>{f.steps.map((x) => <li>{x}</li>)}</ol>
       </details>))}
     </div>
-    <div class="hc-two">
-      <div class="hc-box" id="flip"><h2>Headphones or your ears? Turn them around</h2><p class="lead">Wear the pair backwards and test your headphones with Balance again.</p><Fragment set:html={flip} /></div>
-      <div class="hc-box" id="range"><h2>Where your range sits from 20 to 20,000 Hz</h2><p class="lead">Your Low and high result from this headphone check, next to typical hearing.</p><Fragment set:html={ruler} /></div>
+  </section>
+  <div class="hc-two">
+      <div class="hc hc-box" id="flip"><h2>Headphones or your ears? Turn them around</h2><p class="lead">Wear the pair backwards and test your headphones with Balance again.</p><Fragment set:html={flip} /></div>
+      <div class="hc hc-box" id="range"><h2>Where your range sits from 20 to 20,000 Hz</h2><p class="lead">Your Low and high result from this headphone check, next to typical hearing.</p><Fragment set:html={ruler} /></div>
     </div>
+  <section class="hc" id="who">
     <h2>AirPods, Galaxy Buds, PS5 or Teams: find your problem</h2>
     <p class="lead">Each one comes from real owner posts. Find your case, fix it, then test your headphones again.</p>
     <div class="rp">{real.map((r) => (

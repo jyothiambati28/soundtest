@@ -29,17 +29,17 @@ const description = 'Check your microphone works, hear yourself back, measure ba
         <ol>{steps.map((x) => <li>{x}</li>)}</ol>
       </details>))}
     </div>
-    <div class="hc-two">
-      <div class="hc-box"><h2>How quiet your room is, in dB</h2><p class="lead">Your Background noise result on the scale this page uses.</p>
+  </section>
+  <div class="hc-two">
+      <div class="hc hc-box" id="room"><h2>How quiet your room is, in dB</h2><p class="lead">Your Background noise result on the scale this page uses.</p>
         <div class="scale" data-sc="noise"><span class="q1" style="flex:35">Quiet room</span><span class="q2" style="flex:15">Some noise</span><span class="q3" style="flex:40">Noisy</span><i><em></em></i></div>
         <div class="ticks"><small>-90</small><small style="left:38.9%">-55</small><small style="left:55.6%">-40</small><small>0 dB</small></div>
         <p class="sc-tip" data-tip="noise">Run <a href="#t-noise">Background noise</a> to see your room here.</p></div>
-      <div class="hc-box"><h2>Is your voice in the good zone?</h2><p class="lead">Your loudest word from Voice level, next to the zone calls sound best in.</p>
+      <div class="hc hc-box" id="zone"><h2>Is your voice in the good zone?</h2><p class="lead">Your loudest word from Voice level, next to the zone calls sound best in.</p>
         <div class="scale" data-sc="voice"><span class="q2">Too quiet</span><span class="q1">Good</span><span class="q3">Too loud</span><i><em></em></i></div>
         <div class="ticks"><small>-70</small><small style="left:33.3%">-30</small><small style="left:66.7%">-6</small><small>0 dB</small></div>
         <p class="sc-tip" data-tip="voice">Run <a href="#t-voice">Voice level</a> to see your voice here.</p></div>
     </div>
-  </section>
   <MicExtra part="dist" />
   <MicWorks />
   <MicWho />

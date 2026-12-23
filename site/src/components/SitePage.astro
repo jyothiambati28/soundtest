@@ -1,0 +1,33 @@
+---
+// Card layout shared by About, Privacy and Terms. Text: src/data/site-pages.ts
+import { sitePages, contactEmail } from '../data/site-pages';
+const { id } = Astro.props;
+const p = sitePages.find((x) => x.id === id)!;
+const secs = p.secs.filter(([, t]) => contactEmail || !t.includes('{email}'));
+const ic = (d: string) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const mail = `<a href="mailto:${contactEmail}">${contactEmail}</a>`;
+---
+<div class="top-card">
+  <h1>{p.h1}</h1>
+  <p>{p.lead}</p>
+  <div class={`tiles n${p.tiles.length}`}>{p.tiles.map(([d, t, s, href]) => {
+    const Tag = href ? 'a' : 'div';
+    return <Tag class="tile" href={href}><i set:html={ic(d)} /><span><b>{t}</b><small>{s}</small></span></Tag>;
+  })}</div>
+</div>
+<div class="secs">{secs.map(([h, t]) => <section><h2>{h}</h2><p set:html={t.replace('{email}', mail)} /></section>)}</div>
+{p.note && <p class="note">{p.note}</p>}
+<style>
+  .top-card{background:#fff;border:1px solid #E3E8EE;border-radius:16px;padding:28px 24px 24px}
+  h1{font-size:28px;line-height:1.2;color:#11161C}.top-card>p{margin-top:6px;font-size:16px;color:#4B5563}
+  .tiles{display:grid;gap:12px;margin-top:18px}.n3{grid-template-columns:repeat(3,1fr)}.n4{grid-template-columns:repeat(4,1fr)}.n5{grid-template-columns:repeat(5,1fr)}
+  .tile{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid #E3E8EE;border-radius:12px;background:#F8FAFC;text-decoration:none}a.tile:hover{border-color:#9CC9C4;background:#F4FAF9}
+  i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#E6F4F2;color:#0F766E}
+  b{display:block;font-size:15px;color:#11161C}small{font-size:13px;color:#4B5563}
+  .secs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  section{background:#fff;border:1px solid #E3E8EE;border-radius:14px;padding:20px 24px}section:last-child:nth-child(odd){grid-column:1/-1}
+  h2{font-size:17px;color:#11161C}section p{margin-top:6px;font-size:15px;line-height:1.6;color:#374151;max-width:75ch}
+  .note{margin-top:16px;font-size:13px;color:#4B5563}
+  @media (max-width:900px){.n3,.n4,.n5{grid-template-columns:1fr 1fr}}
+  @media (max-width:600px){h1{font-size:24px}.top-card{padding:20px 16px 16px}.n3,.n4,.n5,.secs{grid-template-columns:1fr}.tile{flex-direction:row;align-items:center;padding:10px 12px}section{padding:16px}}
+</style>

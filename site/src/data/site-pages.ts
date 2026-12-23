@@ -1,0 +1,49 @@
+// Text for the About, Privacy and Terms pages.
+// Public contact email. While it is empty, the "Write to ..." cards stay hidden.
+export const contactEmail = '';
+
+const I = {
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  dev: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  no: '<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  spk: '<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="14" r="3.5"/><circle cx="12" cy="7" r="1"/>',
+  ear: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="5" height="7" rx="2"/><rect x="16" y="13" width="5" height="7" rx="2"/>',
+  fix: '<path d="M4 12l5 5L20 6"/>',
+  vol: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9a4 4 0 0 1 0 6"/>',
+  bass: '<path d="M3 12c3-9 6-9 9 0s6 9 9 0"/>',
+};
+
+export type SitePage = {
+  id: string; h1: string; lead: string;
+  tiles: [icon: string, title: string, text: string, href?: string][];
+  secs: [title: string, text: string][];
+  note?: string;
+};
+
+export const sitePages: SitePage[] = [
+  { id: 'about', h1: 'About Sound Test', lead: 'Five free checks that tell you what is wrong with your sound, and what to try next.',
+    tiles: [[I.vol, 'Sound', 'Left, right or both', '/'], [I.spk, 'Speakers', 'Low, middle, high and buzz', '/speaker-test'], [I.ear, 'Headphones', 'Each ear, balance and range', '/headphone-test'], [I.mic, 'Mic', 'Voice level and room noise', '/mic-test'], [I.bass, 'Bass', 'Lowest note, rattle and phase', '/bass-test']],
+    secs: [
+      ['Who it is for', 'Anyone with a silent speaker, a quiet ear or a mic nobody can hear. You don’t need to know any audio terms.'],
+      ['How the results work', 'The sound tests play a tone and ask what you heard, so your answer is the result. The mic tests measure the level your browser receives, in dB.'],
+      ['What it can’t tell you', 'These are quick checks, not lab measurements. Your room, your volume and your hearing all change the result. It is not a hearing test.'],
+      ['Found a mistake?', 'Write to {email}. Say which test you used and which device you have.']] },
+  { id: 'privacy', h1: 'Privacy', lead: 'The tests run inside your browser. Your voice and your results are not sent to us.',
+    tiles: [[I.mic, 'Your voice', 'Stays on your device'], [I.no, 'No cookies', 'No ads or tracking either'], [I.dev, 'Your results', 'Gone when you close the page'], [I.user, 'No account', 'We never ask your name']],
+    secs: [
+      ['When you use the mic', 'The Mic page listens only after you press a test button and your browser allows it. Hear yourself records 5 seconds and plays it back to you. The recording is never uploaded, and it is gone when you close or reload the page.'],
+      ['Turning the mic off', 'Close the page, and it stops listening. To take back permission, click the icon left of the web address and set Microphone to Block.'],
+      ['What our web host sees', 'Like any website, the company that hosts this one receives your IP address, your browser type and the page you opened. It needs this to send you the page and keep the site safe.'],
+      ['If this changes', 'If we add visitor statistics or ads, we will update this page first and ask for your consent where the law requires it.'],
+      ['Questions about your data', 'Write to {email}.']], note: 'Last updated: 23 December 2026' },
+  { id: 'terms', h1: 'Terms', lead: 'Use the tests freely, start with the volume low, and treat the results as a guide.',
+    tiles: [[I.fix, 'Free to use', 'At home or at work'], [I.vol, 'Start quiet', 'Loud tones can hurt'], [I.spk, 'Only a guide', 'Not a repair report']],
+    secs: [
+      ['Your ears and your speakers', 'Start with the volume low and raise it slowly. Stop if a sound hurts, buzzes or distorts. Loud or very deep tones can harm your hearing or a small speaker.'],
+      ['What the results mean', 'The tests help you find a likely problem. They don’t replace a technician, and they are not medical advice. If you are worried about your hearing, see a doctor.'],
+      ['No guarantee', 'We try to keep the site correct and working, but we can’t promise it always will be. As far as the law allows, we are not responsible for loss or damage from using it.'],
+      ['Fair use', 'You can link to any page. Please don’t copy the site, overload it or try to break it.'],
+      ['If these terms change', 'We will update this page and the date below.'],
+      ['Questions about these terms', 'Write to {email}.']], note: 'Last updated: 23 December 2026' },
+];

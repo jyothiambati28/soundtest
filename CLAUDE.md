@@ -23,6 +23,7 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 - Homepage top: keep the original layout, test card 70% on the left, result and other tests 30% on the right (the owner chose this over the wider layout).
 - Homepage test: highlight nothing before the first press. After that, highlight the next step.
 - No emoji icons. Text contrast at least 4.5:1. Tap targets about 40px. No external requests.
+- Every section below a test is one card with a title bar and icon (`src/styles/cards.css`). Smaller cards sit inside it. No loose headings on the page background.
 - Test cards never move or change height while testing. Graphics appear only once a test starts.
 - Each test has its own reset. Hz is shown everywhere except the main left and right test.
 - No wiring pictures with crossing wires.
@@ -34,14 +35,15 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 - Headphone page: `src/pages/headphone-test.astro`, text in `src/data/headphone.ts`, card markup in `src/scripts/headphone-cards.ts`, logic in `src/scripts/headphone-test.ts` and `src/scripts/headphone-fix.ts` (links results to the fix rows and range ruler), styles in `src/styles/headphone.css` on top of `speaker.css`.
 - Bass page: `src/pages/bass-test.astro`, text in `src/data/bass.ts`, fix rows in `src/components/BassFixes.astro`, logic in `src/scripts/bass-test.ts`, styles in `src/styles/bass.css`.
 - Mic page: `src/pages/mic-test.astro`, text (fixes, FAQs) in `src/data/mic.ts`, card markup in `src/scripts/mic-cards.ts`, logic in `src/scripts/mic-test.ts`, `src/scripts/mic-fix.ts` (links results to the fix rows and dB scales) and `src/scripts/mic-scale.ts`, other sections in `src/components/Mic*.astro`, styles in `src/styles/mic.css`.
+- About, Privacy, Terms: `src/pages/about.astro`, `privacy.astro`, `terms.astro`, text in `src/data/site-pages.ts`, layout in `src/components/SitePage.astro`. Update Privacy before adding analytics or ads.
 - `site/old-pages` holds the previous Speaker, Headphone and Mic pages.
 
 ## Status (23 December 2026)
-Done: homepage, Speaker, Headphone, Mic and Bass pages. All five test areas use 70/30 with Hick's Law. No sounds have been checked by ear, and the mic tests have not been tried with a real mic.
+Done: homepage, Speaker, Headphone, Mic, Bass, About, Privacy and Terms pages. All five test areas use 70/30 with Hick's Law. No sounds have been checked by ear, and the mic tests have not been tried with a real mic.
 
 Next:
 1. Keep the 70/30 layout and Hick's Law on every test page (all five are done). Speaker, Headphone and Mic share the `.hs` rules in `speaker.css`; Headphone and Mic also use `src/scripts/next-step.ts`; Bass has its own `sync()` in `bass-test.ts`.
-2. Build /about, /privacy and /terms. They are linked but don't exist yet.
+2. Add the public contact email in `site/src/data/site-pages.ts` (the contact cards stay hidden while it is empty).
 
 Before going live:
 - Put the real domain in `site/astro.config.mjs`.

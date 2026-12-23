@@ -1,0 +1,157 @@
+---
+import Base from '../layouts/Base.astro';
+const ic = (d: string) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const modes: [string, string, string][] = [
+  ['beep', 'Beeps', ic('<path d="M5 9v6M12 5v14M19 9v6"/>')],
+  ['tune', 'Short tune', ic('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>')],
+  ['noise', 'Soft noise', ic('<path d="M3 9c3-4 6 4 9 0s6 4 9 0M3 15c3-4 6 4 9 0s6 4 9 0"/>')],
+  ['move', 'Moving sound', ic('<path d="M3 12h17M15 7l5 5-5 5"/>')],
+];
+const vol = `<label class="o-vol"><span>Volume</span><input type="range" min="0" max="100" value="30"><output>30%</output></label>`;
+const reset = `<button type="button" class="o-reset" aria-label="Reset"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>`;
+const side = (k: string, n: string) => `<button type="button" class="o-side" data-side="${k}" aria-label="Play ${n.toLowerCase()} only"><span class="o-box"></span><b>${n}</b><small>Tap to hear</small></button>`;
+const stage = `<div class="o-stage"><p class="o-msg" aria-live="polite"></p><div class="o-pic">${side('L', 'Left')}<div class="o-mid" aria-hidden="true"></div>${side('R', 'Right')}</div></div>`;
+const act = `<div class="o-act"><button type="button" class="o-start">Start sound test</button><div class="o-ans" hidden></div></div>`;
+const res = `<div class="o-res"><h2>Your result <small class="o-cnt"></small></h2><div class="o-rows"></div><div class="o-next"></div></div>`;
+const links = `<div class="o-links"><span>Full test for one device</span><a href="/speaker-test">Speakers</a><a href="/headphone-test">Headphones</a><a href="/mic-test">Mic</a><a href="/bass-test">Bass</a></div>`;
+const head = `<div class="o-head"><h1>Sound test</h1><span class="o-step"></span>${reset}</div>`;
+const pick = `<div class="o-modes" role="group" aria-label="Choose a sound">${modes.map(([v, l, i], n) => `<button type="button" data-mode="${v}" class="${n ? '' : 'on'}" aria-pressed="${!n}">${i}<span>${l}</span></button>`).join('')}</div>`;
+const say = `<p class="o-say"><label>Play <select class="o-sel" aria-label="Choose a sound">${modes.map(([v, l]) => `<option value="${v}">${l.toLowerCase()}</option>`).join('')}</select></label> <span class="o-how"></span></p>`;
+const next = `<div class="o-try"><p class="o-hint">Takes about 30 seconds. Works with any speakers or headphones.</p><div class="o-tryb" hidden><span>Try another sound</span>${modes.map(([v, l, i]) => `<button type="button" data-go="${v}">${i}<span>${l}</span></button>`).join('')}</div></div>`;
+const card = (top: string, below: string) => `<div class="o-card dark">${head}${top}${stage}${act}${below}<div class="o-foot">${vol}</div></div><div class="o-card">${res}${links}</div>`;
+const mocks: [string, string, string][] = [
+  ['c1', 'C1, tap a sound', card(pick, '')],
+  ['c2', 'C2, one sentence', card(say, '')],
+  ['c3', 'C3, just Start', card('', next)],
+];
+---
+<Base title="MOCK Homepage with main and advanced options" description="Mock">
+  <div class="o-pick" role="group" aria-label="Mock">{mocks.map(([k, n], i) => <button class={i ? '' : 'on'} data-m={k}>{n}</button>)}</div>
+  {mocks.map(([k, , h], i) => <div class={`om om-${k}`} data-m={k} hidden={i > 0} set:html={h} />)}
+</Base>
+<script>
+  type Side = 'L' | 'R' | 'B' | 'M';
+  const ln = (d: string) => `<svg viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const person = ln('<circle cx="60" cy="34" r="13"/><path d="M34 76c0-32 52-32 52 0"/>');
+  const name: Record<Side, string> = { L: 'Left', R: 'Right', B: 'Both together', M: 'Moving sound' };
+
+  const box = document.querySelector('.o-pick')!;
+  const all: { stop: () => void }[] = [];
+  box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    all.forEach((m) => m.stop());
+    box.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll<HTMLElement>('.om').forEach((m) => (m.hidden = m.dataset.m !== b.dataset.m));
+  }));
+
+  document.querySelectorAll<HTMLElement>('.om').forEach((root) => {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const o: Record<string, string> = { sides: 'LRB', sound: 'beep', mode: 'beep' };
+    let ac: AudioContext | null = null, tm = 0, cur: Side | '' = '', out: Record<string, [string, string]> = {}, said: Record<string, string> = {};
+    const list = () => o.sides.split('') as Side[];
+    const quiet = () => { clearTimeout(tm); ac?.close(); ac = null; root.querySelectorAll('.o-side').forEach((s) => s.classList.remove('play')); };
+
+    function sound(p: Side) {
+      quiet(); ac = new AudioContext();
+      const t0 = ac.currentTime + 0.03, v = (Number($<HTMLInputElement>('.o-vol input').value) / 100) * 0.4, f = o.sound === 'tune' ? 440 : 880;
+      const pan = ac.createStereoPanner(); pan.connect(ac.destination);
+      const long = p === 'M' ? 3 : o.sound === 'beep' ? 0.8 : 1.3;
+      if (p === 'M') { pan.pan.setValueAtTime(-1, t0); pan.pan.linearRampToValueAtTime(1, t0 + long); } else pan.pan.value = p === 'L' ? -1 : p === 'R' ? 1 : 0;
+      const env = (a: number, d: number, k = 1) => { const g = ac!.createGain(); g.gain.setValueAtTime(0, t0 + a); g.gain.linearRampToValueAtTime(v * k, t0 + a + 0.02); g.gain.setValueAtTime(v * k, t0 + a + d - 0.05); g.gain.linearRampToValueAtTime(0, t0 + a + d); g.connect(pan); return g; };
+      if (o.sound === 'noise') {
+        const b = ac.createBuffer(1, ac.sampleRate * long, ac.sampleRate), d = b.getChannelData(0); let l = 0;
+        for (let i = 0; i < d.length; i++) { l = l * 0.9 + (Math.random() * 2 - 1) * 0.1; d[i] = l * 2.2; }
+        const s = ac.createBufferSource(); s.buffer = b; s.connect(env(0, long)); s.start(t0);
+      } else {
+        const notes = p === 'M' ? (o.sound === 'tune' ? [1, 1.25, 1.5, 2, 1.5, 1.25] : [1]) : o.sound === 'tune' ? [1, 1.25, 1.5, 2] : [1, 1], step = long / notes.length;
+        notes.forEach((m, i) => { const w = ac!.createOscillator(); w.frequency.value = f * m; const d = notes.length === 1 ? long : step * 0.85; w.connect(env(i * step, d)); w.start(t0 + i * step); w.stop(t0 + i * step + d + 0.05); });
+      }
+      root.querySelectorAll<HTMLElement>('.o-side').forEach((s) => s.classList.toggle('play', p === 'B' || p === 'M' || s.dataset.side === p));
+      tm = window.setTimeout(quiet, long * 1000 + 150);
+    }
+    function ask(p: Side) {
+      cur = p; sound(p); draw();
+    }
+    function answer(a: string) {
+      const p = cur as Side; quiet(); said[p] = a;
+      out[p] = a === p || a === 'Y' ? ['Works', 'ok'] : a === 'N' ? ['Silent', 'bad'] : p === 'M' ? ['Stayed in the middle', 'bad'] : p === 'B' ? ['One side', 'bad'] : a === 'B' ? ['Both sides', 'bad'] : ['Swapped', 'bad'];
+      const n = list().find((k) => !out[k]);
+      cur = ''; draw();
+      if (n) { cur = n; draw(); tm = window.setTimeout(() => ask(n), 700); }
+    }
+    const fixKey = () => { const v = Object.values(out).map((x) => x[0]); const s = Object.values(said).filter((x) => x === 'N').length; return s && s === v.length && s > 1 ? 'nosound' : v.includes('Swapped') ? 'swapped' : v.includes('Both sides') || v.includes('Stayed in the middle') ? 'mono' : 'silent'; };
+    function draw() {
+      const l = list(), done = l.every((k) => out[k]), bad = Object.values(out).some((x) => x[1] === 'bad'), n = l.filter((k) => out[k]).length;
+      $('.o-mid').innerHTML = person;
+      $('.o-step').textContent = cur ? `${n + 1} of ${l.length}` : done ? 'Done' : l.length > 1 ? 'About 30 s' : 'About 5 s';
+      $('.o-msg').innerHTML = cur ? (cur === 'M' ? 'Did the sound move from left to right?' : 'Where did you hear it?') : done ? (bad ? 'Something is wrong.' : 'Your sound works.') : 'Press Start, then tap where you hear it.';
+      root.classList.toggle('asking', !!cur); root.classList.toggle('done', done);
+      const st = $('.o-start'), an = $('.o-ans'), inAct = !!st.closest('.o-act');
+      an.hidden = !cur; st.hidden = inAct && !!cur; (st as HTMLButtonElement).disabled = !inAct && !!cur;
+      st.textContent = done ? 'Test again' : !inAct && cur ? 'Testing…' : 'Start sound test'; st.classList.toggle('soft', done && bad);
+      if (cur) an.innerHTML = (cur === 'M' ? [['Y', 'It moved'], ['S', 'It stayed'], ['N', 'Nothing']] : [['L', 'Left'], ['B', 'Both'], ['R', 'Right'], ['N', 'Nothing']]).map(([v, t]) => `<button type="button" data-a="${v}">${t}</button>`).join('') + '<button type="button" class="o-again">Play again</button>';
+      (['L', 'R'] as const).forEach((k) => { const s = $(`.o-side[data-side=${k}]`), r = out[k]; s.querySelector('b')!.textContent = name[k]; s.querySelector('small')!.textContent = r ? r[0] : 'Tap to hear'; s.dataset.r = r ? r[1] : ''; (s as HTMLButtonElement).disabled = !!cur; });
+      $('.o-cnt').textContent = `${n} of ${l.length}`;
+      $('.o-rows').innerHTML = l.map((k) => `<div><span>${name[k]}</span><b class="${out[k] ? 'r-' + out[k][1] : ''}">${out[k] ? out[k][0] : 'Not tested'}</b></div>`).join('');
+      root.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => { const on = b.dataset.mode === o.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.disabled = !!cur; });
+      const sel = root.querySelector<HTMLSelectElement>('.o-sel'); if (sel) { sel.disabled = !!cur; $('.o-how').textContent = o.mode === 'move' ? 'from left to right' : 'left, right, then both'; }
+      const tb = root.querySelector<HTMLElement>('.o-tryb'); if (tb) { tb.hidden = !(done && !bad); $('.o-hint').hidden = done && !bad; tb.querySelectorAll<HTMLElement>('button').forEach((b) => (b.hidden = b.dataset.go === o.mode)); }
+      $('.o-next').innerHTML = done ? (bad ? `<a class="o-fix" href="/#fr-${fixKey()}">See the fix</a>` : '<b>All good.</b> Pick another test below.') : cur ? 'Tap your answer.' : 'Press Start. Your result shows here.';
+    }
+    const clear = () => { quiet(); cur = ''; out = {}; said = {}; draw(); };
+    const mode = (m: string) => { o.mode = m; o.sides = m === 'move' ? 'M' : 'LRB'; o.sound = m === 'move' ? 'beep' : m; clear(); };
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button'); if (!b) return;
+      if (b.matches('.o-start')) { out = {}; said = {}; ask(list()[0]); }
+      else if (b.matches('.o-again')) sound(cur as Side);
+      else if (b.dataset.a) answer(b.dataset.a);
+      else if (b.matches('.o-reset')) clear();
+      else if (b.dataset.mode) mode(b.dataset.mode);
+      else if (b.dataset.go) { mode(b.dataset.go); ask(list()[0]); }
+      else if (b.dataset.side) sound(b.dataset.side as Side);
+    });
+    root.querySelector('.o-sel')?.addEventListener('change', (e) => mode((e.target as HTMLSelectElement).value));
+    $('.o-vol input').addEventListener('input', (e) => ($('.o-vol output').textContent = (e.target as HTMLInputElement).value + '%'));
+    all.push({ stop: clear }); draw();
+  });
+</script>
+<style is:global>
+  .o-pick{display:flex;flex-wrap:wrap;gap:6px;padding:8px;margin-bottom:16px;border:1px dashed #B6C0CB;border-radius:12px;background:#fff}
+  .o-pick button{min-height:40px;padding:0 14px;border:1px solid #DCE2E8;border-radius:9px;background:#fff;color:#374151}.o-pick button.on{background:#EEF6F5;border-color:#A9CFCB;color:#0F5F58;font-weight:600}
+  .om{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:12px}.om [hidden],.om[hidden]{display:none!important}.om-b{grid-template-columns:minmax(0,3fr) minmax(0,7fr)}
+  .o-card{position:relative;background:#fff;border:1px solid #E3E8EE;border-radius:16px;padding:16px;color:#374151;display:flex;flex-direction:column;gap:12px}.o-card.dark{background:#12161C;border-color:#12161C;color:#E6EAF0}
+  .o-head{display:flex;align-items:center;gap:10px}.o-head h1{font-size:20px}.o-step{margin-left:auto;font-size:13px;color:#4B5563}.dark .o-step{color:#A3AEBB}
+  .o-reset{width:40px;height:40px;display:grid;place-items:center;border:1px solid #DCE2E8;border-radius:10px;background:none;color:inherit}.dark .o-reset{border-color:#2F3843}
+  .o-seg{display:flex;flex-wrap:wrap;gap:6px}.o-seg button{flex:1;min-height:40px;padding:0 10px;border:1px solid #DCE2E8;border-radius:9px;background:#fff;color:#374151;font-size:14px;white-space:nowrap}.o-seg button.on{background:#EEF6F5;border-color:#7DB8B1;color:#0F5F58;font-weight:600}
+  .dark>.o-seg{gap:0;padding:4px;border-radius:11px;background:#1A2028}.dark>.o-seg button{background:none;border-color:transparent;color:#A9B4C0}.dark>.o-seg button.on{background:#2B343F;border-color:transparent;color:#fff}
+  .o-stage{border-radius:12px;background:#F4F7F9;padding:16px;height:228px;display:flex;flex-direction:column}.dark .o-stage{background:#0C0F13;border:1px solid #1E252E}
+  .o-msg{text-align:center;font-size:16px;color:#4B5563;min-height:26px}.dark .o-msg{color:#C9D1DB}.asking .o-msg,.done .o-msg{font-size:18px;font-weight:600;color:#11161C}.asking .dark .o-msg,.done .dark .o-msg{color:#fff}
+  .o-pic{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;justify-items:center}.o-mid{color:#7B8794}.o-mid svg{display:block;width:120px}
+  .o-side{display:flex;flex-direction:column;align-items:center;gap:4px}.o-side b{font-size:14px;color:#11161C}.dark .o-side b{color:#fff}.o-side small{font-size:13px;color:#4B5563}.dark .o-side small{color:#A3AEBB}
+  .o-box{position:relative;width:50px;height:72px;border:2px solid #7B8794;border-radius:10px}.o-box::before,.o-box::after{content:'';position:absolute;left:50%;transform:translateX(-50%);border:2px solid #7B8794;border-radius:50%}.o-box::before{top:9px;width:9px;height:9px}.o-box::after{bottom:9px;width:23px;height:23px}
+  .o-side.play .o-box,.o-side.play .o-box::before,.o-side.play .o-box::after{border-color:#14A391}.o-side.play .o-box{box-shadow:0 0 0 7px rgba(20,163,145,.16)}
+  .o-side[data-r=ok] small{color:#0F766E}.o-side[data-r=bad] small{color:#92400E}.dark .o-side[data-r=ok] small{color:#5FD3B8}.dark .o-side[data-r=bad] small{color:#F3B661}
+  .o-act{height:56px;display:flex;align-items:center;justify-content:center}.o-start{height:54px;width:100%;max-width:340px;border:0;border-radius:12px;background:#0F766E;color:#fff;font-size:17px;font-weight:700}.o-start:hover{background:#0B5F58}.dark .o-start{background:#2DD4BF;color:#062B27}.dark .o-start:hover{background:#5EEAD4}.o-start:disabled{background:#E5EAF0;color:#4B5563}.o-start.soft,.dark .o-start.soft{background:none;border:1px solid #7B8794;color:inherit}
+  .o-ans{display:flex;gap:8px;width:100%}.o-ans button{flex:1;height:48px;padding:0 6px;border:1px solid #7DB8B1;border-radius:10px;background:#F1F8F7;color:#0F3F3B;font-size:15px;font-weight:600}.dark .o-ans button{background:#17302E;border-color:#3F8F87;color:#E6EAF0}.o-ans .o-again,.dark .o-ans .o-again{background:none;border-color:transparent;font-weight:500;color:inherit;text-decoration:underline}
+  .o-foot{display:flex;align-items:center;justify-content:space-between;gap:16px}.o-vol{display:flex;align-items:center;gap:10px;font-size:14px;flex:1;max-width:320px;min-height:40px}.o-vol input{flex:1;min-width:0;accent-color:#14A391}.o-vol output{width:38px;text-align:right}
+  .o-more{min-height:48px;padding:4px 14px;border:1px solid #DCE2E8;border-radius:10px;background:none;color:inherit;text-align:center}.dark .o-more{border-color:#2F3843}.o-more b{display:block;font-size:14px;font-weight:600}.o-more small{font-size:12.5px;color:#4B5563}.dark .o-more small{color:#A3AEBB}
+  .o-opts{position:absolute;inset:auto 0 0 0;z-index:2;padding:16px;border:1px solid #CBD5DF;border-radius:16px;background:#fff;color:#374151;display:flex;flex-direction:column;gap:12px;box-shadow:0 -10px 30px rgba(15,23,42,.18)}
+  .o-oh{display:flex;justify-content:space-between;align-items:center}.o-oh b{font-size:16px;color:#11161C}.o-done{min-height:40px;padding:0 18px;border:0;border-radius:9px;background:#0F766E;color:#fff;font-weight:600}
+  .o-or{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center;font-size:14px}
+  .o-res h2{display:flex;justify-content:space-between;font-size:16px;color:#11161C}.o-res h2 small{font-size:13px;font-weight:500;color:#4B5563}.o-rows{min-height:126px}.o-rows div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #EDF1F4;font-size:14px}.o-rows b{font-weight:500;color:#4B5563}.o-rows .r-ok{color:#0F766E;font-weight:600}.o-rows .r-bad{color:#92400E;font-weight:600}
+  .o-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;min-height:58px;align-content:flex-start}.o-chips span{padding:3px 9px;border-radius:7px;background:#F1F4F7;font-size:12.5px;color:#4B5563}
+  .o-next{min-height:48px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:14px}.o-fix{display:grid;place-items:center;width:100%;height:46px;border-radius:10px;background:#0F766E;color:#fff;font-weight:700;text-decoration:none}
+  .o-links{margin-top:auto;display:flex;flex-wrap:wrap;gap:0 14px;align-items:center;font-size:14px}.o-links span{width:100%;font-size:13px;color:#4B5563}.o-links a{padding:9px 0;color:#0F6B61;text-decoration:none;font-weight:600}
+  .o-f{display:flex;flex-direction:column;gap:6px;font-size:14px}.o-dev{height:46px;padding:0 12px;border:1px solid #CBD5DF;border-radius:10px;background:#fff;color:#11161C;font:inherit;font-size:16px}.o-set{background:#EEF3F6}.o-set .o-more{background:#fff}.o-set .o-vol{flex:none;max-width:none}.o-set .o-opts .o-or{grid-template-columns:1fr;gap:6px}.o-set .o-opts .o-seg button{flex:1 1 45%}
+  .om-b .o-act{height:48px}.om-b .o-rows{display:grid;grid-template-columns:repeat(3,1fr);gap:0 18px;min-height:0}.om-b .o-rows div{border:0}.om-b .o-chips{min-height:0}.om-b:not(.asking):not(.done) .o-res{opacity:.75}.om-b .o-links span{width:auto}.om-b .o-fix{max-width:240px}
+  .o-say{text-align:center;font-size:17px}.o-say .o-dev{background:#1A2028;border-color:#3A4450;color:#fff;font-weight:600;margin-left:6px}
+  .om-c .o-start{max-width:none;font-size:18px}
+  .o-side{border:0;background:none;color:inherit;padding:8px 14px;border-radius:12px;font:inherit;cursor:pointer}.o-side:hover:not(:disabled){background:#171D25}.o-side:disabled{cursor:default}
+  .o-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.o-modes button,.o-tryb button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 8px;border:1px solid #2F3843;border-radius:11px;background:none;color:#C9D1DB;font-size:14.5px}.o-modes button.on{background:#2B343F;border-color:#8A97A6;color:#fff;font-weight:600}.o-modes button:disabled:not(.on){opacity:.45}
+  .o-say{min-height:48px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}.o-sel{height:46px;margin:0 2px 0 6px;padding:0 12px;border:1px solid #8A97A6;border-radius:10px;background:#1A2028;color:#fff;font:inherit;font-weight:600}
+  .o-try{height:48px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#A3AEBB}.o-tryb{display:flex;align-items:center;gap:8px}.o-tryb button{padding:0 14px}
+  .om .o-start{max-width:none}.o-foot .o-vol{max-width:360px}
+  @media (max-width:560px){.o-modes{grid-template-columns:1fr 1fr}.o-foot .o-vol{max-width:none}.o-try{height:104px;text-align:center}.o-tryb{flex-wrap:wrap;justify-content:center}.o-tryb>span{flex-basis:100%}.o-tryb button{padding:0 9px;font-size:13px}.o-tryb button svg{display:none}.o-say{font-size:15.5px}.om .o-stage{height:226px}.o-side{padding:6px}}
+  @media (max-width:900px){.om,.om-b{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:900px){.om-b .o-opts{inset:0 0 auto 0;box-shadow:0 10px 30px rgba(15,23,42,.18)}}
+  @media (max-width:560px){.o-card{padding:12px}.o-stage{height:206px;padding:12px 6px}.o-msg{font-size:14.5px;min-height:42px}.o-mid svg{width:84px}.dark>.o-seg button{padding:0 4px;font-size:13px}.o-act,.om-b .o-act{height:96px}.om-b:not(.asking) .o-act{height:96px}.o-ans{flex-wrap:wrap}.o-ans button{height:44px;font-size:14px}.o-ans .o-again{flex-basis:100%}.o-foot{flex-direction:column;align-items:stretch;gap:8px}.o-vol{max-width:none;flex:none}.o-or{grid-template-columns:1fr;gap:6px}.o-opts .o-seg button{flex:1 1 45%}.om-b .o-rows{grid-template-columns:1fr}}
+</style>
