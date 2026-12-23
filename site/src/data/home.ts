@@ -1,8 +1,8 @@
 // Content for the homepage. Edit text here; the components only lay it out.
 
 export const tests = [
-  { href: '/speaker-test', name: 'Speaker test', note: 'Bass, buzz, wiring', icon: 'speaker' },
-  { href: '/headphone-test', name: 'Headphone test', note: 'Each ear, bass, phase', icon: 'headphone' },
+  { href: '/speaker-test', name: 'Speaker test', note: 'Low, high, buzz, in sync', icon: 'speaker' },
+  { href: '/headphone-test', name: 'Headphone test', note: 'Each ear, balance, range', icon: 'headphone' },
   { href: '/mic-test', name: 'Mic test', note: 'Can others hear you?', icon: 'mic' },
   { href: '/bass-test', name: 'Bass test', note: 'Deep notes, buzz', icon: 'bass' },
 ];
@@ -38,7 +38,7 @@ export const faults: {
   } },
   { key: 'silent', title: 'One side is silent', cause: 'Balance, a loose cable or a dead speaker', steps: [
     ['Center the balance', 'First thing to check', 'Sound settings › your device › set left and right to the same level.', '30 s'],
-    ['Turn off Mono audio', 'It can mute one side', 'Windows: Settings › Accessibility › Audio. Mac: Accessibility › Audio.', '30 s'],
+    ['Try another device', 'Is it the computer or the speakers?', 'Play music from your phone through the same speakers. If both sides work, the computer is the cause.', '1 min'],
     ['Push the cable in', 'Wired speakers', 'Unplug the silent side and plug it back in firmly.', '30 s'],
     ['Swap the two speakers', 'Still silent', 'If the silence moves with the speaker, the speaker is faulty. If not, it’s the cable or port.', '2 min'],
   ], more: ['/headphone-test', 'On headphones? Check each ear'] },
@@ -77,17 +77,17 @@ export const situations: { img: string; tag: string; game?: boolean; text: strin
 ];
 
 export const apps = [
-  { key: 'zoom', name: 'Zoom', path: ['Settings', 'Audio', 'Speaker'], tip: 'Then press Test speaker.' },
-  { key: 'discord', name: 'Discord', path: ['User Settings', 'Voice & Video', 'Output device'], tip: 'Then raise Output volume.' },
-  { key: 'teams', name: 'Teams', path: ['Settings', 'Devices', 'Speaker'], tip: 'Then make a test call.' },
-  { key: 'games', name: 'Games', path: ['Audio settings', 'Output device'], tip: 'Sides swapped? Turn off virtual surround.' },
+  { key: 'zoom', name: 'Zoom', path: 'Settings › Audio › Speaker', tip: 'Press Test Speaker to check.' },
+  { key: 'discord', name: 'Discord', path: 'User Settings › Voice & Video › Output Device', tip: 'Then raise Output Volume.' },
+  { key: 'teams', name: 'Teams', path: 'Settings › Devices › Speaker', tip: 'Then make a test call.' },
+  { key: 'games', name: 'Games', path: 'Windows Settings › System › Sound › Volume mixer › Output device', tip: 'Open the game first, so it shows in the list.' },
 ];
 
 // FAQ: [question, short answer, dot colour, full answer (may hold a link)]
 export const faq: [string, string, 'ok' | 'warn' | 'bad', string][] = [
   ["I pressed Left but heard it on both sides. Why?","Mono is on","warn","When you answer Both after pressing Left, Your test result logs “Both sides” and the fix list marks “Every beep plays on both sides”. That almost always means Mono audio is on, or a Bluetooth headset has dropped to Hands-Free mode. Turn Mono off or pick the Stereo output, then press Left again: it should now read Works."],
   ["I hear Left from my right speaker. Is a speaker broken?","No, they’re swapped","ok","Answer Right after pressing Left and the test logs Swapped and marks “Left and right are swapped”. Nothing is broken: the plugs or speakers are on the wrong sides, or a game flips them. To test your speakers again after swapping the plugs, press Left once more and confirm it reads Works."],
-  ["One speaker makes no sound. Is it dead?","Check balance first","warn","Answer Nothing for one side and the test marks “One side is silent”. Before blaming the speaker, center the balance and turn off Mono audio, which can mute a side. Then swap the two speakers: if the silence moves with the speaker, the speaker is faulty; if it stays on the same side, it’s the cable or port."],
+  ["One speaker makes no sound. Is it dead?","Check balance first","warn","Answer Nothing for one side and the test marks “One side is silent”. Before blaming the speaker, center the balance and push the cable in firmly. Then swap the two speakers: if the silence moves with the speaker, the speaker is faulty; if it stays on the same side, it’s the cable or port."],
   ["Why do some problems say “Not found” and others “Not tested”?","It depends on your answers","ok","“Not found” appears only after you finish Left, Right and Both, and means your answers ruled that problem out. Crackling and a quieter side stay “Not tested”, because a short beep can’t measure them. Listen for those yourself and open their rows if you hear them."],
   ["One side sounds quieter. Does the test catch that?","Only by ear","warn","This audio test checks where sound comes from, not how loud it is. Compare the sides at the same volume with the ← and → keys. If one is weaker, follow “One side is quieter”: balance first, then cleaning the mesh. For headphones, the <a href=\"/headphone-test\">Headphone test</a> compares each ear."],
   ["The test says Works, but a game still sounds swapped. Why?","A game setting","warn","Works here means your speakers and cables are fine, so the game is mixing the sides. Set its audio to Stereo or Headphones and turn off virtual surround or Windows Sonic. If footsteps still come from the wrong side, the game’s own setting is the cause, not your speakers."],

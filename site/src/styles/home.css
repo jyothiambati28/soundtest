@@ -12,6 +12,9 @@
 .hk .pick button.go small{color:#0B4039;font-weight:500}.hk .pick button.go kbd{visibility:visible;color:#0B4039;border-color:#0F766E}
 .hk .pick button.go:hover{background:#5EEAD4}
 .hk .pick button.on{background:#17201F;border-color:#28504B;color:#E6EAF0}
+/* Before the first press nothing is highlighted: all three play buttons look the same. */
+.hk:not(.played) .pick button{background:#171C23;border-color:#333C47;color:#E6EAF0}
+.hk:not(.played) .pick button:hover{background:#1E252E;border-color:#4A5663}
 /* Answers appear only after a sound has played. */
 .hk .ans{height:56px;background:none;border-color:transparent;transition:background .15s}
 .hk .ans .q{color:#98A3B0}

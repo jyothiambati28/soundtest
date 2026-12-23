@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+const ic = (d: string) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I = {
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  dev: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  no: '<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  spk: '<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="14" r="3.5"/><circle cx="12" cy="7" r="1"/>',
+  ear: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="5" height="7" rx="2"/><rect x="16" y="13" width="5" height="7" rx="2"/>',
+  fix: '<path d="M4 12l5 5L20 6"/>',
+  vol: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M17 9a4 4 0 0 1 0 6"/>',
+  bass: '<path d="M3 12c3-9 6-9 9 0s6 9 9 0"/>',
+};
+type P = { id: string; h1: string; lead: string; tiles: [string, string, string, string?][]; secs: [string, string][]; note?: string };
+const pages: P[] = [
+  { id: 'about', h1: 'About Sound Test', lead: 'Five free checks that tell you what is wrong with your sound, and what to try next.',
+    tiles: [[I.vol, 'Sound', 'Left, right or both', '/'], [I.spk, 'Speakers', 'Low, middle, high and buzz', '/speaker-test'], [I.ear, 'Headphones', 'Each ear, balance and range', '/headphone-test'], [I.mic, 'Mic', 'Voice level and room noise', '/mic-test'], [I.bass, 'Bass', 'Lowest note, rattle and phase', '/bass-test']],
+    secs: [
+      ['Who it is for', 'Anyone with a silent speaker, a quiet ear or a mic nobody can hear. You don’t need to know any audio terms.'],
+      ['How the results work', 'The sound tests play a tone and ask what you heard, so your answer is the result. The mic tests measure the level your browser receives, in dB.'],
+      ['What it can’t tell you', 'These are quick checks, not lab measurements. Your room, your volume and your hearing all change the result. It is not a hearing test.'],
+      ['Found a mistake?', 'Write to [your contact email]. Say which test you used and which device you have.']] },
+  { id: 'privacy', h1: 'Privacy', lead: 'The tests run inside your browser. Your voice and your results are not sent to us.',
+    tiles: [[I.mic, 'Your voice', 'Stays on your device'], [I.no, 'No cookies', 'No ads or tracking either'], [I.dev, 'Your results', 'Gone when you close the page'], [I.user, 'No account', 'We never ask your name']],
+    secs: [
+      ['When you use the mic', 'The Mic page listens only after you press a test button and your browser allows it. Hear yourself records 5 seconds and plays it back to you. The recording is never uploaded, and it is gone when you close or reload the page.'],
+      ['Turning the mic off', 'Close the page, and it stops listening. To take back permission, click the icon left of the web address and set Microphone to Block.'],
+      ['What our web host sees', 'Like any website, the company that hosts this one receives your IP address, your browser type and the page you opened. It needs this to send you the page and keep the site safe. Host: [your hosting company].'],
+      ['If this changes', 'If we add visitor statistics or ads, we will update this page first and ask for your consent where the law requires it.'],
+      ['Questions about your data', 'Write to [your contact email].']], note: 'Last updated: [launch date]' },
+  { id: 'terms', h1: 'Terms', lead: 'Use the tests freely, start with the volume low, and treat the results as a guide.',
+    tiles: [[I.fix, 'Free to use', 'At home or at work'], [I.vol, 'Start quiet', 'Loud tones can hurt'], [I.spk, 'Only a guide', 'Not a repair report']],
+    secs: [
+      ['Your ears and your speakers', 'Start with the volume low and raise it slowly. Stop if a sound hurts, buzzes or distorts. Loud or very deep tones can harm your hearing or a small speaker.'],
+      ['What the results mean', 'The tests help you find a likely problem. They don’t replace a technician, and they are not medical advice. If you are worried about your hearing, see a doctor.'],
+      ['No guarantee', 'We try to keep the site correct and working, but we can’t promise it always will be. As far as the law allows, we are not responsible for loss or damage from using it.'],
+      ['Fair use', 'You can link to any page. Please don’t copy the site, overload it or try to break it.'],
+      ['Changes and contact', 'We may update these terms, and the date below will change. Questions? Write to [your contact email].']], note: 'Last updated: [launch date]' },
+];
+const mark = (t: string) => t.replace(/\[[^\]]+\]/g, (m) => `<mark>${m}</mark>`);
+---
+<Base title="MOCK About, Privacy and Terms" description="Mock">
+  <div class="mk">
+    <span role="group" aria-label="Layout"><b>Layout</b><button data-l="a" class="on">A, cards</button><button data-l="b">B, simple page</button></span>
+    <span role="group" aria-label="Page"><b>Page</b>{pages.map((p, i) => <button data-g={p.id} class={i ? '' : 'on'}>{p.h1}</button>)}</span>
+  </div>
+  {pages.map((p, i) => (
+    <article class="sp" data-page={p.id} hidden={i > 0}>
+      <div class="sp-top"><h1>{p.h1}</h1><p>{p.lead}</p></div>
+      <div class={`sp-t n${p.tiles.length}`}>{p.tiles.map(([d, t, s, href]) => href
+        ? <a href={href}><i set:html={ic(d)} /><span><b>{t}</b><small>{s}</small></span></a>
+        : <div><i set:html={ic(d)} /><span><b>{t}</b><small>{s}</small></span></div>)}</div>
+      <div class="sp-s">{p.secs.map(([h, t]) => <section><h2>{h}</h2><p set:html={mark(t)} /></section>)}</div>
+      {p.note && <p class="sp-n" set:html={mark(p.note)} />}
+    </article>
+  ))}
+</Base>
+<script>
+  const main = document.querySelector('main')!;
+  main.dataset.l = 'a';
+  const on = (b: HTMLElement) => b.parentElement!.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  document.querySelectorAll<HTMLElement>('.mk button').forEach((b) => b.addEventListener('click', () => {
+    on(b);
+    if (b.dataset.l) main.dataset.l = b.dataset.l;
+    else document.querySelectorAll<HTMLElement>('.sp').forEach((p) => (p.hidden = p.dataset.page !== b.dataset.g));
+  }));
+</script>
+<style is:global>
+  .mk{display:flex;flex-wrap:wrap;gap:8px 24px;padding:10px 14px;margin-bottom:18px;border:1px dashed #B6C0CB;border-radius:12px;background:#fff}
+  .mk span{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.mk b{font-size:13px;color:#4B5563;margin-right:4px}
+  .mk button{min-height:40px;padding:0 14px;border:1px solid #D5DCE3;border-radius:8px;background:#fff;color:#1B2430}.mk button.on{background:#E6F4F2;border-color:#9CC9C4;color:#0F5F58;font-weight:600}
+  .sp[hidden]{display:none}.sp mark{background:#FFF4E0;color:#8A5300;border-radius:4px;padding:0 4px}
+  .sp h1{font-size:28px;line-height:1.2;color:#11161C}.sp-top p{margin-top:6px;font-size:16px;color:#4B5563;max-width:62ch}
+  .sp h2{font-size:17px;color:#11161C}.sp section p{margin-top:6px;font-size:15px;line-height:1.6;color:#374151;max-width:68ch}
+  .sp-t i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#E6F4F2;color:#0F766E}
+  .sp-t b{display:block;font-size:15px;color:#11161C}.sp-t small{font-size:13px;color:#4B5563}.sp-t a{text-decoration:none}
+  .sp-n{margin-top:16px;font-size:13px;color:#4B5563}
+  [data-l=a] .sp-top{background:#fff;border:1px solid #E3E8EE;border-radius:16px 16px 0 0;border-bottom:0;padding:28px 24px 18px}
+  [data-l=a] .sp-t{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;background:#fff;border:1px solid #E3E8EE;border-top:0;border-radius:0 0 16px 16px;padding:0 24px 24px}
+  [data-l=a] .sp-t.n5{grid-template-columns:repeat(5,1fr)}[data-l=a] .sp-t.n3{grid-template-columns:repeat(3,1fr)}
+  [data-l=a] .sp-t>*{display:flex;flex-direction:column;gap:10px;padding:16px;border:1px solid #E3E8EE;border-radius:12px;background:#F8FAFC}[data-l=a] .sp-t a:hover{border-color:#9CC9C4;background:#F4FAF9}
+  [data-l=a] .sp-s{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  [data-l=a] .sp-s section{background:#fff;border:1px solid #E3E8EE;border-radius:14px;padding:20px 24px}[data-l=a] .sp-s section:last-child:nth-child(odd){grid-column:1/-1}
+  [data-l=b] .sp{max-width:760px;margin:0 auto;background:#fff;border:1px solid #E3E8EE;border-radius:16px;padding:32px 36px}
+  [data-l=b] .sp-t{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;margin:22px 0 6px;padding:18px;border-radius:12px;background:#F4FAF9}
+  [data-l=b] .sp-t>*{display:flex;align-items:center;gap:12px}[data-l=b] .sp-t i{background:#fff}
+  [data-l=b] .sp-s section{padding:20px 0}[data-l=b] .sp-s section+section{border-top:1px solid #E9EDF1}
+  @media (max-width:900px){[data-l=a] .sp-t.n5,[data-l=a] .sp-t.n4,[data-l=a] .sp-t.n3{grid-template-columns:1fr 1fr}}
+  @media (max-width:600px){.sp h1{font-size:24px}[data-l=a] .sp-top{padding:20px 16px 14px}[data-l=a] .sp-t{padding:0 16px 16px}[data-l=a] .sp-t.n5,[data-l=a] .sp-t.n4,[data-l=a] .sp-t.n3,[data-l=a] .sp-s,[data-l=b] .sp-t{grid-template-columns:1fr}[data-l=a] .sp-t>*{flex-direction:row;align-items:center;padding:10px 12px}[data-l=a] .sp-s section{padding:16px}[data-l=b] .sp{padding:20px 18px}}
+</style>

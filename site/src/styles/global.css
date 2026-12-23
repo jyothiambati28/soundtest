@@ -64,7 +64,7 @@ main{max-width:1180px;margin:14px auto;padding:0 16px}
 .lt .ar{margin-left:auto;color:#9AA4B2}
 .sec{margin-top:28px}
 .sec>h2{font-size:18px;margin-bottom:2px}
-.sec>.lead{color:#6B7280;font-size:13.5px;margin-bottom:12px}
+.sec>.lead{color:#5B6573;font-size:13.5px;margin-bottom:12px}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .step{background:#fff;border:1px solid #E3E7EC;border-radius:12px;overflow:hidden}
 .step .art{height:92px;background:#12161C;display:grid;place-items:center}
@@ -84,7 +84,7 @@ main{max-width:1180px;margin:14px auto;padding:0 16px}
 .sig span.off{background:#E3E7EC}
 .stc{justify-self:start;font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:#F1F4F7;color:#6B7280;white-space:nowrap}
 .stc.you{background:#FEE2E2;color:#B91C1C}.stc.none{background:#DCFCE7;color:#047857}
-.chev{color:#9AA4B2;transition:transform .2s}
+.chev{color:#5B6573;transition:transform .2s}
 .fr.open .chev{transform:rotate(180deg)}
 .fb{display:none;padding:0 14px 14px;background:#FAFBFC}
 .fr.open .fb{display:block}
@@ -142,7 +142,7 @@ footer{margin-top:34px;background:#12161C;color:#9AA4B2}
 .st3{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #E3E7EC;border-radius:10px;font-size:13px}
 .st3 em{font-style:normal;width:20px;height:20px;border-radius:50%;background:#14B8A6;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
 .st3.last{border-color:#14B8A6;background:#F0FBF9;font-weight:600;color:#0F7A6C}
-.st3-sep{color:#B0B8C3}
+.st3-sep{color:#5B6573}
 .pane .tip{margin-left:auto;font-size:13px;color:#6B7280}
  .pane .tip{margin-left:0}
  .tabs{overflow-x:auto}
@@ -160,3 +160,11 @@ footer{margin-top:34px;background:#12161C;color:#9AA4B2}
 .devsw button[aria-selected=true]{background:#fff;color:#0F7A6C;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .fsteps[hidden]{display:none}
 .res[hidden]{display:none}
+
+/* Homepage check: darker small text and easier tap targets */
+.fc .t,.stc:not(.you):not(.none),.rep h2 small{color:#5B6573}
+.fc i,.step i,.st3 em{background:#0F766E!important}
+.cb a{padding:9px 0;margin-bottom:-9px}
+.fb .go,.mini a{display:inline-block;padding:10px 0}
+.tabs button{min-height:40px}
+.row a[data-open]{padding:11px 0;margin:-11px 0}

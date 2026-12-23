@@ -1,5 +1,5 @@
 ---
-// "Works here, not in your app?": app tabs, one settings path at a time (Option A).
+// "Works here, not in your app?": where each app keeps its speaker setting.
 import { apps } from '../data/home';
 
 const icons: Record<string, string> = {
@@ -11,52 +11,18 @@ const icons: Record<string, string> = {
 ---
 <section class="sec" id="apps">
   <h2>Sound works here but not in Zoom, Discord or games</h2>
-  <p class="lead">Your speakers are fine. The app is sending sound to another device. Pick your app:</p>
-  <div class="card">
-    <div class="tabs" role="tablist" aria-label="Apps">
-      {apps.map((a, i) => (
-        <button role="tab" id={`tab-${a.key}`} aria-controls={`pane-${a.key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" set:html={icons[a.key]} />
-          {a.name}
-        </button>
-      ))}
+  <p class="lead">If you hear the beeps here, your speakers work. Open the setting below and choose the same speakers.</p>
+  <div class="al">{apps.map((a) => (
+    <div>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" set:html={icons[a.key]} />
+      <b>{a.name}</b><span>{a.path}</span><small>{a.tip}</small>
     </div>
-    {apps.map((a, i) => (
-      <div class="pane" role="tabpanel" id={`pane-${a.key}`} aria-labelledby={`tab-${a.key}`} hidden={i !== 0}>
-        <ol class="steps3">
-          {a.path.map((p, j) => (
-            <>
-              <li class="st3"><em>{j + 1}</em>{p}</li>
-              <li class="st3-sep" aria-hidden="true">›</li>
-            </>
-          ))}
-          <li class="st3 last">Your speakers</li>
-        </ol>
-        <span class="tip">{a.tip}</span>
-      </div>
-    ))}
-  </div>
+  ))}</div>
   <p class="mini">Others can't hear <em>you</em>? <a href="/mic-test">Test your mic →</a></p>
 </section>
-
-<script>
-  const tabs = [...document.querySelectorAll<HTMLButtonElement>('#apps [role=tab]')];
-  const show = (t: HTMLButtonElement) => {
-    tabs.forEach((b) => {
-      const on = b === t;
-      b.setAttribute('aria-selected', String(on));
-      b.tabIndex = on ? 0 : -1;
-      document.getElementById(b.getAttribute('aria-controls')!)!.hidden = !on;
-    });
-  };
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => show(t));
-    t.addEventListener('keydown', (e) => {
-      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-      if (!d) return;
-      e.preventDefault(); e.stopPropagation();
-      const n = tabs[(i + d + tabs.length) % tabs.length];
-      n.focus(); show(n);
-    });
-  });
-</script>
+<style>
+  .al{background:#fff;border:1px solid #E3E8EE;border-radius:14px;padding:4px 16px}
+  .al>div{display:grid;grid-template-columns:24px 90px 1fr auto;gap:10px;align-items:center;padding:14px 0;font-size:14px}.al>div+div{border-top:1px solid #EDF1F4}
+  svg{color:#5B6573}b{font-size:15px;color:#11161C}span{color:#1B2430}small{font-size:13px;color:#4B5563}
+  @media (max-width:700px){.al>div{grid-template-columns:24px 1fr;gap:4px 10px}.al span,.al small{grid-column:2}}
+</style>

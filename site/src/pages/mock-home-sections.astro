@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+const t = (x: number, y: number, s: string, c = '#4B5563', w = 500, a = 'middle') => `<text x="${x}" y="${y}" fill="${c}" font-size="11" font-weight="${w}" text-anchor="${a}" font-family="system-ui">${s}</text>`;
+const jack = (x: number, y: number, c: string, r = 11) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#7B8794" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="${r * .38}" fill="#374151"/>`;
+const G = '#7CCDB4', P = '#EBA9C6', B = '#A9C5E8', W = '#FFFFFF', RD = '#DD8A8A';
+const svg = (w: number, h: number, b: string) => `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${b}</svg>`;
+const panel = '<rect x="20" y="10" width="200" height="76" rx="10" fill="#fff" stroke="#CBD5DF"/>';
+const pcs = {
+  pc: svg(240, 96, `${panel}${jack(64, 40, B)}${jack(120, 40, G, 14)}${jack(176, 40, P)}${t(64, 72, 'Line in')}${t(120, 72, 'Speakers', '#0F5F58', 700)}${t(176, 72, 'Mic')}`),
+  lap: svg(240, 96, `<path d="M50 62h140l14 20H36z" fill="#fff" stroke="#CBD5DF"/><rect x="62" y="10" width="116" height="52" rx="6" fill="#fff" stroke="#CBD5DF"/>${jack(196, 40, '#E5EAF0', 9)}<path d="M112 38v-4a8 8 0 0 1 16 0v4" fill="none" stroke="#0F766E" stroke-width="2.5"/><rect x="109" y="36" width="5" height="9" rx="2" fill="#0F766E"/><rect x="126" y="36" width="5" height="9" rx="2" fill="#0F766E"/>`),
+  amp: svg(240, 96, `${panel}${jack(86, 40, W, 13)}${jack(154, 40, RD, 13)}${t(86, 72, 'L · left', '#374151', 700)}${t(154, 72, 'R · right', '#374151', 700)}`),
+};
+const plug = (c: string, rca = false) => svg(72, 40, rca ? `<rect x="6" y="10" width="34" height="20" rx="5" fill="${c}" stroke="#7B8794"/><rect x="40" y="13" width="12" height="14" fill="#D5DCE3" stroke="#7B8794"/><rect x="52" y="17" width="12" height="6" rx="2" fill="#AEB8C3"/>` : `<rect x="4" y="11" width="30" height="18" rx="5" fill="${c}" stroke="#7B8794"/><rect x="34" y="16" width="26" height="8" fill="#D5DCE3" stroke="#7B8794"/><path d="M43 16v8M51 16v8" stroke="#7B8794"/><path d="M60 16l8 4-8 4z" fill="#D5DCE3" stroke="#7B8794"/>`);
+const plugs: [string, string, boolean, string, string, string][] = [
+  ['Green', G, false, 'Green socket', 'Speakers or headphones', 'No sound? Check this one first.'],
+  ['Pink', P, false, 'Pink socket', 'Microphone', 'Speakers stay silent here.'],
+  ['White or black', W, true, 'White socket', 'Left side', 'Some cables use black for left.'],
+  ['Red', RD, true, 'Red socket', 'Right side', 'R for red, R for right.'],
+];
+const sp = (x: number, on = 1, c = '#0F9C8C') => `<rect x="${x}" y="22" width="30" height="46" rx="6" fill="#fff" stroke="${on ? c : '#CBD5DF'}" stroke-width="2"/><circle cx="${x + 15}" cy="52" r="8" fill="${on ? '#DDF1EE' : '#F1F4F7'}" stroke="${on ? c : '#CBD5DF'}" stroke-width="2"/><circle cx="${x + 15}" cy="33" r="3" fill="${on ? c : '#CBD5DF'}"/>`;
+const wv = (x: number, w: number, c: string, f = 2, a = 8, y = 45) => { let d = `M${x} ${y}`; for (let i = 1; i <= 36; i++) d += `L${(x + w * i / 36).toFixed(1)} ${(y + a * Math.sin(i / 36 * Math.PI * 2 * f)).toFixed(1)}`; return `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`; };
+const T1 = '#0F9C8C', T2 = '#C98A2B';
+const pic: Record<string, string> = {
+  stereo: svg(220, 92, `${sp(14)}${sp(176, 1, T2)}${wv(52, 46, T1, 2)}${wv(122, 46, T2, 3.5)}${t(75, 80, 'guitar', '#0F5F58')}${t(145, 80, 'drums', '#8A5A12')}`),
+  mono: svg(220, 92, `${sp(14)}${sp(176)}${wv(52, 46, T1, 2)}${wv(122, 46, T1, 2)}${t(110, 80, 'guitar + drums on both', '#0F5F58')}`),
+  balance: svg(220, 92, `<path d="M50 40h120" stroke="#CBD5DF" stroke-width="6" stroke-linecap="round"/><path d="M110 28v24" stroke="#9CC9C4" stroke-width="2"/><circle cx="110" cy="40" r="10" fill="${T1}"/>${t(32, 44, 'L', '#374151', 700)}${t(188, 44, 'R', '#374151', 700)}${t(110, 78, 'middle = both equal')}`),
+  output: svg(220, 92, `<rect x="24" y="10" width="172" height="22" rx="6" fill="#fff" stroke="#CBD5DF"/><rect x="24" y="36" width="172" height="22" rx="6" fill="#E6F4F2" stroke="#9CC9C4"/><rect x="24" y="62" width="172" height="22" rx="6" fill="#fff" stroke="#CBD5DF"/>${t(38, 25, 'Monitor (HDMI)', '#4B5563', 500, 'start')}${t(38, 51, 'Speakers', '#0F5F58', 700, 'start')}${t(38, 77, 'Bluetooth headset', '#4B5563', 500, 'start')}<path d="M174 47l4 4 7-8" fill="none" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round"/>`),
+  hands: svg(220, 92, `<path d="M34 52v-8a24 24 0 0 1 48 0v8" fill="none" stroke="#7B8794" stroke-width="3"/><rect x="27" y="48" width="13" height="22" rx="5" fill="${T2}"/><rect x="76" y="48" width="13" height="22" rx="5" fill="#CBD5DF"/><path d="M33 70q2 12 18 11" fill="none" stroke="${T2}" stroke-width="2.5"/><circle cx="54" cy="81" r="3.5" fill="${T2}"/>${wv(112, 88, T2, 3, 4)}${t(156, 76, 'thin, like a phone call', '#8A5A12')}`),
+  virtual: svg(220, 92, `<circle cx="110" cy="46" r="34" fill="none" stroke="#CBD5DF" stroke-dasharray="3 5"/><circle cx="110" cy="46" r="12" fill="#DDF1EE" stroke="${T1}" stroke-width="2"/>${[[80, 28], [140, 28], [80, 64], [140, 64]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#FBEFDC" stroke="${T2}" stroke-width="2" stroke-dasharray="3 2"/>`).join('')}${t(34, 50, 'pretend')}${t(188, 50, 'speakers')}`),
+};
+const terms: [string, string, string, string, string][] = [
+  ['stereo', 'Stereo', 'Left and right are two separate sounds.', 'Left and Right both say Works', 'Music, games, movies'],
+  ['mono', 'Mono', 'Left and right are mixed into one sound.', 'Left plays on both sides', 'Accessibility › Audio'],
+  ['balance', 'Balance', 'How loud left is compared with right.', 'One side is quiet or silent', 'Sound settings › your device'],
+  ['output', 'Output device', 'Where your computer sends the sound.', 'No sound at all', 'Speaker icon in the taskbar'],
+  ['hands', 'Hands-Free mode', 'A Bluetooth call mode. The mic works, but the sound gets thin and is often mono.', 'Your headset sounds like a phone', 'Bluetooth headset names'],
+  ['virtual', 'Virtual surround', 'Software that makes two speakers sound like many.', 'Sides are wrong in one game', 'Game or headset app'],
+];
+const ai: Record<string, string> = {
+  Zoom: '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/>', Discord: '<path d="M4 5h16v11H9l-5 4z"/>',
+  Teams: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 15c3 0 6 1.5 6 5"/>', Games: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18" cy="13.5" r="1"/>',
+};
+const icon = (k: string) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${ai[k]}</svg>`;
+const apps: [string, string[], string, string][] = [
+  ['Zoom', ['Settings', 'Audio'], 'Speaker', 'Press Test Speaker to check.'],
+  ['Discord', ['User Settings', 'Voice & Video'], 'Output Device', 'Then raise Output Volume.'],
+  ['Teams', ['Settings', 'Devices'], 'Speaker', 'Then make a test call.'],
+  ['Games', ['Windows Settings', 'System', 'Sound', 'Volume mixer'], 'Output device', 'Open the game first, so it shows in the list.'],
+];
+const sec = [
+  { id: 'P', h: 'Green, pink, red or white: which plug goes where', l: 'Speakers silent on a desktop? Check the socket first.' },
+  { id: 'G', h: 'Audio terms glossary', l: 'Six words from the fixes above, in plain English.' },
+  { id: 'A', h: 'Sound works here but not in Zoom, Discord or games', l: 'If you hear the beeps here, your speakers work. The app is probably using another output.' },
+];
+const names: Record<string, string[]> = { P: ['1, by device', '2, plug to socket', '3, tap your colour'], G: ['1, picture cards', '2, “if you see this”', '3, tap a word'], A: ['1, settings window', '2, simple list', '3, wrong and right'] };
+---
+<Base title="MOCK Homepage sections" description="Mock">
+  <p class="q-note">Three sections, three designs each. Tap 1, 2 or 3 to switch.</p>
+  {sec.map((s) => (
+    <section class="qs" data-s={s.id}>
+      <div class="q-sw" role="group" aria-label={s.h}>{names[s.id].map((n, i) => <button class={i ? '' : 'on'} data-v={i}>{s.id}{n}</button>)}</div>
+      <h2>{s.h}</h2><p class="q-l">{s.l}</p>
+      {s.id === 'P' && <>
+        <div class="v g3">{([['Desktop PC', 'pc', 'Speakers go in the green socket. Pink is the mic, so speakers stay silent there.'], ['Laptop or phone', 'lap', 'One socket for everything. Look for the headphone symbol.'], ['Amp or TV', 'amp', 'White or black is left, red is right. R for red, R for right.']] as const).map(([n, k, d]) => <div class="qc"><div class="qp" set:html={pcs[k]} /><b>{n}</b><span>{d}</span></div>)}</div>
+        <div class="v g2" hidden>{plugs.map(([n, c, r, , to, d]) => <div class="qc q-row"><i set:html={plug(c, r)} /><em aria-hidden="true">→</em><i class="q-j" set:html={svg(40, 40, jack(20, 20, c, 15))} /><div><b>{n}: {to}</b><span>{d}</span></div></div>)}</div>
+        <div class="v" hidden><div class="qc q-tap"><div class="q-ch">{plugs.map(([n, c], i) => <button class={i ? '' : 'on'} data-t={i}><i style={`background:${c}`} />{n}</button>)}</div>{plugs.map(([n, c, r, so, to, d], i) => <div class="q-an" hidden={i > 0} data-t={i}><i set:html={plug(c, r)} /><em aria-hidden="true">→</em><i class="q-j" set:html={svg(40, 40, jack(20, 20, c, 15))} /><div><b>{so}: {to}</b><span>{d}</span></div></div>)}</div></div>
+        <p class="q-foot">No colours on your PC? Use the socket with a headphone or speaker symbol.</p>
+      </>}
+      {s.id === 'G' && <>
+        <div class="v g3">{terms.map(([k, n, d]) => <div class="qc"><div class="qp" set:html={pic[k]} /><b>{n}</b><span>{d}</span></div>)}</div>
+        <div class="v g2" hidden>{terms.map(([k, n, d, y]) => <div class="qc q-term"><div class="qp" set:html={pic[k]} /><div><b>{n}</b><span>{d}</span><small>You notice: {y}</small></div></div>)}</div>
+        <div class="v" hidden><div class="qc q-big"><div class="q-ch q-col">{terms.map(([, n], i) => <button class={i ? '' : 'on'} data-t={i}>{n}</button>)}</div>{terms.map(([k, n, d, y, w], i) => <div class="q-an" hidden={i > 0} data-t={i}><div class="qp" set:html={pic[k]} /><div><b>{n}</b><span>{d}</span><small>You notice: {y}</small><small class="g">Where: {w}</small></div></div>)}</div></div>
+      </>}
+      {s.id === 'A' && <>
+        <div class="v g4">{apps.map(([n, p, f, tip]) => <div class="qc"><div class="q-win"><div class="q-wh"><i set:html={icon(n)} />{n}</div><small>{p.join(' › ')}</small><label>{f}</label><div class="q-sel">Your speakers<span aria-hidden="true">⌄</span></div></div><span>{tip}</span></div>)}</div>
+        <div class="v" hidden><div class="qc q-list">{apps.map(([n, p, f, tip]) => <div><i set:html={icon(n)} /><b>{n}</b><span>{[...p, f].join(' › ')}</span><small>{tip}</small></div>)}</div></div>
+        <div class="v" hidden><div class="qc q-tap"><div class="q-ch">{apps.map(([n], i) => <button class={i ? '' : 'on'} data-t={i}><i set:html={icon(n)} />{n}</button>)}</div>{apps.map(([, p, f, tip], i) => <div class="q-wr" hidden={i > 0} data-t={i}><p>{p.join(' › ')}</p><div><div class="q-op q-no"><small>Now</small><label>{f}</label><b>Monitor (HDMI)</b><span>Sound goes to the wrong place</span></div><em aria-hidden="true">→</em><div class="q-op q-yes"><small>Change to</small><label>{f}</label><b>Your speakers</b><span>{tip}</span></div></div></div>)}</div></div>
+      </>}
+    </section>
+  ))}
+</Base>
+<script>
+  const pick = (b: HTMLElement) => b.parentElement!.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  document.querySelectorAll<HTMLElement>('.q-sw button').forEach((b) => b.addEventListener('click', () => { pick(b); b.closest('.qs')!.querySelectorAll<HTMLElement>('.v').forEach((v, i) => (v.hidden = String(i) !== b.dataset.v)); }));
+  document.querySelectorAll<HTMLElement>('.q-ch button').forEach((b) => b.addEventListener('click', () => { pick(b); b.closest('.qc')!.querySelectorAll<HTMLElement>('div[data-t]').forEach((v) => (v.hidden = v.dataset.t !== b.dataset.t)); }));
+</script>
+<style is:global>
+  .q-note{color:#4B5563;font-size:15px}.qs{margin-top:34px}.qs h2{font-size:20px;color:#11161C;margin-top:12px}.q-l{color:#4B5563;font-size:14px;margin:2px 0 12px}
+  .qs [hidden]{display:none!important}.q-sw{display:inline-flex;flex-wrap:wrap;gap:6px;padding:6px;border:1px dashed #B6C0CB;border-radius:12px;background:#fff}
+  .qs button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid #DCE2E8;border-radius:9px;background:#fff;color:#374151;font-size:14px}.qs button.on{background:#EEF6F5;border-color:#A9CFCB;color:#0F5F58;font-weight:600}
+  .g2,.g3,.g4{display:grid;gap:12px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+  .qc{background:#fff;border:1px solid #E3E8EE;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:5px;color:#4B5563;font-size:14px;line-height:1.5}.qc b{color:#11161C;font-size:15.5px}.qc i{font-style:normal;display:flex}.qc small{font-size:13px;color:#0F6B61}.qc small.g{color:#4B5563}.qc em{font-style:normal;color:#5B6573;font-size:18px}
+  .qp{background:#F4F7F9;border-radius:10px;padding:10px;margin-bottom:6px}.qp svg{display:block;width:100%;max-height:120px}
+  .q-row,.q-an{display:flex;flex-direction:row;align-items:center;gap:14px}.q-row i svg,.q-an i svg{width:72px;height:40px}.q-row .q-j svg,.q-an .q-j svg{width:40px}.q-row>div,.q-an>div:last-child,.q-term>div:last-child{display:flex;flex-direction:column;gap:3px}.q-foot{margin-top:10px;font-size:13.5px;color:#4B5563}
+  .q-ch{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.q-ch button>i[style]{width:16px;height:16px;border-radius:50%;border:1px solid #7B8794}
+  .q-tap .q-an{background:#F4F7F9;border-radius:10px;padding:18px}
+  .q-term{display:grid;grid-template-columns:190px 1fr;gap:14px;align-items:center}.q-term .qp{margin:0}
+  .q-big{display:grid;grid-template-columns:190px 1fr;gap:16px}.q-col{flex-direction:column;flex-wrap:nowrap;margin:0}.q-big .q-an .qp{flex:0 0 52%;margin:0;padding:22px}.q-big .q-an .qp svg{max-height:200px}.q-big .q-an b{font-size:20px}
+  .q-win{border:1px solid #E3E8EE;border-radius:10px;background:#F8FAFB;padding:12px;margin-bottom:6px;flex:1}.q-win small{display:block;color:#4B5563;margin:8px 0;min-height:40px}.q-wh{display:flex;align-items:center;gap:8px;color:#11161C;font-weight:600}.q-win label,.q-op label{display:block;font-size:12.5px;color:#4B5563}.q-sel{display:flex;justify-content:space-between;margin-top:4px;padding:8px 10px;border:1px solid #CBD5DF;border-radius:8px;background:#fff;color:#1B2430}
+  .q-list{padding:4px 16px;gap:0}.q-list>div{display:grid;grid-template-columns:24px 90px 1fr auto;gap:10px;align-items:center;padding:14px 0}.q-list>div+div{border-top:1px solid #EDF1F4}.q-list span{color:#1B2430}.q-list i{color:#5B6573}.q-list small{color:#4B5563}
+  .q-wr p{color:#1B2430;font-weight:600;margin-bottom:10px}.q-wr>div{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center}.q-op{border:1px solid #E3E8EE;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:3px;background:#F8FAFB;border-left:4px solid #A9CFCB}.q-op.q-no{border-left-color:#E0B0AC}.q-op.q-no small{color:#9A3F38}
+  @media (max-width:900px){.g3,.g4{grid-template-columns:1fr 1fr}.q-big{grid-template-columns:1fr}.q-col{flex-direction:row;flex-wrap:wrap}}
+  @media (max-width:600px){.g2,.g3,.g4{grid-template-columns:1fr}.q-term{grid-template-columns:120px 1fr}.q-big .q-an{flex-direction:column;align-items:stretch}.q-list>div{grid-template-columns:24px 1fr}.q-list span,.q-list small{grid-column:2}.q-wr>div{grid-template-columns:1fr}.q-wr em{transform:rotate(90deg);justify-self:center}.q-row,.q-tap .q-an{flex-wrap:wrap;gap:10px}.q-row>div,.q-tap .q-an>div:last-child{flex-basis:100%}}
+</style>

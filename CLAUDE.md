@@ -21,6 +21,7 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 ## Design rules
 - Hick's Law, for every above-the-fold test area: (1) one obvious main action, (2) the main button stands out more than everything around it, (3) hide advanced options until needed, (4) never two buttons that look equally important, (5) don't show an option that isn't relevant yet. Keep the existing options; change only when and how strongly they show.
 - Homepage top: keep the original layout, test card 70% on the left, result and other tests 30% on the right (the owner chose this over the wider layout).
+- Homepage test: highlight nothing before the first press. After that, highlight the next step.
 - No emoji icons. Text contrast at least 4.5:1. Tap targets about 40px. No external requests.
 - Test cards never move or change height while testing. Graphics appear only once a test starts.
 - Each test has its own reset. Hz is shown everywhere except the main left and right test.

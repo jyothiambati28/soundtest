@@ -11,12 +11,12 @@ import '../styles/home.css';
   </div>
   <div class="stage">
    <p class="msg" id="msg">Start with <b>Left</b>. You'll hear two beeps · about 30 s in all.</p>
-   <div class="side next" id="sL"><div class="spk"><i></i><i></i></div><span class="sn">Left</span><span class="st" id="stL">Not played</span></div>
+   <div class="side" id="sL"><div class="spk"><i></i><i></i></div><span class="sn">Left</span><span class="st" id="stL">Not played</span></div>
    <div class="you"><span></span>You</div>
    <div class="side" id="sR"><div class="spk"><i></i><i></i></div><span class="sn">Right</span><span class="st" id="stR">Not played</span></div>
   </div>
   <div class="pick">
-   <button data-p="L" class="go"><span>Left<small>Left speaker only</small></span><kbd>←</kbd></button>
+   <button data-p="L"><span>Left<small>Left speaker only</small></span><kbd>←</kbd></button>
    <button data-p="B"><span>Both<small>Both speakers</small></span><kbd>Space</kbd></button>
    <button data-p="R"><span>Right<small>Right speaker only</small></span><kbd>→</kbd></button>
   </div>
@@ -32,8 +32,8 @@ import '../styles/home.css';
   <div class="ri"><span>Both together</span><span id="rB">Not tested</span></div>
   <div class="res" id="res"><b>Next: Left</b>Press it in the test.</div>
   <div class="more-t"><p>More tests</p>
-   <a class="lt" href="/speaker-test"><span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="14" r="4"/><circle cx="12" cy="6.5" r="1.2"/></svg></span><span><b>Speaker test</b><small>Bass, buzz, wiring</small></span><span class="ar">→</span></a>
-   <a class="lt" href="/headphone-test"><span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg></span><span><b>Headphone test</b><small>Each ear, bass, phase</small></span><span class="ar">→</span></a>
+   <a class="lt" href="/speaker-test"><span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="14" r="4"/><circle cx="12" cy="6.5" r="1.2"/></svg></span><span><b>Speaker test</b><small>Low, high, buzz, in sync</small></span><span class="ar">→</span></a>
+   <a class="lt" href="/headphone-test"><span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg></span><span><b>Headphone test</b><small>Each ear, balance, range</small></span><span class="ar">→</span></a>
    <a class="lt" href="/mic-test"><span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b>Mic test</b><small>Can others hear you?</small></span><span class="ar">→</span></a>
    <a class="lt" href="/bass-test"><span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12c2.5-7 5-7 7.5 0s5 7 7.5 0 3.5-4 5-4"/></svg></span><span><b>Bass test</b><small>Deep notes, buzz</small></span><span class="ar">→</span></a>
   </div>

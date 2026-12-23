@@ -20,7 +20,7 @@ document.querySelectorAll('[data-open],[data-row]').forEach((a) => (a.onclick = 
 // Links such as /#fr-nosound open that row.
 if (location.hash.startsWith('#fr-')) openRow(location.hash.slice(4), true);
 
-let ac,cur=null,res={L:null,R:null,B:null},faults=new Set(),why={},tm;
+let ac,cur=null,heard={},res={L:null,R:null,B:null},faults=new Set(),why={},tm;
 const label={L:'left speaker',R:'right speaker',B:'both speakers'},Nm={L:'Left',R:'Right',B:'Both'};
 function quiet(){clearTimeout(tm);if(ac){ac.close();ac=null}$('sL').classList.remove('play');$('sR').classList.remove('play');$('chip').classList.remove('live');$('chipT').textContent=cur?'Waiting for your answer':'Not started';}
 function play(p){quiet();cur=p;ac=new AudioContext();const v=$('vol').value/100*.4;
@@ -33,8 +33,12 @@ function play(p){quiet();cur=p;ac=new AudioContext();const v=$('vol').value/100*
  tm=setTimeout(()=>{$('sL').classList.remove('play');$('sR').classList.remove('play');$('chip').classList.remove('live');$('chipT').textContent='Waiting for your answer'},900);}
 function markFaults(){const any=Object.values(res).every(x=>x!==null);
  FAULTS.forEach(k=>{const c=$('sc-'+k);c.className='stc';c.textContent='Not tested';if(faults.has(k)){c.className='stc you';c.textContent='Your result'}else if(any&&['silent','swapped','mono','nosound'].includes(k)){c.className='stc none';c.textContent='Not found'}});}
-function answer(a){if(!cur)return;const ok=a===cur;res[cur]=ok;delete why[cur];let w='Works';
+function answer(a){if(!cur)return;const ok=a===cur;res[cur]=ok;heard[cur]=a;delete why[cur];let w='Works';
  if(!ok){if(a==='N'){w='Silent';why[cur]=(cur==='B'?'nosound':'silent')}else if(cur!=='B'&&a!=='B'){w='Swapped';why[cur]=('swapped')}else if(cur!=='B'&&a==='B'){w='Both sides';why[cur]=('mono')}else{w='One side';why[cur]=('silent')}}
+ // Read the answers together: silent on every side is no sound, and all sound from one side is a silent side.
+ if(heard.L==='N'&&heard.R==='N'){why.L=why.R='nosound'}else ['L','R'].forEach(k=>{if(heard[k]==='N')why[k]='silent'});
+ const one=(heard.L==='R'&&heard.R==='R')||(heard.L==='L'&&heard.R==='L');
+ ['L','R'].forEach(k=>{if(heard[k]&&heard[k]!=='N'&&heard[k]!=='B'&&heard[k]!==k){why[k]=one?'silent':'swapped';if(k!==cur){$('r'+k).textContent=$('st'+k).textContent=one?'Wrong side':'Swapped'}else w=one?'Wrong side':'Swapped'}});
  faults=new Set(Object.values(why));
  const r=$('r'+cur);r.textContent=w;r.className=ok?'ok':'bad';
  if(cur!=='B'){$('st'+cur).textContent=w;$('st'+cur).className='st '+(ok?'ok':'bad')}
@@ -46,9 +50,9 @@ function answer(a){if(!cur)return;const ok=a===cur;res[cur]=ok;delete why[cur];l
  markFaults();cur=null;document.querySelectorAll('.ans button').forEach(b=>b.disabled=true);$('q').textContent='Play a sound first, then tell us where you heard it.';document.querySelectorAll('.pick button').forEach(b=>b.classList.remove('on'));quiet();}
 document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>play(b.dataset.p));
 document.querySelectorAll('.ans button').forEach(b=>b.onclick=()=>answer(b.dataset.a));
-$('reset').onclick=()=>{cur=null;quiet();res={L:null,R:null,B:null};why={};faults.clear();markFaults();['L','R','B'].forEach(k=>{$('r'+k).textContent='Not tested';$('r'+k).className=''});['L','R'].forEach(k=>{$('st'+k).textContent='Not played';$('st'+k).className='st'});$('cnt').textContent='0 of 3';$('res').hidden=true;$('msg').innerHTML='Start with <b>Left</b>. You\'ll hear two beeps · about 30 s in all.'};
+$('reset').onclick=()=>{cur=null;heard={};quiet();res={L:null,R:null,B:null};why={};faults.clear();markFaults();['L','R','B'].forEach(k=>{$('r'+k).textContent='Not tested';$('r'+k).className=''});['L','R'].forEach(k=>{$('st'+k).textContent='Not played';$('st'+k).className='st'});$('cnt').textContent='0 of 3';$('res').hidden=true;$('msg').innerHTML='Start with <b>Left</b>. You\'ll hear two beeps · about 30 s in all.'};
 $('vol').oninput=e=>$('vv').textContent=e.target.value+'%';
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')play('L');else if(e.key==='ArrowRight')play('R');else if(e.key===' '&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='SUMMARY'){e.preventDefault();play('B')}else if(e.key==='Escape')quiet()});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.('[role=tab]')||$('test').getBoundingClientRect().bottom<80)return;if(e.key==='ArrowLeft')play('L');else if(e.key==='ArrowRight')play('R');else if(e.key===' '&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='SUMMARY'&&e.target.tagName!=='A'){e.preventDefault();play('B')}else if(e.key==='Escape')quiet()});
 
 // Hick's Law: one bright action at a time. Runs after each press and sets what stands out or shows.
 const hk = $('hk'), order = ['L', 'R', 'B'];
@@ -58,8 +62,8 @@ function sync() {
   const asking = cur !== null, next = asking ? '' : order.find((k) => res[k] === null) || '';
   const bad = faults.size > 0, done = !asking && !next;
   Object.entries({ asking, played, 'done-ok': done && !bad, 'done-bad': done && bad }).forEach(([c, on]) => hk.classList.toggle(c, on));
-  document.querySelectorAll('.pick button').forEach((b) => b.classList.toggle('go', b.dataset.p === next));
-  ['L', 'R'].forEach((k) => $('s' + k).classList.toggle('next', next === k || next === 'B'));
+  document.querySelectorAll('.pick button').forEach((b) => b.classList.toggle('go', played && b.dataset.p === next));
+  ['L', 'R'].forEach((k) => $('s' + k).classList.toggle('next', played && (next === k || next === 'B')));
   document.querySelector('.more-t p').textContent = done && !bad ? 'Next: pick another test' : 'More tests';
   $('hkFix').disabled = false;
   if (!asking) {
