@@ -4,8 +4,12 @@ import '../styles/speaker.css';
 import '../styles/headphone.css';
 import '../styles/mic.css';
 import { card, top, res } from '../scripts/mic-cards';
+import Faq from '../components/Faq.astro';
+import MicExtra from '../components/MicExtra.astro';
 import MicWho from '../components/MicWho.astro';
 import MicWorks from '../components/MicWorks.astro';
+import { fixes, faq, chips, icon } from '../data/mic';
+const schema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, s, , a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: s + '. ' + a } })) };
 const title = 'Mic Test: Check Your Microphone, Room Noise and Voice Level';
 const description = 'Check your microphone works, hear yourself back, measure background noise and see if your voice is too quiet or too loud. Free, in your browser.';
 ---
@@ -15,10 +19,35 @@ const description = 'Check your microphone works, hear yourself back, measure ba
     <div set:html={res} />
     <div class="row3">{['rec', 'noise', 'voice'].map((k) => <div id={`t-${k}`} set:html={card(k)} />)}</div>
   </div>
+  <MicExtra part="how" />
+  <section class="hc m1" id="fix">
+    <h2>Blocked, silent, quiet or noisy mic: what to try</h2>
+    <p class="lead">Rows that match your result open first, and show your own number.</p>
+    <div class="rows">{fixes.map(([id, t, why, pic, steps]) => (
+      <details class="row" id={`fr-${id}`}>
+        <summary><span class="pic" set:html={icon(pic)} /><span class="rt"><b>{t}</b><small>{why}</small></span><span><em class="yc" data-chip={id}>{chips[id]}</em></span></summary>
+        <ol>{steps.map((x) => <li>{x}</li>)}</ol>
+      </details>))}
+    </div>
+    <div class="hc-two">
+      <div class="hc-box"><h2>How quiet your room is, in dB</h2><p class="lead">Your Background noise result on the scale this page uses.</p>
+        <div class="scale" data-sc="noise"><span class="q1" style="flex:35">Quiet room</span><span class="q2" style="flex:15">Some noise</span><span class="q3" style="flex:40">Noisy</span><i><em></em></i></div>
+        <div class="ticks"><small>-90</small><small style="left:38.9%">-55</small><small style="left:55.6%">-40</small><small>0 dB</small></div>
+        <p class="sc-tip" data-tip="noise">Run <a href="#t-noise">Background noise</a> to see your room here.</p></div>
+      <div class="hc-box"><h2>Is your voice in the good zone?</h2><p class="lead">Your loudest word from Voice level, next to the zone calls sound best in.</p>
+        <div class="scale" data-sc="voice"><span class="q2">Too quiet</span><span class="q1">Good</span><span class="q3">Too loud</span><i><em></em></i></div>
+        <div class="ticks"><small>-70</small><small style="left:33.3%">-30</small><small style="left:66.7%">-6</small><small>0 dB</small></div>
+        <p class="sc-tip" data-tip="voice">Run <a href="#t-voice">Voice level</a> to see your voice here.</p></div>
+    </div>
+  </section>
+  <MicExtra part="dist" />
   <MicWorks />
   <MicWho />
+  <Faq items={faq} title="FAQs" lead="Short answer first. Open one for what to press next." />
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
 </Base>
 
 <script>
   import '../scripts/mic-test';
+  import '../scripts/mic-fix';
 </script>

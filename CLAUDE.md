@@ -32,16 +32,15 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 - Shared: `src/layouts/Base.astro`, `src/styles/global.css`, `src/components/`.
 - Headphone page: `src/pages/headphone-test.astro`, text in `src/data/headphone.ts`, card markup in `src/scripts/headphone-cards.ts`, logic in `src/scripts/headphone-test.ts` and `src/scripts/headphone-fix.ts` (links results to the fix rows and range ruler), styles in `src/styles/headphone.css` on top of `speaker.css`.
 - Bass page: `src/pages/bass-test.astro`, text in `src/data/bass.ts`, fix rows in `src/components/BassFixes.astro`, logic in `src/scripts/bass-test.ts`, styles in `src/styles/bass.css`.
-- Mic page: `src/pages/mic-test.astro`, card markup in `src/scripts/mic-cards.ts`, logic in `src/scripts/mic-test.ts`, sections in `src/components/Mic*.astro`, styles in `src/styles/mic.css`. The full version, with fix rows, scales, steps, distance check and FAQs, is still a mock: `src/pages/mock-mic-full.astro`.
+- Mic page: `src/pages/mic-test.astro`, text (fixes, FAQs) in `src/data/mic.ts`, card markup in `src/scripts/mic-cards.ts`, logic in `src/scripts/mic-test.ts`, `src/scripts/mic-fix.ts` (links results to the fix rows and dB scales) and `src/scripts/mic-scale.ts`, other sections in `src/components/Mic*.astro`, styles in `src/styles/mic.css`.
 - `site/old-pages` holds the previous Speaker, Headphone and Mic pages.
 
 ## Status (23 December 2026)
-Done: homepage, Speaker, Headphone and Bass pages. All five test areas, Mic included, use 70/30 with Hick's Law. The Mic page has its tests, "Works here but not in your app?" and audience cards. No sounds have been checked by ear, and the mic tests have not been tried with a real mic.
+Done: homepage, Speaker, Headphone, Mic and Bass pages. All five test areas use 70/30 with Hick's Law. No sounds have been checked by ear, and the mic tests have not been tried with a real mic.
 
 Next:
-1. Build the full Mic mock as the real Mic page, once the owner approves it.
-2. Keep the 70/30 layout and Hick's Law on every test page (all five are done). Speaker, Headphone and Mic share the `.hs` rules in `speaker.css`; Headphone and Mic also use `src/scripts/next-step.ts`; Bass has its own `sync()` in `bass-test.ts`.
-3. Build /about, /privacy and /terms. They are linked but don't exist yet.
+1. Keep the 70/30 layout and Hick's Law on every test page (all five are done). Speaker, Headphone and Mic share the `.hs` rules in `speaker.css`; Headphone and Mic also use `src/scripts/next-step.ts`; Bass has its own `sync()` in `bass-test.ts`.
+2. Build /about, /privacy and /terms. They are linked but don't exist yet.
 
 Before going live:
 - Put the real domain in `site/astro.config.mjs`.
