@@ -38,31 +38,29 @@ const arcs = (l: boolean) => `<g class="rp ${l ? 'l' : 'r'}">${[0, 1, 2].map((i)
 // Frequency test: a wave that gets tighter from low to high
 const X = (f: number) => 24 + (Math.log(f / 40) / Math.log(200)) * 312;
 const chirp = (to: number) => { let d = '', p = 0; for (let x = 24; x <= to; x += 0.7) { p += 0.045 * 22 ** ((x - 24) / 312); d += `${x === 24 ? 'M' : 'L'}${x.toFixed(1)} ${(40 + 27 * Math.sin(p)).toFixed(1)}`; } return d; };
-// Polarity test: two speakers with sound between them
-const box = (x: number, c: string) => `<g class="bs ${c}"><rect class="sh" x="${x + 4}" y="146" width="76" height="9" rx="4.5"/><rect class="bx" x="${x}" y="26" width="84" height="124" rx="14"/><circle class="c1" cx="${x + 42}" cy="54" r="11"/><circle class="c2" cx="${x + 42}" cy="104" r="30"/><circle class="c3" cx="${x + 42}" cy="104" r="19"/><circle class="c4" cx="${x + 42}" cy="104" r="8"/></g>`;
-const bow = (x: number, d: number, live: boolean) => [0, 1, 2].map((i) => `<path class="ar ${live ? 'on' : ''}" style="--i:${i}" d="M${x + d * i * 14} ${76 - i * 8}q${d * (8 + i * 3)} ${12 + i * 8} 0 ${24 + i * 16}"/>`).join('');
-const sign = (x: number, l: string, r: string, c: string) => `<g class="sg ${c}"><circle cx="${x + 26}" cy="172" r="12"/><circle cx="${x + 58}" cy="172" r="12"/><text x="${x + 26}" y="178">${l}</text><text x="${x + 58}" y="178">${r}</text></g>`;
+// Polarity test: the left and right wave, and under them what you hear (they add up, or cancel)
+const wave = (y: number, amp: number, c: string) => { let d = ''; for (let x = 0; x <= 200; x += 4) d += `${x ? 'L' : 'M'}${x} ${(y - amp * Math.sin((x / 200) * Math.PI * 6)).toFixed(1)}`; return `<path class="wv ${c}" d="${d}"/>`; };
+const tile = (n: string, lit: boolean) => `<div class="wtile ${lit ? 'on' : ''}"><b>Sound ${n}</b><svg viewBox="0 0 200 74" preserveAspectRatio="none" aria-hidden="true">${wave(20, 9, 'a')}${wave(20, n === '1' ? 9 : -9, 'b')}${wave(54, n === '1' ? 16 : 0.8, 'sum')}</svg></div>`;
 const PIC: Record<string, () => string> = {
   lr: () => spk(60, 'l', 'Left') + spk(496, 'r', 'Right') + arcs(true) + arcs(false),
   tone: () => `<path d="${chirp(336)}"/><path class="on" id="fw" d="${st.tone === 'idle' ? '' : chirp(st.tone === 'play' ? X(hz) : 336)}"/><text x="24" y="87" class="s">Low 40 Hz</text><text x="336" y="87" class="e">High 8,000 Hz</text>`,
-  wire: () => { const w = res.wire, bad = !!w && !w.ok; return `${box(26, on ? 'on' : '')}${box(430, on ? 'on' : '')}${w ? sign(26, '+', '−', '') + sign(430, bad ? '−' : '+', bad ? '+' : '−', bad ? 'no' : '') : ''}${st.wire === 'play' ? bow(122, 1, !!on) + bow(418, -1, !!on) : ''}${on ? `<circle class="nm" cx="270" cy="88" r="23"/><text class="nt" x="270" y="96">${on}</text>` : ''}`; },
+  wire: () => ['1', '2'].map((n) => tile(n, on === n || (res.wire ? !!res.wire.fix === (n === '2') && res.wire.word !== 'Not sure' : false))).join(''),
 };
 /* screen */
 const b = (a: string, t: string, c = '') => `<button type="button" data-a="${a}" class="${c}">${t}</button>`;
 const nextKey = () => KEYS.find((k) => !res[k]);
 // The one bright button: the current test, its fix, or the next test.
 const hot = () => (!res[last] ? last : res[last].fix || last === 'lr' ? last : nextKey() || '');
-const tri2 = '<svg width="27" height="27" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.500a1 1 0 0 0 0-1.700l-12-7.500A1 1 0 0 0 7 4.500z" fill="currentColor"/></svg>';
-const SAY: Record<string, () => string> = { tone: () => (res.tone.ok ? 'All clear' + (lowAt ? ', heard from ' + num(lowAt) : '') : res.tone.word + (res.tone.note ? ' ' + res.tone.note : '')), wire: () => (res.wire.ok ? 'Wired the same way' : 'One is backwards. Swap its 2 wires.') };
+const SAY: Record<string, () => string> = { tone: () => (res.tone.ok ? 'All clear' + (lowAt ? ', heard from ' + num(lowAt) : '') : res.tone.word + (res.tone.note ? ' ' + res.tone.note : '')), wire: () => (res.wire.ok ? 'Correct. Both are wired the same way.' : !res.wire.fix ? 'Sit in the middle, then play it again.' : 'Reversed. Swap the wires on one speaker.') };
 function card(k: string) {
   const c = $(`#t-${k}`), r = res[k], s = st[k], go = hot() === k ? 'go' : '', was = on; if (k !== pk) on = '';
-  c.dataset.s = s; c.querySelector('.qp')!.innerHTML = `<svg viewBox="${k === 'tone' ? '0 8 360 84' : '0 22 540 166'}" aria-hidden="true">${PIC[k]()}</svg>`; on = was;
+  c.dataset.s = s; c.querySelector('.qp')!.innerHTML = k === 'tone' ? `<svg viewBox="0 8 360 84" aria-hidden="true">${PIC.tone()}</svg>` : PIC.wire(); on = was;
   const t = c.querySelector('.qs')!; t.className = 'qs' + (r ? (r.ok ? ' ok' : ' bad') : '');
   t.textContent = r ? SAY[k]() : s === 'play' ? (k === 'tone' ? num(Math.round(hz)) : 'Sound ' + (on || '1')) : s === 'ask' ? (k === 'tone' ? 'How did it sound?' : 'Which one had more bass?') : HINT[k];
-  c.querySelector('.qa')!.innerHTML = r ? (r.fix ? b('fix', 'See the fix', go) + b('start', 'Test again') : k === 'wire' ? `<button type="button" data-a="start" class="rd" aria-label="Test again">${tri2}</button>` : b('start', 'Test again'))
+  c.querySelector('.qa')!.innerHTML = r ? (r.fix ? b('fix', 'See the fix', go) + b('start', 'Test again') : b('start', 'Test again'))
     : s === 'play' ? (k === 'wire' ? '' : lowAt ? '<span>Listen…</span>' : b('heard', 'I hear it', 'go'))
-    : s === 'ask' ? (k === 'tone' ? b('clear', 'Clear') + b('part', 'Parts missing') + b('buzz', 'It buzzed') : b('s1', 'Sound 1') + b('s2', 'Sound 2'))
-    : k === 'wire' ? `<button type="button" data-a="start" class="rd ${go}" aria-label="Play the Polarity test">${tri2}</button>` : b('start', 'Start', go);
+    : s === 'ask' ? (k === 'tone' ? b('clear', 'Clear') + b('part', 'Parts missing') + b('buzz', 'It buzzed') : b('s1', 'Sound 1') + b('s2', 'Sound 2') + b('same', 'Hard to tell'))
+    : b('start', k === 'wire' ? 'Play both sounds' : 'Start', go);
 }
 function draw(k: string, focus = false) {
   if (k !== 'lr') { card(k); if (focus) $(`#t-${k}`).querySelector<HTMLElement>('.qa button')?.focus({ preventScroll: true }); return; }
@@ -112,7 +110,8 @@ function answer(k: string, a: string) {
     else if (a === 'part') lowAt > 150 ? done(k, false, 'Weak bass', 'from ' + num(lowAt), 'low') : done(k, false, 'Parts missing', '', 'high');
     else lowAt > 150 ? done(k, false, 'Weak bass', 'from ' + num(lowAt), 'low') : done(k, true, 'All clear', lowAt ? 'from ' + num(lowAt) : 'to 8,000 Hz');
   }
-  if (k === 'wire') done(k, a === 's1', a === 's1' ? 'Same way' : 'Backwards', '', a === 's1' ? undefined : 'wire');
+  if (k === 'wire' && a === 'same') done(k, false, 'Not sure', 'play again');
+  else if (k === 'wire') done(k, a === 's1', a === 's1' ? 'Correct' : 'Reversed', '', a === 's1' ? undefined : 'wire');
 }
 const pick = (k: string) => { hush(); last = k; paint(); const c = $('#t-' + k); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.querySelector<HTMLElement>('.xa button,.qa button')?.focus({ preventScroll: true }); };
 const reset = (k?: string) => { hush(); (k ? [k] : KEYS).forEach(clear); last = k || 'lr'; paint(); };
