@@ -1,0 +1,127 @@
+---
+import Base from '../layouts/Base.astro';
+const spk = '<span class="v-box" aria-hidden="true"></span>';
+const wave = '<span class="v-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>';
+const side = (k: string, n: string) => `<button type="button" class="v-side" data-play="${k}" aria-label="Play ${n.toLowerCase()} only">${spk}<b>${n}</b></button>`;
+const person = '<svg viewBox="0 0 120 90" width="112" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="60" cy="34" r="13"/><path d="M34 76c0-32 52-32 52 0"/></svg>';
+const chips = `<div class="v-chips">${[['L', 'Left'], ['R', 'Right'], ['B', 'Both']].map(([k, n], i) => `<div class="v-chip" data-k="${k}"><i>${i + 1}</i>${n}</div>`).join('')}</div>`;
+const speakers = `<div class="v-pic">${side('L', 'Left')}<div class="v-mid">${person}</div>${side('R', 'Right')}</div>`;
+const panel = (k: string, n: string) => `<button type="button" class="v-panel" data-play="${k}" aria-label="Play ${n.toLowerCase()}">${wave}<b>${n}</b></button>`;
+const reset = '<button type="button" class="v-reset" aria-label="Reset"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>';
+const card = (body: string) => `<div class="v-card dark"><div class="v-head"><h1>Sound test</h1><span class="v-step"></span>${reset}</div>
+<div class="v-stage"><p class="v-msg" aria-live="polite"></p>${body}</div>
+<div class="v-act"></div>
+<div class="v-foot"><div class="v-snd" role="group" aria-label="Sound"><span>Sound</span><button type="button" data-snd="voice" class="on" aria-pressed="true">Voice</button><button type="button" data-snd="beep" aria-pressed="false">Beeps</button></div>
+<label class="v-vol"><span>Volume</span><input type="range" min="0" max="100" value="30"><output>30%</output></label></div></div>
+<div class="v-card"><h2 class="v-rh">Your result <small></small></h2><div class="v-rows"></div><div class="v-next"></div>
+<div class="v-links"><span>Full test for one device</span><a href="/speaker-test">Speakers</a><a href="/headphone-test">Headphones</a><a href="/mic-test">Mic</a><a href="/bass-test">Bass</a></div></div>`;
+const mocks: [string, string, string][] = [
+  ['a', 'A, speakers light up', card(speakers + chips)],
+  ['b', 'B, three big panels', card(`<div class="v-panels">${panel('L', 'Left')}${panel('B', 'Both')}${panel('R', 'Right')}</div>`)],
+  ['c', 'C, yes or no each time', card(speakers + chips)],
+];
+---
+<Base title="MOCK Basic automatic sound test" description="Mock">
+  <div class="v-pick" role="group" aria-label="Mock">{mocks.map(([k, n], i) => <button class={i ? '' : 'on'} data-m={k}>{n}</button>)}</div>
+  {mocks.map(([k, , h], i) => <div class={`vm vm-${k}`} data-m={k} hidden={i > 0} set:html={h} />)}
+</Base>
+<script>
+  import { voice } from '../data/mock-voice';
+  type K = 'L' | 'R' | 'B';
+  const seq: K[] = ['L', 'R', 'B'];
+  const nm = { L: 'Left', R: 'Right', B: 'Both' };
+  // answer: [button, fix row, left, right, both]
+  const wrong: Record<string, [string, string, string, string, string]> = {
+    l: ['Left was silent', 'silent', 'Silent', 'Works', 'One side'],
+    r: ['Right was silent', 'silent', 'Works', 'Silent', 'One side'],
+    s: ['Sides were swapped', 'swapped', 'Swapped', 'Swapped', 'Works'],
+    m: ['Same on both sides', 'mono', 'Both sides', 'Both sides', 'Works'],
+    n: ['No sound at all', 'nosound', 'Silent', 'Silent', 'Silent'],
+  };
+  const bytes = (b: string) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer;
+  const stops: (() => void)[] = [];
+  const pick = document.querySelector('.v-pick')!;
+  pick.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    stops.forEach((s) => s());
+    pick.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll<HTMLElement>('.vm').forEach((m) => (m.hidden = m.dataset.m !== b.dataset.m));
+  }));
+
+  document.querySelectorAll<HTMLElement>('.vm').forEach((root) => {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const each = root.dataset.m === 'c';
+    let ac: AudioContext | null = null, tm = 0, run = 0;
+    let st: 'idle' | 'play' | 'yn' | 'ask' | 'wrong' | 'ok' | 'bad' = 'idle', i = 0, on: K | '' = '', snd = 'voice', fault = '', no = false;
+    const hush = () => { run++; clearTimeout(tm); ac?.close(); ac = null; on = ''; };
+
+    async function sound(k: K, then: () => void) {
+      hush(); const me = run; on = k; draw();
+      const c = (ac = new AudioContext()), v = Number($<HTMLInputElement>('.v-vol input').value) / 100;
+      const g = c.createGain(), p = c.createStereoPanner(); p.pan.value = k === 'L' ? -1 : k === 'R' ? 1 : 0; g.connect(p).connect(c.destination);
+      let len = 0.9;
+      if (snd === 'voice') {
+        const b = await c.decodeAudioData(bytes(voice[k])); if (me !== run) return;
+        g.gain.value = v; const s = c.createBufferSource(); s.buffer = b; s.connect(g); s.start(c.currentTime + 0.05); len = b.duration;
+      } else {
+        g.gain.value = 0;
+        [0, 0.45].forEach((t) => { const a = c.currentTime + 0.05 + t, w = c.createOscillator(); w.frequency.value = 880; g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(v * 0.4, a + 0.02); g.gain.setValueAtTime(v * 0.4, a + 0.28); g.gain.linearRampToValueAtTime(0, a + 0.33); w.connect(g); w.start(a); w.stop(a + 0.35); });
+      }
+      tm = window.setTimeout(() => { if (me === run) { on = ''; then(); } }, len * 1000 + 650);
+    }
+    const step = (n: number) => { i = n; st = 'play'; sound(seq[n], () => { if (each) { st = 'yn'; draw(); } else if (n < 2) step(n + 1); else { st = 'ask'; draw(); } }); };
+    const start = () => { fault = ''; no = false; step(0); };
+    const clear = () => { hush(); st = 'idle'; i = 0; fault = ''; no = false; draw(); };
+    const btn = (a: string, t: string, c = '') => `<button type="button" data-a="${a}" class="${c}">${t}</button>`;
+
+    function draw() {
+      const busy = st === 'play', f = wrong[fault];
+      $('.v-msg').textContent = { idle: 'Press Start. A voice says left, right, then both sides.', play: on === 'L' ? 'You should hear this on the left' : on === 'R' ? 'You should hear this on the right' : 'You should hear this on both sides', yn: `Did you hear it on ${['the left', 'the right', 'both sides'][i]}?`, ask: 'Did every sound come from the correct side?', wrong: 'What was wrong?', ok: 'Your sound works.', bad: f ? f[0] + '.' : '' }[st]!;
+      if (st === 'idle' && snd === 'beep') $('.v-msg').textContent = 'Press Start. Beeps play left, right, then both sides.';
+      $('.v-step').textContent = busy || st === 'yn' ? `${i + 1} of 3` : st === 'idle' ? (each ? 'About 15 s' : 'About 6 s') : '';
+      $('.v-act').innerHTML = st === 'idle' ? btn('start', 'Start sound test', 'go') : busy ? '<p class="v-play">Playing. Just listen.</p>' : st === 'yn' || st === 'ask' ? btn('yes', st === 'ask' ? 'Yes, all correct' : 'Yes') + btn('no', 'No') + btn('again', 'Play again', 'txt') : st === 'wrong' ? Object.entries(wrong).map(([k, w]) => btn('w' + k, w[0])).join('') : btn('start', 'Test again', st === 'ok' ? 'go' : 'soft');
+      $('.v-act').dataset.st = st;
+      root.querySelectorAll<HTMLButtonElement>('[data-play]').forEach((b) => { const k = b.dataset.play; b.classList.toggle('lit', on !== '' && (k === on || (on === 'B' && b.matches('.v-side')))); b.disabled = busy; });
+      root.querySelectorAll<HTMLElement>('.v-chip').forEach((c) => { const n = seq.indexOf(c.dataset.k as K); c.classList.toggle('lit', on === c.dataset.k || (st === 'yn' && n === i)); c.classList.toggle('past', st !== 'idle' && (st === 'play' || st === 'yn' ? n < i : true)); });
+      root.querySelectorAll<HTMLButtonElement>('[data-snd]').forEach((b) => { b.classList.toggle('on', b.dataset.snd === snd); b.setAttribute('aria-pressed', String(b.dataset.snd === snd)); b.disabled = busy; });
+      const n = st === 'idle' ? 0 : st === 'play' || st === 'yn' ? i : 3;
+      $('.v-rh small').textContent = `${st === 'ok' || st === 'bad' ? 3 : n} of 3`;
+      $('.v-rows').innerHTML = seq.map((k, x) => { const r = st === 'ok' ? 'Works' : f && st === 'bad' ? f[2 + x] : x < n ? 'Played' : 'Not tested'; return `<div><span>${nm[k]}</span><b class="${r === 'Works' ? 'r-ok' : r === 'Played' || r === 'Not tested' ? '' : 'r-bad'}">${r}</b></div>`; }).join('');
+      $('.v-next').innerHTML = st === 'bad' ? `<a class="v-fix" href="/#fr-${f[1]}">See the fix</a>` : st === 'ok' ? '<p><b>All good.</b> Left, right and both sides work.</p>' : st === 'idle' ? '<p>Your result shows here.</p>' : busy ? '<p>Listen for each side.</p>' : '<p>Tap your answer.</p>';
+    }
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button'); if (!b) return; const a = b.dataset.a;
+      if (b.matches('.v-reset')) clear();
+      else if (b.dataset.snd) { snd = b.dataset.snd; clear(); }
+      else if (b.dataset.play) sound(b.dataset.play as K, draw);
+      else if (a === 'start') start();
+      else if (a === 'again') (each ? step(i) : start());
+      else if (a === 'yes' || a === 'no') { hush(); if (each) { no ||= a === 'no'; if (i < 2) return step(i + 1); st = no ? 'wrong' : 'ok'; } else st = a === 'yes' ? 'ok' : 'wrong'; draw(); }
+      else if (a) { hush(); fault = a.slice(1); st = 'bad'; draw(); }
+    });
+    $('.v-vol input').addEventListener('input', (e) => ($('.v-vol output').textContent = (e.target as HTMLInputElement).value + '%'));
+    stops.push(clear); draw();
+  });
+</script>
+<style is:global>
+  .v-pick{display:flex;flex-wrap:wrap;gap:6px;padding:8px;margin-bottom:14px;border:1px dashed #B6C0CB;border-radius:12px;background:#fff}
+  .v-pick button{min-height:40px;padding:0 14px;border:1px solid #DCE2E8;border-radius:9px;background:#fff;color:#374151}.v-pick button.on{background:#EEF6F5;border-color:#A9CFCB;color:#0F5F58;font-weight:600}
+  .vm{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:14px}.vm[hidden]{display:none}.vm button{font-family:inherit;cursor:pointer}.vm button:disabled{cursor:default}
+  .v-card{background:#fff;border:1px solid #E3E8EE;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;color:#374151}.v-card.dark{background:#12161C;border-color:#232A33;color:#E6EAF0}
+  .v-head{display:flex;align-items:center;gap:10px}.v-head h1{font-size:19px}.v-step{margin-left:auto;font-size:13px;color:#A3AEBB}.v-reset{width:40px;height:40px;display:grid;place-items:center;border:1px solid #2F3843;border-radius:10px;background:none;color:inherit}
+  .v-stage{height:290px;padding:18px;border-radius:12px;background:#0C0F13;border:1px solid #1E252E;display:flex;flex-direction:column}.v-msg{min-height:28px;text-align:center;font-size:18px;font-weight:600;color:#fff}
+  .v-pic{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;justify-items:center}.v-mid{color:#7B8794}
+  .v-side{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 18px;border:0;border-radius:12px;background:none;color:#C9D1DB;font-size:15px}.v-side:hover:not(:disabled){background:#171D25}
+  .v-box{position:relative;width:60px;height:88px;border:2px solid #7B8794;border-radius:11px}.v-box::before,.v-box::after{content:'';position:absolute;left:50%;transform:translateX(-50%);border:2px solid #7B8794;border-radius:50%}.v-box::before{top:11px;width:11px;height:11px}.v-box::after{bottom:11px;width:28px;height:28px}
+  .v-side.lit{color:#fff}.v-side.lit .v-box,.v-side.lit .v-box::before,.v-side.lit .v-box::after{border-color:#2DD4BF}.v-side.lit .v-box{background:#0F2F2C;animation:v-p .7s infinite alternate}@keyframes v-p{from{box-shadow:0 0 0 4px rgba(45,212,191,.22)}to{box-shadow:0 0 0 13px rgba(45,212,191,.1)}}
+  .v-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.v-chip{display:flex;align-items:center;justify-content:center;gap:8px;height:42px;border:1px solid #2A323C;border-radius:10px;font-size:14.5px;color:#A3AEBB}.v-chip i{font-style:normal;font-size:12px;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;background:#232B35;color:#C9D1DB}.v-chip.past{color:#E6EAF0}.v-chip.lit{border-color:#2DD4BF;background:#0F2F2C;color:#fff;font-weight:600}.v-chip.lit i{background:#2DD4BF;color:#062B27}
+  .v-panels{flex:1;margin-top:14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.v-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;border:1px solid #2A323C;border-radius:12px;background:#12171E;color:#C9D1DB;font-size:19px}.v-panel:hover:not(:disabled){border-color:#7B8794}.v-panel.lit{border-color:#2DD4BF;background:#0F2F2C;color:#fff}
+  .v-wave{display:flex;align-items:center;gap:6px;height:56px}.v-wave i{width:6px;height:12px;border-radius:4px;background:#5B6776}.lit .v-wave i{background:#2DD4BF;animation:v-w .45s infinite alternate}.lit .v-wave i:nth-child(2n){animation-delay:.15s}.lit .v-wave i:nth-child(3){animation-delay:.28s}@keyframes v-w{to{height:52px}}
+  .v-act{height:56px;display:flex;gap:8px;align-items:center}.v-act button{flex:1;height:50px;padding:0 6px;border:1px solid #3F8F87;border-radius:11px;background:#17302E;color:#E6EAF0;font-size:15px;font-weight:600}.v-act .go{height:56px;border:0;background:#2DD4BF;color:#062B27;font-size:18px;font-weight:700}.v-act .go:hover{background:#5EEAD4}.v-act .soft{background:none;border-color:#7B8794}.v-act .txt{flex:0 0 110px;background:none;border-color:transparent;font-weight:500;text-decoration:underline}.v-play{flex:1;text-align:center;font-size:15px;color:#A3AEBB}
+  .v-foot{display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:14px}.v-snd{display:flex;align-items:center;gap:6px}.v-snd span{margin-right:6px}.v-snd button{min-height:40px;padding:0 16px;border:1px solid #2F3843;border-radius:9px;background:none;color:#C9D1DB;font-size:14px}.v-snd button.on{background:#2B343F;border-color:#8A97A6;color:#fff;font-weight:600}.v-vol{flex:1;max-width:320px;min-height:40px;display:flex;align-items:center;gap:10px}.v-vol input{flex:1;min-width:0;accent-color:#14A391}.v-vol output{width:38px;text-align:right}
+  .v-rh{display:flex;justify-content:space-between;font-size:16px;color:#11161C}.v-rh small{font-size:13px;font-weight:500;color:#4B5563}.v-rows div{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #EDF1F4;font-size:14.5px}.v-rows b{font-weight:500;color:#4B5563}.v-rows .r-ok{color:#0F766E;font-weight:600}.v-rows .r-bad{color:#92400E;font-weight:600}
+  .v-next{height:50px;display:flex;align-items:center;font-size:14.5px}.v-fix{flex:1;display:grid;place-items:center;height:48px;border-radius:10px;background:#0F766E;color:#fff;font-weight:700;text-decoration:none}
+  .v-links{margin-top:auto;display:flex;flex-wrap:wrap;gap:0 14px;font-size:14px}.v-links span{width:100%;font-size:13px;color:#4B5563}.v-links a{padding:9px 0;color:#0F6B61;text-decoration:none;font-weight:600}
+  @media (max-width:900px){.vm{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:600px){.v-card{padding:12px}.v-stage{height:286px;padding:14px 8px}.v-msg{font-size:16px;min-height:46px}.v-mid svg{width:76px}.v-side{padding:8px}.v-panel{font-size:16px}.v-wave{gap:4px}.v-act{height:158px;flex-wrap:wrap;align-content:center}.v-act button{flex:1 1 45%;height:46px;font-size:14.5px}.v-act .go,.v-act .soft{flex-basis:100%}.v-act .txt{flex:1 1 100%}.v-foot{flex-direction:column;align-items:stretch;gap:8px}.v-snd button{flex:1}.v-vol{max-width:none}}
+  @media (prefers-reduced-motion:reduce){.vm *{animation:none!important}}
+</style>

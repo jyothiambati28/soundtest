@@ -21,7 +21,7 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 ## Design rules
 - Hick's Law, for every above-the-fold test area: (1) one obvious main action, (2) the main button stands out more than everything around it, (3) hide advanced options until needed, (4) never two buttons that look equally important, (5) don't show an option that isn't relevant yet. Keep the existing options; change only when and how strongly they show.
 - Homepage top: keep the original layout, test card 70% on the left, result and other tests 30% on the right (the owner chose this over the wider layout).
-- Homepage test: highlight nothing before the first press. After that, highlight the next step.
+- Homepage test (sound radar): Start is the one bright button. It plays left, right, both by itself, then asks one Yes/No question. Three slow ripples (4.5 s) fade in on the playing side; nothing swings or shakes. One teal colour for every side, no colour changes, no heads. Voice ("Left channel", "Right channel", "Both channels") is the default sound, files in `src/sounds/`. No device switch or output menu.
 - No emoji icons. Text contrast at least 4.5:1. Tap targets about 40px. No external requests.
 - Every section below a test is one card with a title bar and icon (`src/styles/cards.css`). Smaller cards sit inside it. No loose headings on the page background.
 - Test cards never move or change height while testing. Graphics appear only once a test starts.
@@ -46,6 +46,7 @@ Next:
 2. Add the public contact email in `site/src/data/site-pages.ts` (the contact cards stay hidden while it is empty).
 
 Before going live:
+- Replace the Windows voice in `site/src/sounds/*.wav` with the owner's own recordings (same file names).
 - Put the real domain in `site/astro.config.mjs`.
 - Delete every `site/src/pages/mock-*.astro` page.
 - Confirm the Samsung diagnostics menu name in the homepage phone fixes.

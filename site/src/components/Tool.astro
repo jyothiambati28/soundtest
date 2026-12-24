@@ -1,42 +1,35 @@
 ---
-// The left/right/both check and its result card. Logic: src/scripts/sound-test.js
+// Homepage left/right/both check (sound radar) and its result. Logic: src/scripts/sound-test.js
 import '../styles/home.css';
+import { tests } from '../data/home';
+const line: Record<string, string> = { speaker: 'Low, high and buzz', headphone: 'Each ear, balance', mic: 'Can others hear you?', bass: 'How low it goes' };
+const sides = [['L', 'Left'], ['R', 'Right'], ['B', 'Both']];
+const mini = (k: string) => `<svg viewBox="0 0 120 56" aria-hidden="true"><g${k !== 'R' ? ' class="lit"' : ''}><rect x="6" y="8" width="26" height="40" rx="6"/><circle cx="19" cy="32" r="8"/><circle cx="19" cy="17" r="3.5"/>${k !== 'R' ? '<path d="M39 22q6 8 0 16M46 18q9 11 0 22"/>' : ''}</g><g${k !== 'L' ? ' class="lit"' : ''}><rect x="88" y="8" width="26" height="40" rx="6"/><circle cx="101" cy="32" r="8"/><circle cx="101" cy="17" r="3.5"/>${k !== 'L' ? '<path d="M81 22q-6 8 0 16M74 18q-9 11 0 22"/>' : ''}</g></svg>`;
+const art: Record<string, string> = {
+  speaker: '<rect x="22" y="6" width="30" height="50" rx="5"/><circle cx="37" cy="39" r="9"/><circle cx="37" cy="18" r="4"/><rect x="68" y="6" width="30" height="50" rx="5"/><circle cx="83" cy="39" r="9"/><circle cx="83" cy="18" r="4"/>',
+  headphone: '<path d="M34 42V32a26 26 0 0 1 52 0v10"/><rect x="28" y="36" width="13" height="20" rx="5"/><rect x="79" y="36" width="13" height="20" rx="5"/>',
+  mic: '<rect x="28" y="5" width="18" height="31" rx="9"/><path d="M20 26a17 17 0 0 0 34 0M37 43v12M28 55h18M68 24v14M78 16v30M88 22v18M98 27v8"/>',
+  bass: '<circle cx="36" cy="31" r="24"/><circle cx="36" cy="31" r="13"/><circle cx="36" cy="31" r="4"/><path d="M70 31q8-24 16 0t16 0"/>',
+};
 ---
-<div class="hk" id="hk">
-<div class="top">
- <section class="tool" id="test" aria-labelledby="h1">
-  <div class="th"><h1 id="h1">Sound test</h1><span class="sub">Left, right and both</span>
-   <span class="chip" id="chip"><b></b><span id="chipT">Step 1 of 3</span></span>
-   <button class="ic" id="reset" aria-label="Reset"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+<div class="rd">
+ <section class="rd-test" id="test" aria-labelledby="h1">
+  <div class="rd-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg><h1 id="h1">Sound test</h1><span class="sub">Left, right and both</span><span id="badge">0 of 3 played</span></div>
+  <div class="rd-stage">
+   <p id="status" role="status">Ready to test</p>
+   <div class="rd-pic"><canvas id="cv" aria-hidden="true"></canvas><button type="button" data-ch="L" aria-label="Play left"></button><button type="button" data-ch="R" aria-label="Play right"></button></div>
+   <div id="act"><button type="button" data-a="start" class="go">Start sound test</button><small>Plays left, right, then both. About 6 seconds.</small></div>
   </div>
-  <div class="stage">
-   <p class="msg" id="msg">Start with <b>Left</b>. You'll hear two beeps · about 30 s in all.</p>
-   <div class="side" id="sL"><div class="spk"><i></i><i></i></div><span class="sn">Left</span><span class="st" id="stL">Not played</span></div>
-   <div class="you"><span></span>You</div>
-   <div class="side" id="sR"><div class="spk"><i></i><i></i></div><span class="sn">Right</span><span class="st" id="stR">Not played</span></div>
+  <div class="rd-opt">
+   <button type="button" id="auto" role="switch" aria-checked="true">Auto-play<i></i><b>On</b></button>
+   <label for="snd">Sound</label><select id="snd"><option value="voice">Voice</option><option value="beeps">Beeps</option><option value="music">Music</option><option value="pink">Pink noise</option></select>
+   <label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="30" /><output for="vol" id="volv">30%</output>
   </div>
-  <div class="pick">
-   <button data-p="L"><span>Left<small>Left speaker only</small></span><kbd>←</kbd></button>
-   <button data-p="B"><span>Both<small>Both speakers</small></span><kbd>Space</kbd></button>
-   <button data-p="R"><span>Right<small>Right speaker only</small></span><kbd>→</kbd></button>
-  </div>
-  <div class="ans"><span class="q" id="q">Your answer goes here after the beeps.</span>
-   <button data-a="L" disabled>Left</button><button data-a="B" disabled>Both</button><button data-a="R" disabled>Right</button><button data-a="N" disabled>Nothing</button><button type="button" class="hk-fix" id="hkFix">See the fix</button>
-  </div>
-  <div class="row"><span>Volume</span><input type="range" min="0" max="100" value="30" id="vol" aria-label="Volume"><span id="vv">30%</span><a href="#fix" data-open="nosound">No sound?</a></div>
  </section>
- <aside class="rep">
-  <h2>Your test result <small id="cnt">0 of 3</small></h2>
-  <div class="ri"><span>Left speaker</span><span id="rL">Not tested</span></div>
-  <div class="ri"><span>Right speaker</span><span id="rR">Not tested</span></div>
-  <div class="ri"><span>Both together</span><span id="rB">Not tested</span></div>
-  <div class="res" id="res"><b>Next: Left</b>Press it in the test.</div>
-  <div class="more-t"><p>More tests</p>
-   <a class="lt" href="/speaker-test"><span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="14" r="4"/><circle cx="12" cy="6.5" r="1.2"/></svg></span><span><b>Speaker test</b><small>Low, high, buzz, in sync</small></span><span class="ar">→</span></a>
-   <a class="lt" href="/headphone-test"><span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg></span><span><b>Headphone test</b><small>Each ear, balance, range</small></span><span class="ar">→</span></a>
-   <a class="lt" href="/mic-test"><span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><span><b>Mic test</b><small>Can others hear you?</small></span><span class="ar">→</span></a>
-   <a class="lt" href="/bass-test"><span class="ti"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12c2.5-7 5-7 7.5 0s5 7 7.5 0 3.5-4 5-4"/></svg></span><span><b>Bass test</b><small>Deep notes, buzz</small></span><span class="ar">→</span></a>
-  </div>
- </aside>
-</div>
+ <div class="rd-side">
+  <section class="rd-res" aria-labelledby="resH"><div class="rd-h"><h2 id="resH">Your result</h2><button type="button" id="reset">Reset</button></div>
+   {sides.map(([k, n]) => <button type="button" class="rd-r" data-ch={k} data-r={k}><Fragment set:html={mini(k)} /><b>{n}</b><span>Not played</span></button>)}
+  </section>
+  <nav class="rd-more" aria-label="Other tests">{tests.map((t) => <a href={t.href}><svg viewBox="0 0 120 62" aria-hidden="true" set:html={art[t.icon]} /><b>{t.name}</b><small>{line[t.icon]}</small></a>)}</nav>
+ </div>
 </div>

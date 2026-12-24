@@ -1,0 +1,147 @@
+---
+import Base from '../layouts/Base.astro';
+const svg = (d: string) => `<svg class="v-art" viewBox="0 0 480 184" aria-hidden="true">${d}</svg>`;
+// Two circles; "you" sit at 240,160. Each side is 50 degrees from straight up.
+const circ = (c: string, x: number, t: string) => `<g class="${c}"><circle class="halo" cx="${x}" cy="50" r="42"/><circle class="o" cx="${x}" cy="50" r="31"/><text class="lt" x="${x}" y="58" text-anchor="middle">${t}</text></g>`;
+const two = circ('sL', 110, 'L') + circ('sR', 370, 'R');
+const you = '<circle class="you" cx="240" cy="160" r="9"/>';
+// 1. Needle swings to the side that plays, and splits in two for both
+const needle = svg(`${two}<path class="turn tR nd" d="M240 160V34"/><path class="turn tL nd" d="M240 160V34"/>${you}`);
+// 2. Angled lines, sound runs along them to you
+const path = (c: string, x: number, d: number) => `<g class="${c}"><path class="way" d="M${x + d * 27} 73 ${240 - d * 11} 151"/><path class="run" d="M${x + d * 27} 73 ${240 - d * 11} 151"/></g>`;
+const paths = svg(`${path('sL', 110, 1)}${path('sR', 370, -1)}${two}${you}`);
+// 3. Fan of sound turns to the side that plays
+const fan = (c: string) => `<g class="turn ${c} fan"><path class="fl" d="M240 160 211 38a125 125 0 0 1 58 0z"/>${[48, 80, 112].map((r, i) => `<path class="fa" style="animation-delay:${i * 0.15}s" d="M${(240 - r * 0.232).toFixed(1)} ${(160 - r * 0.973).toFixed(1)}a${r} ${r} 0 0 1 ${(r * 0.464).toFixed(1)} 0"/>`).join('')}</g>`;
+const fans = svg(`${fan('tR')}${fan('tL')}${two}${you}`);
+const chips = `<div class="v-chips">${[['L', 'Left'], ['R', 'Right'], ['B', 'Both']].map(([k, n], i) => `<button type="button" class="v-chip" data-k="${k}" data-play="${k}" aria-label="Play ${n.toLowerCase()}"><i>${i + 1}</i>${n}</button>`).join('')}</div>`;
+const tile = (h: string, c: string, n: string, d: string) => `<a class="t-${c}" href="${h}"><svg viewBox="0 0 100 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>${n}</a>`;
+const tiles = `<div class="v-tiles">${tile('/speaker-test', 'a', 'Speaker test', '<rect x="22" y="4" width="22" height="33" rx="4"/><circle cx="33" cy="25" r="6"/><circle cx="33" cy="11" r="2.500"/><path d="M54 14c4 4 4 9 0 13M62 9c7 7 7 16 0 23"/>')}${tile('/headphone-test', 'b', 'Headphone test', '<path d="M32 26v-5a18 18 0 0 1 36 0v5"/><rect x="28" y="23" width="9" height="14" rx="4"/><rect x="63" y="23" width="9" height="14" rx="4"/>')}${tile('/mic-test', 'c', 'Mic test', '<rect x="28" y="3" width="13" height="21" rx="6.500"/><path d="M22 18a12.500 12.500 0 0 0 25 0M34.500 31v6M58 16v10M66 10v22M74 15v12"/>')}${tile('/bass-test', 'd', 'Bass test', '<path d="M14 21c9-26 18-26 27 0s18 26 27 0 13-22 18-14"/>')}</div>`;
+const reset = '<button type="button" class="v-reset" aria-label="Reset"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>';
+const card = (body: string) => `<div class="v-card dark"><div class="v-head"><h1>Sound test</h1><span class="v-step"></span>${reset}</div>
+<div class="v-stage"><p class="v-msg" aria-live="polite"></p>${body}</div>
+${chips}
+<div class="v-act"></div>
+<div class="v-foot"><div class="v-snd" role="group" aria-label="Sound"><span>Sound</span><button type="button" data-snd="voice" class="on" aria-pressed="true">Voice</button><button type="button" data-snd="beep" aria-pressed="false">Beeps</button></div>
+<label class="v-vol"><span>Volume</span><input type="range" min="0" max="100" value="30"><output>30%</output></label></div></div>
+<div class="v-card"><h2 class="v-rh">Your result <small></small></h2><div class="v-rows"></div><div class="v-next"></div>
+${tiles}</div>`;
+const mocks: [string, string, string][] = [
+  ['g1', '1, needle', card(needle)],
+  ['g2', '2, running lines', card(paths)],
+  ['g3', '3, sound fan', card(fans)],
+];
+---
+<Base title="MOCK Sound test, moving angle" description="Mock">
+  <div class="v-pick" role="group" aria-label="Mock">{mocks.map(([k, n], i) => <button class={i ? '' : 'on'} data-m={k}>{n}</button>)}</div>
+  {mocks.map(([k, , h], i) => <div class={`vm vm-${k}`} data-m={k} hidden={i > 0} set:html={h} />)}
+</Base>
+<script>
+  import { voice } from '../data/mock-voice';
+  type K = 'L' | 'R' | 'B';
+  const seq: K[] = ['L', 'R', 'B'];
+  const nm = { L: 'Left', R: 'Right', B: 'Both' };
+  // answer: [button, fix row, left, right, both]
+  const wrong: Record<string, [string, string, string, string, string]> = {
+    l: ['Left silent', 'silent', 'Silent', 'Works', 'One side'],
+    r: ['Right silent', 'silent', 'Works', 'Silent', 'One side'],
+    s: ['Swapped', 'swapped', 'Swapped', 'Swapped', 'Works'],
+    m: ['Same on both', 'mono', 'Both sides', 'Both sides', 'Works'],
+    n: ['No sound', 'nosound', 'Silent', 'Silent', 'Silent'],
+  };
+  const bytes = (b: string) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer;
+  const stops: (() => void)[] = [];
+  const pick = document.querySelector('.v-pick')!;
+  pick.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    stops.forEach((s) => s());
+    pick.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll<HTMLElement>('.vm').forEach((m) => (m.hidden = m.dataset.m !== b.dataset.m));
+  }));
+
+  document.querySelectorAll<HTMLElement>('.vm').forEach((root) => {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const each = root.dataset.m === 'c';
+    let ac: AudioContext | null = null, tm = 0, run = 0;
+    let st: 'idle' | 'play' | 'yn' | 'ask' | 'wrong' | 'ok' | 'bad' = 'idle', i = 0, on: K | '' = '', snd = 'voice', fault = '', no = false;
+    const hush = () => { run++; clearTimeout(tm); ac?.close(); ac = null; on = ''; };
+
+    async function sound(k: K, then: () => void) {
+      hush(); const me = run; on = k; draw();
+      const c = (ac = new AudioContext()), v = Number($<HTMLInputElement>('.v-vol input').value) / 100;
+      const g = c.createGain(), p = c.createStereoPanner(); p.pan.value = k === 'L' ? -1 : k === 'R' ? 1 : 0; g.connect(p).connect(c.destination);
+      let len = 0.9;
+      if (snd === 'voice') {
+        const b = await c.decodeAudioData(bytes(voice[k])); if (me !== run) return;
+        g.gain.value = v; const s = c.createBufferSource(); s.buffer = b; s.connect(g); s.start(c.currentTime + 0.05); len = b.duration;
+      } else {
+        g.gain.value = 0;
+        [0, 0.45].forEach((t) => { const a = c.currentTime + 0.05 + t, w = c.createOscillator(); w.frequency.value = 880; g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(v * 0.4, a + 0.02); g.gain.setValueAtTime(v * 0.4, a + 0.28); g.gain.linearRampToValueAtTime(0, a + 0.33); w.connect(g); w.start(a); w.stop(a + 0.35); });
+      }
+      tm = window.setTimeout(() => { if (me === run) { on = ''; then(); } }, len * 1000 + 650);
+    }
+    const step = (n: number) => { i = n; st = 'play'; sound(seq[n], () => { if (each) { st = 'yn'; draw(); } else if (n < 2) step(n + 1); else { st = 'ask'; draw(); } }); };
+    const start = () => { fault = ''; no = false; step(0); };
+    const clear = () => { hush(); st = 'idle'; i = 0; fault = ''; no = false; draw(); };
+    const btn = (a: string, t: string, c = '') => `<button type="button" data-a="${a}" class="${c}">${t}</button>`;
+
+    function draw() {
+      const busy = st === 'play', f = wrong[fault];
+      $('.v-msg').textContent = { idle: 'Press Start and listen', play: on === 'L' ? 'Left' : on === 'R' ? 'Right' : 'Both', yn: '', ask: 'All correct?', wrong: 'What was wrong?', ok: 'Your sound works', bad: f ? f[0] : '' }[st]!;
+      $('.v-stage').dataset.on = on; $('.v-stage').dataset.st = st;
+      $('.v-step').textContent = busy || st === 'yn' ? `${i + 1} of 3` : st === 'idle' ? (each ? 'About 15 s' : 'About 6 s') : '';
+      $('.v-act').innerHTML = st === 'idle' ? btn('start', 'Start', 'go') : busy ? '<p class="v-play">Listen…</p>' : st === 'yn' || st === 'ask' ? btn('yes', '✓ Yes') + btn('no', '✕ No') + btn('again', 'Replay', 'txt') : st === 'wrong' ? Object.entries(wrong).map(([k, w]) => btn('w' + k, w[0])).join('') : btn('start', 'Test again', st === 'ok' ? 'go' : 'soft');
+      $('.v-act').dataset.st = st;
+      root.querySelectorAll<HTMLButtonElement>('[data-play]').forEach((b) => { const k = b.dataset.play; b.classList.toggle('lit', on !== '' && (k === on)); b.disabled = busy; });
+      root.querySelectorAll<HTMLElement>('.v-chip').forEach((c) => { const n = seq.indexOf(c.dataset.k as K); c.classList.toggle('past', st !== 'idle' && (st === 'play' || st === 'yn' ? n < i : true)); });
+      root.querySelectorAll<HTMLButtonElement>('[data-snd]').forEach((b) => { b.classList.toggle('on', b.dataset.snd === snd); b.setAttribute('aria-pressed', String(b.dataset.snd === snd)); b.disabled = busy; });
+      const n = st === 'idle' ? 0 : st === 'play' || st === 'yn' ? i : 3;
+      $('.v-rh small').textContent = `${st === 'ok' || st === 'bad' ? 3 : n} of 3`;
+      $('.v-rows').innerHTML = seq.map((k, x) => { const r = st === 'ok' ? 'Works' : f && st === 'bad' ? f[2 + x] : x < n ? 'Played' : 'Not tested'; return `<div><span>${nm[k]}</span><b class="${r === 'Works' ? 'r-ok' : r === 'Played' || r === 'Not tested' ? '' : 'r-bad'}">${r}</b></div>`; }).join('');
+      $('.v-next').innerHTML = st === 'bad' ? `<a class="v-fix" href="/#fr-${f[1]}">See the fix</a>` : st === 'ok' ? '<p><b>All good.</b> Try another test.</p>' : st === 'idle' ? '<p>Your result shows here.</p>' : busy ? '<p>Listen for each side.</p>' : '<p>Tap your answer.</p>';
+    }
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button'); if (!b) return; const a = b.dataset.a;
+      if (b.matches('.v-reset')) clear();
+      else if (b.dataset.snd) { snd = b.dataset.snd; clear(); }
+      else if (b.dataset.play) sound(b.dataset.play as K, draw);
+      else if (a === 'start') start();
+      else if (a === 'again') (each ? step(i) : start());
+      else if (a === 'yes' || a === 'no') { hush(); if (each) { no ||= a === 'no'; if (i < 2) return step(i + 1); st = no ? 'wrong' : 'ok'; } else st = a === 'yes' ? 'ok' : 'wrong'; draw(); }
+      else if (a) { hush(); fault = a.slice(1); st = 'bad'; draw(); }
+    });
+    $('.v-vol input').addEventListener('input', (e) => ($('.v-vol output').textContent = (e.target as HTMLInputElement).value + '%'));
+    stops.push(clear); draw();
+  });
+</script>
+<style is:global>
+  .v-pick{display:flex;flex-wrap:wrap;gap:6px;padding:8px;margin-bottom:14px;border:1px dashed #B6C0CB;border-radius:12px;background:#fff}
+  .v-pick button{min-height:40px;padding:0 14px;border:1px solid #DCE2E8;border-radius:9px;background:#fff;color:#374151}.v-pick button.on{background:#EEF6F5;border-color:#A9CFCB;color:#0F5F58;font-weight:600}
+  .vm{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:14px}.vm[hidden]{display:none}.vm button{font-family:inherit;cursor:pointer}.vm button:disabled{cursor:default}
+  .v-card{background:#fff;border:1px solid #E3E8EE;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;color:#374151}.v-card.dark{background:#12161C;border-color:#232A33;color:#E6EAF0}
+  .v-head{display:flex;align-items:center;gap:10px}.v-head h1{font-size:19px}.v-step{margin-left:auto;font-size:13px;color:#A3AEBB}.v-reset{width:40px;height:40px;display:grid;place-items:center;border:1px solid #2F3843;border-radius:10px;background:none;color:inherit}
+  .v-stage{height:250px;padding:16px 18px 10px;border-radius:12px;background:#0C0F13;border:1px solid #1E252E;display:flex;flex-direction:column;overflow:hidden}.v-msg{height:28px;text-align:center;font-size:18px;font-weight:600;color:#fff}
+  .v-art{flex:1;min-height:0;width:100%;--c:#2DD4BF}.v-art .sL{--c:#2DD4BF}.v-art .sR{--c:#7DB7F5}
+  .v-art .o{fill:none;stroke:#667485;stroke-width:2;transition:.2s}.v-art .pt{fill:#667485}.v-art .halo{fill:var(--c);opacity:0;transition:.2s}.v-art .lt{fill:#C9D1DB;font:600 25px system-ui,sans-serif}.v-art .arc{fill:none;stroke:var(--c);stroke-width:2.5;stroke-linecap:round;opacity:0}
+  .v-art .br{fill:#2F3B49;transform-box:fill-box;transform-origin:center}
+  .v-stage:is([data-on=L],[data-on=B]) .sL .o{stroke:var(--c)}  .v-stage:is([data-on=L],[data-on=B]) .sL circle.o:has(+.lt){fill:var(--c)}  .v-stage:is([data-on=L],[data-on=B]) .sL .lt{fill:#0A1A18}  .v-stage:is([data-on=L],[data-on=B]) .sL .halo{opacity:.16}  .v-stage:is([data-on=L],[data-on=B]) .sL .pt{fill:var(--c)}  .v-stage:is([data-on=L],[data-on=B]) .sL .arc{animation:v-a .6s infinite alternate}  .v-stage:is([data-on=L],[data-on=B]) .sL .wv{fill:var(--c);animation:v-e .4s infinite alternate}
+  .v-stage:is([data-on=R],[data-on=B]) .sR .o{stroke:var(--c)}  .v-stage:is([data-on=R],[data-on=B]) .sR circle.o:has(+.lt){fill:var(--c)}  .v-stage:is([data-on=R],[data-on=B]) .sR .lt{fill:#0A1A18}  .v-stage:is([data-on=R],[data-on=B]) .sR .halo{opacity:.16}  .v-stage:is([data-on=R],[data-on=B]) .sR .pt{fill:var(--c)}  .v-stage:is([data-on=R],[data-on=B]) .sR .arc{animation:v-a .6s infinite alternate}  .v-stage:is([data-on=R],[data-on=B]) .sR .wv{fill:var(--c);animation:v-e .4s infinite alternate}
+  .v-art .you{fill:#C9D1DB}.v-art .turn{transform-origin:240px 160px;transition:transform .4s cubic-bezier(.3,1.3,.5,1),stroke .3s,opacity .3s;--c:#2DD4BF}
+  .v-art .nd{fill:none;stroke:#667485;stroke-width:3.5;stroke-linecap:round}.v-art .way{fill:none;stroke:#3A4553;stroke-width:2}.v-art .run{fill:none;stroke:var(--c);stroke-width:4;stroke-linecap:round;stroke-dasharray:1 13;opacity:0}
+  .v-art .fan{opacity:0}.v-art .fl{fill:var(--c);opacity:.13}.v-art .fa{fill:none;stroke:var(--c);stroke-width:3;stroke-linecap:round}
+  .v-stage:is([data-on=L],[data-on=B]) .tL,.v-stage[data-on=L] .tR{transform:rotate(-49.8deg)}.v-stage:is([data-on=R],[data-on=B]) .tR,.v-stage[data-on=R] .tL{transform:rotate(49.8deg)}
+  .v-stage:is([data-on=R],[data-on=B]) .tR,.v-stage[data-on=R] .tL{--c:#7DB7F5}
+  .v-stage:is([data-on=L],[data-on=R],[data-on=B]) .nd{stroke:var(--c)}.v-stage[data-on=B] .fan,.v-stage[data-on=L] .tL.fan,.v-stage[data-on=R] .tR.fan{opacity:1}
+  .v-stage:is([data-on=L],[data-on=R],[data-on=B]) .fa{animation:v-a .5s infinite alternate}
+  .v-stage:is([data-on=L],[data-on=B]) .sL .run,.v-stage:is([data-on=R],[data-on=B]) .sR .run{opacity:1;animation:v-d .45s infinite linear}
+  @keyframes v-d{to{stroke-dashoffset:-14}}
+  @keyframes v-a{from{opacity:.25}to{opacity:1}}  @keyframes v-e{from{transform:scaleY(.4)}to{transform:scaleY(1.25)}}@keyframes v-r{from{opacity:.9;transform:scale(.8)}to{opacity:0;transform:scale(2)}}
+  .v-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.v-chip{background:none;display:flex;align-items:center;justify-content:center;gap:8px;height:42px;border:1px solid #2A323C;border-radius:10px;font-size:14.5px;color:#A3AEBB}.v-chip i{font-style:normal;font-size:12px;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;background:#232B35;color:#C9D1DB}.v-chip.past{color:#E6EAF0}.v-chip.lit{border-color:#2DD4BF;background:#0F2F2C;color:#fff;font-weight:600}.v-chip.lit i{background:#2DD4BF;color:#062B27}
+  .v-act{height:44px;display:flex;gap:8px;align-items:center;justify-content:center}.v-act button{height:42px;padding:0 18px;border:1px solid #3F8F87;border-radius:10px;background:#17302E;color:#E6EAF0;font-size:14.5px;font-weight:600}.v-act .go{min-width:150px;border:0;background:#2DD4BF;color:#062B27;font-size:15.5px;font-weight:700}.v-act .go:hover{background:#5EEAD4}.v-act .soft{background:none;border-color:#7B8794}.v-act .txt{background:none;border-color:transparent;font-weight:500;text-decoration:underline}.v-act[data-st=ask] button:not(.txt){min-width:104px}.v-play{font-size:14.5px;color:#A3AEBB}
+  .v-foot{display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:14px}.v-snd{display:flex;align-items:center;gap:6px}.v-snd span{margin-right:6px}.v-snd button{min-height:40px;padding:0 16px;border:1px solid #2F3843;border-radius:9px;background:none;color:#C9D1DB;font-size:14px}.v-snd button.on{background:#2B343F;border-color:#8A97A6;color:#fff;font-weight:600}.v-vol{flex:1;max-width:320px;min-height:40px;display:flex;align-items:center;gap:10px}.v-vol input{flex:1;min-width:0;accent-color:#14A391}.v-vol output{width:38px;text-align:right}
+  .v-rh{display:flex;justify-content:space-between;font-size:16px;color:#11161C}.v-rh small{font-size:13px;font-weight:500;color:#4B5563}.v-rows div{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #EDF1F4;font-size:14.5px}.v-rows b{font-weight:500;color:#4B5563}.v-rows .r-ok{color:#0F766E;font-weight:600}.v-rows .r-bad{color:#92400E;font-weight:600}
+  .v-next{height:50px;display:flex;align-items:center;font-size:14.5px}.v-fix{flex:1;display:grid;place-items:center;height:48px;border-radius:10px;background:#0F766E;color:#fff;font-weight:700;text-decoration:none}
+  .v-tiles{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}.v-tiles a{display:flex;flex-direction:column;gap:6px;padding:12px 10px 10px;border-radius:11px;text-decoration:none;font-size:13.5px;font-weight:600;color:#1B2430}.v-tiles svg{height:40px}.v-tiles a:hover{filter:brightness(.97)}
+  .t-a{background:#E4F3F1}.t-a svg{color:#0F766E}.t-b{background:#E7EFF9}.t-b svg{color:#2F6CAD}.t-c{background:#EAF3E6}.t-c svg{color:#4B7F35}.t-d{background:#F7EFE1}.t-d svg{color:#96661A}
+  @media (max-width:900px){.vm{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:600px){.v-card{padding:12px}.v-stage{height:190px;padding:12px 6px 0}.v-act{height:94px;flex-wrap:wrap;align-content:center}.v-act[data-st=wrong] button{padding:0 11px;font-size:14px}.v-foot{flex-direction:column;align-items:stretch;gap:8px}.v-snd button{flex:1}.v-vol{max-width:none}}
+  @media (prefers-reduced-motion:reduce){.vm *{animation:none!important}}
+</style>

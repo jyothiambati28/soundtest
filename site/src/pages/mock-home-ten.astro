@@ -1,0 +1,139 @@
+---
+import Base from '../layouts/Base.astro';
+const svg = (d: string) => `<svg class="xart" viewBox="0 0 480 180" aria-hidden="true">${d}</svg>`;
+const disc = (c: string, x: number, y: number, r: number, t: string) => `<g class="x${c}"><circle class="xhalo" cx="${x}" cy="${y}" r="${r + 11}"/><circle class="xdisc" cx="${x}" cy="${y}" r="${r}"/><text class="xlt" x="${x}" y="${y + 8}" text-anchor="middle">${t}</text></g>`;
+const arcs = (x: number, y: number, d: number) => [0, 1, 2].map((i) => `<path class="xarc" style="animation-delay:${i * 0.15}s" d="M${x + d * i * 14} ${y - 14 - i * 9}q${d * (9 + i * 4)} ${14 + i * 9} 0 ${28 + i * 18}"/>`).join('');
+const round = '<button type="button" class="xround" data-a="start">Start</button>';
+const box = (c: string, x: number, d: number) => `<g class="x${c}"><rect class="xln" x="${x - 30}" y="40" width="60" height="100" rx="11"/><circle class="xln" cx="${x}" cy="102" r="18"/><circle class="xpt" cx="${x}" cy="62" r="5"/>${arcs(x + d * 46, 90, d)}</g>`;
+const meter = (c: string, x: number) => `<g class="x${c}">${Array.from({ length: 8 }, (_, i) => `<rect class="xseg" style="animation-delay:${i * 0.06}s" x="${x - 34}" y="${142 - i * 17}" width="68" height="11" rx="4"/>`).join('')}</g>`;
+const half = (c: string, sweep: number, x: number) => `<g class="x${c}"><path class="xring" d="M${x} 12a78 78 0 0 ${sweep} 0 156"/></g>`;
+const art: Record<string, string> = {
+  needle: svg(`${disc('sL', 110, 50, 31, 'L')}${disc('sR', 370, 50, 31, 'R')}<path class="xnd xnR" d="M240 160V34"/><path class="xnd xnL" d="M240 160V34"/><circle class="xyou" cx="240" cy="160" r="9"/>`),
+  middle: svg(`<g class="xsL"><path class="xway" d="M182 90H120"/><path class="xrun" d="M182 90H120"/></g><g class="xsR"><path class="xway" d="M298 90h62"/><path class="xrun" d="M298 90h62"/></g>${disc('sL', 80, 90, 34, 'L')}${disc('sR', 400, 90, 34, 'R')}`) + round,
+  word: '<div class="xword" aria-hidden="true"></div>',
+  tap: '<div class="xtaps"><button type="button" data-h="L">Left</button><button type="button" data-h="R">Right</button></div>',
+  phones: svg(`<path class="xbase" d="M158 100V88a82 74 0 0 1 164 0v12"/><g class="xsL"><rect class="xcup" x="140" y="96" width="36" height="62" rx="15"/>${arcs(124, 127, -1)}</g><g class="xsR"><rect class="xcup" x="304" y="96" width="36" height="62" rx="15"/>${arcs(356, 127, 1)}</g>`),
+  steps: `<ol class="xsteps">${[['L', 'Left'], ['R', 'Right'], ['B', 'Both']].map(([k, n], i) => `<li data-k="${k}"><i>${i + 1}</i><b>${n}</b></li>`).join('')}</ol>`,
+  speakers: svg(box('sL', 110, 1) + box('sR', 370, -1)),
+  meters: svg(`${meter('sL', 170)}${meter('sR', 310)}<text class="xcap" x="170" y="176" text-anchor="middle">Left</text><text class="xcap" x="310" y="176" text-anchor="middle">Right</text>`),
+  track: svg(`<path class="xbase" d="M96 90h288"/><text class="xcap big" x="58" y="98" text-anchor="middle">L</text><text class="xcap big" x="422" y="98" text-anchor="middle">R</text><circle class="xball xbR" cx="240" cy="90" r="17"/><circle class="xball xbL" cx="240" cy="90" r="17"/>`),
+  ring: svg(half('sL', 0, 232) + half('sR', 1, 248) + '<text class="xcap big" x="118" y="98" text-anchor="middle">L</text><text class="xcap big" x="362" y="98" text-anchor="middle">R</text>') + round,
+};
+const list: [string, string, string, string][] = [
+  ['needle', 'Needle', 'dark', 'One line swings to the side that plays.'],
+  ['middle', 'Start in the middle', 'light', 'The button sits between L and R. Nothing else to look at.'],
+  ['word', 'Big word', 'dark', 'Only one word moves. The fastest to read.'],
+  ['tap', 'Tap where you hear it', 'light', 'Beeps play in a mixed order. Your taps give the result.'],
+  ['phones', 'Headphones', 'dark', 'The ear that plays lights up.'],
+  ['steps', 'Three steps', 'light', 'Shows how far you are: 1, 2, 3.'],
+  ['speakers', 'Problem links', 'light', 'Start first. Quiet links help people who already know the problem.'],
+  ['meters', 'Level bars', 'slate', 'Bars rise on the side that plays.'],
+  ['track', 'Moving ball', 'light', 'A ball rolls to the side that plays.'],
+  ['ring', 'Ring button', 'dark', 'The button and the picture are one thing.'],
+];
+const tile = (h: string, n: string) => `<a href="${h}">${n}</a>`;
+const card = (k: string, theme: string) => `<div class="xtc ${theme}"><div class="xhd"><b>Sound test</b><span class="xstep"></span><button type="button" class="xrs" aria-label="Reset"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.400-5.700"/><path d="M4 4v5h5"/></svg></button></div>
+<p class="xmsg" aria-live="polite"></p><div class="xstage">${art[k]}</div><div class="xact"></div>
+<div class="xft"><label><span>Volume</span><input type="range" min="0" max="100" value="30"><output>30%</output></label><span class="xex"></span></div></div>
+<div class="xrp"><p class="xrh">Your result <small></small></p><div class="xrows"></div><div class="xnx"></div><div class="xot"><span>Other tests</span>${tile('/speaker-test', 'Speakers')}${tile('/headphone-test', 'Headphones')}${tile('/mic-test', 'Mic')}${tile('/bass-test', 'Bass')}</div></div>`;
+---
+<Base title="MOCK 10 homepage designs" description="Mock">
+  <nav class="xjump" aria-label="Designs">{list.map(([, n], i) => <a href={`#d${i + 1}`}>{i + 1}. {n}</a>)}</nav>
+  {list.map(([k, n, t, w], i) => <section class="xds" id={`d${i + 1}`}><h2>{i + 1}. {n} <span>{w}</span></h2><div class="d" data-m={k} set:html={card(k, t)} /></section>)}
+</Base>
+<script>
+  import { voice } from '../data/mock-voice';
+  type K = 'L' | 'R' | 'B';
+  const nm: Record<string, string> = { L: 'Left', R: 'Right', B: 'Both', N: 'Nothing' };
+  const wrong: Record<string, [string, string, string, string, string]> = {
+    l: ['Left silent', 'silent', 'Silent', 'Works', 'One side'], r: ['Right silent', 'silent', 'Works', 'Silent', 'One side'],
+    s: ['Swapped', 'swapped', 'Swapped', 'Swapped', 'Works'], m: ['Same on both', 'mono', 'Both sides', 'Both sides', 'Works'], n: ['No sound', 'nosound', 'Silent', 'Silent', 'Silent'],
+  };
+  const bytes = (b: string) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer;
+  const btn = (a: string, t: string, c = '') => `<button type="button" data-a="${a}" class="${c}">${t}</button>`;
+  const stops: (() => void)[] = [];
+
+  document.querySelectorAll<HTMLElement>('.d').forEach((root) => {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const m = root.dataset.m!, tap = m === 'tap', rnd = root.querySelector<HTMLButtonElement>('.xround');
+    let ac: AudioContext | null = null, tm = 0, run = 0, i = 0, on: K | '' = '', beep = tap, fault = '';
+    let st: 'idle' | 'play' | 'where' | 'ask' | 'wrong' | 'ok' | 'bad' = 'idle', seq: K[] = ['L', 'R', 'B'], heard: Record<string, string> = {};
+    const hush = () => { run++; clearTimeout(tm); ac?.close(); ac = null; on = ''; };
+    async function sound(k: K, then: () => void) {
+      hush(); const me = run; on = k; draw();
+      const c = (ac = new AudioContext()), v = Number($<HTMLInputElement>('input').value) / 100, g = c.createGain(), p = c.createStereoPanner();
+      p.pan.value = k === 'L' ? -1 : k === 'R' ? 1 : 0; g.connect(p).connect(c.destination); let len = 0.9;
+      if (!beep) {
+        const b = await c.decodeAudioData(bytes(voice[k])); if (me !== run) return;
+        g.gain.value = v; const s = c.createBufferSource(); s.buffer = b; s.connect(g); s.start(c.currentTime + 0.05); len = b.duration;
+      } else {
+        g.gain.value = 0;
+        [0, 0.45].forEach((t) => { const a = c.currentTime + 0.05 + t, w = c.createOscillator(); w.frequency.value = 880; g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(v * 0.4, a + 0.02); g.gain.setValueAtTime(v * 0.4, a + 0.28); g.gain.linearRampToValueAtTime(0, a + 0.33); w.connect(g); w.start(a); w.stop(a + 0.35); });
+      }
+      tm = window.setTimeout(() => { if (me === run) { on = ''; then(); } }, len * 1000 + 650);
+    }
+    const step = (n: number) => { i = n; st = 'play'; sound(seq[n], () => { if (tap) { st = 'where'; draw(); } else if (n < 2) step(n + 1); else { st = 'ask'; draw(); } }); };
+    const start = () => { stops.forEach((s) => s()); fault = ''; heard = {}; if (tap) seq = ([['R', 'L', 'B'], ['L', 'B', 'R'], ['B', 'R', 'L'], ['R', 'B', 'L']] as K[][])[Math.floor(Math.random() * 4)]; step(0); };
+    const clear = () => { hush(); st = 'idle'; i = 0; fault = ''; heard = {}; draw(); };
+    const judge = () => { const { L, R, B } = heard; fault = L === 'L' && R === 'R' && B === 'B' ? '' : L === 'N' && R === 'N' ? 'n' : L === 'N' ? 'l' : R === 'N' ? 'r' : L === 'R' && R === 'L' ? 's' : L === 'B' || R === 'B' || L === R ? 'm' : B === 'R' ? 'l' : B === 'L' ? 'r' : 'n'; st = fault ? 'bad' : 'ok'; };
+
+    function draw() {
+      const f = wrong[fault], busy = st === 'play', done = st === 'ok' || st === 'bad';
+      root.dataset.st = st; root.dataset.on = tap ? '' : on;
+      $('.xmsg').textContent = { idle: tap ? 'Press Start, then tap the side you hear' : 'Press Start and listen', play: tap ? 'Listen…' : nm[on] || '', where: 'Where was it?', ask: 'All correct?', wrong: 'What was wrong?', ok: 'Your sound works', bad: f ? f[0] : '' }[st]!;
+      $('.xstep').textContent = st === 'idle' ? 'About 5 s' : busy || st === 'where' ? `${i + 1} of 3` : '';
+      if (rnd) { rnd.textContent = st === 'idle' ? 'Start' : busy ? nm[on] : done ? 'Again' : '…'; rnd.disabled = !(st === 'idle' || done); }
+      $('.xact').innerHTML = st === 'idle' ? (rnd ? '' : btn('start', 'Start', 'go') + (m === 'speakers' ? '<span class="xpl">Or fix: <a href="/#fr-nosound">No sound</a> <a href="/#fr-silent">One side</a> <a href="/#fr-swapped">Swapped</a></span>' : ''))
+        : busy ? '' : st === 'where' ? btn('hB', 'Both sides') + btn('hN', 'Nothing') : st === 'ask' ? btn('yes', '✓ Yes') + btn('no', '✕ No') + btn('start', 'Replay', 'tx')
+        : st === 'wrong' ? Object.entries(wrong).map(([k, w]) => btn('w' + k, w[0])).join('') : rnd ? '' : btn('start', 'Test again');
+      const w = root.querySelector<HTMLElement>('.xword'); if (w) w.innerHTML = on === 'L' ? '← Left' : on === 'R' ? 'Right →' : on === 'B' ? '← Both →' : st === 'ok' ? '✓' : '<span>←&nbsp; &nbsp;→</span>';
+      root.querySelectorAll<HTMLElement>('.xsteps li').forEach((l, n) => { l.classList.toggle('now', on === l.dataset.k); l.classList.toggle('past', st !== 'idle' && (busy ? n < i : true)); });
+      root.querySelectorAll<HTMLButtonElement>('[data-h]').forEach((b) => (b.disabled = st !== 'where'));
+      const n = st === 'idle' ? 0 : busy || st === 'where' ? i : 3;
+      $('.xrh small').textContent = `${n} of 3`;
+      $('.xrows').innerHTML = (['L', 'R', 'B'] as K[]).map((k, x) => { const r = st === 'ok' ? 'Works' : f && st === 'bad' ? f[2 + x] : tap ? (heard[k] ? 'Tapped' : 'Not tested') : x < n ? 'Played' : 'Not tested'; return `<div class="${!tap && on === k ? 'now' : ''}"><span>${nm[k]}</span><b class="${r === 'Works' ? 'ok' : done ? 'no' : ''}">${r}</b></div>`; }).join('');
+      $('.xnx').innerHTML = st === 'bad' ? `<a class="xfx" href="/#fr-${f[1]}">See the fix</a>` : st === 'ok' ? 'All good. Try another test.' : '';
+      $('.xex').innerHTML = done && !tap ? `<button type="button" data-a="snd">${beep ? 'Try with the voice' : 'Try with beeps'}</button>` : '';
+    }
+    const hear = (h: string) => { heard[seq[i]] = h; if (i < 2) step(i + 1); else { judge(); draw(); } };
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button'); if (!b) return; const a = b.dataset.a;
+      if (b.matches('.xrs')) clear(); else if (b.dataset.h) hear(b.dataset.h);
+      else if (a === 'start') start(); else if (a === 'snd') { beep = !beep; start(); }
+      else if (a === 'yes') { st = 'ok'; draw(); } else if (a === 'no') { st = 'wrong'; draw(); }
+      else if (a?.[0] === 'h') hear(a[1]); else if (a?.[0] === 'w') { fault = a[1]; st = 'bad'; draw(); }
+    });
+    $('input').addEventListener('input', (e) => ($('output').textContent = (e.target as HTMLInputElement).value + '%'));
+    stops.push(() => { if (st === 'play' || st === 'where') clear(); }); draw();
+  });
+</script>
+<style is:global>
+  .xjump{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:1px dashed #B6C0CB;border-radius:12px;background:#fff}.xjump a{min-height:36px;display:flex;align-items:center;padding:0 12px;border:1px solid #DCE2E8;border-radius:9px;color:#374151;text-decoration:none;font-size:13.5px}
+  .xds{scroll-margin-top:14px;margin-top:26px}.xds h2{font-size:17px;margin-bottom:10px;color:#11161C}.xds h2 span{font-weight:400;font-size:14px;color:#4B5563;margin-left:8px}
+  .d{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:14px}.d button{font-family:inherit;cursor:pointer}.d button:disabled{cursor:default}
+  .xtc,.xrp{border-radius:14px;padding:16px 18px;border:1px solid var(--bd);display:flex;flex-direction:column}
+  .xtc.dark{--bg:#12161C;--bd:#232A33;--tx:#E6EAF0;--mu:#A3AEBB;--off:#5B6877;--l:#2DD4BF;--r:#7DB7F5;--in:#0A1A18;--go:#2DD4BF;--gt:#062B27;--sf:#1C232C;--sb:#3B4754}
+  .xtc.light{--bg:#fff;--bd:#DFE5EA;--tx:#1B2430;--mu:#59626A;--off:#A9B4BF;--l:#1A9A8B;--r:#4A7FBF;--in:#fff;--go:#0F766E;--gt:#fff;--sf:#F5F8F9;--sb:#C9D2DA}
+  .xtc.slate{--bg:#F1F4F6;--bd:#D8DFE4;--tx:#23303B;--mu:#55616B;--off:#D3DBE1;--l:#3F6A86;--r:#5F8A7C;--in:#fff;--go:#34566D;--gt:#fff;--sf:#fff;--sb:#C3CDD5}
+  .xtc{background:var(--bg);color:var(--tx)}.xhd{display:flex;align-items:center;gap:10px;font-size:17px}.xstep{margin-left:auto;font-size:13px;color:var(--mu)}.xrs{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--sb);border-radius:10px;background:none;color:var(--mu)}
+  .xmsg{height:28px;text-align:center;font-size:18px;font-weight:600}.xstage{position:relative;height:190px;display:grid;place-items:center}.xart{width:100%;height:100%}
+  .xsL,.xsR{--k:var(--off);--o:0}.d:is([data-on=L],[data-on=B]) .xsL{--k:var(--l);--o:1}.d:is([data-on=R],[data-on=B]) .xsR{--k:var(--r);--o:1}
+  .xart *{transition:stroke .2s,fill .2s,opacity .2s}.xdisc,.xln{fill:none;stroke:var(--k);stroke-width:2.2}.d:is([data-on=L],[data-on=B]) .xsL .xdisc,.d:is([data-on=R],[data-on=B]) .xsR .xdisc{fill:var(--k)}.xlt{font:600 23px system-ui,sans-serif;fill:var(--tx)}.d:is([data-on=L],[data-on=B]) .xsL .xlt,.d:is([data-on=R],[data-on=B]) .xsR .xlt{fill:var(--in)}.xhalo{fill:var(--k);opacity:calc(var(--o)*.17)}
+  .xpt,.xcup{fill:var(--k)}.xbase{fill:none;stroke:var(--off);stroke-width:5;stroke-linecap:round}.xyou{fill:var(--mu)}.xway{stroke:var(--off);stroke-width:2;opacity:.6}.xrun{stroke:var(--k);stroke-width:4;stroke-linecap:round;stroke-dasharray:1 12;opacity:var(--o);animation:t-d .45s infinite linear}@keyframes t-d{to{stroke-dashoffset:-13}}
+  .xarc{fill:none;stroke:var(--k);stroke-width:2.6;stroke-linecap:round;opacity:0}.d:is([data-on=L],[data-on=B]) .xsL .xarc,.d:is([data-on=R],[data-on=B]) .xsR .xarc{animation:t-a .6s infinite alternate}@keyframes t-a{from{opacity:.2}to{opacity:1}}
+  .xseg{fill:var(--k)}.d:is([data-on=L],[data-on=B]) .xsL .xseg,.d:is([data-on=R],[data-on=B]) .xsR .xseg{animation:t-s .45s infinite alternate}@keyframes t-s{from{opacity:.35}to{opacity:1}}.xcap{font:500 13px system-ui,sans-serif;fill:var(--mu)}.xcap.big{font-size:22px;font-weight:600}
+  .xring{fill:none;stroke:var(--k);stroke-width:7;stroke-linecap:round}
+  .xart .xnd{stroke:var(--off);stroke-width:3.5;stroke-linecap:round;transform-origin:240px 160px;transition:transform .4s cubic-bezier(.3,1.3,.5,1),stroke .3s}.d:is([data-on=L],[data-on=B]) .xnL,.d[data-on=L] .xnR{transform:rotate(-49.8deg);stroke:var(--l)}.d:is([data-on=R],[data-on=B]) .xnR,.d[data-on=R] .xnL{transform:rotate(49.8deg);stroke:var(--r)}
+  .xart .xball{fill:var(--off);transition:transform .45s cubic-bezier(.3,1.2,.5,1),fill .3s}.d:is([data-on=L],[data-on=B]) .xbL,.d[data-on=L] .xbR{transform:translateX(-128px);fill:var(--l)}.d:is([data-on=R],[data-on=B]) .xbR,.d[data-on=R] .xbL{transform:translateX(128px);fill:var(--r)}
+  .xround{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:104px;height:104px;border:0;border-radius:50%;background:var(--go);color:var(--gt);font-size:18px;font-weight:700}.xround:disabled{background:var(--sf);color:var(--tx);box-shadow:inset 0 0 0 1px var(--sb)}
+  .xword{font-size:62px;font-weight:700;letter-spacing:-1px;color:var(--tx);transition:transform .35s cubic-bezier(.3,1.2,.5,1),color .2s;white-space:nowrap}.xword span{color:var(--off)}.d[data-on=L] .xword{transform:translateX(-90px);color:var(--l)}.d[data-on=R] .xword{transform:translateX(90px);color:var(--r)}
+  .xtaps{width:100%;height:160px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.xtaps button{border:2px solid var(--sb);border-radius:14px;background:var(--sf);color:var(--tx);font-size:23px;font-weight:600}.xtaps button:disabled{color:var(--mu);border-color:var(--bd)}.xtaps button:first-child:not(:disabled){border-color:var(--l)}.xtaps button:last-child:not(:disabled){border-color:var(--r)}
+  .xsteps{list-style:none;margin:0;padding:0;width:min(100%,460px);display:grid;grid-template-columns:repeat(3,1fr);position:relative}.xsteps::before{content:'';position:absolute;left:16.6%;right:16.6%;top:33px;height:3px;background:var(--sb)}.xsteps li{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:17px;color:var(--mu)}.xsteps i{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:23px;font-weight:600;background:var(--bg);border:3px solid var(--sb);transition:.2s}.xsteps b{font-weight:500}.xsteps .past i{border-color:var(--l);color:var(--l)}.xsteps .now{color:var(--tx)}.xsteps .now i{background:var(--l);border-color:var(--l);color:#fff;box-shadow:0 0 0 9px color-mix(in srgb,var(--l) 18%,transparent)}.xsteps .now b{font-weight:700}
+  .xact{height:48px;display:flex;align-items:center;justify-content:center;gap:8px}.xact button{height:42px;padding:0 16px;border:1px solid var(--sb);border-radius:10px;background:var(--sf);color:var(--tx);font-size:14.5px;font-weight:600}.xact .go{min-width:150px;border:0;background:var(--go);color:var(--gt);font-size:15.5px;font-weight:700}.xact .tx{background:none;border-color:transparent;font-weight:500;text-decoration:underline}.xpl{font-size:13.5px;color:var(--mu);margin-left:10px}.xpl a{color:var(--tx);display:inline-block;padding:10px 4px}
+  .xft{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:8px;font-size:14px;color:var(--mu)}.xft label{display:flex;align-items:center;gap:10px;height:40px;flex:1;max-width:300px}.xft input{flex:1;min-width:0;accent-color:var(--go)}.xft output{width:36px}.xex button{height:40px;border:0;background:none;color:var(--tx);font-size:14px;text-decoration:underline}
+  .xrp{--bd:#E3E8EE;background:#fff;color:#374151;font-size:14.5px}.xrh{display:flex;justify-content:space-between;font-size:16px;font-weight:700;color:#11161C;margin-bottom:6px}.xrh small{font-size:13px;font-weight:500;color:#4B5563}.xrows div{display:flex;justify-content:space-between;padding:11px 8px;margin:0 -8px;border-bottom:1px solid #EDF1F4}.xrows .now{background:#EEF6F5}.xrows b{font-weight:500;color:#4B5563}.xrows .ok{color:#0F766E;font-weight:600}.xrows .no{color:#92400E;font-weight:600}.xnx{height:66px;display:flex;align-items:center}.xfx{flex:1;display:grid;place-items:center;height:44px;border-radius:10px;background:#0F766E;color:#fff;font-weight:700;text-decoration:none}
+  .xot{margin-top:auto;display:flex;flex-wrap:wrap;gap:0 14px}.xot span{width:100%;font-size:13px;color:#4B5563}.xot a{padding:9px 0;color:#0F6B61;font-weight:600;font-size:14px;text-decoration:none}
+  @media (max-width:900px){.d{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:600px){.xds h2 span{display:block;margin:2px 0 0}.xtc,.xrp{padding:12px}.xstage{height:160px}.xmsg{font-size:16px}.xact{height:96px;flex-wrap:wrap;align-content:center}.xact button{padding:0 11px;font-size:14px}.xpl{width:100%;text-align:center;margin:0}.xword{font-size:46px}.d[data-on=L] .xword{transform:translateX(-36px)}.d[data-on=R] .xword{transform:translateX(36px)}.xtaps{height:140px}.xround{width:86px;height:86px;font-size:16px}.xnx{height:56px}}
+  @media (prefers-reduced-motion:reduce){.d *{animation:none!important;transition:none!important}.xarc{opacity:var(--o)!important}}
+</style>
