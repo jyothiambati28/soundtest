@@ -145,7 +145,7 @@ function draw(focus) {
   const f = FAULT[fault], end = st === 'ok' || st === 'bad', act = $('act'), up = NAME[SEQ[played]]?.toLowerCase();
   $('status').textContent = on ? 'Playing: ' + NAME[on] : { idle: 'Ready to test', play: 'Listen…', step: 'Now play ' + up, ask: 'Was every side correct?', wrong: 'What did you hear?', ok: 'Your sound works', bad: f?.[1] }[st];
   const html = {
-    idle: () => btn('start', 'Start sound test', 'go') + `<small>${auto ? 'Plays left, right, then both. About 6 seconds.' : 'Plays one side at a time. You press for the next one.'}</small>`,
+    idle: () => btn('start', 'Start test', 'go') + `<small>${auto ? 'Plays left, right, then both. About 6 seconds.' : 'Plays one side at a time. You press for the next one.'}</small>`,
     step: () => btn('next', 'Play ' + up, 'go') + `<small>${played} of 3 played</small>`,
     play: () => `<div class="rd-row">${SEQ.map((k, i) => `<span class="${on === k ? 'now' : i < played ? 'was' : ''}">${NAME[k]}</span>`).join('')}</div>`,
     ask: () => `<div class="rd-row two">${btn('yes', '✓ Yes')}${btn('no', '✕ No')}</div><small>Left on the left, right on the right, then both.</small>`,

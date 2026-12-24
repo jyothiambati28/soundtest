@@ -23,7 +23,7 @@ export type SitePage = {
 
 export const sitePages: SitePage[] = [
   { id: 'about', h1: 'About Sound Test', lead: 'Five free checks that tell you what is wrong with your sound, and what to try next.',
-    tiles: [[I.vol, 'Sound', 'Left, right or both', '/'], [I.spk, 'Speakers', 'Low, middle, high and buzz', '/speaker-test'], [I.ear, 'Headphones', 'Each ear, balance and range', '/headphone-test'], [I.mic, 'Mic', 'Voice level and room noise', '/mic-test'], [I.bass, 'Bass', 'Lowest note, rattle and phase', '/bass-test']],
+    tiles: [[I.vol, 'Sound', 'Left, right or both', '/'], [I.spk, 'Speakers', 'Low to high, buzz, polarity', '/speaker-test'], [I.ear, 'Headphones', 'Each ear, balance and range', '/headphone-test'], [I.mic, 'Mic', 'Voice level and room noise', '/mic-test'], [I.bass, 'Bass', 'Lowest note, rattle and phase', '/bass-test']],
     secs: [
       ['Who it is for', 'Anyone with a silent speaker, a quiet ear or a mic nobody can hear. You don’t need to know any audio terms.'],
       ['How the results work', 'The sound tests play a tone and ask what you heard, so your answer is the result. The mic tests measure the level your browser receives, in dB.'],

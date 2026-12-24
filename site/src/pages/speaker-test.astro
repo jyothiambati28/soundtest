@@ -1,13 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
+import CardHead from '../components/CardHead.astro';
 import Faq from '../components/Faq.astro';
+import '../styles/home.css';
 import '../styles/speaker.css';
-import { cardHTML, resultHTML } from '../scripts/speaker-cards';
-import { fixes, swap, situations, speakerFaq } from '../data/speaker';
+import '../styles/home-cards.css';
+import '../styles/speaker-page.css';
+import { NAME, resetIcon, resultHTML } from '../scripts/speaker-cards';
+import { fixes, kinds, situations, speakerFaq } from '../data/speaker';
 
-const title = 'Speaker Test: Left, Right, Bass, Buzz and Wiring';
+const title = 'Speaker Test: Left, Right, Frequency and Polarity';
 const description =
-  'Check each speaker online: left and right, low to high sound, buzz with the exact Hz, and reversed wiring. Every result comes with its fix.';
+  'Check your speakers online: left and right, low to high frequency, buzz, and reversed wiring. Every problem comes with easy steps to fix it.';
+// Weak bass chart: where a frequency sits on a 30 to 16,000 Hz scale
+const pos = (f: number) => (Math.log(f / 30) / Math.log(16000 / 30)) * 100;
 const strip = (h: string) => h.replace(/<[^>]+>/g, '');
 const schema = [
   {
@@ -28,78 +34,37 @@ const schema = [
 ];
 ---
 <Base title={title} description={description} schema={schema}>
-  <div class="pg hs" id="test">
-    <div data-t="lr" set:html={cardHTML('lr')} />
-    <div data-result set:html={resultHTML({})} />
-    <div class="row3">
-      {['tone', 'buzz', 'wire'].map((k) => <div data-t={k} id={`t-${k}`} set:html={cardHTML(k)} />)}
-    </div>
+<div id="hm" class="x">
+ <div class="pg hs" id="test">
+  <section class="xm" data-c="lr" id="t-lr" aria-labelledby="xh"><div class="xh"><h1 id="xh">Speaker test</h1><span>Left and right</span><em>Not tested</em><button type="button" class="rst" data-reset aria-label="Reset Left and right" title="Reset this test" set:html={resetIcon} /></div>
+   <div class="xst"><p class="xs" role="status"></p><div class="xp"></div><div class="xa"></div></div>
+   <div class="xo"><button type="button" id="auto2" role="switch" aria-checked="true">Auto-play<i></i></button><div class="xf"><span>Sound</span><div class="xg2" data-o="sound"><button data-x="voice" aria-pressed="true">Voice</button><button data-x="beeps" aria-pressed="false">Beeps</button></div></div>
+    <label class="xv">Volume <input type="range" id="xvol" min="0" max="100" value="30"><output id="xvo">30%</output></label></div></section>
+  <div data-result set:html={resultHTML({})} />
+  <div class="q2">
+   <section class="qc" id="t-tone" data-c="tone"><div class="qh"><div><h2>Frequency test</h2><p>Can you hear low to high?</p></div><button type="button" class="qr" data-reset aria-label="Reset Frequency test" title="Reset this test" set:html={resetIcon} /></div><div class="qp"></div><p class="qs" role="status"></p><div class="qa"></div></section>
+   <section class="qc qb" id="t-wire" data-c="wire"><div class="qh"><div><h2>Polarity test</h2><p>Are both wired the same way?</p></div><button type="button" class="qr" data-reset aria-label="Reset Polarity test" title="Reset this test" set:html={resetIcon} /></div><div class="qp"></div><p class="qs" role="status"></p><div class="qa"></div></section>
   </div>
+ </div>
 
-  <section class="sec" id="fix">
-    <h2>Buzz, missing sound or weak bass: what to do next</h2>
-    <p class="lead">Your speaker check marks the row that matches. Open it and work from the first step.</p>
-    <div class="ft">
-      <div class="fh" aria-hidden="true"><span>SYMPTOM</span><span>SIGNAL</span><span>STATUS</span><span></span></div>
-      {fixes.map((f) => (
-        <div class="fr" id={`fr-${f.key}`}>
-          <button aria-expanded="false" aria-controls={`fb-${f.key}`}>
-            <span class="sy"><b>{f.title}</b><small>{f.cause}</small></span>
-            <span class="sig" aria-hidden="true" set:html={f.signal} />
-            <span class="stc">Not tested</span>
-            <span class="chev" aria-hidden="true">⌄</span>
-          </button>
-          <div class="fb" id={`fb-${f.key}`}>
-            {f.key === 'buzz' && (
-              <div class="hold" data-hold>
-                <div><b data-hn>100 Hz</b><span data-hs>No saved note yet. Step up or down until it buzzes.</span></div>
-                <button class="stp" data-step="-5" aria-label="5 Hz lower">− 5 Hz</button>
-                <button class="pl" data-hp>Play</button>
-                <button class="stp" data-step="5" aria-label="5 Hz higher">+ 5 Hz</button>
-              </div>
-            )}
-            <div class="fsteps">
-              {f.steps.map(([t, when, text], i) => (
-                <div class="fc"><b><i>{i + 1}</i>{t}</b><span class="when">{when}</span><span>{text}</span></div>
-              ))}
-            </div>
-            {f.more && <a class="go" href={f.more[0]}>{f.more[1]} →</a>}
-          </div>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <section class="sec" id="swap">
-    <h2>Speaker, cable or amp? One swap tells you</h2>
-    <p class="lead">For stereo speakers joined by wires. Turn the amp off, swap the left and right cables at the amp, then play Left and Right again.</p>
-    <div class="sw">
-      {swap.map((s) => (
-        <div><div class="p" set:html={s.pic} /><div class="x"><small>{s.when}</small><h3>{s.title}</h3>{s.text}</div></div>
-      ))}
-    </div>
-  </section>
-
-  <section class="sec" id="who">
-    <h2>New pair, old laptop, second-hand deal: pick your case</h2>
-    <p class="lead">Not sure how to test your speakers? Start from the case that sounds like yours.</p>
-    <div class="wb">
-      {situations.map((s) => (
-        <div class="cb">
-          <div class="pic" aria-hidden="true" set:html={s.art} />
-          <div class="tx">
-            <span class={s.game ? 'ga g' : 'ga'}>{s.tag}</span>
-            <span>{s.text}</span>
-            <a href={s.href} data-row={s.row}>{s.link} →</a>
-          </div>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <Faq items={speakerFaq} title="Speaker FAQs" lead="Open one for the full answer and what to press next." />
+ <section class="sec" id="fix"><CardHead title="Buzz, missing sound or weak bass: what to do next" badge={`${fixes.length} problems`} />
+  <p class="lead">Your result marks the row that matches. Open it and follow the steps.</p>
+  <div class="ft"><div class="fh" aria-hidden="true"><span>SYMPTOM</span><span>SIGNAL</span><span>STATUS</span><span></span></div>
+   {fixes.map((f) => <div class="fr" id={`fr-${f.key}`} data-t={f.test}><button aria-expanded="false" aria-controls={`fp-${f.key}`}><span class="sy"><b>{f.title}</b><small>{f.cause}</small></span><span class="sig" aria-hidden="true" set:html={f.signal} /><span class="stc">Not tested</span><span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
+    <div class="fp" id={`fp-${f.key}`}>{f.key === 'buzz' && <div class="xhold"><span><b id="xhz">100 Hz</b>Step until the buzz is loudest</span><button data-h="-5">− 5</button><button data-h="0">Play</button><button data-h="5">+ 5</button></div>}
+     <ol class="es">{f.steps.map(([t, x], i) => <li><b><span class="no">{i + 1}.</span> {t}</b><p>{x}</p></li>)}</ol>
+     <p class="ef"><a href={`#t-${f.test}`} data-go={f.test}>Test again</a></p></div></div>)}</div></section>
+ <div class="two">
+  <section class="sec" id="reach"><CardHead title="Is weak bass normal for your speakers?" badge="Your result on top" /><p class="lead">Find your kind of speaker. If your bar starts near its bar, your bass is normal.</p>
+   <div class="xk"><div class="yo"><b>You heard</b><i><s id="xbar" hidden /></i><span id="xyou">Not tested yet</span></div>{kinds.map(([n, f, t]) => <div><b>{n}</b><i><s style={`left:${pos(f)}%`} /></i><span>{t}</span></div>)}<div class="ax"><b></b><i>{[[110, 'Low'], [1000, 'Middle'], [7000, 'High']].map(([m, t]) => <small style={`left:${pos(m as number)}%`}>{t}</small>)}</i><span>and up</span></div></div><p class="xnote">A rough guide. Every model is a little different.</p></section>
+  <section class="sec" id="dist"><CardHead title="Where should you sit?" badge="Drag to set" /><p class="lead">Make three equal sides: speaker, speaker, you.</p>
+   <div id="xtri"></div><label class="xsl">Space between speakers <input type="range" id="xgap" min="6" max="30" value="12"></label><p class="xsay" id="xsay"></p></section>
+ </div>
+ <section class="sec" id="who"><CardHead title="New pair, old laptop, second-hand deal: pick your case" badge="6 cases" />
+  <div class="wl">{situations.map((s) => <div class="wr"><div class="wt"><b>{s.tag}</b><span>{s.text}</span></div><div class="wc"><span>{s.from}</span><i aria-hidden="true">→</i><span class="w">{s.to}</span></div><a href="#test" data-go={s.test}>{NAME[s.test]} →</a></div>)}</div></section>
+ <Faq items={speakerFaq} title="FAQ" badge={speakerFaq.length} />
+</div>
 </Base>
-
 <script>
   import '../scripts/speaker-test';
 </script>

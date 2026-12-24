@@ -1,7 +1,7 @@
 // Content for the homepage. Edit text here; the components only lay it out.
 
 export const tests = [
-  { href: '/speaker-test', name: 'Speaker test', note: 'Low, high, buzz, in sync', icon: 'speaker' },
+  { href: '/speaker-test', name: 'Speaker test', note: 'Low, high, buzz, polarity', icon: 'speaker' },
   { href: '/headphone-test', name: 'Headphone test', note: 'Each ear, balance, range', icon: 'headphone' },
   { href: '/mic-test', name: 'Mic test', note: 'Can others hear you?', icon: 'mic' },
   { href: '/bass-test', name: 'Bass test', note: 'Deep notes, buzz', icon: 'bass' },

@@ -30,7 +30,7 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 
 ## Where things are
 - Homepage: `src/pages/index.astro`, text in `src/data/home.ts`, logic in `src/scripts/sound-test.js`, test area styles in `src/styles/home.css`. Sections below the test: visual cards in `src/styles/home-cards.css`, title bars in `src/components/CardHead.astro`, left/right bars in `src/data/bars.ts`. The problem list (`FaultFinder.astro`) shows the chosen problem's steps in the card beside it, or under the row on a phone.
-- Speaker page: `src/pages/speaker-test.astro`, text in `src/data/speaker.ts`, card markup in `src/scripts/speaker-cards.ts`, logic in `src/scripts/speaker-test.ts`, styles in `src/styles/speaker.css`.
+- Speaker page: `src/pages/speaker-test.astro`, text in `src/data/speaker.ts` (fixes, cases, weak bass chart, FAQ), test names and result panel in `src/scripts/speaker-cards.ts`, logic in `src/scripts/speaker-test.ts`, styles in `src/styles/speaker-page.css` on top of `speaker.css` (shared with Headphone and Mic) and `home-cards.css`. Three tests: Left and right (one Start, homepage style), Frequency, Polarity. No surround (planned as its own page), no Balance, no water eject.
 - Shared: `src/layouts/Base.astro`, `src/styles/global.css`, `src/components/`.
 - Headphone page: `src/pages/headphone-test.astro`, text in `src/data/headphone.ts`, card markup in `src/scripts/headphone-cards.ts`, logic in `src/scripts/headphone-test.ts` and `src/scripts/headphone-fix.ts` (links results to the fix rows and range ruler), styles in `src/styles/headphone.css` on top of `speaker.css`.
 - Bass page: `src/pages/bass-test.astro`, text in `src/data/bass.ts`, fix rows in `src/components/BassFixes.astro`, logic in `src/scripts/bass-test.ts`, styles in `src/styles/bass.css`.
@@ -38,11 +38,11 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 - About, Privacy, Terms: `src/pages/about.astro`, `privacy.astro`, `terms.astro`, text in `src/data/site-pages.ts`, layout in `src/components/SitePage.astro`. Update Privacy before adding analytics or ads.
 - `site/old-pages` holds the previous Speaker, Headphone and Mic pages.
 
-## Status (23 December 2026)
+## Status (24 December 2026)
 Done: homepage, Speaker, Headphone, Mic, Bass, About, Privacy and Terms pages. All five test areas use 70/30 with Hick's Law. No sounds have been checked by ear, and the mic tests have not been tried with a real mic.
 
 Next:
-1. Keep the 70/30 layout and Hick's Law on every test page (all five are done). Speaker, Headphone and Mic share the `.hs` rules in `speaker.css`; Headphone and Mic also use `src/scripts/next-step.ts`; Bass has its own `sync()` in `bass-test.ts`.
+1. Keep the 70/30 layout and Hick's Law on every test page (all five are done). Speaker was rebuilt on 24 December with its own logic; Headphone and Mic share the `.hs` rules in `speaker.css`; Headphone and Mic also use `src/scripts/next-step.ts`; Bass has its own `sync()` in `bass-test.ts`.
 2. Add the public contact email in `site/src/data/site-pages.ts` (the contact cards stay hidden while it is empty).
 
 Before going live:
@@ -50,4 +50,5 @@ Before going live:
 - Put the real domain in `site/astro.config.mjs`.
 - Delete every `site/src/pages/mock-*.astro` page.
 - Confirm the Samsung diagnostics menu name in the homepage phone fixes.
+- Check the Hz numbers in the Speaker page's weak bass chart (`kinds` in `src/data/speaker.ts`) against real speaker specs. They are rough estimates.
 - Later: add real Search Console questions and own device measurements.
