@@ -1,23 +1,18 @@
 ---
-// "Who it helps": real situations, a small picture and the fix link (Option B).
+// Situations: what should happen, what you hear instead, and the side that plays.
+import CardHead from './CardHead.astro';
 import { situations } from '../data/home';
-import { situationArt } from '../data/art';
+import { bars } from '../data/bars';
+const hear: Record<string, [string, string, number, number]> = {
+  val: ['Enemy left', 'Heard right', 0, 100], cs: ['Steps right', 'Heard left', 100, 0], bar: ['Car ends right', 'Heard left', 100, 0],
+  rca: ['Right sound', 'Left speaker', 100, 0], lap: ['Both sides', 'Only right', 0, 100], bt: ['Left and right', 'Same on both', 100, 100],
+};
 ---
-<section class="sec" id="who">
-  <h2>Games, calls and movies where the sound goes wrong</h2>
-  <p class="lead">Common reasons to test your speakers, and the check that solves each one.</p>
-  <div class="wb">
-    {situations.map((p) => (
-      <div class="cb">
-        <div class="pic" aria-hidden="true" set:html={situationArt[p.img]} />
-        <div class="tx">
-          <span class={p.game ? 'ga g' : 'ga'}>{p.tag}</span>
-          <span>{p.text}</span>
-          {p.fix.startsWith('/')
-            ? <a href={p.fix}>{p.link} →</a>
-            : <a href="#fix" data-row={p.fix}>{p.link} →</a>}
-        </div>
-      </div>
-    ))}
-  </div>
-</section>
+  <section class="sec" id="who"><CardHead title="Games, calls and movies where the sound goes wrong" badge="6 situations" /><p class="lead">What should happen, what you hear instead, and the side that plays.</p>
+   <div class="wl">{situations.map((p) => { const h = hear[p.img]; return <div class="wr">
+     <div class="wt"><b>{p.tag}</b><span>{p.text}</span></div>
+     <div class="wc"><span>{h[0]}</span><i aria-hidden="true">→</i><span class="w">{h[1]}</span></div>
+     <Fragment set:html={bars(h[2], h[3])} />
+     {p.fix.startsWith('/') ? <a href={p.fix}>{p.link} →</a> : <a href="#fix" data-row={p.fix}>{p.link} →</a>}
+   </div>; })}</div>
+  </section>

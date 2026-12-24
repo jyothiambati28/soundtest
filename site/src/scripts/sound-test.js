@@ -38,14 +38,6 @@ function make(len, fn) {
 }
 const sounds = {
   beeps: () => make(1.15, (t) => { const p = t % 0.4, e = p < 0.27 ? Math.min(1, p / 0.015, (0.27 - p) / 0.03) : 0; return 0.5 * e * Math.sin(TAU * 880 * t); }),
-  music: () => make(1.7, (t) => [392, 494, 587, 784].reduce((s, f, i) => {
-    const p = t - i * 0.22;
-    return p < 0 ? s : s + 0.28 * Math.min(1, p / 0.008) * Math.exp(-3.2 * p) * (Math.sin(TAU * f * p) + 0.35 * Math.sin(2 * TAU * f * p) + 0.12 * Math.sin(3 * TAU * f * p));
-  }, 0)),
-  pink: () => {
-    let a = 0, b = 0, c = 0;
-    return make(1.3, () => { const w = Math.random() * 2 - 1; a = 0.99765 * a + w * 0.099046; b = 0.963 * b + w * 0.2965164; c = 0.57 * c + w * 1.0526913; return (a + b + c + w * 0.1848) * 0.14; });
-  },
 };
 // The voice files load on the first press. If one can't load, that side plays beeps instead.
 const VOICE = { L: leftUrl, R: rightUrl, B: bothUrl };

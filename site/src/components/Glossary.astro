@@ -1,4 +1,5 @@
 ---
+import CardHead from './CardHead.astro';
 // Audio terms glossary: words used in the fixes, each with a picture and what the visitor notices.
 const t = (x: number, y: number, s: string, c = '#4B5563', w = 500, a = 'middle') => `<text x="${x}" y="${y}" fill="${c}" font-size="11" font-weight="${w}" text-anchor="${a}" font-family="system-ui">${s}</text>`;
 const svg = (w: number, h: number, b: string) => `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${b}</svg>`;
@@ -23,7 +24,7 @@ const terms: [string, string, string, string][] = [
 ];
 ---
 <section class="sec" id="terms">
-  <h2>Audio terms glossary</h2>
+  <CardHead title="Audio terms glossary" badge="6 words" />
   <p class="lead">Six words from the fixes above, in plain English.</p>
   <div class="gw">{terms.map(([k, n, d, y]) => <div class="gt"><div class="gp" aria-hidden="true" set:html={pic[k]} /><div class="gx"><b>{n}</b><span>{d}</span><small>You notice: {y}</small></div></div>)}</div>
 </section>

@@ -1,4 +1,5 @@
 ---
+import CardHead from './CardHead.astro';
 // "Is it safe" section: ears, speakers, privacy. Two points per card.
 const icon = (d: string) => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const groups: { icon: string; title: string; points: [string, string][] }[] = [
@@ -17,7 +18,7 @@ const groups: { icon: string; title: string; points: [string, string][] }[] = [
 ];
 ---
 <section class="sec" id="safe">
-  <h2>Is it safe to use SoundTests.io?</h2>
+  <CardHead title="Is it safe to use SoundTests.io?" badge="No sign-up" />
   <p class="lead">Yes. Here’s how this audio test protects you.</p>
   <div class="sb">
     {groups.map((g) => (

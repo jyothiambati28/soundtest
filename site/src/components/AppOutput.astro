@@ -1,4 +1,5 @@
 ---
+import CardHead from './CardHead.astro';
 // "Works here, not in your app?": where each app keeps its speaker setting.
 import { apps } from '../data/home';
 
@@ -10,7 +11,7 @@ const icons: Record<string, string> = {
 };
 ---
 <section class="sec" id="apps">
-  <h2>Sound works here but not in Zoom, Discord or games</h2>
+  <CardHead title="Sound works here but not in Zoom, Discord or games" badge="4 places" />
   <p class="lead">If you hear the sounds here, your speakers work. Open the setting below and choose the same speakers.</p>
   <div class="al">{apps.map((a) => (
     <div>

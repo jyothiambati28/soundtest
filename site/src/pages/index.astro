@@ -9,6 +9,7 @@ import Faq from '../components/Faq.astro';
 import Glossary from '../components/Glossary.astro';
 import Plugs from '../components/Plugs.astro';
 import Safety from '../components/Safety.astro';
+import '../styles/home-cards.css';
 import { faq } from '../data/home';
 
 const title = 'Sound Test: Check Left and Right Speakers Online';
@@ -39,15 +40,16 @@ const schema = [
 ];
 ---
 <Base title={title} description={description} schema={schema}>
+  <div id="hm">
   <Tool />
-  <HowItWorks />
   <FaultFinder />
+  <HowItWorks />
   <WhoItHelps />
   <Glossary />
   <Plugs />
-  <AppOutput />
-  <Safety />
-  <Faq />
+  <div class="two"><AppOutput /><Safety /></div>
+  <Faq badge={faq.length} />
+  </div>
 </Base>
 
 <script>

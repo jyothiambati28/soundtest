@@ -1,4 +1,5 @@
 ---
+import CardHead from './CardHead.astro';
 // Which plug goes where: find your device, then match plug to socket.
 const t = (x: number, y: number, s: string, c = '#4B5563', w = 500, a = 'middle') => `<text x="${x}" y="${y}" fill="${c}" font-size="11" font-weight="${w}" text-anchor="${a}" font-family="system-ui">${s}</text>`;
 const jack = (x: number, y: number, c: string, r = 11) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#7B8794" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="${r * .38}" fill="#374151"/>`;
@@ -15,7 +16,7 @@ const cards: { name: string; pic: string; rows: [string, string, string][]; ask:
 ];
 ---
 <section class="sec" id="plugs">
-  <h2>Green, pink, red or white: which plug goes where</h2>
+  <CardHead title="Green, pink, red or white: which plug goes where" badge="3 devices" />
   <p class="lead">For wired speakers and headphones. Find your device, then fix what you heard in the test.</p>
   <div class="pw">{cards.map((c) => (
     <div class="pd">

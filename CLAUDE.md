@@ -21,7 +21,7 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 ## Design rules
 - Hick's Law, for every above-the-fold test area: (1) one obvious main action, (2) the main button stands out more than everything around it, (3) hide advanced options until needed, (4) never two buttons that look equally important, (5) don't show an option that isn't relevant yet. Keep the existing options; change only when and how strongly they show.
 - Homepage top: keep the original layout, test card 70% on the left, result and other tests 30% on the right (the owner chose this over the wider layout).
-- Homepage test (sound radar): Start is the one bright button. It plays left, right, both by itself, then asks one Yes/No question. Three slow ripples (4.5 s) fade in on the playing side; nothing swings or shakes. One teal colour for every side, no colour changes, no heads. Voice ("Left channel", "Right channel", "Both channels") is the default sound, files in `src/sounds/`. No device switch or output menu.
+- Homepage test (sound radar): Start is the one bright button. It plays left, right, both by itself, then asks one Yes/No question. Three slow ripples (4.5 s) fade in on the playing side; nothing swings or shakes. One teal colour for every side, no colour changes, no heads. Sound choices are Voice and Beeps only. Voice ("Left channel", "Right channel", "Both channels") is the default sound, files in `src/sounds/`. No device switch or output menu.
 - No emoji icons. Text contrast at least 4.5:1. Tap targets about 40px. No external requests.
 - Every section below a test is one card with a title bar and icon (`src/styles/cards.css`). Smaller cards sit inside it. No loose headings on the page background.
 - Test cards never move or change height while testing. Graphics appear only once a test starts.
@@ -29,7 +29,7 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 - No wiring pictures with crossing wires.
 
 ## Where things are
-- Homepage: `src/pages/index.astro`, text in `src/data/home.ts`, logic in `src/scripts/sound-test.js`, test area styles in `src/styles/home.css`.
+- Homepage: `src/pages/index.astro`, text in `src/data/home.ts`, logic in `src/scripts/sound-test.js`, test area styles in `src/styles/home.css`. Sections below the test: visual cards in `src/styles/home-cards.css`, title bars in `src/components/CardHead.astro`, left/right bars in `src/data/bars.ts`. The problem list (`FaultFinder.astro`) shows the chosen problem's steps in the card beside it, or under the row on a phone.
 - Speaker page: `src/pages/speaker-test.astro`, text in `src/data/speaker.ts`, card markup in `src/scripts/speaker-cards.ts`, logic in `src/scripts/speaker-test.ts`, styles in `src/styles/speaker.css`.
 - Shared: `src/layouts/Base.astro`, `src/styles/global.css`, `src/components/`.
 - Headphone page: `src/pages/headphone-test.astro`, text in `src/data/headphone.ts`, card markup in `src/scripts/headphone-cards.ts`, logic in `src/scripts/headphone-test.ts` and `src/scripts/headphone-fix.ts` (links results to the fix rows and range ruler), styles in `src/styles/headphone.css` on top of `speaker.css`.
