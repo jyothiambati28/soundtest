@@ -1,98 +1,101 @@
-// Mic page logic: one mic stream shared by all tests. Nothing is stored or sent.
-import { nextStep } from './next-step';
-import { zone } from './mic-scale';
-  let stream: MediaStream | null = null, ctx: AudioContext | null = null, an: AnalyserNode | null = null, raf = 0;
-  const buf = new Float32Array(2048);
-  const rms = () => { an!.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; return Math.sqrt(s / buf.length); };
-  const db = (r: number) => Math.max(-90, Math.round(20 * Math.log10(r || 1e-5)));
-  const pct = (d: number) => Math.min(100, Math.max(0, ((d + 70) / 70) * 100));
-  async function open() {
-    if (stream) return true;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); ctx = new AudioContext(); an = ctx.createAnalyser(); an.fftSize = 2048; ctx.createMediaStreamSource(stream).connect(an); return true; }
-    catch (e) { const n = (e as DOMException).name; return n === 'NotAllowedError' ? 'blocked' : n === 'NotFoundError' ? 'none' : n === 'NotReadableError' ? 'busy' : 'blocked'; }
+// Mic page: four tests, one bright button at a time, and a final result from the visitor’s own answers.
+type R = { ok: boolean | null; w: string; fix?: string; to?: string };
+const $ = (s: string, r: ParentNode = document) => r.querySelector<HTMLElement>(s)!, $$ = (s: string, r: ParentNode = document) => [...r.querySelectorAll<HTMLElement>(s)];
+const KEYS = ['voice', 'noise', 'keys', 'echo'], st: Record<string, string> = {}, res: Record<string, R> = {}, val: Record<string, number | undefined> = {};
+const TALK = 5, SHUT: Record<string, [string, string]> = { blocked: ['Mic blocked', 'Allow the mic in your browser, then test again.'], none: ['No mic found', 'Plug a mic in, then test again.'], busy: ['Mic in use', 'Close other apps that use the mic, then test again.'] };
+const phone = matchMedia('(pointer:coarse)').matches;
+let last = 'voice', token = 0, stream: MediaStream | null = null, ac: AudioContext | null = null, an: AnalyserNode | null = null, clip = '', au: HTMLAudioElement | null = null, tone: OscillatorNode | null = null, hist: number[] = [], left = 0, note: Record<string, string> = {};
+const btn = (a: string, t: string, c = '') => `<button type="button" data-a="${a}" class="${c}">${t}</button>`;
+const db = (r: number) => Math.max(-90, Math.round(20 * Math.log10(r || 1e-5))), pc = (d: number) => Math.min(100, Math.max(0, ((d + 90) / 90) * 100));
+const pick = (v: number[], p: number) => (v.length ? [...v].sort((a, b) => a - b)[Math.min(v.length - 1, Math.floor(v.length * p))] : -90);
+const buf = new Float32Array(2048);
+/* The mic: raw sound, so noise removal does not hide the room, keys or echo. */
+function cut() { token++; au?.pause(); au = null; try { tone?.stop(); } catch {} tone = null; }
+function hush(k: string) { cut(); for (const x of KEYS) if (x !== k && st[x] !== 'idle' && st[x] !== 'done') { st[x] = 'idle'; draw(x); } }
+let used = 0, idle = 0;
+function close() { clearInterval(idle); if (stream) $('.mnm').textContent = 'The mic is off.'; stream?.getTracks().forEach((t) => t.stop()); stream = null; ac?.close(); ac = an = null; }
+async function open() {
+  if (stream?.getAudioTracks()[0]?.readyState === 'live') { await ac!.resume(); return ''; } close();
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); ac = new AudioContext(); an = ac.createAnalyser(); an.fftSize = 2048; ac.createMediaStreamSource(stream).connect(an); await ac.resume(); used = performance.now(); idle = window.setInterval(() => { if (KEYS.some((k) => ['wait', 'talk', 'play'].includes(st[k]))) used = performance.now(); else if (performance.now() - used > 30000) close(); }, 1000); $('.mnm').textContent = 'Mic on: ' + (stream.getAudioTracks()[0].label.replace(/^(Default|Communications) - /, '').replace(/ \([0-9a-f]{4}:[0-9a-f]{4}\)$/i, '') || 'your default mic'); return ''; }
+  catch (e) { const n = (e as DOMException)?.name; return n === 'NotFoundError' ? 'none' : n === 'NotReadableError' ? 'busy' : 'blocked'; }
+}
+function frame() { an!.getFloatTimeDomainData(buf); let s = 0, m = 0, a = 0, b = 0; const w = (2 * Math.PI * 1000) / ac!.sampleRate; for (let i = 0; i < buf.length; i++) { const x = buf[i]; s += x * x; m = Math.max(m, Math.abs(x)); a += x * Math.cos(w * i); b += x * Math.sin(w * i); } return { rms: db(Math.sqrt(s / buf.length)), peak: db(m), hz: db((2 * Math.hypot(a, b)) / buf.length) }; }
+const listen = (sec: number, on: (f: ReturnType<typeof frame>, t: number) => void) => { const me = token, t0 = performance.now(); return new Promise<boolean>((done) => { const go = () => { if (me !== token || !an) return done(false); const t = (performance.now() - t0) / 1000; on(frame(), t); t < sec ? requestAnimationFrame(go) : done(true); }; go(); }); };
+async function ready(k: string) { hush(k); delete res[k]; delete val[k]; note[k] = ''; last = k; st[k] = 'wait'; drawAll(); const me = token, e = await open(); if (me !== token) return false; if (e) { cut(); res.voice = { ok: false, w: e === 'none' ? 'No mic' : e === 'busy' ? 'In use' : 'Blocked', fix: 'fr-' + e, to: e }; st.voice = 'done'; if (k !== 'voice') st[k] = 'idle'; last = 'voice'; drawAll(); return false; } return true; }
+const finish = (k: string, r: R) => { cut(); res[k] = r; st[k] = 'done'; last = k; if (KEYS.every((x) => res[x])) close(); drawAll(); };
+/* tests */
+async function voice() {
+  if (!(await ready('voice'))) return; st.voice = 'talk'; left = TALK; hist = []; draw('voice');
+  const parts: Blob[] = [], mr = new MediaRecorder(stream!), me = token; mr.ondataavailable = (e) => parts.push(e.data); mr.start(); let pk = -90;
+  const ok = await listen(TALK, (f, t) => { if (t > 0.3) pk = Math.max(pk, f.peak); bars(f.peak); const l = Math.max(1, Math.ceil(TALK - t)); if (l !== left) { left = l; draw('voice'); } });
+  await new Promise<void>((r) => { mr.onstop = () => r(); mr.stop(); }); if (!ok || me !== token) return;
+  if (pk <= -60) return finish('voice', { ok: false, w: 'No sound', fix: 'fr-none' }); val.voice = pk;
+  if (clip) URL.revokeObjectURL(clip); clip = URL.createObjectURL(new Blob(parts, { type: mr.mimeType })); st.voice = 'play'; draw('voice'); const a = (au = new Audio(clip));
+  await new Promise<void>((r) => { a.onended = a.onerror = () => r(); a.onpause = () => r(); a.play().catch(() => r()); }); if (me !== token) return;
+  if (pk < -30) return finish('voice', { ok: false, w: 'Too quiet', fix: 'fr-quiet' }); if (pk > -6) return finish('voice', { ok: false, w: 'Too loud', fix: 'fr-loud' }); st.voice = 'ask'; draw('voice');
+}
+async function noise() { if (!(await ready('noise'))) return; st.noise = 'play'; draw('noise'); const v: number[] = []; if (!(await listen(3.5, (f, t) => { if (t > 0.5) { v.push(f.rms); val.noise = f.rms; meters(); } }))) return; const n = (val.noise = pick(v, 0.5)); finish('noise', n < -40 ? { ok: true, w: n < -55 ? 'Quiet' : 'Some noise' } : { ok: false, w: 'Noisy', fix: 'fr-noise' }); }
+async function keys() { if (!(await ready('keys'))) return; st.keys = 'play'; draw('keys'); const v: number[] = []; if (!(await listen(4.5, (f, t) => { if (t > 0.5) { v.push(f.peak); val.keys = pick(v, 0.9); meters(); } }))) return; if (res.noise?.ok === false && val.keys! - val.noise! < 10) return finish('keys', { ok: null, w: 'Room too noisy' }); const gap = (val.voice ?? -18) - val.keys!; finish('keys', gap >= 20 ? { ok: true, w: 'Quiet keys' } : { ok: false, w: 'Loud keys', fix: 'fr-keys' }); }
+let leak = false;
+async function echo() {
+  if (!(await ready('echo'))) return; st.echo = 'play'; draw('echo'); const base: number[] = [], v: number[] = []; if (!(await listen(1, (f, t) => { if (t > 0.3) base.push(f.hz); }))) return;
+  const g = ac!.createGain(), o = (tone = ac!.createOscillator()), t0 = ac!.currentTime; o.frequency.value = 1000; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.15, t0 + 0.08); g.gain.setValueAtTime(0.15, t0 + 1.9); g.gain.linearRampToValueAtTime(0, t0 + 2); o.connect(g); g.connect(ac!.destination); o.start(); o.stop(t0 + 2.05);
+  if (!(await listen(2, (f, t) => { if (t > 0.5 && t < 1.8) v.push(f.hz); }))) return; leak = pick(v, 0.5) - pick(base, 0.5) >= 10 && pick(v, 0.5) > -75; st.echo = 'ask'; draw('echo');
+}
+const run: Record<string, () => void> = { voice, noise, keys, echo };
+function reset(k: string) { if (st[k] !== 'idle' && st[k] !== 'done') cut(); delete res[k]; delete val[k]; note[k] = ''; st[k] = 'idle'; if (k === 'voice') { hist = []; paint(); if (clip) { URL.revokeObjectURL(clip); clip = ''; } } }
+/* screen */
+const next = () => KEYS.find((k) => !res[k]), shut = () => (res.voice?.to ? SHUT[res.voice.to] : null);
+const goKey = () => (st[last] !== 'done' ? last : last === 'voice' && res.voice?.ok === false ? 'voice' : next() || '');
+const bars = (d: number) => { hist.unshift(d); hist.length = Math.min(hist.length, 92); paint(); };
+const paint = () => $$('.vb').forEach((b) => { const d = hist[+b.dataset.b! * 4]; b.style.transform = `scaleY(${d === undefined ? 0.05 : Math.max(0.05, Math.min(1.5, (d + 60) / 36))})`; });
+function meters() { const n = val.noise, c = $('#t-noise'); $('.rw b', c).textContent = n === undefined ? '– dB' : n + ' dB'; const s = $('.rw s', c); s.style.left = (n === undefined ? 0 : pc(n)) + '%'; s.style.opacity = n === undefined ? '0' : '1'; $$('#t-keys .kw').forEach((w) => ['voice', 'keys'].forEach((k, i) => { const x = val[k]; $$('s', w)[i].style.width = (x === undefined ? 0 : pc(x)) + '%'; $$('em', w)[i].textContent = x === undefined ? '–' : x + ' dB'; })); }
+const end = (k: string, go: string) => (res[k].fix ? btn('fix', 'See the fix', k === 'voice' ? go : '') : '');
+function draw(k: string) {
+  const c = $('#t-' + k), s = st[k], r = res[k], go = goKey() === k ? 'go' : ''; c.dataset.s = s;
+  if (k === 'voice') {
+    const no = shut(); $('.xs', c).textContent = r ? (no ? no[0] : r.ok ? 'You sound clear' : r.w === 'No sound' ? 'No sound reached the page' : r.w === 'No playback' ? 'You heard nothing back' : 'Your voice is ' + r.w.toLowerCase()) : s === 'wait' ? 'Allow your mic' : s === 'talk' ? `Talk now: ${left}` : s === 'play' ? 'Playing: your voice' : s === 'ask' ? 'Did you sound clear?' : s === 'wrong' ? 'What was wrong?' : 'Ready to test';
+    $('.xa', c).innerHTML = r ? end(k, go) + btn('start', 'Test again') : s === 'wait' ? '<small>Press Allow in the box your browser shows.</small>' : s === 'talk' ? '<small>Say what you would say in a match or a call.</small>' : s === 'play' ? '<small>This is what your mic picks up.</small>' : s === 'ask' ? btn('ok', '✓ Yes') + btn('no', '✕ No') : s === 'wrong' ? ['Crackly', 'Muffled', 'Heard nothing'].map((x) => btn('w', x)).join('') : btn('start', 'Start', go) + '<small>Talk for 5 seconds, then hear yourself.</small>';
+    const e = $('.xh em', c); e.textContent = r ? r.w : 'Not tested'; e.className = r ? (r.ok ? 'ok' : 'bad') : ''; return;
   }
-  const MSG: Record<string, string> = { blocked: 'Mic blocked. Click the lock icon in the address bar and allow the mic.', none: 'No mic found. Plug one in, then press Start mic again.', busy: 'Another app is using your mic. Close Zoom, Teams or Discord and try again.' };
-  document.querySelectorAll<HTMLElement>('.pg.mic').forEach((pg) => {
-    const total = 4, saved = new Map<HTMLElement, string>();
-    pg.querySelectorAll<HTMLElement>('.cd[data-k]').forEach((c) => saved.set(c, c.innerHTML));
-    const idle = new Map([...saved.keys()].map((c) => [c, c.querySelector('.cf .q')!.textContent!]));
-    const fixOf = (k: string) => { const w = pg.querySelector(`[data-r="${k}"] em`)!.firstChild!.textContent!; return ({ Blocked: 'blocked', 'In use': 'busy', 'Too quiet': 'quiet', 'Too loud': 'loud', Noisy: 'noise' } as Record<string, string>)[w] || 'none'; };
-    /* One bright action at a time: Start mic, Record, Background noise, Voice level. */
-    const sync = () => {
-      const em = (k: string) => pg.querySelector(`[data-r="${k}"] em`)!.className;
-      pg.querySelectorAll('.fixb').forEach((e) => e.remove());
-      const k = em('mic') !== 'ok' ? 'mic' : ['rec', 'noise', 'voice'].find((x) => !em(x)) || '';
-      nextStep(pg, k ? pg.querySelector<HTMLElement>(`[data-p="${k}"]`) : null, k);
-      // All four done and something is off: "See the fix" becomes the one bright button.
-      const bad = k ? '' : ['voice', 'noise'].find((x) => em(x) === 'bad');
-      if (bad) { const b = document.createElement('button'); b.type = 'button'; b.className = 'fixb'; b.textContent = 'See the fix'; b.dataset.fix = fixOf(bad); pg.querySelector(`.cd[data-k="${bad}"] .cf`)!.append(b); }
-    };
-    const setRes = (k: string, ok: boolean | null, w = 'Not tested', n = '') => {
-      const card = pg.querySelector<HTMLElement>(`.cd[data-k="${k}"] .ch em`)!; card.textContent = w; card.className = ok === null ? '' : ok ? 'ok' : 'bad';
-      const r = pg.querySelector(`[data-r="${k}"] em`)!; r.className = card.className; r.innerHTML = `${w}<small>${n}</small>`;
-      r.parentElement!.querySelector('span a')?.remove(); if (ok === false) r.parentElement!.querySelector('span')!.insertAdjacentHTML('beforeend', `<a href="#fr-${fixOf(k)}">See the fix ↓</a>`);
-      const ns = k === 'mic' && ok === false && pg.querySelector<HTMLAnchorElement>('.ns'); if (ns) { ns.textContent = 'See the fix'; ns.href = '#fr-' + fixOf(k); }
-      pg.querySelector('[data-cnt]')!.textContent = `${pg.querySelectorAll('[data-r] em.ok,[data-r] em.bad').length} of ${total} done`;
-      sync();
-    };
-    const q = (cd: HTMLElement, t: string, c = '') => { const e = cd.querySelector<HTMLElement>('.cf .q')!; e.textContent = t; e.className = 'q ' + c; };
-    let stopAll = () => {};
-    const fail = (cd: HTMLElement, why: string) => { q(cd, MSG[why], 'bad'); setRes('mic', false, why === 'busy' ? 'In use' : why === 'none' ? 'No mic' : 'Blocked'); };
-    async function micTop(cd: HTMLElement) {
-      if (cd.classList.contains('on')) { stopAll(); return; }
-      stopAll(); const ok = await open();
-      if (ok !== true) { fail(cd, ok); return; }
-      const dev = cd.querySelector<HTMLSelectElement>('[data-dev]');
-      if (dev && dev.options.length < 2) { const list = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput'); dev.innerHTML = list.map((d, i) => `<option>${d.label || 'Mic ' + (i + 1)}</option>`).join(''); }
-      cd.classList.add('on'); cd.querySelector('[data-mt]')!.textContent = 'Listening'; q(cd, 'Say something…');
-      let heard = 0; const since = performance.now(), bars = [...cd.querySelectorAll<HTMLElement>('.wv i')];
-      const loop = () => { const d = db(rms()), p = pct(d);
-        cd.style.setProperty('--l', p + '%'); cd.querySelector<HTMLElement>('.ring')!.style.setProperty('--s', String(1 + p / 400));
-        if (bars.length) { bars.forEach((b, i) => b.style.setProperty('--h', bars[i + 1]?.style.getPropertyValue('--h') || String(p / 100))); const lv = cd.querySelector('[data-live]'); if (lv) lv.textContent = String(d); }
-        if (d > -45 && !heard) { heard = 1; q(cd, 'Your mic works. Keep talking to watch the level.', 'ok'); setRes('mic', true, 'Works', 'picks up your voice'); }
-        raf = requestAnimationFrame(loop); };
-      loop();
-      stopAll = () => { cancelAnimationFrame(raf); cd.classList.remove('on'); cd.classList.add('done'); cd.querySelector('[data-mt]')!.textContent = 'Start mic'; if (heard) q(cd, 'Your mic works.', 'ok'); else { q(cd, 'No sound reached the page. Check the mic is not muted.', 'bad'); if (performance.now() - since > 3000) setRes('mic', false, 'No sound'); } stopAll = () => {}; };
-    }
-    async function timed(cd: HTMLElement, k: string, secs: number, tick: (t: number, d: number) => void, end: (vals: number[]) => void) {
-      stopAll(); const ok = await open(); if (ok !== true) { fail(cd, ok); return; }
-      cd.classList.add('playing'); const vals: number[] = [], t0 = performance.now();
-      const loop = () => { const t = (performance.now() - t0) / 1000, d = db(rms()); vals.push(d); tick(t, d); if (t < secs) raf = requestAnimationFrame(loop); else { cd.classList.remove('playing'); cd.classList.add('done'); end(vals); stopAll = () => {}; } };
-      stopAll = () => { cancelAnimationFrame(raf); cd.classList.remove('playing'); q(cd, idle.get(cd)!); stopAll = () => {}; }; loop();
-    }
-    let take = 0, au: HTMLAudioElement | null = null; // a newer press cancels an older recording
-    async function rec(cd: HTMLElement) {
-      const id = take, ok = await open(); if (ok !== true) { fail(cd, ok); return; } if (id !== take) return;
-      timed(cd, 'rec', 5, (t) => { cd.style.setProperty('--p', (t / 5) * 100 + '%'); cd.querySelector('[data-st]')!.textContent = 'Recording… ' + Math.max(0, Math.ceil(5 - t)); }, () => {});
-      if (!stream) return;
-      const mr = new MediaRecorder(stream), parts: Blob[] = []; mr.ondataavailable = (e) => parts.push(e.data);
-      mr.onstop = () => { if (id !== take) return; const a = au = new Audio(URL.createObjectURL(new Blob(parts))); a.play(); cd.querySelector('[data-st]')!.textContent = 'Playing back…'; q(cd, 'Listen: this is what others hear.');
-        a.onended = () => { cd.querySelector('[data-st]')!.textContent = 'Done'; setRes('rec', true, 'Played back', '5 seconds'); q(cd, 'Press Record to try again.', 'ok'); }; };
-      mr.start(); setTimeout(() => mr.state === 'recording' && mr.stop(), 5000); q(cd, 'Talk now…');
-    }
-    function noise(cd: HTMLElement) {
-      q(cd, 'Stay quiet…'); cd.querySelector('.lv .hzn')!.textContent = 'Listening…';
-      timed(cd, 'noise', 3, (_t, d) => (cd.querySelector('[data-db]')!.textContent = String(d)), (v) => { const avg = Math.round(v.reduce((a, b) => a + b, 0) / v.length);
-        cd.querySelector('[data-db]')!.textContent = String(avg); cd.querySelector('.lv .hzn')!.textContent = 'Your room'; const w = avg < -55 ? 'Quiet room' : avg < -40 ? 'Some noise' : 'Noisy';
-        setRes('noise', avg < -40, w, `${avg} dB`); q(cd, avg < -40 ? 'Good for calls and recording.' : 'A fan, AC or traffic may be picked up.', avg < -40 ? 'ok' : 'bad'); });
-    }
-    function voice(cd: HTMLElement) {
-      q(cd, 'Talk now…'); let pk = -90;
-      timed(cd, 'voice', 4, (_t, d) => { pk = Math.max(pk, d); cd.style.setProperty('--x', zone(d) + '%'); cd.querySelector('[data-db2]')!.textContent = d + ' dB'; }, () => {
-        const w = pk < -30 ? 'Too quiet' : pk > -6 ? 'Too loud' : 'Good'; cd.style.setProperty('--x', zone(pk) + '%'); cd.querySelector('[data-db2]')!.textContent = 'Loudest: ' + pk + ' dB';
-        setRes('voice', w === 'Good', w, `loudest ${pk} dB`); q(cd, w === 'Good' ? 'People will hear you clearly.' : w === 'Too quiet' ? 'Move closer or raise the mic level.' : 'Move back or lower the mic level.', w === 'Good' ? 'ok' : 'bad'); });
-    }
-    pg.addEventListener('click', (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return; const cd = b.closest<HTMLElement>('.cd[data-k]');
-      if (b.dataset.fix) { const row = document.getElementById('fr-' + b.dataset.fix) as HTMLDetailsElement; row.open = true; row.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-      take++; if (au) { au.pause(); au = null; }
-      const rq = pg.querySelector<HTMLElement>('.cd[data-k="rec"]'); if (rq && !rq.querySelector('.ch em')!.className) { rq.classList.remove('done'); q(rq, 'Press Record and say a sentence.'); }
-      if (b.dataset.p) pg.classList.add('played');
-      if (b.dataset.p === 'mic') micTop(cd!); else if (b.dataset.p === 'rec') rec(cd!); else if (b.dataset.p === 'noise') noise(cd!); else if (b.dataset.p === 'voice') voice(cd!);
-      else if (b.dataset.reset !== undefined && cd) { stopAll(); cd.className = cd.className.replace(/\b(on|done|playing)\b/g, '').trim(); cd.innerHTML = saved.get(cd)!; cd.removeAttribute('style'); setRes(cd.dataset.k!, null); }
-      else if (b.dataset.all !== undefined) pg.querySelectorAll<HTMLElement>('[data-reset]').forEach((x) => x.click());
-      if (b.dataset.all !== undefined) pg.classList.remove('played');
-    });
-    sync();
-  });
-export {};
+  const n = val[k]; let t = '', h = ''; meters();
+  if (k === 'noise') t = r ? (r.ok ? (r.w === 'Quiet' ? 'Quiet room. Good for voice chat.' : 'Some noise, but fine for voice chat.') : 'Noisy. Others may hear your room.') : s === 'play' ? 'Stay quiet…' : 'Stay quiet for 3 seconds.';
+  if (k === 'keys') { t = r ? (r.w === 'Skipped' ? 'Skipped.' : r.w === 'Room too noisy' ? 'Your room hides the keys. Quieten it first.' : val.voice === undefined ? (r.ok ? 'Your keys are quiet.' : 'Your keys are loud.') : `Keys are ${Math.abs(val.voice - n!)} dB ${n! > val.voice ? 'louder' : 'quieter'} than you.`) : s === 'play' ? 'Type like you do in a game…' : 'Type for 4 seconds. Don’t talk.'; if (!r && s === 'idle' && phone) h = btn('start', 'Start', go) + btn('skip', 'No keyboard'); }
+  if (k === 'echo') { c.classList.toggle('leak', r?.ok === false); t = r ? (r.ok ? 'No echo. Your mic didn’t hear it.' : 'Echo. Your mic heard the tone.') : s === 'play' ? 'Stay quiet. A tone plays…' : s === 'ask' ? 'Did you hear the tone?' : note.echo || 'Headphones on, at your usual volume.'; h = s === 'ask' ? btn('ey', 'Yes') + btn('en', 'No') : ''; }
+  if (s === 'wait') t = 'Allow your mic first.'; const q = $('.qs', c); q.textContent = t; q.className = 'qs' + (r ? (r.ok === false ? ' bad' : ' ok') : '');
+  $('.qa', c).innerHTML = r ? end(k, go) + btn('start', 'Test again') : h || (s === 'idle' ? btn('start', 'Start', go) : '<span>Listening…</span>');
+}
+// Final answer from the visitor's own four results, most serious first.
+function verdict(): [string, string, string, string, string] {
+  const v = res.voice; if (!v.ok) return ['bad', v.w === 'No playback' ? 'Check your headphones' : 'Fix your voice first', { 'No sound': 'No sound reached the page. Check the mute button.', 'Too quiet': `Your loudest word was ${val.voice} dB. Move the mic closer.`, 'Too loud': `Your loudest word was ${val.voice} dB. Lower the input level.`, Crackly: 'Your voice cracks. Lower the input level.', Muffled: 'Your voice is muffled. Bluetooth is a common cause.', 'No playback': 'Your mic works, but you heard nothing. Check your output.' }[v.w] || '', v.fix!, v.w === 'No playback' ? 'Test headphones' : 'See the fix'];
+  if (!res.echo.ok) return ['bad', 'Fix the echo', 'Teammates may hear themselves or your game.', 'fr-echo', 'See the fix'];
+  if (res.keys.ok === false) return ['bad', 'Quieten your keys', 'Your keyboard is close to your voice level.', 'fr-keys', 'See the fix'];
+  if (!res.noise.ok) return ['bad', 'Quieten your room', `Your room is ${val.noise} dB. Others may hear it.`, 'fr-noise', 'See the fix'];
+  return ['ok', 'Ready to talk', 'Your voice is clear, with no echo and little noise.', '', ''];
+}
+function drawAll() {
+  KEYS.forEach(draw); const n = KEYS.filter((k) => res[k]).length, no = shut(); $('[data-cnt]').textContent = n + ' of 4 done';
+  for (const k of KEYS) { const e = $(`[data-r=${k}] em`), r = res[k]; e.textContent = r ? r.w + (val[k] !== undefined && k !== 'voice' ? `, ${val[k]} dB` : '') : k === next() && !no ? 'Next' : 'Not tested'; e.className = r ? (r.ok === false ? 'bad' : 'ok') : k === next() && !no ? 'nx' : ''; }
+  const v = $('.nv'); if (no) { v.className = 'nv bad'; v.innerHTML = `<b>${no[0]}</b><p>${no[1]}</p>`; } else if (n < 4) { v.className = 'nv'; v.innerHTML = '<b>Final result</b><p>Finish all four tests to see if your mic is ready for voice chat.</p>'; } else { const [c, t, p, to, l] = verdict(); v.className = 'nv ' + c; v.innerHTML = `<b>${t}</b><p>${p}</p><div>${to ? `<button type="button" class="go" data-to="${to}">${l}</button>` : ''}<button type="button" data-copy>Copy result</button></div>`; }
+  const m: Record<string, [string, boolean] | undefined> = {}, r = res.voice, lv = val.voice === undefined ? '' : `Loudest ${val.voice} dB`;
+  if (r?.to) m[r.to] = [r.w, false]; else if (r) { m.blocked = m.busy = ['Mic works', true]; m.none = r.w === 'No sound' ? ['No sound', false] : ['Mic works', true]; if (lv) { m.quiet = [lv, r.w !== 'Too quiet']; m.loud = [r.w === 'Crackly' ? 'Crackly' : lv, !/loud|Crackly/.test(r.w)]; } if (r.w === 'Muffled') m.call = ['Muffled', false]; }
+  if (res.noise) m.noise = [`Your room: ${val.noise} dB`, !!res.noise.ok]; if (res.keys && res.keys.ok !== null && val.keys !== undefined) m.keys = [`Your keys: ${val.keys} dB`, !!res.keys.ok]; if (res.echo) m.echo = [res.echo.w, !!res.echo.ok];
+  $$('[data-chip]').forEach((c) => { const x = m[c.dataset.chip!], d = c.closest('details')!; c.textContent = x ? x[0] : c.dataset.def!; c.className = 'yc ' + (x ? (x[1] ? 'ok' : 'bad') : ''); if (x && !x[1]) { if (!d.dataset.auto) { d.open = true; d.dataset.auto = '1'; } } else if (d.dataset.auto) { d.open = false; delete d.dataset.auto; } });
+  $$('[data-tm]').forEach((e) => { const x = res[e.dataset.tm!] ? val[e.dataset.tm!] : undefined; $('s', e).style.width = (x === undefined ? 0 : pc(x)) + '%'; $('em', e).textContent = x === undefined ? 'Not tested' : x + ' dB'; });
+  $('[data-gap]').textContent = res.voice && res.noise && val.voice !== undefined ? `Your voice is ${val.voice - val.noise!} dB louder than your room.` : 'Shaded: a good level for your loudest word, -30 to -6 dB.';
+}
+function goTo(id: string) { const e = document.getElementById(id); if (!e) return; if (e instanceof HTMLDetailsElement) e.open = true; e.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
+$('#test').addEventListener('click', async (e) => {
+  const t = (e.target as HTMLElement).closest('button'); if (!t) return; const k = t.closest('[id^=t-]:is(.xm,.qc)')?.id.slice(2) || '', a = t.dataset.a;
+  if (t.dataset.reset) { reset(t.dataset.reset); last = next() || 'voice'; drawAll(); }
+  else if ('all' in t.dataset) { cut(); KEYS.forEach(reset); close(); $('.mnm').textContent = 'Nothing is saved or sent.'; last = 'voice'; drawAll(); }
+  else if (t.dataset.to) t.dataset.to[0] === '/' ? (location.href = t.dataset.to) : goTo(t.dataset.to);
+  else if ('copy' in t.dataset) { const x = 'Mic test: ' + $('.nv b').textContent + '\n' + $$('.nr').map((r) => $('span', r).textContent + ': ' + $('em', r).textContent).join('\n'); try { await navigator.clipboard.writeText(x); t.textContent = 'Copied'; } catch { t.textContent = 'Could not copy'; } setTimeout(() => (t.textContent = 'Copy result'), 1800); }
+  else if (a === 'start') run[k](); else if (a === 'fix') { const x = res[k].fix!; x[0] === '/' ? (location.href = x) : goTo(x); }
+  else if (a === 'ok') finish('voice', { ok: true, w: 'Clear' }); else if (a === 'no') { st.voice = 'wrong'; draw('voice'); }
+  else if (a === 'w') { const w = t.textContent!; finish('voice', w === 'Crackly' ? { ok: false, w, fix: 'fr-loud' } : w === 'Muffled' ? { ok: false, w, fix: 'fr-call' } : { ok: false, w: 'No playback', fix: '/headphone-test/' }); }
+  else if (a === 'skip') finish('keys', { ok: null, w: 'Skipped' });
+  else if (a === 'ey') finish('echo', leak ? { ok: false, w: 'Echo', fix: 'fr-echo' } : { ok: true, w: 'No echo' }); else if (a === 'en') { cut(); st.echo = 'idle'; note.echo = 'Turn your volume up, then try again.'; draw('echo'); }
+});
+document.addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#fr-"]'); if (a) (document.querySelector(a.hash) as HTMLDetailsElement).open = true; });
+KEYS.forEach((k) => (st[k] = 'idle')); paint(); drawAll();

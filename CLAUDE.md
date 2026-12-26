@@ -21,7 +21,7 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 ## Design rules
 - Hick's Law, for every above-the-fold test area: (1) one obvious main action, (2) the main button stands out more than everything around it, (3) hide advanced options until needed, (4) never two buttons that look equally important, (5) don't show an option that isn't relevant yet. Keep the existing options; change only when and how strongly they show.
 - Homepage top: keep the original layout, test card 70% on the left, result and other tests 30% on the right (the owner chose this over the wider layout).
-- Homepage test: highlight nothing before the first press. After that, highlight the next step.
+- Homepage test (sound radar): Start is the one bright button. It plays left, right, both by itself, then asks one Yes/No question. Three slow ripples (4.5 s) fade in on the playing side; nothing swings or shakes. One teal colour for every side, no colour changes, no heads. Sound choices are Voice and Beeps only. Voice ("Left channel", "Right channel", "Both channels") is the default sound, files in `src/sounds/`. No device switch or output menu.
 - No emoji icons. Text contrast at least 4.5:1. Tap targets about 40px. No external requests.
 - Every section below a test is one card with a title bar and icon (`src/styles/cards.css`). Smaller cards sit inside it. No loose headings on the page background.
 - Test cards never move or change height while testing. Graphics appear only once a test starts.
@@ -29,24 +29,31 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 - No wiring pictures with crossing wires.
 
 ## Where things are
-- Homepage: `src/pages/index.astro`, text in `src/data/home.ts`, logic in `src/scripts/sound-test.js`, test area styles in `src/styles/home.css`.
-- Speaker page: `src/pages/speaker-test.astro`, text in `src/data/speaker.ts`, card markup in `src/scripts/speaker-cards.ts`, logic in `src/scripts/speaker-test.ts`, styles in `src/styles/speaker.css`.
+- Homepage: `src/pages/index.astro`, text in `src/data/home.ts`, logic in `src/scripts/sound-test.js`, test area styles in `src/styles/home.css`. Sections below the test: visual cards in `src/styles/home-cards.css`, title bars in `src/components/CardHead.astro`, left/right bars in `src/data/bars.ts`. The problem list (`FaultFinder.astro`) shows the chosen problem's steps in the card beside it, or under the row on a phone.
+- Speaker page: `src/pages/speaker-test.astro`, text in `src/data/speaker.ts` (fixes, cases, weak bass chart, FAQ), test names and result panel in `src/scripts/speaker-cards.ts`, logic in `src/scripts/speaker-test.ts`, styles in `src/styles/speaker-page.css` on top of `speaker.css` (shared with Headphone and Mic) and `home-cards.css`. Three tests: Left and right (one Start, homepage style), Frequency, Polarity. No surround (planned as its own page), no Balance, no water eject.
 - Shared: `src/layouts/Base.astro`, `src/styles/global.css`, `src/components/`.
-- Headphone page: `src/pages/headphone-test.astro`, text in `src/data/headphone.ts`, card markup in `src/scripts/headphone-cards.ts`, logic in `src/scripts/headphone-test.ts` and `src/scripts/headphone-fix.ts` (links results to the fix rows and range ruler), styles in `src/styles/headphone.css` on top of `speaker.css`.
-- Bass page: `src/pages/bass-test.astro`, text in `src/data/bass.ts`, fix rows in `src/components/BassFixes.astro`, logic in `src/scripts/bass-test.ts`, styles in `src/styles/bass.css`.
-- Mic page: `src/pages/mic-test.astro`, text (fixes, FAQs) in `src/data/mic.ts`, card markup in `src/scripts/mic-cards.ts`, logic in `src/scripts/mic-test.ts`, `src/scripts/mic-fix.ts` (links results to the fix rows and dB scales) and `src/scripts/mic-scale.ts`, other sections in `src/components/Mic*.astro`, styles in `src/styles/mic.css`.
+- Header, footer, dark mode: all in `Base.astro` and `global.css`. Phone menu (760px and below) is one button that opens a list (the owner chose this). The sun/moon button saves `theme` in localStorage; the first visit follows the device. Colours that change in dark mode live in `src/styles/theme.css` as `--b-` background, `--x-` text, `--l-` line, `--p-` picture fill, `--k-` picture line, plus the light colour. Use these names in new styles and drawings, never a plain light colour. The black test areas keep fixed colours in both modes. If the saved theme changes, update the Privacy page.
+- Headphone page: `src/pages/headphone-test.astro`, text in `src/data/headphone.ts` (fixes, cases, FAQ, range ruler), all logic in `src/scripts/headphone-test.ts`, styles in `src/styles/headphone-page.css` on top of `speaker-page.css`, `headphone.css` (shared with Mic) and `speaker.css`. Four tests: Left and right (one Start), Balance, Low and high, Direction (five spots on a curve; marked For gamers, others can skip it with I don’t play games). On phones all four tests come before the result. After all four, the panel gives a final result: Ready to play, Check a setting or May be faulty. Direction checks left to right only, never front and back. No polarity, rattle, delay or burn-in test here.
+- Bass page: `src/pages/bass-test.astro`, text in `src/data/bass.ts` (notes, cases, reach chart, music sounds, FAQ, fixes), fix rows in `src/components/BassFixes.astro`, all logic in `src/scripts/bass-test.ts`, styles in `src/styles/bass.css` on top of `headphone-page.css` and `speaker-page.css`. Four tests: Lowest bass (one Start: a 500 Hz beep to prove the sound is on, then 4 notes on the dial), Rattle check, Even bass (is one note louder or missing), Subwoofer phase (can be skipped with No subwoofer). After all four, the panel gives a final result: Deep, clean bass, Good, but not deep, or the one thing to fix first. Even bass picks its notes from the first test's result.
+- Mic page: `src/pages/mic-test.astro`, text (fixes, FAQs) in `src/data/mic.ts`, all logic in `src/scripts/mic-test.ts`, other sections in `src/components/Mic*.astro`, styles in `src/styles/mic.css` on top of `headphone-page.css` and `speaker-page.css`. Four tests: Your voice (one Start: talk 5 seconds, hear it back, Yes/No), Background noise, Keyboard noise, Echo (plays a tone). After all four, the panel gives a final result: Ready to talk, or the one thing to fix first. The mic is read raw (no noise removal), so rooms can look noisier than in call apps. No mic picker or sound switches.
 - About, Privacy, Terms: `src/pages/about.astro`, `privacy.astro`, `terms.astro`, text in `src/data/site-pages.ts`, layout in `src/components/SitePage.astro`. Update Privacy before adding analytics or ads.
+- Public preview: https://jyothiambati28.github.io/soundtest/ (GitHub Pages, branch `gh-pages`). To update it: build, run `node scripts/make-preview.mjs <new folder>` in `site/`, then push that folder to `gh-pages`. It leaves out the mock pages and is hidden from Google.
 - `site/old-pages` holds the previous Speaker, Headphone and Mic pages.
 
-## Status (23 December 2026)
+## Status (26 December 2026)
 Done: homepage, Speaker, Headphone, Mic, Bass, About, Privacy and Terms pages. All five test areas use 70/30 with Hick's Law. No sounds have been checked by ear, and the mic tests have not been tried with a real mic.
 
+Audit (26 December 2026), four stages: 1 bug fixes (done: live volume slider, "Same on both" answer, mic turns off after 30 idle seconds, links end with "/"); 2 header, footer, dark mode (done); 3 shorter homepage, About and Privacy text, titles, sitemap, robots, 404; 4 final tests and launch.
+
 Next:
-1. Keep the 70/30 layout and Hick's Law on every test page (all five are done). Speaker, Headphone and Mic share the `.hs` rules in `speaker.css`; Headphone and Mic also use `src/scripts/next-step.ts`; Bass has its own `sync()` in `bass-test.ts`.
+1. Keep the 70/30 layout and Hick's Law on every test page (all five are done). Speaker was rebuilt on 24 December with its own logic; Headphone was rebuilt the same day with its own logic; Mic was rebuilt the same day with its own logic; Bass was rebuilt on 26 December with its own logic.
 2. Add the public contact email in `site/src/data/site-pages.ts` (the contact cards stay hidden while it is empty).
 
 Before going live:
-- Put the real domain in `site/astro.config.mjs`.
+- Try the Mic page with a real mic. The echo limit (10 dB rise) and keyboard limit (20 dB below the voice) in `mic-test.ts` are starting values.
+- Replace the Windows voice in `site/src/sounds/*.wav` with the owner's own recordings (same file names).
+- The domain is soundtests.io (set in `site/astro.config.mjs`). On 26 December 2026 it did not resolve yet: check that the owner has registered it.
 - Delete every `site/src/pages/mock-*.astro` page.
 - Confirm the Samsung diagnostics menu name in the homepage phone fixes.
+- Check the Hz numbers in the Speaker page's weak bass chart (`kinds` in `src/data/speaker.ts`) against real speaker specs. They are rough estimates. The same goes for `reach` and `sounds` in `src/data/bass.ts`.
 - Later: add real Search Console questions and own device measurements.

@@ -1,76 +1,67 @@
-// Content for the Speaker page. Edit text here; the components only lay it out.
-import type { Step } from './home';
-
+// Content for the Speaker page. Edit text here; the page only lays it out.
 const bars = (v: number[]) => v.map((x) => `<span class="${x ? '' : 'off'}" style="height:${x ? Math.round(6 + 20 * x) : 24}px"></span>`).join('');
 const line = (d: string) => `<svg width="62" height="24" viewBox="0 0 62 24" fill="none" stroke="#14B8A6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 
-// Each key matches a result in src/scripts/speaker-test.ts.
-export const fixes: { key: string; title: string; cause: string; signal: string; steps: Step[]; more?: [string, string] }[] = [
-  { key: 'silent', title: 'One speaker stays silent', cause: 'The speaker, its cable or the amp', signal: bars([1, 0]), steps: [
-    ['Center the balance', 'Quickest check', 'Open sound settings, pick your speakers and set left and right to the same level.', ''],
-    ['Push in both cable ends', 'Speakers with wires', 'One end is at the speaker, one at the amp. Bare wire should sit fully inside the clip.', ''],
-    ['Swap the two cables', 'Still silent', 'Swap them at the amp and play Left and Right again. Where the silence goes tells you the cause.', ''],
-  ], more: ['#swap', 'See what the swap tells you'] },
-  { key: 'swapped', title: 'Left plays from the right', cause: 'Cables or speakers on the wrong sides', signal: '<em>L ⇄ R</em>', steps: [
-    ['Swap the cables at the amp', 'Speakers with wires', 'Move the left cable to the right output, and the right cable to the left. Keep + on + and − on −.', ''],
-    ['Swap where they stand', 'Desk speakers joined by one cable', 'Look for L and R marks on the back or base, then put each one on its own side.', ''],
-    ['Leave the cables alone', 'Wrong in one game or app only', 'Your speakers are fine. Set that game or app to Stereo.', ''],
+// Each key matches a result in src/scripts/speaker-test.ts. test: the test that finds it. Steps: [what to do, how].
+export const fixes: { key: string; title: string; cause: string; signal: string; test: string; steps: [string, string][] }[] = [
+  { key: 'silent', title: 'One speaker stays silent', cause: 'The speaker, its cable or the amp', signal: bars([1, 0]), test: 'lr', steps: [
+    ['Check the balance', 'Open sound settings. Set left and right to the same level.'],
+    ['Push both cable ends in', 'One end is at the speaker, the other at the amp.'],
+    ['Swap the two cables', 'Turn the amp off first. Then swap left and right at the amp.'],
+    ['Test again', 'Is the other speaker silent now? The amp or source is the cause. If not, it’s the speaker or its cable.'],
   ] },
-  { key: 'low', title: 'Low sound is missing', cause: 'Often normal. It depends on the speaker', signal: bars([0, 0.6, 0.9]), steps: [
-    ['Laptop, phone or tablet', 'Normal', 'Speakers this small can’t move enough air for 110 Hz. There is nothing to repair.', ''],
-    ['Small desk speakers', 'Faint is normal', 'Move them closer to a wall. A wall behind a speaker lifts the bass.', ''],
-    ['Bookshelf or floor speakers', 'Should be clear', 'Run Speakers in sync first. One speaker wired backwards can hide the bass of both.', ''],
-    ['Set with a subwoofer', 'Should be strong', 'Check the subwoofer’s power light, then its own volume knob.', ''],
+  { key: 'swapped', title: 'Left plays from the right', cause: 'Cables or speakers on the wrong sides', signal: '<em>L ⇄ R</em>', test: 'lr', steps: [
+    ['Try another app', 'Wrong in one app only? Set that app to Stereo. You’re done.'],
+    ['Swap the cables', 'Turn the amp off. Swap left and right at the amp. Keep + on + and − on −.'],
+    ['No separate cables?', 'Move the left speaker to the right, and the right one to the left.'],
   ] },
-  { key: 'high', title: 'Middle or high sound is missing', cause: 'A dead tweeter, an equaliser or your hearing', signal: bars([0.9, 0.6, 0]), steps: [
-    ['Listen close to each one', 'First check', 'Turn the volume low, play High and put your ear near the small top driver, the tweeter. Silence on one side points to that tweeter.', ''],
-    ['Play it on headphones', 'Both speakers silent', 'If headphones play it, the speakers are the cause. If they don’t, suspect the device or your hearing.', ''],
-    ['Turn off the equaliser', 'Sound effects are on', 'Switch off EQ and audio enhancements, then play High again.', ''],
+  { key: 'low', title: 'Low sound is missing', cause: 'Often normal. It depends on the speaker', signal: bars([0, 0.6, 0.9]), test: 'tone', steps: [
+    ['Laptop, phone or tablet?', 'This is normal. Small speakers can’t play deep sound. Nothing is broken.'],
+    ['Small desk speakers?', 'Move them closer to a wall. This makes the bass louder.'],
+    ['Do you have a subwoofer?', 'Check that its light is on. Then turn up its own volume knob.'],
+    ['Big speakers?', 'Run the Polarity test. One may be wired backwards.'],
   ] },
-  { key: 'buzz', title: 'Buzz or rattle', cause: 'A loose part, something nearby or a worn cone', signal: line('<path d="M2 12h10l4-7 5 14 5-16 5 17 5-13 4 8 3-3h17"/>'), steps: [
-    ['Press while the note plays', 'Find the loose part', 'Press the case, the grille, the shelf and anything close by. When the buzz stops, your hand is on it.', ''],
-    ['Compare with headphones', 'Laptop', 'If the same note is clean on headphones, the laptop’s speaker or case is buzzing. Turn off audio enhancements, which can boost bass.', ''],
-    ['Look at the cone’s edge', 'Pressing changes nothing', 'A torn or crumbling edge needs a repair or a new speaker.', ''],
+  { key: 'high', title: 'Middle or high sound is missing', cause: 'A dead tweeter, an equaliser or your hearing', signal: bars([0.9, 0.6, 0]), test: 'tone', steps: [
+    ['Listen close to each speaker', 'Keep the volume low and play the test. Put your ear near the small round part at the top.'],
+    ['Is only one speaker silent?', 'Its small top part (the tweeter) is likely broken.'],
+    ['Are both silent?', 'Turn off the equaliser and sound effects. Then test again.'],
+    ['Try headphones', 'You hear it there? The speakers are the cause. If not, it’s the device or your hearing.'],
   ] },
-  { key: 'wire', title: 'Bass is weak with both speakers on', cause: 'One speaker is wired backwards', signal: line('<path d="M2 8c5-8 10-8 15 0s10 8 15 0 10-8 15 0 9 7 13 2"/><path stroke="#F59E0B" d="M2 16c5 8 10 8 15 0s10-8 15 0 10 8 15 0 9-7 13-2"/>'), steps: [
-    ['Follow the marked wire', 'Amp turned off', 'One side of speaker wire has a stripe or colour. It should join + to + at both ends. Getting this wrong is called reversed polarity.', ''],
-    ['Change one speaker only', 'You found the mix-up', 'Swap the two wires on that speaker. If you swap both speakers, nothing changes.', ''],
-    ['Both ends look right', 'Still weak', 'A speaker can be reversed inside. Swap the wires on one speaker anyway and keep the way with more bass.', ''],
+  { key: 'buzz', title: 'Buzz or rattle', cause: 'A loose part, something nearby or a worn cone', signal: line('<path d="M2 12h10l4-7 5 14 5-16 5 17 5-13 4 8 3-3h17"/>'), test: 'tone', steps: [
+    ['Play the note that buzzes', 'Press Play above. Use − and + until the buzz is loudest.'],
+    ['Press on things nearby', 'Try the speaker case, the front cover and the shelf. When the buzz stops, you found it.'],
+    ['Using a laptop?', 'Play the same note on headphones. Clean there? Turn off audio enhancements.'],
+    ['Look at the speaker cone', 'A torn edge needs a repair or a new speaker.'],
+  ] },
+  { key: 'wire', title: 'Bass is weak with both speakers on', cause: 'One speaker is wired backwards', signal: line('<path d="M2 8c5-8 10-8 15 0s10 8 15 0 10-8 15 0 9 7 13 2"/><path stroke="#F59E0B" d="M2 16c5 8 10 8 15 0s10-8 15 0 10 8 15 0 9-7 13-2"/>'), test: 'wire', steps: [
+    ['Turn the amp off', 'Always do this before you touch the wires.'],
+    ['Check the wires on both speakers', '+ goes to +, and − goes to −. The wire with a stripe helps you follow it.'],
+    ['Fix one speaker only', 'Swap the two wires on the wrong one. Don’t swap both.'],
+    ['Test again', 'Keep the way that gives more bass.'],
   ] },
 ];
 
-const spk = (x: number, on: boolean, s = 1) => { const c = on ? '#2DD4BF' : '#5B6573'; return `<g transform="translate(${x} 10) scale(${s})"><rect width="38" height="60" rx="7" fill="#1E252E" stroke="${c}" stroke-width="2"/><circle cx="19" cy="16" r="5" fill="none" stroke="${c}" stroke-width="2"/><circle cx="19" cy="40" r="11" fill="none" stroke="${c}" stroke-width="2"/>${on ? `<circle cx="19" cy="40" r="4" fill="${c}"/>` : '<path d="M12 33l14 14M26 33L12 47" stroke="#F87171" stroke-width="3" stroke-linecap="round"/>'}</g>`; };
-const cap = (x: number, t: string) => `<text x="${x}" y="90" text-anchor="middle" font-family="system-ui" font-size="11" fill="#9AA4B2">${t}</text>`;
-const go = '<path d="M98 40h20M112 33l7 7-7 7" fill="none" stroke="#FBBF24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
-const pic = (after: [boolean, boolean], t: string) => `<svg viewBox="0 0 216 98" aria-hidden="true">${spk(4, false)}${spk(50, true)}${go}${spk(128, after[0])}${spk(174, after[1])}${cap(46, 'Before')}${cap(170, t)}</svg>`;
-export const swap = [
-  { pic: pic([true, false], 'After the swap'), when: 'The other speaker is silent now', title: 'It’s the amp or the source', text: 'The speaker you blamed is fine. Try another output on the amp, or another device.' },
-  { pic: pic([false, true], 'After the swap'), when: 'The same speaker is still silent', title: 'It’s the speaker or its cable', text: 'Now give that speaker the cable from the one that works, and play it again.' },
-  { pic: pic([true, true], 'Good cable'), when: 'It plays with the good cable', title: 'It’s the old cable', text: 'Replace the cable. If it was still silent, the speaker itself needs a repair.' },
-];
+// Lowest note each kind of speaker usually plays. Rough guide: check against real specs before launch.
+export const kinds: [string, number, string][] = [['Phone', 300, 'about 300 Hz'], ['Laptop', 200, 'about 200 Hz'], ['Small desk pair', 90, 'about 90 Hz'], ['Bookshelf pair', 55, 'about 55 Hz'], ['With a subwoofer', 35, 'about 35 Hz']];
 
 // Situations: each one comes from real owner questions on support forums.
-const T = 'font-family="system-ui" font-size="10" text-anchor="middle"';
-const mini = (x: number, y: number, c = '#2DD4BF') => `<rect x="${x}" y="${y}" width="22" height="36" rx="4" fill="#1E252E" stroke="${c}" stroke-width="2"/><circle cx="${x + 11}" cy="${y + 24}" r="6" fill="none" stroke="${c}" stroke-width="2"/><circle cx="${x + 11}" cy="${y + 9}" r="2.5" fill="${c}"/>`;
-const art = (d: string) => `<svg width="150" height="86" viewBox="0 0 150 86">${d}</svg>`;
-const zig = (x: number, y: number) => `<path d="M${x} ${y}l5-6 5 11 5-12 5 11 5-5" fill="none" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
-export const situations: { tag: string; game?: boolean; art: string; text: string; href: string; row?: string; link: string }[] = [
-  { tag: 'New speakers', art: art(`${mini(22, 16)}${mini(106, 16)}<path d="M62 48v-6M72 48v-10M82 48v-6" stroke="#FBBF24" stroke-width="5" stroke-linecap="round"/><text x="75" y="72" fill="#FBBF24" ${T}>thin bass</text>`), text: 'You connect a new pair. They’re bigger than your old ones, yet the bass is thinner.', href: '#t-wire', link: 'Check they’re in sync' },
-  { tag: 'Laptop', art: art(`<rect x="38" y="12" width="74" height="46" rx="5" fill="#1E252E" stroke="#9AA4B2" stroke-width="2"/><path d="M26 64h98" stroke="#9AA4B2" stroke-width="5" stroke-linecap="round"/><path d="M67 42V26l14-3v15" fill="none" stroke="#2DD4BF" stroke-width="2.5"/><circle cx="63" cy="42" r="4" fill="#2DD4BF"/><circle cx="77" cy="38" r="4" fill="#2DD4BF"/>${zig(62, 77)}`), text: 'A piano song or a deep voice makes your laptop buzz. On headphones it’s clean.', href: '#t-buzz', link: 'Find the note that buzzes' },
-  { tag: 'Second-hand', art: art(`${mini(34, 22)}${mini(64, 22)}<path d="M100 26h18l12 12-18 18-12-12z" fill="#1E252E" stroke="#FBBF24" stroke-width="2" stroke-linejoin="round"/><circle cx="107" cy="33" r="2.500" fill="#FBBF24"/><text x="60" y="74" fill="#9AA4B2" ${T}>used pair</text>`), text: 'You’re about to pay for a used pair. The seller plays one loud song and says they’re perfect.', href: '#test', link: 'Run all four before you pay' },
-  { tag: 'Home studio', art: art(`${mini(14, 16)}${mini(114, 16)}<circle cx="75" cy="34" r="20" fill="none" stroke="#FBBF24" stroke-width="2" stroke-dasharray="4 4"/><text x="75" y="38" fill="#FBBF24" ${T}>voice?</text><circle cx="75" cy="70" r="6" fill="#2DD4BF"/>`), text: 'The singer should sound centered between your monitors. Instead the voice floats with no clear place.', href: '#t-wire', link: 'Compare Normal and Flipped' },
-  { tag: 'Gaming desk', game: true, art: art(`${mini(26, 14)}${mini(102, 14)}<path d="M12 56h126" stroke="#9AA4B2" stroke-width="5" stroke-linecap="round"/><rect x="66" y="34" width="16" height="18" rx="3" fill="none" stroke="#F87171" stroke-width="2"/><path d="M82 38h5v8h-5M60 38l-4 3 4 3-4 3M93 34l4 3-4 3 4 3" fill="none" stroke="#F87171" stroke-width="2"/><text x="75" y="75" fill="#F87171" ${T}>rattle</text>`), text: 'Explosions make something on your desk rattle. It could be a speaker, or the cup next to it.', href: '#fr-buzz', row: 'buzz', link: 'Hold the note and find it' },
-  { tag: 'After a move', art: art(`${mini(34, 14)}${mini(94, 14, '#5B6573')}<path d="M98 26l14 14M112 26L98 40" stroke="#F87171" stroke-width="3" stroke-linecap="round"/><text x="45" y="70" fill="#2DD4BF" ${T}>plays</text><text x="105" y="70" fill="#F87171" ${T}>silent</text>`), text: 'You set up your stereo in a new room and only one speaker plays. Both worked last week.', href: '#fr-silent', row: 'silent', link: 'Find what failed' },
+export const situations: { tag: string; text: string; from: string; to: string; test: string }[] = [
+  { tag: 'New speakers', text: 'You connect a new pair. They’re bigger than your old ones, yet the bass is thinner.', from: 'Bigger speakers', to: 'Thinner bass', test: 'wire' },
+  { tag: 'Laptop', text: 'A piano song or a deep voice makes your laptop buzz. On headphones it’s clean.', from: 'Deep voice', to: 'Buzz', test: 'tone' },
+  { tag: 'Second-hand', text: 'You’re about to pay for a used pair. The seller plays one loud song and says they’re perfect.', from: 'One loud song', to: 'Hides faults', test: 'lr' },
+  { tag: 'Home studio', text: 'The singer should sound centered between your monitors. Instead the voice floats with no clear place.', from: 'Voice in the middle', to: 'Floats around', test: 'wire' },
+  { tag: 'Gaming desk', text: 'Explosions make something on your desk rattle. It could be a speaker, or the cup next to it.', from: 'Explosion', to: 'Desk rattles', test: 'tone' },
+  { tag: 'After a move', text: 'You set up your stereo in a new room and only one speaker plays. Both worked last week.', from: 'Both played', to: 'Only one plays', test: 'lr' },
 ];
 
-// FAQ: [question, short answer, dot colour, full answer (may hold a link)]
+// FAQ: [question, short answer, dot colour, full answer (may hold a link)]. Each one is about what this test shows.
 export const speakerFaq: [string, string, 'ok' | 'warn' | 'bad', string][] = [
-  ['What do the Hz numbers in my result mean?', 'Low number, deep sound', 'ok', 'Hz is the frequency: how many times a second the sound vibrates. 110 Hz is deep like a drum, and 7,000 Hz is sharp like a whistle. If your result says “near 120 Hz”, that’s the pitch that was playing when you pressed It buzzed.'],
-  ['Why do I get a different buzz number each time?', 'The pitch climbs while you react', 'ok', 'The sound keeps rising in the moment between hearing the buzz and pressing, so the number is usually a little high. Open “Buzz or rattle” in the fix list, play your saved note and step it down until the buzz is loudest. That’s the true frequency.'],
-  ['Flipped goes silent on my Bluetooth speaker. Is it broken?', 'No, it plays in mono', 'ok', 'A single Bluetooth speaker often adds left and right together. Flipped sends opposite sound to each side, so the two cancel and little or nothing is left. Speakers in sync is only for two separate speakers, so use the other three tests on yours.'],
-  ['Normal and Flipped sound the same. What now?', 'Sit in the middle', 'warn', 'Flipped reverses the polarity of one side, and the difference is clearest at the same distance from both speakers. Move to the middle, turn off virtual surround or sound effects, then press Normal and Flipped again. It also takes two separate stereo speakers: on a laptop the change can be hard to hear.'],
+  ['My result says Weak bass. Is my speaker broken?', 'Often normal', 'ok', 'You get Weak bass when you press I hear it after the sound has passed 150 Hz. Phones and laptops often start there, because their speakers are tiny. Look at the weak bass chart on this page: if your bar starts near your kind of speaker, nothing is broken.'],
+  ['What does “from 70 Hz” in my result mean?', 'Your lowest sound', 'ok', 'It’s the note that was playing when you pressed I hear it. A low number means your speaker plays deep sound. The sound keeps climbing while you react, so your real number is a little lower.'],
+  ['Should I pick Clear or Parts missing?', 'Did it drop out?', 'ok', 'Pick Parts missing if the sound went silent or very weak partway, then came back or never did. Pick Clear if you heard it all the way up. It gets a little softer near the end on purpose, to protect your ears, so that part is normal.'],
+  ['It buzzed. Can I find the exact note?', 'Yes, step through the notes', 'ok', 'Open “Buzz or rattle” in the fix list and press Play. Use − 5 and + 5 until the buzz is loudest. The number on the screen is the note that shakes something loose.'],
+  ['Sound 1 and Sound 2 are the same to me. What now?', 'Sit in the middle', 'warn', 'Press Hard to tell, so you don’t have to guess. The difference is clearest when both speakers are the same distance from you, so move to the middle, turn off virtual surround or sound effects, then play the Polarity test again. On a laptop the change can be hard to hear, so you can skip it there.'],
+  ['Sound 2 goes silent on my Bluetooth speaker. Is it broken?', 'No, it plays in mono', 'ok', 'A single Bluetooth speaker often adds left and right together. Sound 2 sends opposite sound to each side, so the two cancel and little or nothing is left. This test is only for two separate speakers, so use the other two tests on yours.'],
   ['Can a test tone damage my speakers?', 'Not at a normal volume', 'warn', 'A steady tone works a speaker harder than music does, so keep it at a level you could talk over. Every sound here starts at 30% on the slider and stops by itself. If a cone flaps or the tone turns rough, lower the volume straight away.'],
-  ['All four tests pass, but music still sounds bad. Why?', 'Look past the speakers', 'warn', 'A clean speaker check means the parts work, so look at what’s around them. Try another song, switch off any equaliser, move the speakers out of the corner if bass booms, and turn them to face you if they sound dull.'],
   ['Can I check a 5.1 or 7.1 system here?', 'Front pair only', 'warn', 'This page plays two channels, so it covers the front left and front right. For the center, rear and subwoofer, use the test tone in your receiver’s speaker setup menu, which plays each one in turn.'],
-  ['Do I need this page or the sound test?', 'No sound? Start there', 'ok', 'Use the <a href="/">Sound test</a> when you hear nothing or want a quick left and right check. Come here to test your speakers in more depth: missing bass or treble, a buzz, or two speakers that don’t work together.'],
 ];

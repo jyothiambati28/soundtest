@@ -1,31 +1,14 @@
 ---
-// Mic page: "How to test" steps (section 1) or "best mic distance" check (section 4).
-interface Props { part: 'how' | 'dist' }
-const { part } = Astro.props;
-const ic = (d: string) => `<svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="#3F8F87" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const steps = [
-  ['Press Start mic', 'Then press Allow in the box your browser shows.', '<rect x="8" y="12" width="32" height="24" rx="3"/><path d="M17 24l5 5 9-9"/>'],
-  ['Say one sentence', 'The bar moves and Mic works turns green.', '<rect x="19" y="8" width="10" height="20" rx="5"/><path d="M13 24a11 11 0 0 0 22 0M24 35v5"/>'],
-  ['Run the 3 cards', 'Hear yourself, room noise and voice level fill Your result.', '<path d="M10 14h28M10 24h20M10 34h24"/>'],
-];
+// Mic page: find the best mic distance.
 const dist = [['Close', 'one finger away'], ['Hand width', 'about 10 cm'], ['Arm length', 'about 50 cm']];
 ---
-{part === 'how' ? (
-  <section class="hc mx" id="how">
-    <h2>Allow, talk, then read your result</h2>
-    <div class="mx-steps">{steps.map(([t, s, d], i) => (
-      <>{i > 0 && <i aria-hidden="true"></i>}<div><span class="n">{i + 1}</span><Fragment set:html={ic(d)} /><b>{t}</b><small>{s}</small></div></>
-    ))}</div>
-  </section>
-) : (
-  <section class="hc mx" id="dist">
-    <div class="mx-h"><h2>How far should the mic be?</h2><button type="button" class="mx-r" data-clear>Reset</button></div>
-    <p class="lead">Press Measure, then say “testing one two three” at each distance. The one in the Good zone (-30 to -6 dB) gets marked Best.</p>
-    <div class="mx-dist">{dist.map(([t, s], i) => (
-      <div class="d" data-i={i}><b>{t}</b><small>{s}</small><span class="bar"><i></i></span><span class="mx-ft"><em data-v>Not measured</em><button type="button" data-m>Measure</button></span><strong>Best</strong></div>
-    ))}</div>
-  </section>
-)}
+<section class="hc mx" id="dist">
+  <div class="mx-h"><h2>How far should the mic be?</h2><button type="button" class="mx-r" data-clear>Reset</button></div>
+  <p class="lead">Press Measure, then say “testing one two three” at each distance. The one in the Good zone (-30 to -6 dB) gets marked Best.</p>
+  <div class="mx-dist">{dist.map(([t, s], i) => (
+    <div class="d" data-i={i}><b>{t}</b><small>{s}</small><span class="bar"><i></i></span><span class="mx-ft"><em data-v>Not measured</em><button type="button" data-m>Measure</button></span><strong>Best</strong></div>
+  ))}</div>
+</section>
 
 <script>
   const db = (r: number) => Math.max(-90, Math.round(20 * Math.log10(r || 1e-5)));
@@ -36,7 +19,7 @@ const dist = [['Close', 'one finger away'], ['Hand width', 'about 10 cm'], ['Arm
     if (busy) return; busy = true;
     const card = b.closest('.d') as HTMLElement, i = +card.dataset.i!, v = card.querySelector('[data-v]')!, bar = card.querySelector('.bar i') as HTMLElement;
     try {
-      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
       const ctx = new AudioContext(), an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(s).connect(an);
       const buf = new Float32Array(an.fftSize); let pk = -90; const end = performance.now() + 3000;
       lock(true); v.textContent = 'Talk now…';
@@ -55,21 +38,17 @@ const dist = [['Close', 'one finger away'], ['Hand width', 'about 10 cm'], ['Arm
 </script>
 
 <style is:global>
-  .mx-steps{display:flex;align-items:stretch;gap:10px}
-  .mx-steps>div{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:#F8FAFC;border:1px solid #EEF2F6;border-radius:12px;padding:16px 12px}
-  .mx-steps>i{flex:0 0 22px;height:2px;background:#C9D4DD}
-  .mx-steps .n{position:absolute;top:8px;left:10px;width:22px;height:22px;border-radius:50%;background:#E6F4F2;color:#0F5F58;font-size:12px;font-weight:700;display:grid;place-items:center}
-  .mx-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.mx-h .mx-r{min-height:40px;border:0;background:none;color:#4B5563;font:600 13px system-ui;padding:0 8px;cursor:pointer}
-  .mx small{color:#5B6573;font-size:13px}
+  .mx-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.mx-h .mx-r{min-height:40px;border:0;background:none;color:var(--x-4b5563);font:600 13px system-ui;padding:0 8px;cursor:pointer}
+  .mx small{color:var(--x-5b6573);font-size:13px}
   .mx-dist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .mx-dist .d{position:relative;background:#fff;border:1px solid #E3E8EE;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
-  .mx-dist .bar{height:10px;border-radius:99px;background:#EEF2F6;overflow:hidden}.mx-dist .bar i{display:block;height:100%;width:0;background:#94A3B8}
+  .mx-dist .d{position:relative;background:var(--b-fff);border:1px solid var(--l-e3e8ee);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+  .mx-dist .bar{height:10px;border-radius:99px;background:var(--b-eef2f6);overflow:hidden}.mx-dist .bar i{display:block;height:100%;width:0;background:#94A3B8}
   .mx-dist [data-k=good] .bar i{background:#3F8F87}.mx-dist [data-k=loud] .bar i{background:#D9A0A0}
   .mx-dist .mx-ft{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .mx-dist em{font-style:normal;font-weight:700;font-size:14px}
-  .mx-dist button{min-height:40px;border:1px solid #9CC9C4;background:#fff;color:#0F5F58;border-radius:8px;padding:0 14px;font:600 14px system-ui;cursor:pointer}
+  .mx-dist button{min-height:40px;border:1px solid var(--l-9cc9c4);background:var(--b-fff);color:var(--x-0f5f58);border-radius:8px;padding:0 14px;font:600 14px system-ui;cursor:pointer}
   #dist button:disabled{opacity:.5;cursor:default}
-  .mx-dist strong{position:absolute;top:10px;right:10px;font-size:12px;color:#0F5F58;background:#E6F4F2;border-radius:99px;padding:2px 9px;visibility:hidden}
-  .mx-dist .best{border-color:#9CC9C4;background:#F4FAF9}.mx-dist .best strong{visibility:visible}
-  @media (max-width:700px){.mx-steps{flex-direction:column;align-items:stretch}.mx-steps>i{flex:0 0 14px;width:2px;height:14px;align-self:center}.mx-dist{grid-template-columns:1fr}}
+  .mx-dist strong{position:absolute;top:10px;right:10px;font-size:12px;color:var(--x-0f5f58);background:var(--b-e6f4f2);border-radius:99px;padding:2px 9px;visibility:hidden}
+  .mx-dist .best{border-color:var(--l-9cc9c4);background:var(--b-f4faf9)}.mx-dist .best strong{visibility:visible}
+  @media (max-width:700px){.mx-dist{grid-template-columns:1fr}}
 </style>

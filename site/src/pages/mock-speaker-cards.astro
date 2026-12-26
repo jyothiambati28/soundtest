@@ -1,189 +1,95 @@
 ---
-// MOCK ONLY: every speaker check is its own card. All buttons play real sound.
+// Mock: Frequency, Polarity and Water eject cards in three styles.
 import Base from '../layouts/Base.astro';
-const wires = [['1', 'One button, two sounds'], ['2', 'One sound: is it in the middle?'], ['3', 'Just look at the back']];
+import '../styles/home.css';
+import '../styles/home-cards.css';
+const T: [string, string, string][] = [['freq', 'Frequency test', 'Can you hear low to high?'], ['pol', 'Polarity test', 'Are both speakers wired the same way?'], ['water', 'Water eject sound', 'Phone got wet and sounds muffled?']];
+const V: [string, string, string][] = [['a', 'A', 'Big picture'], ['b', 'B', 'Press the picture'], ['c', 'C', 'Wide rows']];
 ---
-<Base title="Speaker page: a separate card for each test" description="Mock.">
-  <p class="mnote">Mock only. The buttons play real sounds, so start with your volume low.</p>
-
-  <div class="mwrap" id="p1"><span class="optl">Page A · Main test on the left, 3 small cards on the right</span>
-    <div class="pg pa">
-      <div data-t="lr"></div>
-      <div class="col"><div data-t="tone"></div><div data-t="buzz"></div><div data-t="wire" data-v="1"></div></div>
-    </div>
-  </div>
-
-  <div class="mwrap" id="p2"><span class="optl">Page B · Main test and result on top, 3 bigger cards below</span>
-    <div class="pg pb">
-      <div data-t="lr"></div><div data-result></div>
-      <div class="row3"><div data-t="tone"></div><div data-t="buzz"></div><div data-t="wire" data-v="1"></div></div>
-    </div>
-  </div>
-
-  <div class="mwrap" id="w"><span class="optl">Wiring card · 3 simple designs</span>
-    <div class="pg row3">
-      {wires.map(([v, t]) => (
-        <div><p class="wn"><b>Wiring {v}</b> {t}</p><div data-t="wire" data-v={v}></div>
-          <p class="demo">See the result: <button data-demo="good">Correct</button><button data-demo="bad">Wrong</button></p></div>
-      ))}
-    </div>
-  </div>
+<Base title="Mock: speaker test cards" description="Mock page">
+<div id="hm" class="q">{V.map(([v, l, n]) => <div class="qv"><p class="qn"><b>{l}</b> {n}</p><div class={`qg ${v}`}>
+ {T.map(([k, h, s]) => <section class="qc" id={`${v}-${k}`} data-v={v} data-k={k}><div class="qp"></div><div class="qt"><h2>{h}</h2><p>{s}</p></div><p class="qs" role="status"></p><div class="qa"></div><button type="button" class="qr" data-r aria-label={`Reset ${h}`} title="Reset"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button></section>)}</div></div>)}
+</div>
 </Base>
-
-<style is:global>
-  .mnote{margin:8px 0;color:#5B6573;font-size:13px}
-  .optl{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#1B2430;border-radius:6px;padding:2px 8px;margin:30px 0 8px}
-  .pg button{font-family:inherit;cursor:pointer}.pg button:disabled{cursor:default}
-  .pg button:focus-visible,.pg a:focus-visible{outline:2px solid #14B8A6;outline-offset:2px}
-  .pa{display:grid;grid-template-columns:1.62fr 1fr;gap:14px}.pa>div{min-width:0}
-  .pa .col{display:flex;flex-direction:column;gap:12px}.pa .col>div{flex:1;display:flex}
-  .pb{display:grid;grid-template-columns:1.9fr 1fr;gap:14px}.pb>div{min-width:0}
-  .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.pb .row3{grid-column:1/-1}.row3>div{min-width:0;display:flex;flex-direction:column}
-  .wn{margin:0 0 6px;font-size:13.5px;color:#4B5563}.wn b{color:#1B2430}
-  .demo{margin:6px 0 0;font-size:13px;color:#5B6573}.demo button{font-weight:600;font-size:13px;color:#0F7A6C;background:none;border:0;text-decoration:underline;min-height:32px;padding:0 6px}
-  /* card */
-  .cd{background:#fff;border:1px solid #E3E7EC;border-radius:14px;display:flex;flex-direction:column;width:100%;flex:1;height:100%;overflow:hidden}
-  .ch{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #EEF1F4}
-  .ch .ci{width:30px;height:30px;border-radius:8px;background:#E6F7F4;color:#0F7A6C;display:grid;place-items:center;flex:none}
-  .ch b{font-size:15px;color:#1B2430}.ch em{margin-left:auto;font-style:normal;font-size:12px;font-weight:600;color:#5B6573;background:#F3F5F8;border-radius:6px;padding:3px 8px;white-space:nowrap}
-  .ch em.ok{color:#047857;background:#ECFDF5}.ch em.bad{color:#B91C1C;background:#FEF2F2}
-  .cb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px 12px}
-  .cf{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 12px;border-top:1px solid #EEF1F4;background:#FAFBFC;min-height:50px}
-  .cf .q{font-size:13.5px;color:#374151;margin-right:auto}.cf .q.ok{color:#047857}.cf .q.bad{color:#B91C1C}
-  .cf button{background:#fff;border:1px solid #CBD2DA;border-radius:8px;color:#1B2430;font-size:13.5px;font-weight:600;min-height:36px;padding:4px 12px}
-  .cf button:hover{border-color:#14B8A6;background:#F0FBF9}.cf button[hidden]{display:none}
-  .pl{background:#0F7A6C;border:0;color:#fff;border-radius:10px;min-height:40px;padding:6px 18px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-  .pl:hover{background:#0B5F54}.pl::before{content:'';border:6px solid transparent;border-left:9px solid currentColor;border-right:0}
-  .pl.play::before{border:0;width:10px;height:10px;background:currentColor;border-radius:2px}
-  .ln{display:flex;align-items:center;justify-content:center;gap:14px;width:100%}
-  /* main card is dark, like the homepage */
-  .dk{background:#12161C;border-color:#12161C;color:#E6EAF0}.dk .ch,.dk .cf{border-color:#232A33;background:none}.dk .ch b{color:#fff;font-size:18px}
-  .dk .ch em{background:#1E252E;color:#AEB7C3}.dk .ch em.ok{color:#34D399}.dk .ch em.bad{color:#F87171}
-  .dk .cb{background:#0D1116;gap:16px;min-height:270px}.dk .hint{margin:0;font-size:15px;color:#C4CBD4}
-  .dk .cf .q{color:#C4CBD4;font-size:14px}.dk .cf .q.ok{color:#34D399}.dk .cf .q.bad{color:#FCA5A5}.dk .cf button{background:#1E252E;border-color:#3A4450;color:#E6EAF0}.dk .cf button:hover{border-color:#2DD4BF}
-  .vol{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid #232A33;font-size:13px;color:#AEB7C3}.vol input{width:min(200px,40vw);accent-color:#2DD4BF}.vol a{margin-left:auto;color:#5EEAD4}
-  .pair{display:flex;align-items:center;justify-content:center;gap:min(10vw,90px)}
-  .sbtn{background:none;border:0;color:#E6EAF0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;font-size:15px;font-weight:600}
-  .sbtn small{font-weight:500;font-size:12.5px;color:#9AA4B2}.sbtn small.ok{color:#34D399}.sbtn small.bad{color:#F87171}
-  .box{width:88px;height:128px;border:2px solid #46525F;border-radius:14px;background:#171C23;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px}
-  .box i{display:block;border:2px solid #46525F;border-radius:50%}.box i:first-child{width:20px;height:20px}.box i:last-child{width:46px;height:46px;display:grid;place-items:center}
-  .box i:last-child::after{content:'';width:16px;height:16px;border-radius:50%;background:#46525F}.sbtn:hover .box{border-color:#7D8794}
-  .sbtn.play .box,.sbtn.play .box i{border-color:#2DD4BF}.sbtn.play .box{box-shadow:0 0 0 8px rgba(45,212,191,.09)}.sbtn.play .box i:last-child::after{background:#2DD4BF;animation:mp .2s infinite alternate}
-  @keyframes mp{to{transform:scale(1.5)}}
-  /* low, middle, high */
-  .tl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
-  .tl button{background:#F6F8FA;border:1px solid #E3E7EC;border-radius:10px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#1B2430;font-size:14px;font-weight:700}
-  .tl button:hover{border-color:#14B8A6}.tl small{font-size:12px;font-weight:500;color:#5B6573}.tl .ok small{color:#047857}.tl .bad small{color:#B91C1C}
-  .tl svg{width:64px;height:30px}.tl path{fill:none;stroke:#94A3B8;stroke-width:2.5;stroke-linecap:round}
-  .tl button.play{border-color:#14B8A6;background:#ECFBF8}.tl .play path{stroke:#0F9F8F}
-  .pb .tl button{padding:18px 4px}.pb .tl svg{width:80px;height:44px}
-  /* buzz */
-  .bars{display:flex;align-items:flex-end;gap:4px;height:40px;flex:1;max-width:200px}.bars i{flex:1;border-radius:2px 2px 0 0;background:#DCE2E8}.bars i.on{background:#14B8A6}
-  .pb .ln{flex-direction:column}.pb .bars{height:78px;flex:none;width:100%;max-width:240px}
-  /* wiring */
-  .two{display:flex;gap:8px}.two span{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#EEF1F4;color:#4B5563;font-weight:700;font-size:17px;border:2px solid transparent}
-  .two .on{background:#ECFBF8;border-color:#14B8A6;color:#0F7A6C;animation:mp2 .25s infinite alternate}@keyframes mp2{to{transform:scale(1.08)}}
-  .wres{display:none;align-items:center;gap:12px;width:100%}.cd.good .wres,.cd.bad .wres{display:flex}.cd.good .wq,.cd.bad .wq{display:none}
-  .wres svg{flex:none;width:118px;height:auto}.wres p{margin:0;font-size:13.5px;line-height:1.4;color:#374151}.wres p b{display:block;color:#1B2430;font-size:14.5px}
-  .cd.good .rb,.cd.bad .rg{display:none}
-  .again{background:none;border:0;padding:0;color:#0F7A6C;text-decoration:underline;font-size:13px;font-weight:600;min-height:28px}
-  .wpics{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.wpics button{background:#F6F8FA;border:2px solid #E3E7EC;border-radius:12px;padding:8px;font-size:13px;font-weight:600;color:#1B2430}.wpics button:hover{border-color:#14B8A6}.wpics svg{width:100%;max-width:130px;height:auto;display:block;margin:auto}
-  .mid{width:100%;max-width:230px;height:auto}.mid .wv{opacity:0}.cd.playing .mid .wv{opacity:1;animation:wv 1s infinite}@keyframes wv{50%{opacity:.25}}
-  #w .cb,.pb .row3 .cb{min-height:176px}
-  .pg .cb{border:0;border-radius:0;box-shadow:none}.pg .dk .ok{color:#34D399!important}.pg .dk .bad{color:#FCA5A5!important}.pg .tl button.ok,.pg .tl button.bad{color:#1B2430!important}
-  .rs .rr{flex:1;align-items:center}
-  /* result */
-  .rs h3{margin:0;font-size:15px;padding:12px 12px 4px;display:flex;justify-content:space-between}.rs h3 small{font-weight:500;font-size:12px;color:#5B6573}
-  .rs .rr{display:flex;justify-content:space-between;gap:8px;padding:11px 12px;border-bottom:1px solid #EEF1F4;font-size:14px}.rr em{font-style:normal;font-weight:600;font-size:13px;color:#5B6573;text-align:right}.rr em.ok{color:#047857}.rr em.bad{color:#B91C1C}
-  .rs .also{margin-top:auto;padding:10px 12px;font-size:13px;color:#5B6573;display:flex;gap:4px 12px;flex-wrap:wrap}.rs .also a{color:#0F7A6C}
-  @media (max-width:900px){.pa,.pb,.row3{grid-template-columns:1fr}}
-  @media (max-width:600px){.box{width:74px;height:108px}.dk .cb{min-height:230px}.cf .q{flex-basis:100%}}
-  @media (prefers-reduced-motion:reduce){.pg *,.pg *::after{animation:none!important}}
-</style>
-
 <script>
-  type Play = { f?: number; to?: number; dur: number; pan?: number; invert?: boolean; noise?: number };
-  const svg = (d: string) => `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  const INFO: Record<string, [string, string]> = {
-    lr: ['Speaker test', '<rect x="3" y="5" width="6" height="14" rx="1.5"/><rect x="15" y="5" width="6" height="14" rx="1.5"/>'],
-    tone: ['Low, middle, high', '<path d="M5 20v-5M12 20V10M19 20V4"/>'],
-    buzz: ['Buzz and rattle', '<path d="M3 12h3l2-6 3 12 3-9 2 5h5"/>'],
-    wire: ['Speaker wires', '<path d="M4 8h8M8 4v8M14 17h6"/>'],
-  };
-  const TONES: Record<string, [string, number, number, string]> = { low: ['Low', 110, 1.5, 'drum'], mid: ['Middle', 1000, 4, 'voice'], high: ['High', 7000, 9, 'whistle'] };
-  const wave = (n: number) => { let d = ''; for (let i = 0; i <= 100; i++) d += `${i ? 'L' : 'M'}${(3 + i * 0.74).toFixed(1)} ${(18 + 13 * Math.sin((i / 100) * Math.PI * 2 * n)).toFixed(1)}`; return `<svg viewBox="0 0 80 36" aria-hidden="true"><path d="${d}"/></svg>`; };
-  // back of a speaker: two holes, two wires plugged in
-  const plug = (ok: boolean) => {
-    const hole = (x: number, c: string, s: string) => `<circle cx="${x}" cy="32" r="15" fill="${c}"/><text x="${x}" y="11" text-anchor="middle" font-size="13" font-weight="700" fill="${c}">${s}</text>`;
-    const wire = (x: number, c: string) => `<path d="M${x} 32V98" stroke="#fff" stroke-width="13"/><path d="M${x} 32V98" stroke="${c}" stroke-width="8" stroke-linecap="round"/><circle cx="${x}" cy="32" r="7" fill="#fff"/><circle cx="${x}" cy="32" r="4.5" fill="${c}"/>`;
-    const R = '#DC2626', K = '#111827';
-    return `<svg viewBox="0 0 130 100" role="img" aria-label="${ok ? 'Red wire in the red hole, black wire in the black hole' : 'Red wire in the black hole, black wire in the red hole'}"><rect x="1" y="1" width="128" height="62" rx="10" fill="#fff" stroke="#CBD2DA" stroke-width="2"/>${hole(40, R, '+')}${hole(90, K, '−')}${wire(40, ok ? R : K)}${wire(90, ok ? K : R)}<circle cx="65" cy="80" r="12" fill="${ok ? '#10B981' : '#EF4444'}"/><path d="${ok ? 'M59 80l4 4 8-8' : 'M60 75l10 10M70 75l-10 10'}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  };
-  const midArt = `<svg class="mid" viewBox="0 0 230 112" role="img" aria-label="Two speakers with you in front. The sound should come from the middle."><g fill="#fff" stroke="#94A3B8" stroke-width="2"><rect x="8" y="8" width="38" height="56" rx="7"/><rect x="184" y="8" width="38" height="56" rx="7"/><circle cx="27" cy="42" r="11"/><circle cx="203" cy="42" r="11"/></g><circle cx="115" cy="36" r="22" fill="#ECFBF8" stroke="#14B8A6" stroke-width="2" stroke-dasharray="5 5"/><g class="wv" fill="none" stroke="#14B8A6" stroke-width="3" stroke-linecap="round"><path d="M56 34a14 14 0 0 1 0 16M68 28a24 24 0 0 1 0 28M174 34a14 14 0 0 0 0 16M162 28a24 24 0 0 0 0 28"/></g><circle cx="115" cy="36" r="7" fill="#14B8A6"/><circle cx="115" cy="94" r="15" fill="#1B2430"/><text x="115" y="98" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">You</text></svg>`;
-  const wres = `<div class="wres"><span class="rg">${plug(true)}</span><p class="rg"><b>Wires are correct</b>Red in red, black in black.</p><span class="rb">${plug(false)}</span><p class="rb"><b>One speaker is swapped</b>Switch its two wires. Change one speaker only.</p></div>`;
-
-  // one sound at a time across the page
-  let ac: AudioContext | null = null, timers: any[] = [], owner: (() => void) | null = null;
-  function quiet() { timers.forEach(clearTimeout); timers = []; if (ac) { ac.close(); ac = null; } if (owner) { const o = owner; owner = null; o(); } }
-  function sound(p: Play, vol: number, end: () => void, next?: () => void) {
-    quiet(); owner = end; ac = new AudioContext(); const a = ac, t = a.currentTime + 0.03, g = a.createGain(); let v = vol * 0.4 * ((p.f || 0) > 4000 ? 0.5 : 1), src: OscillatorNode | AudioBufferSourceNode;
-    if (p.noise) { const b = a.createBuffer(1, Math.ceil(a.sampleRate * p.dur), a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = a.createBufferSource(); n.buffer = b; const l = a.createBiquadFilter(); l.frequency.value = p.noise; n.connect(l); l.connect(g); src = n; v *= 2; }
-    else { const o = a.createOscillator(); o.frequency.setValueAtTime(p.f!, t); if (p.to) o.frequency.exponentialRampToValueAtTime(p.to, t + p.dur); o.connect(g); src = o; }
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.04); g.gain.setValueAtTime(v, t + p.dur - 0.08); g.gain.linearRampToValueAtTime(0, t + p.dur);
-    if (p.invert !== undefined) { const m = a.createChannelMerger(2), i = a.createGain(); i.gain.value = p.invert ? -1 : 1; g.connect(m, 0, 0); g.connect(i); i.connect(m, 0, 1); m.connect(a.destination); }
-    else { const s = a.createStereoPanner(); s.pan.value = p.pan ?? 0; g.connect(s); s.connect(a.destination); }
-    src.start(t); src.stop(t + p.dur); timers.push(setTimeout(next ? () => { owner = null; next(); } : quiet, p.dur * 1000 + (next ? 350 : 80)));
-  }
-
-  document.querySelectorAll<HTMLElement>('.pg').forEach((pg) => {
-    const res: Record<string, [boolean, string]> = {}; const vol = () => +(pg.querySelector<HTMLInputElement>('input[type=range]')?.value ?? 30) / 100;
-    function result() {
-      const el = pg.querySelector<HTMLElement>('[data-result]'); if (!el) return; const keys = Object.keys(INFO);
-      el.innerHTML = `<aside class="cd rs"><h3>Your result <small>${Object.keys(res).length} of 4 done</small></h3>${keys.map((k) => `<div class="rr"><span>${k === 'lr' ? 'Left and right' : INFO[k][0]}</span><em class="${res[k] ? (res[k][0] ? 'ok' : 'bad') : ''}">${res[k] ? res[k][1] : 'Not tested'}</em></div>`).join('')}<div class="also">Also test: <a href="/headphone-test">Headphones</a><a href="/mic-test">Mic</a><a href="/bass-test">Bass</a></div></aside>`;
-    }
-    pg.querySelectorAll<HTMLElement>('[data-t]').forEach((host) => {
-      const k = host.dataset.t!, v = host.dataset.v || ''; let last = ''; const part: Record<string, boolean> = {};
-      const body: Record<string, string> = {
-        lr: `<p class="hint">Tap a speaker. Only that one should play.</p><div class="pair">${[['L', 'Left'], ['R', 'Right']].map(([c, l]) => `<button class="sbtn" data-p="${c}"><span class="box"><i></i><i></i></span>${l}<small>Tap to play</small></button>`).join('')}</div>`,
-        tone: `<div class="tl">${Object.entries(TONES).map(([c, [l, , n, d]]) => `<button data-p="${c}">${wave(n)}${l}<small>${d}</small></button>`).join('')}</div>`,
-        buzz: `<div class="ln"><div class="bars" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i style="height:${18 + i * 6.2}%"></i>`).join('')}</div><button class="pl" data-p="buzz">Play 10 seconds</button></div>`,
-        wire: v === '3' ? `<div class="wpics wq"><button data-a="good">${plug(true)}Same colours</button><button data-a="bad">${plug(false)}Mixed colours</button></div>${wres}`
-          : v === '2' ? `<div class="ln wq" style="flex-direction:column;gap:8px">${midArt}<button class="pl" data-p="mid">Play sound</button></div>${wres}`
-          : `<div class="ln wq"><div class="two"><span data-n="1">1</span><span data-n="2">2</span></div><button class="pl" data-p="two">Play 2 sounds</button></div>${wres}`,
-      };
-      const START: Record<string, string> = { lr: 'Tap the left speaker first.', tone: 'Tap each one. Is any missing?', buzz: 'Listen for a buzz.', wire: v === '3' ? 'Look behind each speaker.' : v === '2' ? 'Sit between your speakers.' : 'Press play, then pick the fuller one.' };
-      const ANS: Record<string, [string, string][]> = { lr: [['ok', 'Yes'], ['other', 'Other side'], ['none', 'Nothing']], tone: [['ok', 'Clear'], ['buzz', 'Buzzy'], ['none', 'Nothing']], buzz: [['ok', 'Clean'], ['bad', 'It buzzed']], wire: v === '3' ? [] : v === '2' ? [['good', 'The middle'], ['bad', 'Can’t tell']] : [['good', '1'], ['bad', '2'], ['same', 'Same']] };
-      host.innerHTML = `<section class="cd ${k === 'lr' ? 'dk' : ''}" aria-label="${INFO[k][0]}"><div class="ch"><span class="ci">${svg(INFO[k][1])}</span><b>${INFO[k][0]}</b><em>Not tested</em></div><div class="cb">${body[k]}</div><div class="cf"><span class="q" aria-live="polite">${START[k]}</span>${ANS[k].map(([a, l]) => `<button data-a="${a}" hidden>${l}</button>`).join('')}<button class="again" data-again hidden>Test again</button></div>${k === 'lr' ? '<div class="vol"><span>Volume</span><input type="range" min="0" max="100" value="30" aria-label="Volume"><span data-vv>30%</span><a href="/">No sound?</a></div>' : ''}</section>`;
-      const cd = host.firstElementChild as HTMLElement, $ = (s: string) => cd.querySelector<HTMLElement>(s)!, all = (s: string) => [...cd.querySelectorAll<HTMLElement>(s)];
-      const q = (t: string, c = '') => { $('.q').textContent = t; $('.q').className = 'q ' + c; };
-      const ask = (on: boolean) => all('.cf [data-a]').forEach((b) => (b.hidden = !on)), again = (on: boolean) => ($('[data-again]').hidden = !on);
-      const done = (ok: boolean, word: string) => { res[k] = [ok, word]; const e = $('.ch em'); e.textContent = word; e.className = ok ? 'ok' : 'bad'; result(); };
-      const end = () => { all('.play,.on[data-n]').forEach((e) => e.classList.remove('play', 'on')); cd.classList.remove('playing'); const b = cd.querySelector<HTMLElement>('.pl'); if (b && b.dataset.l) b.textContent = b.dataset.l; };
-      function play(p: string, b: HTMLElement) {
-        if (b.classList.contains('play')) { quiet(); return; }
-        last = p; const mark = () => { b.classList.add('play'); cd.classList.add('playing'); if (b.classList.contains('pl')) { b.dataset.l ||= b.textContent!; b.textContent = 'Stop'; } };
-        if (k === 'lr') { sound({ f: 660, dur: 1.1, pan: p === 'L' ? -1 : 1 }, vol(), end); mark(); q(`Did it come from the ${p === 'L' ? 'left' : 'right'}?`); ask(true); }
-        if (k === 'tone') { sound({ f: TONES[p][1], dur: 1.8 }, vol(), end); mark(); q(`How did ${TONES[p][0].toLowerCase()} sound?`); ask(true); }
-        if (k === 'buzz') { sound({ f: 40, to: 900, dur: 10 }, vol(), end); mark(); const x = all('.bars i'); x.forEach((e) => e.classList.remove('on')); x.forEach((e, i) => timers.push(setTimeout(() => e.classList.add('on'), (i * 10000) / x.length))); q('Did anything buzz?'); ask(true); }
-        if (k === 'wire' && v === '1') { const n = (i: string) => { all('[data-n]').forEach((e) => e.classList.toggle('on', e.dataset.n === i)); }; ask(false); q('Listen to both…'); sound({ noise: 350, dur: 2, invert: false }, vol(), end, () => { sound({ noise: 350, dur: 2, invert: true }, vol(), () => { end(); }); n('2'); q('Which one is fuller?'); ask(true); }); mark(); n('1'); }
-        if (k === 'wire' && v === '2') { sound({ noise: 2500, dur: 2.5, invert: false }, vol(), end); mark(); q('Where is the sound?'); ask(true); }
-      }
-      function answer(a: string) {
-        quiet(); const ok = a === 'ok', b = cd.querySelector<HTMLElement>(`[data-p="${last}"]`);
-        if (k === 'lr') { const L = last === 'L', w = ok ? 'Works' : a === 'other' ? 'Swapped' : 'Silent', s = b!.querySelector('small')!, o = L ? 'R' : 'L'; s.textContent = w; s.className = ok ? 'ok' : 'bad'; part[last] = ok; ask(false);
-          if (!ok) { done(false, w === 'Silent' ? `${L ? 'Left' : 'Right'} silent` : w); q(w === 'Silent' ? 'Center the balance, then check that speaker’s cable.' : 'Swap the two speaker plugs, then test again.', 'bad'); }
-          else if (part[o]) { done(true, 'Works'); q('Both speakers work.', 'ok'); } else q(o in part ? `Tap the ${L ? 'right' : 'left'} speaker again.` : `Now tap the ${L ? 'right' : 'left'} speaker.`); }
-        if (k === 'tone') { const n = TONES[last][0]; part[last] = ok; b!.classList.remove('ok', 'bad'); b!.classList.add(ok ? 'ok' : 'bad'); b!.querySelector('small')!.textContent = ok ? 'Clear' : a === 'buzz' ? 'Buzzy' : 'Missing'; ask(false); const nx = Object.keys(TONES).find((x) => !(x in part));
-          if (!ok) { done(false, `${n} ${a === 'buzz' ? 'buzzy' : 'missing'}`); q(a === 'buzz' ? 'Lower the volume and try again.' : last === 'low' ? 'Normal on laptops and phones.' : 'Try headphones to compare.', 'bad'); }
-          else if (nx) q(`Now tap ${TONES[nx][0]}.`); else if (Object.values(part).every(Boolean)) { done(true, 'All clear'); q('You hear the full range.', 'ok'); } else q('Tap any one again to change it.'); }
-        if (k === 'buzz') { ask(false); done(ok, ok ? 'Clean' : 'Buzzes'); q(ok ? 'Nothing is loose.' : 'Press the front and stand to find the loose part.', ok ? 'ok' : 'bad'); }
-        if (k === 'wire') { if (a === 'same') { ask(false); q('Sit between the speakers and play again.'); } else show(a); }
-      }
-      function show(a: string) { quiet(); cd.classList.remove('good', 'bad'); cd.classList.add(a); ask(false); again(true); done(a === 'good', a === 'good' ? 'Correct' : 'Swapped'); q(a === 'good' ? 'Nothing to change.' : 'Fix it, then test again.', a === 'good' ? 'ok' : 'bad'); }
-      cd.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return; if (b.dataset.p) play(b.dataset.p, b); else if (b.dataset.a) answer(b.dataset.a); else if (b.dataset.again !== undefined) { cd.classList.remove('good', 'bad'); again(false); q(START[k]); } });
-      host.parentElement!.querySelectorAll<HTMLElement>(':scope > .demo button').forEach((b) => (b.onclick = () => show(b.dataset.demo!)));
-    });
-    pg.querySelector('input')?.addEventListener('input', (e) => (pg.querySelector('[data-vv]')!.textContent = (e.target as HTMLInputElement).value + '%'));
-    result();
-  });
+const $ = <E extends HTMLElement = HTMLElement>(s: string) => document.querySelector<E>(s)!;
+type S = { s: 'idle' | 'play' | 'ask' | 'done'; on: string; r?: string; bad?: boolean };
+const cards = [...document.querySelectorAll<HTMLElement>('.qc')], st: Record<string, S> = {}, last: Record<string, string> = { a: 'freq', b: 'freq', c: 'freq' };
+cards.forEach((c) => (st[c.id] = { s: 'idle', on: '' }));
+let ac: AudioContext, stopNow: (() => void) | null = null, run = 0;
+async function play(dur: number, level: number, make: (a: AudioContext, g: GainNode) => AudioScheduledSourceNode, route?: (a: AudioContext, g: GainNode) => void) {
+  const me = run; ac ||= new AudioContext(); await ac.resume(); if (me !== run) return false;
+  const g = ac.createGain(), t = ac.currentTime, src = make(ac, g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(level, t + 0.05); g.gain.setValueAtTime(level, t + dur - 0.1); g.gain.linearRampToValueAtTime(0, t + dur);
+  route ? route(ac, g) : g.connect(ac.destination); src.start(t); src.stop(t + dur);
+  await new Promise<void>((r) => { src.onended = () => r(); stopNow = () => { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setTargetAtTime(0, ac.currentTime, 0.015); src.stop(ac.currentTime + 0.1); r(); }; });
+  return me === run;
+}
+const tone = (f: number, to = 0, dur = 1) => (a: AudioContext, g: GainNode) => { const o = a.createOscillator(); o.frequency.setValueAtTime(f, a.currentTime); if (to) o.frequency.exponentialRampToValueAtTime(to, a.currentTime + dur); o.connect(g); return o; };
+const hum = (a: AudioContext, g: GainNode) => { const b = a.createBuffer(1, a.sampleRate * 3, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = a.createBufferSource(), f = a.createBiquadFilter(); n.buffer = b; f.frequency.value = 350; n.connect(f); f.connect(g); return n; };
+const gap = (ms: number) => { const me = run; return new Promise<boolean>((r) => setTimeout(() => r(me === run), ms)); };
+/* pictures, 360 x 190, soft light scenes in one teal */
+const spk = (x: number, c: string, sg = '') => `<g class="sp ${c}"><rect class="sh" x="${x + 4}" y="146" width="76" height="9" rx="4.500"/><rect class="bx" x="${x}" y="26" width="84" height="124" rx="14"/><circle class="c1" cx="${x + 42}" cy="54" r="11"/><circle class="c2" cx="${x + 42}" cy="104" r="30"/><circle class="c3" cx="${x + 42}" cy="104" r="19"/><circle class="c4" cx="${x + 42}" cy="104" r="8"/></g>${sg}`;
+const arcs = (x: number, d: number, on: boolean) => [0, 1, 2].map((i) => `<path class="ar ${on ? 'on' : ''}" style="--i:${i}" d="M${x + d * i * 14} ${88 - 12 - i * 8}q${d * (8 + i * 3)} ${12 + i * 8} 0 ${24 + i * 16}"/>`).join('');
+const sign = (x: number, l: string, r: string, c: string) => `<g class="sg ${c}"><circle cx="${x + 26}" cy="170" r="12"/><circle cx="${x + 58}" cy="170" r="12"/><text x="${x + 26}" y="176">${l}</text><text x="${x + 58}" y="176">${r}</text></g>`;
+const drum = '<g class="ic"><ellipse cx="50" cy="28" rx="19" ry="7"/><path d="M31 28v18c0 4 8 7.500 19 7.500s19-3.500 19-7.500V28"/><path d="M36 14l10 9M66 12l-10 10"/></g>', talk = '<g class="ic"><path d="M163 14h34a8 8 0 0 1 8 8v15a8 8 0 0 1-8 8h-16l-10 9v-9h-8a8 8 0 0 1-8-8V22a8 8 0 0 1 8-8z"/><path d="M168 26h24M168 34h15"/></g>', bell = '<g class="ic"><path d="M296 44c5-4 5-9 5-15a11 11 0 0 1 22 0c0 6 0 11 5 15z"/><path d="M308 50c2 4 6 4 8 0M312 13v4"/></g>';
+const PIC: Record<string, (o: S) => string> = {
+  freq: (o) => `${drum}${talk}${bell}${Array.from({ length: 30 }, (_, i) => { const h = 22 + 34 * (0.5 + 0.5 * Math.sin(i * 0.75 + 1)) + 16 * Math.sin((i / 29) * Math.PI); return `<rect class="br ${o.s}" style="--i:${i}" x="${24 + i * 10.6}" y="${(118 - h / 2).toFixed(1)}" width="6.400" height="${h.toFixed(1)}" rx="3.200"/>`; }).join('')}<text x="50" y="180">Low</text><text x="181" y="180">Middle</text><text x="312" y="180">High</text>`,
+  pol: (o) => { const end = o.s === 'done'; return `${spk(26, o.on ? 'on' : '', end ? sign(26, '+', '−', 'ok') : '')}${spk(250, o.on ? 'on' : '', end ? sign(250, o.bad ? '−' : '+', o.bad ? '+' : '−', o.bad ? 'no' : 'ok') : '')}${arcs(122, 1, !!o.on)}${arcs(238, -1, !!o.on)}${o.on ? `<circle class="nm" cx="180" cy="88" r="21"/><text class="nt" x="180" y="96">${o.on}</text>` : ''}`; },
+  water: (o) => `<rect class="bx" x="135" y="-30" width="90" height="146" rx="17"/><rect class="sc" x="143" y="-22" width="74" height="120" rx="10"/><path class="hl" d="M163 107h.1M171 107h.1M179 107h.1M187 107h.1M195 107h.1"/>${[0, 1, 2].map((i) => `<path class="ar w ${o.on ? 'on' : ''}" style="--i:${i}" d="M${158 - i * 11} ${124 + i * 9}q${22 + i * 11} ${14 + i * 5} ${44 + i * 22} 0"/>`).join('')}${[[150, 142, 1], [180, 152, 1.25], [211, 140, 0.9]].map(([x, y, z], i) => `<g transform="translate(${x} ${y}) scale(${z})"><path class="dr ${o.on ? 'on' : ''}" style="--i:${i}" d="M0-12c-7 9-9 13-9 17a9 9 0 0 0 18 0c0-4-2-8-9-17z"/></g>`).join('')}`,
+};
+const LEN: Record<string, number> = { freq: 15, pol: 5.4, water: 15 };
+const HINT: Record<string, string> = { freq: 'One sound goes from low to high.', pol: 'Sit in the middle. Listen to 2 sounds.', water: 'Hold the phone with its speaker down.' };
+const ASK: Record<string, [string, [string, string, boolean][]]> = { freq: ['Did it sound clear all the way?', [['Yes', 'All clear', false], ['No', 'Not clear. See the fixes below.', true]]], pol: ['Which one had more bass?', [['Sound 1', 'Wired the same way', false], ['Sound 2', 'One is backwards. Swap its 2 wires.', true]]] };
+const tri = '<svg class="pi" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15a1 1 0 0 0 1.500.900l12-7.500a1 1 0 0 0 0-1.700l-12-7.500A1 1 0 0 0 7 4.500z" fill="currentColor"/></svg>';
+function draw(id: string) {
+  const c = $('#' + id), k = c.dataset.k!, v = c.dataset.v!, o = st[id], big = last[v] === k ? 'go' : '';
+  c.style.setProperty('--d', LEN[k] + 's'); c.dataset.s = o.s;
+  c.querySelector('.qp')!.innerHTML = `<svg viewBox="0 0 360 190" class="p-${k}" aria-hidden="true">${PIC[k](o)}</svg>`;
+  const s = c.querySelector('.qs')!; s.className = 'qs' + (o.r ? (o.bad ? ' bad' : ' ok') : ''); s.textContent = o.r || (o.s === 'idle' ? HINT[k] : o.s === 'ask' ? ASK[k][0] : k === 'pol' ? 'Sound ' + (o.on || '1') : k === 'water' ? 'Shaking the water out…' : 'Listen…');
+  c.querySelector('.qa')!.innerHTML = o.s === 'play' ? '<span class="pg"><i></i></span>' : o.s === 'ask' ? ASK[k][1].map(([t], i) => `<button type="button" data-a="${i}">${t}</button>`).join('') : `<button type="button" data-a="start" class="st ${o.s === 'idle' ? big : ''}" aria-label="${o.s === 'done' ? 'Play again' : 'Play'}">${tri}<span>${o.s === 'done' ? 'Play again' : 'Play'}</span></button>`;
+}
+const quiet = () => { run++; stopNow?.(); stopNow = null; cards.forEach((c) => { if (st[c.id].s === 'play' || st[c.id].s === 'ask') { st[c.id] = { s: 'idle', on: '' }; draw(c.id); } }); };
+const on = (id: string, x: string) => { st[id].on = x; const c = $('#' + id); c.querySelector('.qp')!.innerHTML = `<svg viewBox="0 0 360 190" class="p-${c.dataset.k}" aria-hidden="true">${PIC[c.dataset.k!](st[id])}</svg>`; if (x && c.dataset.k === 'pol') c.querySelector('.qs')!.textContent = 'Sound ' + x; };
+async function start(id: string) {
+  quiet(); const c = $('#' + id), k = c.dataset.k!, v = c.dataset.v!; last[v] = k; st[id] = { s: 'play', on: k === 'water' ? '1' : '' }; cards.filter((x) => x.dataset.v === v).forEach((x) => draw(x.id)); const me = run;
+  if (k === 'freq') { const t0 = performance.now(), s = c.querySelector('.qs')!, iv = setInterval(() => { if (me !== run || st[id].s !== 'play') return clearInterval(iv); s.textContent = Math.round(40 * 200 ** Math.min(1, (performance.now() - t0) / 15e3)).toLocaleString('en-US') + ' Hz'; }, 60); if (!(await play(15, 0.14, tone(40, 8000, 15)))) return; }
+  else if (k === 'pol') for (const n of ['1', '2']) { on(id, n); if (!(await play(2.4, 1.1, hum, (a, g) => { const m = a.createChannelMerger(2), i = a.createGain(); i.gain.value = n === '2' ? -1 : 1; g.connect(m, 0, 0); g.connect(i); i.connect(m, 0, 1); m.connect(a.destination); }))) return; on(id, ''); if (n === '1' && !(await gap(500))) return; }
+  else { if (!(await play(15, 0.3, tone(165)))) return; st[id] = { s: 'done', on: '', r: 'Done. Still muffled? Play it again.' }; return draw(id); }
+  st[id].s = 'ask'; draw(id);
+}
+$('.q').addEventListener('click', (e) => {
+  const c = (e.target as Element).closest<HTMLElement>('.qc'), t = (e.target as Element).closest('button'); if (!c || !t) return; const a = t.dataset.a;
+  if ('r' in t.dataset) { quiet(); st[c.id] = { s: 'idle', on: '' }; last[c.dataset.v!] = c.dataset.k!; cards.filter((x) => x.dataset.v === c.dataset.v).forEach((x) => draw(x.id)); }
+  else if (a === 'start') start(c.id); else if (a) { const [, r, bad] = ASK[c.dataset.k!][1][+a]; st[c.id] = { s: 'done', on: '', r, bad }; draw(c.id); }
+});
+cards.forEach((c) => draw(c.id));
 </script>
+<style is:global>
+.q{padding-bottom:24px}#hm .qn{margin:14px 2px 10px;font-size:15px;color:var(--m)}.qn b{display:inline-block;margin-right:6px;padding:2px 10px;border-radius:7px;background:#0F766E;color:#fff}
+.qg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.qg.c{grid-template-columns:1fr;gap:10px}
+.qc{position:relative;background:#fff;border:1px solid var(--l);border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.qp{background:linear-gradient(#E3F3F1,#F3FAF9)}.qp svg{display:block;width:100%;height:auto;aspect-ratio:360/190}
+.qt{padding:14px 18px 0}#hm .qt h2{margin:0;font-size:18px;line-height:1.3}#hm .qt p{margin:2px 0 0;font-size:14px;color:var(--m)}
+#hm .qs{margin:0;padding:0 18px;height:44px;display:flex;align-items:center;font-size:14.5px;line-height:1.35;color:var(--t)}#hm .qs.ok{color:#0F766E;font-weight:700}#hm .qs.bad{color:#9A4A06;font-weight:700}
+.qa{height:62px;padding:0 18px 16px;display:flex;gap:10px;align-items:center}.qa button{flex:1;height:46px;border:0;border-radius:12px;background:#E3F3F1;color:#0B5F58;font-weight:700;font-size:15px;display:flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap}.qa button:hover{background:#D3ECE8}.qa .go,.qa .go:hover{background:#0F766E;color:#fff}
+.pg{flex:1;height:8px;border-radius:4px;background:#E3EDEB;overflow:hidden}.pg i{display:block;height:100%;border-radius:4px;background:#0F766E;transform-origin:left;animation:fill var(--d) linear both}@keyframes fill{from{transform:scaleX(0)}}
+.qr{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:50%;background:#fffc;color:#33475B;display:grid;place-items:center}
+/* pictures */
+.qp text{font:600 14px system-ui;fill:#33475B;text-anchor:middle}.qp .bx{fill:#fff;stroke:#C5DAD7;stroke-width:2}.qp .sh{fill:#CFE3E0}.qp .c1{fill:#CFE6E3}.qp .c2{fill:#E3F1EF}.qp .c3{fill:#A9D5CF}.qp .c4{fill:#6DB3AA}.qp :is(.c1,.c2,.c3,.c4){transition:fill .5s}.qp .on .c1{fill:#5FB3A9}.qp .on .c2{fill:#BFE3DE}.qp .on .c3{fill:#2A9D90}.qp .on .c4{fill:#0F766E}
+.qp .ar{fill:none;stroke:#0F9488;stroke-width:4;stroke-linecap:round;opacity:.16}.qp .ar.on{animation:soft 2.4s calc(var(--i)*.35s) ease-in-out infinite}@keyframes soft{50%{opacity:.85}}
+.qp .nm{fill:#0F766E}.qp .nt{fill:#fff;font-size:22px;font-weight:700}.qp .sg circle{fill:#0F766E}.qp .sg text{fill:#fff;font-size:17px;font-weight:700}.qp .sg.no circle{fill:#B45309}
+.qp .ic{fill:#fff;stroke:#0F766E;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.qp .br{fill:#A9D5CF}.qp .br.play{animation:lit .3s calc(var(--i)*var(--d)/30) both}.qp .br:is(.ask,.done){fill:#0F766E}@keyframes lit{from{fill:#A9D5CF}to{fill:#0F766E}}
+.qp .sc{fill:#D5ECE9}.qp .hl{stroke:#33475B;stroke-width:3.4;stroke-linecap:round}.qp .dr{fill:#3BA99D;stroke:#fff;stroke-width:1.500}.qp .dr.on{animation:drop 3s calc(var(--i)*.9s) ease-in infinite both}@keyframes drop{0%{transform:translateY(-14px);opacity:0}25%{opacity:1}75%{opacity:1}100%{transform:translateY(28px);opacity:0}}
+/* B: play, progress and answers all sit on the picture, so the card never changes size */
+.b .qc{text-align:center;padding-bottom:14px}.b .qs{justify-content:center}.b .qa{position:absolute;left:0;right:0;top:0;aspect-ratio:360/190;height:auto;padding:0 18px;justify-content:center;pointer-events:none}.b .qa button{pointer-events:auto}
+.b .st{flex:none;width:76px;height:76px;border-radius:50%;background:#fff;color:#0F766E;box-shadow:0 0 0 7px #ffffff8c,0 6px 18px #0f766e2e}.b .st.go{background:#0F766E;color:#fff}.b .st span{display:none}.b .st .pi{width:27px;height:27px}
+.b .pg{position:absolute;left:0;right:0;bottom:0;height:5px;border-radius:0}.b [data-s=ask] .qa button{flex:0 1 128px;background:#fff;box-shadow:0 4px 16px #0f766e33}.b [data-s=ask] .qp svg{opacity:.35}
+/* reset sits beside the heading, never on the picture */
+.qg:not(.c) .qc{container-type:inline-size}.qg:not(.c) .qr{top:calc(100cqw * 190 / 360 + 8px)}.a .qt{padding-right:54px}.b .qt{padding-left:52px;padding-right:52px}
+.b :is([data-s=idle],[data-s=done]) .p-freq .ic:nth-of-type(2){opacity:0}
+/* C: one wide row per test */
+.c .qc{display:grid;grid-template-columns:270px minmax(0,1fr) 250px;grid-template-rows:1fr 1fr;column-gap:24px;align-items:center}.c .qp{grid-row:1/3}.c .qt{padding:0;align-self:end}.c .qs{padding:0!important;align-self:start}.c .qa{grid-area:1/3/3/4;padding:0 58px 0 0;height:auto}
+@media (max-width:900px){.qg{grid-template-columns:1fr}}
+@media (max-width:640px){.c .qc{grid-template-columns:128px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:12px}.c .qp{grid-row:1/3;height:100%}.c .qp svg{height:112px;aspect-ratio:auto}.c .qt{padding:10px 44px 0 0}#hm .c .qt h2{font-size:16px}#hm .c .qs{font-size:13.5px;padding-right:10px!important}.c .qa{grid-area:3/1/4/3;padding:10px 12px 12px;height:68px}}
+@media (prefers-reduced-motion:reduce){.q .ar,.q .dr,.q *{animation:none!important;transition:none!important}}
+</style>

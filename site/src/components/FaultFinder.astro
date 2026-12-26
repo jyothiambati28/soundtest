@@ -1,79 +1,44 @@
 ---
-// "Find your fault": one row per problem. The test marks the matching row.
-import { faults, type FaultKey, type Step } from '../data/home';
-
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const stepsHTML = (steps: Step[]) =>
-  steps.map(([t, when, text, time], i) =>
-    `<div class="fc"><b><i>${i + 1}</i>${esc(t)}</b><span class="when">${esc(when)}</span><span>${esc(text)}</span><span class="t">${esc(time)}</span></div>`
-  ).join('');
-const devTabs = [
-  { k: 'computer' as const, name: 'Computer', icon: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>' },
-  { k: 'phone' as const, name: 'Phone', icon: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>' },
-];
-import { waveSignal } from '../data/art';
-
-const bars = (v: number[]) =>
-  v.map((x) => `<span class="${x ? '' : 'off'}" style="height:${x ? Math.round(8 + 18 * x) : 24}px"></span>`).join('');
-const signal: Record<FaultKey, string> = {
-  nosound: bars([0, 0]),
-  silent: bars([1, 0]),
-  swapped: '<em>L ⇄ R</em>',
-  mono: '<span style="height:18px"></span><span style="height:18px"></span><em>same</em>',
-  crackle: waveSignal,
-  quieter: bars([1, 0.45]),
-};
+// Fixes: the problem list, and the steps of the chosen problem in the card beside it. The test opens the matching one.
+import CardHead from './CardHead.astro';
+import { faults, type Step } from '../data/home';
+import { bars } from '../data/bars';
+const lv: Record<string, [number, number]> = { nosound: [0, 0], silent: [100, 0], swapped: [100, 100], mono: [100, 100], crackle: [70, 70], quieter: [100, 40] };
+const list = (s: Step[]) => s.map(([t, , x, m], i) => `<li><i>${i + 1}</i><span><b>${t}</b>${x}</span><em>${m}</em></li>`).join('');
 ---
-<section class="sec" id="fix">
-  <h2>One side silent, swapped or flat? Find the fix</h2>
-  <p class="lead">Your sound check marks the row that matches. Open a row for the steps, in order.</p>
-  <div class="ft">
-    <div class="fh" aria-hidden="true"><span>SYMPTOM</span><span>SIGNAL</span><span>STATUS</span><span></span></div>
-    {faults.map((f) => (
-      <div class="fr" id={`fr-${f.key}`}>
-        <button aria-expanded="false" aria-controls={`fb-${f.key}`}>
-          <span class="sy"><b>{f.title}</b><small>{f.cause}</small></span>
-          <span class="sig" aria-hidden="true" set:html={signal[f.key]} />
-          <span class="stc" id={`sc-${f.key}`}>Not tested</span>
-          <span class="chev" aria-hidden="true">⌄</span>
-        </button>
-        <div class="fb" id={`fb-${f.key}`}>
-          {f.devices ? (
-            <>
-              <div class="devsw" role="tablist" aria-label="Your device">
-                {devTabs.map((d, i) => (
-                  <button role="tab" id={`dt-${f.key}-${d.k}`} aria-controls={`dp-${f.key}-${d.k}`} aria-selected={i === 0 ? 'true' : 'false'} data-dev={d.k}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" set:html={d.icon} />
-                    {d.name}
-                  </button>
-                ))}
-              </div>
-              {devTabs.map((d, i) => (
-                <div class="fsteps" role="tabpanel" id={`dp-${f.key}-${d.k}`} aria-labelledby={`dt-${f.key}-${d.k}`} data-devpane={d.k} hidden={i !== 0}>
-                  <Fragment set:html={stepsHTML(f.devices![d.k])} />
-                </div>
-              ))}
-            </>
-          ) : (
-            <div class="fsteps" set:html={stepsHTML(f.steps)} />
-          )}
-          {f.more && <a class="go" href={f.more[0]}>{f.more[1]} →</a>}
-        </div>
-      </div>
-    ))}
+  <div class="two">
+   <section class="sec" id="fix"><CardHead title="One side silent, swapped or flat? Find the fix" badge="6 problems" />
+    <div class="fl">{faults.map((f, n) => <div class={n ? 'fr' : 'fr open'} id={`fr-${f.key}`}><button aria-expanded={n ? 'false' : 'true'} aria-controls={`fp-${f.key}`}><span class="sy"><b>{f.title}</b><small>{f.cause}</small></span><Fragment set:html={bars(lv[f.key][0], lv[f.key][1], f.key)} /><span class="stc" id={`sc-${f.key}`}>Not tested</span></button></div>)}</div>
+   </section>
+   <section class="sec" id="steps"><CardHead title={faults[0].title} badge="Try in order" id="fpT" />
+    {faults.map((f, n) => <div class="fp" id={`fp-${f.key}`} hidden={n > 0} data-t={f.title}>
+      {f.devices ? <><div class="devsw">{(['computer', 'phone'] as const).map((d, i) => <button aria-pressed={i ? 'false' : 'true'} data-dev={d}>{d === 'phone' ? 'Phone' : 'Computer'}</button>)}</div><ol data-p="computer" set:html={list(f.devices.computer)} /><ol data-p="phone" hidden set:html={list(f.devices.phone)} /></> : <ol set:html={list(f.steps)} />}
+      {f.more && <a class="mo" href={f.more[0]}>{f.more[1]} →</a>}
+    </div>)}
+   </section>
   </div>
-</section>
 
 <script>
-  // Computer / Phone switch inside "No sound at all". Phone visitors start on Phone.
-  document.querySelectorAll<HTMLElement>('.devsw').forEach((sw) => {
-    const body = sw.parentElement!;
-    const tabs = [...sw.querySelectorAll<HTMLButtonElement>('[data-dev]')];
-    const show = (dev: string) => {
-      tabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.dev === dev)));
-      body.querySelectorAll<HTMLElement>('[data-devpane]').forEach((p) => (p.hidden = p.dataset.devpane !== dev));
-    };
-    tabs.forEach((b) => b.addEventListener('click', () => show(b.dataset.dev!)));
-    if (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) show('phone');
-  });
+  const all = (s: string) => [...document.querySelectorAll<HTMLElement>(s)];
+  // One open problem at a time; its steps show in the card beside the list, or under the row on a phone.
+  const rows = all('.fr'), small = matchMedia('(max-width:900px)'), home = document.getElementById('steps')!;
+  let cur = rows[0];
+  const place = () => {
+    const p = document.getElementById('fp-' + cur.id.slice(3))!;
+    all('.fp').forEach((x) => { x.hidden = x !== p; home.append(x); });
+    if (small.matches) cur.append(p);
+    document.getElementById('fpT')!.textContent = p.dataset.t!;
+  };
+  const sync = () => {
+    const next = rows.find((r) => r !== cur && r.classList.contains('open'));
+    if (next) { cur.classList.remove('open'); cur.querySelector('button')!.setAttribute('aria-expanded', 'false'); cur = next; place(); }
+    else if (!small.matches && !cur.classList.contains('open')) { cur.classList.add('open'); cur.querySelector('button')!.setAttribute('aria-expanded', 'true'); }
+  };
+  rows.forEach((r) => new MutationObserver(sync).observe(r, { attributes: true, attributeFilter: ['class'] }));
+  small.onchange = () => { place(); sync(); }; place(); sync();
+  // On a phone every row starts closed, unless a link opened one.
+  if (small.matches && !location.hash.startsWith('#fr-')) { cur.classList.remove('open'); cur.querySelector('button')!.setAttribute('aria-expanded', 'false'); }
+  const dev = (d: string) => { all('.devsw button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.dev === d))); all('[data-p]').forEach((o) => (o.hidden = o.dataset.p !== d)); };
+  all('.devsw button').forEach((b) => (b.onclick = () => dev(b.dataset.dev!)));
+  if (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) dev('phone');
 </script>

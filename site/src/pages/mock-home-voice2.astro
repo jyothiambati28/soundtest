@@ -1,0 +1,142 @@
+---
+import Base from '../layouts/Base.astro';
+const svg = (d: string) => `<svg class="v-art" viewBox="0 0 640 236" aria-hidden="true">${d}</svg>`;
+const words = (x: number, y: number) => `<g class="wd" text-anchor="middle"><text class="wL" x="${x}" y="${y}">LEFT</text><text class="wR" x="${x}" y="${y}">RIGHT</text><text class="wB" x="${x}" y="${y}">BOTH</text></g>`;
+const bars = (x: number, y: number, n: number, gap: number, h: number[], c: string) => Array.from({ length: n }, (_, i) => { const k = h[i % h.length]; return `<rect class="${c} br" style="animation-delay:${(i % 5) * 0.09}s" x="${x + i * gap}" y="${y - k / 2}" width="5" height="${k}" rx="2.5"/>`; }).join('');
+// 1. Desk: monitor between two speakers
+const box = (c: string, x: number) => `<g class="${c}"><circle class="ring" cx="${x + 38}" cy="162" r="34"/><circle class="ring r2" cx="${x + 38}" cy="162" r="34"/><rect class="bd" x="${x}" y="86" width="76" height="122" rx="12"/><circle class="ln" cx="${x + 38}" cy="111" r="10"/><circle class="ln" cx="${x + 38}" cy="162" r="26"/><circle class="dot" cx="${x + 38}" cy="162" r="10"/></g>`;
+const desk = svg(`<rect x="30" y="208" width="580" height="8" rx="4" fill="#2A3440"/><rect x="306" y="166" width="28" height="36" fill="#232C37"/><rect x="274" y="200" width="92" height="8" rx="4" fill="#3A4655"/><rect class="bd" x="214" y="34" width="212" height="134" rx="12"/><rect x="224" y="44" width="192" height="114" rx="6" fill="#0B1016"/>${words(320, 90)}${bars(256, 122, 13, 10, [12, 24, 34, 18, 28], 'eq')}${box('sL', 88)}${box('sR', 476)}`);
+// 2. Ears: seen from behind, so left stays left
+const mini = (c: string, x: number) => `<g class="${c}"><rect class="bd" x="${x}" y="84" width="46" height="74" rx="9"/><circle class="ln" cx="${x + 23}" cy="101" r="6"/><circle class="ln" cx="${x + 23}" cy="132" r="15"/><circle class="dot" cx="${x + 23}" cy="132" r="5"/></g>`;
+const ears = svg(`<path d="M214 236c4-44 48-52 78-58v-26h56v26c30 6 74 14 78 58z" fill="#27313D"/><g class="sL"><ellipse class="glow" cx="258" cy="116" rx="26" ry="32"/><ellipse class="ear" cx="262" cy="116" rx="13" ry="20"/></g><g class="sR"><ellipse class="glow" cx="382" cy="116" rx="26" ry="32"/><ellipse class="ear" cx="378" cy="116" rx="13" ry="20"/></g><path d="M264 104c0-92 112-92 112 0 0 46-20 70-56 70s-56-24-56-70z" fill="#3D4A5A"/><path d="M288 60c16-14 48-14 64 0" fill="none" stroke="#546375" stroke-width="3" stroke-linecap="round"/>${mini('sL', 40)}${mini('sR', 554)}<g class="sL">${bars(106, 120, 12, 11, [10, 26, 44, 30, 16, 36], 'wv')}</g><g class="sR">${bars(408, 120, 12, 11, [10, 26, 44, 30, 16, 36], 'wv')}</g>`);
+// 3. Living room: light beams from each speaker to the sofa
+const tall = (c: string, x: number) => `<g class="${c}"><rect class="bd" x="${x}" y="50" width="54" height="128" rx="8"/><circle class="ln" cx="${x + 27}" cy="72" r="9"/><circle class="ln" cx="${x + 27}" cy="108" r="17"/><circle class="ln" cx="${x + 27}" cy="150" r="17"/><circle class="dot" cx="${x + 27}" cy="108" r="6"/><circle class="dot" cx="${x + 27}" cy="150" r="6"/></g>`;
+const room = svg(`<ellipse cx="320" cy="210" rx="216" ry="24" fill="#1E2733"/><rect x="222" y="30" width="196" height="106" rx="8" fill="#0B1016" stroke="#3A4655" stroke-width="2"/>${words(320, 80)}${bars(276, 108, 9, 10, [8, 18, 26, 14, 20], 'eq')}<rect x="206" y="152" width="228" height="24" rx="5" fill="#27313D"/><g class="sL"><path class="beam" d="M150 92 318 176 298 212 150 164z"/></g><g class="sR"><path class="beam" d="M490 92 322 176 342 212 490 164z"/></g>${tall('sL', 98)}${tall('sR', 488)}<circle cx="320" cy="180" r="19" fill="#546375"/><path d="M226 236v-20c0-12 18-12 18 0v-8c0-8 6-12 14-12h124c8 0 14 4 14 12v8c0-12 18-12 18 0v20z" fill="#3D4A5A"/>`);
+const chips = `<div class="v-chips">${[['L', 'Left'], ['R', 'Right'], ['B', 'Both']].map(([k, n], i) => `<button type="button" class="v-chip" data-k="${k}" data-play="${k}" aria-label="Play ${n.toLowerCase()}"><i>${i + 1}</i>${n}</button>`).join('')}</div>`;
+const tile = (h: string, c: string, n: string, d: string) => `<a class="t-${c}" href="${h}"><svg viewBox="0 0 100 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>${n}</a>`;
+const tiles = `<div class="v-tiles">${tile('/speaker-test', 'a', 'Speaker test', '<rect x="22" y="4" width="22" height="33" rx="4"/><circle cx="33" cy="25" r="6"/><circle cx="33" cy="11" r="2.500"/><path d="M54 14c4 4 4 9 0 13M62 9c7 7 7 16 0 23"/>')}${tile('/headphone-test', 'b', 'Headphone test', '<path d="M32 26v-5a18 18 0 0 1 36 0v5"/><rect x="28" y="23" width="9" height="14" rx="4"/><rect x="63" y="23" width="9" height="14" rx="4"/>')}${tile('/mic-test', 'c', 'Mic test', '<rect x="28" y="3" width="13" height="21" rx="6.500"/><path d="M22 18a12.500 12.500 0 0 0 25 0M34.500 31v6M58 16v10M66 10v22M74 15v12"/>')}${tile('/bass-test', 'd', 'Bass test', '<path d="M14 21c9-26 18-26 27 0s18 26 27 0 13-22 18-14"/>')}</div>`;
+const reset = '<button type="button" class="v-reset" aria-label="Reset"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>';
+const card = (body: string) => `<div class="v-card dark"><div class="v-head"><h1>Sound test</h1><span class="v-step"></span>${reset}</div>
+<div class="v-stage"><p class="v-msg" aria-live="polite"></p>${body}</div>
+${chips}
+<div class="v-act"></div>
+<div class="v-foot"><div class="v-snd" role="group" aria-label="Sound"><span>Sound</span><button type="button" data-snd="voice" class="on" aria-pressed="true">Voice</button><button type="button" data-snd="beep" aria-pressed="false">Beeps</button></div>
+<label class="v-vol"><span>Volume</span><input type="range" min="0" max="100" value="30"><output>30%</output></label></div></div>
+<div class="v-card"><h2 class="v-rh">Your result <small></small></h2><div class="v-rows"></div><div class="v-next"></div>
+${tiles}</div>`;
+const mocks: [string, string, string][] = [
+  ['g1', '1, desk', card(desk)],
+  ['g2', '2, sound to ear', card(ears)],
+  ['g3', '3, living room', card(room)],
+];
+---
+<Base title="MOCK Sound test with graphics" description="Mock">
+  <div class="v-pick" role="group" aria-label="Mock">{mocks.map(([k, n], i) => <button class={i ? '' : 'on'} data-m={k}>{n}</button>)}</div>
+  {mocks.map(([k, , h], i) => <div class={`vm vm-${k}`} data-m={k} hidden={i > 0} set:html={h} />)}
+</Base>
+<script>
+  import { voice } from '../data/mock-voice';
+  type K = 'L' | 'R' | 'B';
+  const seq: K[] = ['L', 'R', 'B'];
+  const nm = { L: 'Left', R: 'Right', B: 'Both' };
+  // answer: [button, fix row, left, right, both]
+  const wrong: Record<string, [string, string, string, string, string]> = {
+    l: ['Left silent', 'silent', 'Silent', 'Works', 'One side'],
+    r: ['Right silent', 'silent', 'Works', 'Silent', 'One side'],
+    s: ['Swapped', 'swapped', 'Swapped', 'Swapped', 'Works'],
+    m: ['Same on both', 'mono', 'Both sides', 'Both sides', 'Works'],
+    n: ['No sound', 'nosound', 'Silent', 'Silent', 'Silent'],
+  };
+  const bytes = (b: string) => Uint8Array.from(atob(b), (c) => c.charCodeAt(0)).buffer;
+  const stops: (() => void)[] = [];
+  const pick = document.querySelector('.v-pick')!;
+  pick.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    stops.forEach((s) => s());
+    pick.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+    document.querySelectorAll<HTMLElement>('.vm').forEach((m) => (m.hidden = m.dataset.m !== b.dataset.m));
+  }));
+
+  document.querySelectorAll<HTMLElement>('.vm').forEach((root) => {
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const each = root.dataset.m === 'c';
+    let ac: AudioContext | null = null, tm = 0, run = 0;
+    let st: 'idle' | 'play' | 'yn' | 'ask' | 'wrong' | 'ok' | 'bad' = 'idle', i = 0, on: K | '' = '', snd = 'voice', fault = '', no = false;
+    const hush = () => { run++; clearTimeout(tm); ac?.close(); ac = null; on = ''; };
+
+    async function sound(k: K, then: () => void) {
+      hush(); const me = run; on = k; draw();
+      const c = (ac = new AudioContext()), v = Number($<HTMLInputElement>('.v-vol input').value) / 100;
+      const g = c.createGain(), p = c.createStereoPanner(); p.pan.value = k === 'L' ? -1 : k === 'R' ? 1 : 0; g.connect(p).connect(c.destination);
+      let len = 0.9;
+      if (snd === 'voice') {
+        const b = await c.decodeAudioData(bytes(voice[k])); if (me !== run) return;
+        g.gain.value = v; const s = c.createBufferSource(); s.buffer = b; s.connect(g); s.start(c.currentTime + 0.05); len = b.duration;
+      } else {
+        g.gain.value = 0;
+        [0, 0.45].forEach((t) => { const a = c.currentTime + 0.05 + t, w = c.createOscillator(); w.frequency.value = 880; g.gain.setValueAtTime(0, a); g.gain.linearRampToValueAtTime(v * 0.4, a + 0.02); g.gain.setValueAtTime(v * 0.4, a + 0.28); g.gain.linearRampToValueAtTime(0, a + 0.33); w.connect(g); w.start(a); w.stop(a + 0.35); });
+      }
+      tm = window.setTimeout(() => { if (me === run) { on = ''; then(); } }, len * 1000 + 650);
+    }
+    const step = (n: number) => { i = n; st = 'play'; sound(seq[n], () => { if (each) { st = 'yn'; draw(); } else if (n < 2) step(n + 1); else { st = 'ask'; draw(); } }); };
+    const start = () => { fault = ''; no = false; step(0); };
+    const clear = () => { hush(); st = 'idle'; i = 0; fault = ''; no = false; draw(); };
+    const btn = (a: string, t: string, c = '') => `<button type="button" data-a="${a}" class="${c}">${t}</button>`;
+
+    function draw() {
+      const busy = st === 'play', f = wrong[fault];
+      $('.v-msg').textContent = { idle: 'Press Start and listen', play: on === 'L' ? 'Left' : on === 'R' ? 'Right' : 'Both', yn: '', ask: 'All correct?', wrong: 'What was wrong?', ok: 'Your sound works', bad: f ? f[0] : '' }[st]!;
+      $('.v-stage').dataset.on = on; $('.v-stage').dataset.st = st;
+      $('.v-step').textContent = busy || st === 'yn' ? `${i + 1} of 3` : st === 'idle' ? (each ? 'About 15 s' : 'About 6 s') : '';
+      $('.v-act').innerHTML = st === 'idle' ? btn('start', 'Start', 'go') : busy ? '<p class="v-play">Listen…</p>' : st === 'yn' || st === 'ask' ? btn('yes', '✓ Yes') + btn('no', '✕ No') + btn('again', 'Replay', 'txt') : st === 'wrong' ? Object.entries(wrong).map(([k, w]) => btn('w' + k, w[0])).join('') : btn('start', 'Test again', st === 'ok' ? 'go' : 'soft');
+      $('.v-act').dataset.st = st;
+      root.querySelectorAll<HTMLButtonElement>('[data-play]').forEach((b) => { const k = b.dataset.play; b.classList.toggle('lit', on !== '' && (k === on)); b.disabled = busy; });
+      root.querySelectorAll<HTMLElement>('.v-chip').forEach((c) => { const n = seq.indexOf(c.dataset.k as K); c.classList.toggle('past', st !== 'idle' && (st === 'play' || st === 'yn' ? n < i : true)); });
+      root.querySelectorAll<HTMLButtonElement>('[data-snd]').forEach((b) => { b.classList.toggle('on', b.dataset.snd === snd); b.setAttribute('aria-pressed', String(b.dataset.snd === snd)); b.disabled = busy; });
+      const n = st === 'idle' ? 0 : st === 'play' || st === 'yn' ? i : 3;
+      $('.v-rh small').textContent = `${st === 'ok' || st === 'bad' ? 3 : n} of 3`;
+      $('.v-rows').innerHTML = seq.map((k, x) => { const r = st === 'ok' ? 'Works' : f && st === 'bad' ? f[2 + x] : x < n ? 'Played' : 'Not tested'; return `<div><span>${nm[k]}</span><b class="${r === 'Works' ? 'r-ok' : r === 'Played' || r === 'Not tested' ? '' : 'r-bad'}">${r}</b></div>`; }).join('');
+      $('.v-next').innerHTML = st === 'bad' ? `<a class="v-fix" href="/#fr-${f[1]}">See the fix</a>` : st === 'ok' ? '<p><b>All good.</b> Try another test.</p>' : st === 'idle' ? '<p>Your result shows here.</p>' : busy ? '<p>Listen for each side.</p>' : '<p>Tap your answer.</p>';
+    }
+    root.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest('button'); if (!b) return; const a = b.dataset.a;
+      if (b.matches('.v-reset')) clear();
+      else if (b.dataset.snd) { snd = b.dataset.snd; clear(); }
+      else if (b.dataset.play) sound(b.dataset.play as K, draw);
+      else if (a === 'start') start();
+      else if (a === 'again') (each ? step(i) : start());
+      else if (a === 'yes' || a === 'no') { hush(); if (each) { no ||= a === 'no'; if (i < 2) return step(i + 1); st = no ? 'wrong' : 'ok'; } else st = a === 'yes' ? 'ok' : 'wrong'; draw(); }
+      else if (a) { hush(); fault = a.slice(1); st = 'bad'; draw(); }
+    });
+    $('.v-vol input').addEventListener('input', (e) => ($('.v-vol output').textContent = (e.target as HTMLInputElement).value + '%'));
+    stops.push(clear); draw();
+  });
+</script>
+<style is:global>
+  .v-pick{display:flex;flex-wrap:wrap;gap:6px;padding:8px;margin-bottom:14px;border:1px dashed #B6C0CB;border-radius:12px;background:#fff}
+  .v-pick button{min-height:40px;padding:0 14px;border:1px solid #DCE2E8;border-radius:9px;background:#fff;color:#374151}.v-pick button.on{background:#EEF6F5;border-color:#A9CFCB;color:#0F5F58;font-weight:600}
+  .vm{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:14px}.vm[hidden]{display:none}.vm button{font-family:inherit;cursor:pointer}.vm button:disabled{cursor:default}
+  .v-card{background:#fff;border:1px solid #E3E8EE;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;color:#374151}.v-card.dark{background:#12161C;border-color:#232A33;color:#E6EAF0}
+  .v-head{display:flex;align-items:center;gap:10px}.v-head h1{font-size:19px}.v-step{margin-left:auto;font-size:13px;color:#A3AEBB}.v-reset{width:40px;height:40px;display:grid;place-items:center;border:1px solid #2F3843;border-radius:10px;background:none;color:inherit}
+  .v-stage{height:286px;padding:14px 18px 0;border-radius:12px;background:linear-gradient(#0C1118,#111924);border:1px solid #1E252E;display:flex;flex-direction:column;overflow:hidden}.v-msg{height:28px;text-align:center;font-size:18px;font-weight:600;color:#fff}
+  .v-art{flex:1;min-height:0;width:100%;--c:#2DD4BF}.v-art .sL{--c:#2DD4BF}.v-art .sR{--c:#7DB7F5}
+  .v-art .bd{fill:#1C2530;stroke:#4A5868;stroke-width:2;transition:.2s}.v-art .ln{fill:#121922;stroke:#5B6B7D;stroke-width:2.5;transition:.2s}.v-art .dot{fill:#5B6B7D}.v-art .ear{fill:#546375}.v-art .glow,.v-art .ring,.v-art .beam{opacity:0}.v-art .glow{fill:var(--c)}.v-art .ring{fill:none;stroke:var(--c);stroke-width:3;transform-box:fill-box;transform-origin:center}.v-art .beam{fill:var(--c);transition:opacity .2s}
+  .v-art .br{fill:#2F3B49;transform-box:fill-box;transform-origin:center}.v-art .wd text{opacity:0;fill:#fff;font:700 26px system-ui,sans-serif;letter-spacing:2px}
+  .v-stage:is([data-on=L],[data-on=B]) .sL .bd,.v-stage:is([data-on=R],[data-on=B]) .sR .bd{stroke:var(--c);fill:#16303A}
+  .v-stage:is([data-on=L],[data-on=B]) .sL .ln,.v-stage:is([data-on=R],[data-on=B]) .sR .ln{stroke:var(--c)}
+  .v-stage:is([data-on=L],[data-on=B]) .sL :is(.dot,.ear,.wv),.v-stage:is([data-on=R],[data-on=B]) .sR :is(.dot,.ear,.wv){fill:var(--c)}
+  .v-stage:is([data-on=L],[data-on=B]) .sL .wv,.v-stage:is([data-on=R],[data-on=B]) .sR .wv,.v-stage:is([data-on=L],[data-on=R],[data-on=B]) .eq{animation:v-e .4s infinite alternate}
+  .v-stage:is([data-on=L],[data-on=B]) .sL .glow,.v-stage:is([data-on=R],[data-on=B]) .sR .glow{opacity:.28}.v-stage:is([data-on=L],[data-on=B]) .sL .beam,.v-stage:is([data-on=R],[data-on=B]) .sR .beam{opacity:.3}
+  .v-stage:is([data-on=L],[data-on=B]) .sL .ring,.v-stage:is([data-on=R],[data-on=B]) .sR .ring{animation:v-r 1s infinite ease-out}.v-art .ring.r2{animation-delay:.4s!important}
+  .v-stage[data-on=L] .eq{fill:#2DD4BF}.v-stage[data-on=R] .eq{fill:#7DB7F5}.v-stage[data-on=B] .eq{fill:#A7E3DA}.v-stage[data-on=L] .wL,.v-stage[data-on=R] .wR,.v-stage[data-on=B] .wB{opacity:1!important}
+  @keyframes v-e{from{transform:scaleY(.4)}to{transform:scaleY(1.25)}}@keyframes v-r{from{opacity:.9;transform:scale(.8)}to{opacity:0;transform:scale(2)}}
+  .v-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.v-chip{background:none;display:flex;align-items:center;justify-content:center;gap:8px;height:42px;border:1px solid #2A323C;border-radius:10px;font-size:14.5px;color:#A3AEBB}.v-chip i{font-style:normal;font-size:12px;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;background:#232B35;color:#C9D1DB}.v-chip.past{color:#E6EAF0}.v-chip.lit{border-color:#2DD4BF;background:#0F2F2C;color:#fff;font-weight:600}.v-chip.lit i{background:#2DD4BF;color:#062B27}
+  .v-act{height:44px;display:flex;gap:8px;align-items:center;justify-content:center}.v-act button{height:42px;padding:0 18px;border:1px solid #3F8F87;border-radius:10px;background:#17302E;color:#E6EAF0;font-size:14.5px;font-weight:600}.v-act .go{min-width:150px;border:0;background:#2DD4BF;color:#062B27;font-size:15.5px;font-weight:700}.v-act .go:hover{background:#5EEAD4}.v-act .soft{background:none;border-color:#7B8794}.v-act .txt{background:none;border-color:transparent;font-weight:500;text-decoration:underline}.v-act[data-st=ask] button:not(.txt){min-width:104px}.v-play{font-size:14.5px;color:#A3AEBB}
+  .v-foot{display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:14px}.v-snd{display:flex;align-items:center;gap:6px}.v-snd span{margin-right:6px}.v-snd button{min-height:40px;padding:0 16px;border:1px solid #2F3843;border-radius:9px;background:none;color:#C9D1DB;font-size:14px}.v-snd button.on{background:#2B343F;border-color:#8A97A6;color:#fff;font-weight:600}.v-vol{flex:1;max-width:320px;min-height:40px;display:flex;align-items:center;gap:10px}.v-vol input{flex:1;min-width:0;accent-color:#14A391}.v-vol output{width:38px;text-align:right}
+  .v-rh{display:flex;justify-content:space-between;font-size:16px;color:#11161C}.v-rh small{font-size:13px;font-weight:500;color:#4B5563}.v-rows div{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #EDF1F4;font-size:14.5px}.v-rows b{font-weight:500;color:#4B5563}.v-rows .r-ok{color:#0F766E;font-weight:600}.v-rows .r-bad{color:#92400E;font-weight:600}
+  .v-next{height:50px;display:flex;align-items:center;font-size:14.5px}.v-fix{flex:1;display:grid;place-items:center;height:48px;border-radius:10px;background:#0F766E;color:#fff;font-weight:700;text-decoration:none}
+  .v-tiles{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}.v-tiles a{display:flex;flex-direction:column;gap:6px;padding:12px 10px 10px;border-radius:11px;text-decoration:none;font-size:13.5px;font-weight:600;color:#1B2430}.v-tiles svg{height:40px}.v-tiles a:hover{filter:brightness(.97)}
+  .t-a{background:#E4F3F1}.t-a svg{color:#0F766E}.t-b{background:#E7EFF9}.t-b svg{color:#2F6CAD}.t-c{background:#EAF3E6}.t-c svg{color:#4B7F35}.t-d{background:#F7EFE1}.t-d svg{color:#96661A}
+  @media (max-width:900px){.vm{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:600px){.v-card{padding:12px}.v-stage{height:196px;padding:12px 6px 0}.v-act{height:94px;flex-wrap:wrap;align-content:center}.v-act[data-st=wrong] button{padding:0 11px;font-size:14px}.v-foot{flex-direction:column;align-items:stretch;gap:8px}.v-snd button{flex:1}.v-vol{max-width:none}}
+  @media (prefers-reduced-motion:reduce){.vm *{animation:none!important}}
+</style>

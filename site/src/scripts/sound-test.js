@@ -1,77 +1,192 @@
-// Homepage test: plays two short beeps on one channel and records where you heard them.
+// Homepage test: Start plays left, right, then both. One question gives the result and marks its fix row.
+import leftUrl from '../sounds/left.wav?url';
+import rightUrl from '../sounds/right.wav?url';
+import bothUrl from '../sounds/both.wav?url';
 const $ = (id) => document.getElementById(id);
-const FAULTS = [...document.querySelectorAll('.fr')].map((r) => r.id.slice(3));
 
+/* ---------- fix rows ---------- */
+const ROWS = [...document.querySelectorAll('.fr')].map((r) => r.id.slice(3));
 function openRow(k, scroll) {
   const r = $('fr-' + k);
   if (!r) return;
   r.classList.add('open');
   r.querySelector('button').setAttribute('aria-expanded', 'true');
-  if (scroll) r.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (scroll) r.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: r.offsetHeight > innerHeight * 0.8 ? 'start' : 'center' });
 }
 document.querySelectorAll('.fr>button').forEach((b) => (b.onclick = () => {
-  const r = b.parentNode, o = !r.classList.contains('open');
-  r.classList.toggle('open', o); b.setAttribute('aria-expanded', String(o));
+  const o = b.parentNode.classList.toggle('open');
+  b.setAttribute('aria-expanded', String(o));
 }));
 document.querySelectorAll('[data-open],[data-row]').forEach((a) => (a.onclick = (e) => {
   e.preventDefault(); openRow(a.dataset.open || a.dataset.row, true);
 }));
-
 // Links such as /#fr-nosound open that row.
 if (location.hash.startsWith('#fr-')) openRow(location.hash.slice(4), true);
 
-let ac,cur=null,heard={},res={L:null,R:null,B:null},faults=new Set(),why={},tm;
-const label={L:'left speaker',R:'right speaker',B:'both speakers'},Nm={L:'Left',R:'Right',B:'Both'};
-function quiet(){clearTimeout(tm);if(ac){ac.close();ac=null}$('sL').classList.remove('play');$('sR').classList.remove('play');$('chip').classList.remove('live');$('chipT').textContent=cur?'Waiting for your answer':'Not started';}
-function play(p){quiet();cur=p;ac=new AudioContext();const v=$('vol').value/100*.4;
- [0,.45].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain(),pn=ac.createStereoPanner();o.frequency.value=880;pn.pan.value=p==='L'?-1:p==='R'?1:0;g.gain.setValueAtTime(0,ac.currentTime+t);g.gain.linearRampToValueAtTime(v,ac.currentTime+t+.02);g.gain.linearRampToValueAtTime(0,ac.currentTime+t+.3);o.connect(g).connect(pn).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.32)});
- if(p!=='R')$('sL').classList.add('play');if(p!=='L')$('sR').classList.add('play');
- $('chip').classList.add('live');$('chipT').textContent='Playing';
- $('msg').innerHTML='Playing the <b>'+label[p]+'</b>. Where did you hear it?';
- document.querySelectorAll('.pick button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
- $('q').textContent='Where did you hear it?';document.querySelectorAll('.ans button').forEach(b=>b.disabled=false);
- tm=setTimeout(()=>{$('sL').classList.remove('play');$('sR').classList.remove('play');$('chip').classList.remove('live');$('chipT').textContent='Waiting for your answer'},900);}
-function markFaults(){const any=Object.values(res).every(x=>x!==null);
- FAULTS.forEach(k=>{const c=$('sc-'+k);c.className='stc';c.textContent='Not tested';if(faults.has(k)){c.className='stc you';c.textContent='Your result'}else if(any&&['silent','swapped','mono','nosound'].includes(k)){c.className='stc none';c.textContent='Not found'}});}
-function answer(a){if(!cur)return;const ok=a===cur;res[cur]=ok;heard[cur]=a;delete why[cur];let w='Works';
- if(!ok){if(a==='N'){w='Silent';why[cur]=(cur==='B'?'nosound':'silent')}else if(cur!=='B'&&a!=='B'){w='Swapped';why[cur]=('swapped')}else if(cur!=='B'&&a==='B'){w='Both sides';why[cur]=('mono')}else{w='One side';why[cur]=('silent')}}
- // Read the answers together: silent on every side is no sound, and all sound from one side is a silent side.
- if(heard.L==='N'&&heard.R==='N'){why.L=why.R='nosound'}else ['L','R'].forEach(k=>{if(heard[k]==='N')why[k]='silent'});
- const one=(heard.L==='R'&&heard.R==='R')||(heard.L==='L'&&heard.R==='L');
- ['L','R'].forEach(k=>{if(heard[k]&&heard[k]!=='N'&&heard[k]!=='B'&&heard[k]!==k){why[k]=one?'silent':'swapped';if(k!==cur){$('r'+k).textContent=$('st'+k).textContent=one?'Wrong side':'Swapped'}else w=one?'Wrong side':'Swapped'}});
- faults=new Set(Object.values(why));
- const r=$('r'+cur);r.textContent=w;r.className=ok?'ok':'bad';
- if(cur!=='B'){$('st'+cur).textContent=w;$('st'+cur).className='st '+(ok?'ok':'bad')}
- const done=Object.values(res).filter(x=>x!==null).length;$('cnt').textContent=done+' of 3';
- const next=['L','R','B'].find(k=>res[k]===null),bad=faults.size>0;
- $('res').hidden=!bad&&!!next;$('res').innerHTML=bad?'<b>Something is wrong</b><a href="#fix" id="seeFix">See the fix ↓</a>':next?'<b>Next: '+Nm[next]+'</b>Press it in the test.':'<b>Your speakers work</b>Left, right and both are fine.';
- if(bad)$('seeFix').onclick=e=>{e.preventDefault();openRow([...faults][0],true)};
- $('msg').innerHTML=next?'Now press <b>'+Nm[next]+'</b>.':'All done.';
- markFaults();cur=null;document.querySelectorAll('.ans button').forEach(b=>b.disabled=true);$('q').textContent='Play a sound first, then tell us where you heard it.';document.querySelectorAll('.pick button').forEach(b=>b.classList.remove('on'));quiet();}
-document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>play(b.dataset.p));
-document.querySelectorAll('.ans button').forEach(b=>b.onclick=()=>answer(b.dataset.a));
-$('reset').onclick=()=>{cur=null;heard={};quiet();res={L:null,R:null,B:null};why={};faults.clear();markFaults();['L','R','B'].forEach(k=>{$('r'+k).textContent='Not tested';$('r'+k).className=''});['L','R'].forEach(k=>{$('st'+k).textContent='Not played';$('st'+k).className='st'});$('cnt').textContent='0 of 3';$('res').hidden=true;$('msg').innerHTML='Start with <b>Left</b>. You\'ll hear two beeps · about 30 s in all.'};
-$('vol').oninput=e=>$('vv').textContent=e.target.value+'%';
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest?.('[role=tab]')||$('test').getBoundingClientRect().bottom<80)return;if(e.key==='ArrowLeft')play('L');else if(e.key==='ArrowRight')play('R');else if(e.key===' '&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='SUMMARY'&&e.target.tagName!=='A'){e.preventDefault();play('B')}else if(e.key==='Escape')quiet()});
-
-// Hick's Law: one bright action at a time. Runs after each press and sets what stands out or shows.
-const hk = $('hk'), order = ['L', 'R', 'B'];
-let played = false;
-$('hkFix').onclick = () => openRow([...faults][0], true);
-function sync() {
-  const asking = cur !== null, next = asking ? '' : order.find((k) => res[k] === null) || '';
-  const bad = faults.size > 0, done = !asking && !next;
-  Object.entries({ asking, played, 'done-ok': done && !bad, 'done-bad': done && bad }).forEach(([c, on]) => hk.classList.toggle(c, on));
-  document.querySelectorAll('.pick button').forEach((b) => b.classList.toggle('go', played && b.dataset.p === next));
-  ['L', 'R'].forEach((k) => $('s' + k).classList.toggle('next', played && (next === k || next === 'B')));
-  document.querySelector('.more-t p').textContent = done && !bad ? 'Next: pick another test' : 'More tests';
-  $('hkFix').disabled = false;
-  if (!asking) {
-    $('q').textContent = done ? (bad ? 'Something is wrong.' : 'Your speakers work.') : 'Your answer goes here after the beeps.';
-    $('chipT').textContent = done ? 'Done' : 'Step ' + (order.indexOf(next) + 1) + ' of 3';
-  }
-  if ($('res').hidden) { $('res').hidden = false; $('res').innerHTML = '<b>Next: Left</b>Press it in the test.'; }
+/* ---------- sound ---------- */
+const NAME = { L: 'Left', R: 'Right', B: 'Both' }, SEQ = ['L', 'R', 'B'], TAU = 2 * Math.PI, clips = {};
+let ctx, vol, src, token = 0, on = '', st = 'idle', fault = '', played = 0, auto = true, next = null;
+const level = () => ($('vol').value / 100) ** 1.5;
+function audio() {
+  if (!ctx) { if (navigator.audioSession) navigator.audioSession.type = 'playback'; /* iPhone: play with the silent switch on */ ctx = new AudioContext(); vol = ctx.createGain(); vol.gain.value = level(); vol.connect(ctx.destination); }
+  return ctx.resume();
 }
-addEventListener('click', (e) => { if (e.target.closest('.pick button')) played = true; if (e.target.closest('#reset')) played = false; sync(); });
-addEventListener('keydown', () => { if (cur !== null) played = true; sync(); });
-sync();
+function make(len, fn) {
+  const r = ctx.sampleRate, b = ctx.createBuffer(1, Math.ceil(len * r), r), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = fn(i / r);
+  return b;
+}
+const sounds = {
+  beeps: () => make(1.15, (t) => { const p = t % 0.4, e = p < 0.27 ? Math.min(1, p / 0.015, (0.27 - p) / 0.03) : 0; return 0.5 * e * Math.sin(TAU * 880 * t); }),
+};
+// The voice files load on the first press. If one can't load, that side plays beeps instead.
+const VOICE = { L: leftUrl, R: rightUrl, B: bothUrl };
+const spoken = (ch) => (clips['voice' + ch] ||= fetch(VOICE[ch]).then((r) => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).catch(() => { delete clips['voice' + ch]; return (clips.beeps ||= sounds.beeps()); }));
+function hush() {
+  token++; on = '';
+  if (!src) return;
+  const { node, env } = src, t = ctx.currentTime;
+  env.gain.cancelScheduledValues(t); env.gain.setTargetAtTime(0, t, 0.012); node.stop(t + 0.08); src = null;
+}
+// Plays one side. Gives true when it ends by itself, false when something else took over.
+async function play(ch) {
+  hush(); const me = token; on = ch; draw(); await audio();
+  if (me !== token) return false;
+  const kind = $('snd').value;
+  if (kind === 'voice') SEQ.forEach(spoken);
+  const b = kind === 'voice' ? await spoken(ch) : (clips[kind] ||= sounds[kind]());
+  if (me !== token) return false;
+  const node = ctx.createBufferSource(), env = ctx.createGain(), pan = ctx.createStereoPanner(), an = ctx.createAnalyser(), t = ctx.currentTime + 0.18, end = t + b.duration;
+  an.fftSize = 512; node.buffer = b; pan.pan.value = ch === 'L' ? -1 : ch === 'R' ? 1 : 0;
+  node.connect(env); env.connect(pan).connect(vol); env.connect(an);
+  env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(1, t + 0.015); env.gain.setValueAtTime(1, end - 0.03); env.gain.linearRampToValueAtTime(0, end);
+  node.start(t); src = { node, env, an };
+  await new Promise((r) => (node.onended = r));
+  if (me !== token) return false;
+  src = null; on = ''; return true;
+}
+async function start() {
+  st = 'play'; fault = ''; played = 0; mark();
+  for (const k of SEQ) {
+    if (!(await play(k))) return;
+    played++; const me = token;
+    if (!auto && played < 3) { st = 'step'; draw(true); await new Promise((r) => (next = r)); if (me === token) st = 'play'; }
+    else { draw(); await new Promise((r) => setTimeout(r, 600)); }
+    if (me !== token) return;
+  }
+  st = 'ask'; draw(true);
+}
+async function single(k) { if (st !== 'play' && st !== 'step' && (await play(k))) draw(); }
+function reset() { hush(); st = 'idle'; fault = ''; played = 0; mark(); draw(); }
+
+/* ---------- radar: one colour, slow ripples on the playing side ---------- */
+const cv = $('cv'), g = cv.getContext('2d'), H = 266, GREY = '#4C5866', TEAL = '#2DD4BF', calm = matchMedia('(prefers-reduced-motion: reduce)');
+const lean = { L: 0, R: 0 };
+let last = 0, frame = 0, W = 840, X = 420, A = 205, text = 16; // width, centre, arc radius, label size
+const line = (c, w, a, f) => { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); f(); g.stroke(); g.globalAlpha = 1; };
+const fill = (c, a, f) => { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); f(); g.fill(); g.globalAlpha = 1; };
+const Y = 250, dir = (d, r) => [X + r * Math.sin(d * TAU / 360), Y - r * Math.cos(d * TAU / 360)];
+function speaker(x, k) {
+  const m = lean[k], r = 34;
+  fill('#171C23', 1, () => g.roundRect(x - 54, 40, 108, 172, 12));
+  for (const [c, a] of [[GREY, 1 - m], [TEAL, m]]) line(c, 2.5, a, () => { g.roundRect(x - 54, 40, 108, 172, 12); g.moveTo(x + r, 156); g.arc(x, 156, r, 0, TAU); g.moveTo(x + 13, 80); g.arc(x, 80, 13, 0, TAU); });
+  g.font = `600 ${text}px system-ui,sans-serif`; g.textAlign = 'center'; g.fillStyle = m > 0.4 ? TEAL : '#AEB8C4'; g.fillText(NAME[k], x, 238);
+}
+// Three soft ripples drift slowly from the playing side to the middle. Nothing swings across.
+const SLOW = 4500; // ms for one ripple to reach the middle
+function ripples(a, m, now) {
+  for (let n = 0; n < 3; n++) {
+    const f = 1 - ((now / SLOW + n / 3) % 1);
+    line(TEAL, 3, m * Math.sin(f * Math.PI) ** 0.8, () => g.arc(X, Y, 20 + f * (A - 34), (a - 104) * TAU / 360, (a - 76) * TAU / 360));
+  }
+}
+function paint() {
+  const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(2, devicePixelRatio || 1), box = cv.parentElement, iw = box.clientWidth, ih = box.clientHeight, small = iw < 520;
+  W = small ? 660 : 840; X = W / 2; A = small ? 188 : 205;
+  const k = Math.min(iw / W, ih / H) * d;
+  text = Math.max(16, (13 * d) / k);
+  if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(k, 0, 0, k, (cv.width - W * k) / 2, box.offsetTop * d + (ih * d - H * k) / 2);
+  line('#333D48', 2, 1, () => g.arc(X, Y, A, Math.PI, TAU));
+  const now = calm.matches ? 0 : performance.now();
+  ripples(-60, lean.L, now); ripples(60, lean.R, now);
+  fill('#E6EAF0', 1, () => g.arc(X, Y, 6, 0, TAU));
+  speaker(small ? 57 : 92, 'L'); speaker(small ? 603 : 748, 'R');
+}
+function tick() {
+  const now = performance.now(), dt = Math.max(0, now - last), ease = calm.matches ? 1 : 1 - Math.exp(-dt / 220); last = now;
+  let busy = on !== '';
+  for (const k of ['L', 'R']) { lean[k] += ((on === k || on === 'B' ? 1 : 0) - lean[k]) * ease; if (on === '' && lean[k] > 0.01) busy = true; }
+  paint(); if (busy) frame = requestAnimationFrame(tick);
+}
+const wake = () => { cancelAnimationFrame(frame); last = performance.now(); tick(); };
+new ResizeObserver(paint).observe(cv);
+
+/* ---------- result ---------- */
+// key: [answer, verdict, tip, fix row, words for each side]
+const FAULT = {
+  ls: ['Left silent', 'Left side is silent', 'Push the plug fully in, then set Balance to the middle.', 'silent', { L: 'Silent', B: 'One side' }],
+  rs: ['Right silent', 'Right side is silent', 'Push the plug fully in, then set Balance to the middle.', 'silent', { R: 'Silent', B: 'One side' }],
+  sw: ['Swapped', 'Left and right are swapped', 'Turn headphones around, or swap the speaker plugs.', 'swapped', { L: 'On the right', R: 'On the left' }],
+  mo: ['Same on both', 'Same sound on both sides', 'Turn off Mono audio in your sound settings.', 'mono', { L: 'Both sides', R: 'Both sides' }],
+  ns: ['No sound', 'No sound at all', 'Turn the volume up, then check your output.', 'nosound', { L: 'Silent', R: 'Silent', B: 'Silent' }],
+};
+// Fix rows: the matching one says "Your result", the ones this test rules out say "Not found".
+function mark() {
+  const done = st === 'ok' || st === 'bad', row = FAULT[fault]?.[3];
+  ROWS.forEach((k) => {
+    const c = $('sc-' + k), mine = done && k === row, out = done && !mine && ['silent', 'swapped', 'mono', 'nosound'].includes(k);
+    c.className = 'stc' + (mine ? ' you' : out ? ' none' : ''); c.textContent = mine ? 'Your result' : out ? 'Not found' : 'Not tested';
+  });
+}
+const btn = (a, t, c = '') => `<button type="button" data-a="${a}" class="${c}">${t}</button>`;
+let shown = $('act').innerHTML;
+function draw(focus) {
+  const f = FAULT[fault], end = st === 'ok' || st === 'bad', act = $('act'), up = NAME[SEQ[played]]?.toLowerCase();
+  $('status').textContent = on ? 'Playing: ' + NAME[on] : { idle: 'Ready to test', play: 'Listen…', step: 'Now play ' + up, ask: 'Was every side correct?', wrong: 'What did you hear?', ok: 'Your sound works', bad: f?.[1] }[st];
+  const html = {
+    idle: () => btn('start', 'Start test', 'go') + `<small>${auto ? 'Plays left, right, then both. About 6 seconds.' : 'Plays one side at a time. You press for the next one.'}</small>`,
+    step: () => btn('next', 'Play ' + up, 'go') + `<small>${played} of 3 played</small>`,
+    play: () => `<div class="rd-row">${SEQ.map((k, i) => `<span class="${on === k ? 'now' : i < played ? 'was' : ''}">${NAME[k]}</span>`).join('')}</div>`,
+    ask: () => `<div class="rd-row two">${btn('yes', '✓ Yes')}${btn('no', '✕ No')}</div><small>Left on the left, right on the right, then both.</small>`,
+    wrong: () => `<div class="rd-row five">${Object.entries(FAULT).map(([k, x]) => btn(k, x[0])).join('')}</div>`,
+    ok: () => btn('start', 'Test again') + '<small>Left and right are the right way round.</small>',
+    bad: () => `<div class="rd-row two"><a class="go" href="#fr-${f[3]}" data-a="fix">See the fix</a>${btn('start', 'Test again')}</div><small>${f[2]}</small>`,
+  }[st]();
+  if (html !== shown) {
+    const had = act.contains(document.activeElement);
+    act.innerHTML = shown = html;
+    if (had || (focus && document.activeElement === document.body)) act.querySelector('button,a')?.focus({ preventScroll: true });
+  }
+  SEQ.forEach((k, i) => {
+    const e = document.querySelector(`[data-r=${k}]`), bad = end && f?.[4][k], good = end && !bad;
+    e.classList.toggle('on', on === k); e.classList.toggle('was', i < played); e.classList.toggle('good', good); e.classList.toggle('wrong', !!bad);
+    e.lastElementChild.textContent = on === k ? 'Playing' : bad || (good ? 'Works' : i < played ? 'Played' : 'Not played');
+  });
+  $('badge').textContent = end ? (f ? 'Problem found' : 'All 3 work') : played + ' of 3 played';
+  $('badge').className = end ? (f ? 'n' : 'y') : '';
+  wake();
+}
+
+/* ---------- controls ---------- */
+document.querySelector('.rd').addEventListener('click', (e) => {
+  const a = e.target.closest('[data-a]')?.dataset.a, c = e.target.closest('[data-ch]');
+  if (c) single(c.dataset.ch);
+  else if (a === 'start') start();
+  else if (a === 'next') next?.();
+  else if (a === 'fix') { e.preventDefault(); openRow(FAULT[fault][3], true); }
+  else if (a) { hush(); if (a === 'yes') st = 'ok'; else if (a === 'no') st = 'wrong'; else { st = 'bad'; fault = a; } mark(); draw(); }
+});
+$('reset').onclick = reset;
+$('auto').onclick = () => {
+  auto = !auto; $('auto').setAttribute('aria-checked', String(auto)); $('auto').querySelector('b').textContent = auto ? 'On' : 'Off';
+  if (auto && st === 'step') next?.(); else draw();
+};
+$('vol').oninput = () => { $('volv').textContent = $('vol').value + '%'; if (ctx) vol.gain.setTargetAtTime(level(), ctx.currentTime, 0.015); };
+// Left and Right arrow keys replay one side while the test is on screen.
+addEventListener('keydown', (e) => {
+  const k = { ArrowLeft: 'L', ArrowRight: 'R' }[e.key];
+  if (!k || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest?.('input,select,textarea,[role=tab]') || $('test').getBoundingClientRect().bottom < 80) return;
+  single(k);
+});
+draw();

@@ -1,251 +1,136 @@
-// Speaker page: four tests, one sound at a time, results in the panel and in the fix list.
-import { cardHTML, resultHTML, hz, TONES, START, KEYS, type Res } from './speaker-cards';
-
-type Play = { f?: number; to?: number; dur: number; pan?: number; invert?: boolean; noise?: number };
-const pg = document.querySelector<HTMLElement>('.pg')!;
-const hosts = [...pg.querySelectorAll<HTMLElement>('[data-t]')];
-const res: Res = {};
-const marks: Record<string, Record<string, 'you' | 'none'>> = {};
-const volume = () => pg.querySelector<HTMLInputElement>('input[type=range]')!;
-const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-
-/* ---------- sound ---------- */
-let ac: AudioContext | null = null, timers: number[] = [], owner: (() => void) | null = null;
-let flip: GainNode | null = null, osc: OscillatorNode | null = null;
-
-function quiet() {
-  timers.forEach(clearTimeout); timers = []; osc = null; flip = null;
-  if (ac) { ac.close(); ac = null; }
-  if (owner) { const o = owner; owner = null; o(); }
+// Speaker page: runs the three tests, fills the result panel and marks the matching fix.
+import leftUrl from '../sounds/left.wav?url';
+import rightUrl from '../sounds/right.wav?url';
+import bothUrl from '../sounds/both.wav?url';
+import { resultHTML, KEYS } from './speaker-cards';
+// iPhone: play even when the silent switch is on.
+const ses = (navigator as unknown as { audioSession?: { type: string } }).audioSession; if (ses) ses.type = 'playback';
+type R = { ok: boolean; word: string; note: string; fix?: string };
+const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!, all = (s: string) => [...document.querySelectorAll<HTMLElement>(s)];
+const root = $('.x'), TAU = Math.PI * 2;
+const HINT: Record<string, string> = { lr: 'Plays left, right, then both. About 6 seconds.', tone: 'One sound, low to high. 15 seconds.', wire: 'For 2 separate speakers. Sit in the middle.' };
+const num = (n: number) => n.toLocaleString('en-US') + ' Hz', near = (n: number) => (n < 1000 ? Math.round(n / 5) * 5 : Math.round(n / 50) * 50);
+const st: Record<string, string> = { lr: 'idle', tone: 'idle', wire: 'idle' };
+let last = 'lr', pk = '', on = '', auto = true, sound = 'voice', hz = 40, lowAt = 0, note = 100, token = 0;
+const res: Record<string, R> = {};
+/* sound */
+let ac: AudioContext | null = null, kill: (() => void) | null = null, main: GainNode | null = null; // main: the volume slider, live
+const vol = () => (+$<HTMLInputElement>('#xvol').value / 100) ** 1.5;
+function cutSound() { token++; on = ''; kill?.(); kill = null; }
+// Stops the sound and puts an unfinished test back to its start.
+function hush() { cutSound(); pk = ''; KEYS.forEach((k) => { if (['play', 'step', 'ask', 'wrong'].includes(st[k])) { st[k] = 'idle'; draw(k); } }); }
+async function out(o: { f?: number; to?: number; dur?: number; pan?: number; noise?: boolean; flip?: boolean; url?: string; beeps?: boolean; lp?: number }) {
+  cutSound(); const me = token; ac ||= new AudioContext(); await ac.resume(); const a = ac; if (!main) { main = a.createGain(); main.connect(a.destination); } main.gain.value = vol(); let dur = o.dur || 1, src: OscillatorNode | AudioBufferSourceNode;
+  const g = a.createGain();
+  if (o.url) { try { const b = await a.decodeAudioData(await (await fetch(o.url)).arrayBuffer()); if (me !== token) return false; const n = a.createBufferSource(); n.buffer = b; dur = b.duration; src = n; } catch { return out({ ...o, url: undefined, beeps: true }); } }
+  else if (o.beeps || o.noise) { dur = o.beeps ? 1.1 : dur; const b = a.createBuffer(1, a.sampleRate * dur, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) { const t = i / a.sampleRate, p = t % 0.4; d[i] = o.noise ? Math.random() * 2 - 1 : p < 0.27 ? 0.5 * Math.min(1, p / 0.015, (0.27 - p) / 0.03) * Math.sin(TAU * 880 * t) : 0; } const n = a.createBufferSource(); n.buffer = b; src = n; }
+  else { const n = a.createOscillator(); n.frequency.value = o.f!; if (o.to) { n.frequency.setValueAtTime(o.f!, a.currentTime); n.frequency.exponentialRampToValueAtTime(o.to, a.currentTime + dur); } src = n; }
+  if (o.noise) { const l = a.createBiquadFilter(); l.frequency.value = o.lp || 350; src.connect(l); l.connect(g); } else src.connect(g);
+  const t = a.currentTime, v = o.url || o.beeps ? 1 : o.noise ? 2.2 : o.f! > 4000 ? 0.3 : 0.6;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.04); if (o.to) g.gain.linearRampToValueAtTime(v * 0.35, t + dur - 0.06); else g.gain.setValueAtTime(v, t + dur - 0.06); g.gain.linearRampToValueAtTime(0, t + dur);
+  if (o.noise) { const m = a.createChannelMerger(2), i = a.createGain(); i.gain.value = o.flip ? -1 : 1; g.connect(m, 0, 0); g.connect(i); i.connect(m, 0, 1); m.connect(main); } else { const p = a.createStereoPanner(); p.pan.value = o.pan || 0; g.connect(p); p.connect(main); }
+  src.start(t); src.stop(t + dur);
+  await new Promise<void>((r) => { src.onended = () => r(); kill = () => { g.gain.cancelScheduledValues(a.currentTime); g.gain.setTargetAtTime(0, a.currentTime, 0.015); src.stop(a.currentTime + 0.1); r(); }; });
+  if (me !== token) return false; kill = null; return true;
 }
-
-// `end` runs when the sound stops for any reason; `next` runs instead when it finishes by itself.
-function sound(p: Play, end: () => void, next?: () => void) {
-  quiet(); owner = end; ac = new AudioContext();
-  const a = ac, t = a.currentTime + 0.03, g = a.createGain();
-  let v = (+volume().value / 100) * 0.4 * ((p.f || 0) > 4000 ? 0.5 : 1), src: OscillatorNode | AudioBufferSourceNode;
-  if (p.noise) {
-    const b = a.createBuffer(1, Math.ceil(a.sampleRate * p.dur), a.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    const n = a.createBufferSource(), l = a.createBiquadFilter(); n.buffer = b; l.frequency.value = p.noise;
-    n.connect(l); l.connect(g); src = n; v *= 2;
-  } else {
-    const o = a.createOscillator(); o.frequency.setValueAtTime(p.f!, t);
-    if (p.to) o.frequency.exponentialRampToValueAtTime(p.to, t + p.dur);
-    o.connect(g); src = osc = o;
-  }
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.04);
-  g.gain.setValueAtTime(v, t + p.dur - 0.08); g.gain.linearRampToValueAtTime(0, t + p.dur);
-  if (p.invert !== undefined) {
-    const m = a.createChannelMerger(2), i = a.createGain(); i.gain.value = p.invert ? -1 : 1; flip = i;
-    g.connect(m, 0, 0); g.connect(i); i.connect(m, 0, 1); m.connect(a.destination);
-  } else { const s = a.createStereoPanner(); s.pan.value = p.pan ?? 0; g.connect(s); s.connect(a.destination); }
-  src.start(t); src.stop(t + p.dur);
-  timers.push(window.setTimeout(next ? () => { owner = null; next(); } : quiet, p.dur * 1000 + (next ? 350 : 80)));
-}
-
-/* ---------- result panel and fix list ---------- */
-function openRow(k: string, scroll = false) {
-  const r = document.getElementById('fr-' + k); if (!r) return;
-  r.classList.add('open'); r.querySelector('button')!.setAttribute('aria-expanded', 'true');
-  if (scroll) r.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
-}
-function render() {
-  pg.querySelector('[data-result]')!.innerHTML = resultHTML(res);
-  document.querySelectorAll<HTMLElement>('.fr').forEach((row) => {
-    const k = row.id.slice(3), all = Object.values(marks).map((m) => m[k]), c = row.querySelector('.stc')!;
-    const s = all.includes('you') ? 'you' : all.includes('none') ? 'none' : '';
-    c.className = 'stc ' + s; c.textContent = s === 'you' ? 'Your result' : s ? 'Not found' : 'Not tested';
-  });
-}
-document.querySelectorAll<HTMLElement>('.fr>button').forEach((b) => b.addEventListener('click', () => {
-  b.setAttribute('aria-expanded', String(b.parentElement!.classList.toggle('open')));
-}));
-document.addEventListener('click', (e) => {
-  const a = (e.target as HTMLElement).closest<HTMLElement>('[data-row]');
-  if (a) { e.preventDefault(); openRow(a.dataset.row!, true); }
-});
-if (location.hash.startsWith('#fr-')) openRow(location.hash.slice(4), true);
-
-/* ---------- hold the buzzing note ---------- */
-const hold = document.querySelector<HTMLElement>('[data-hold]')!, holdPlay = hold.querySelector<HTMLButtonElement>('[data-hp]')!;
-let note = 100;
-const showNote = (saved?: boolean) => {
-  hold.querySelector('[data-hn]')!.textContent = hz(note);
-  if (saved !== undefined) hold.querySelector('[data-hs]')!.textContent = saved ? 'Saved from your test. Step it until the buzz is loudest.' : 'No saved note yet. Step up or down until it buzzes.';
+const wait = (ms: number) => { const me = token; return new Promise<boolean>((r) => setTimeout(() => r(me === token), ms)); };
+/* pictures: one accent, thin lines */
+const spk = (x: number, c: string, t: string) => `<g class="sp ${c}"><rect x="${x}" y="42" width="84" height="132" rx="12"/><circle cx="${x + 42}" cy="74" r="11"/><circle cx="${x + 42}" cy="126" r="27"/><circle class="co" cx="${x + 42}" cy="126" r="9"/><text x="${x + 42}" y="198">${t}</text></g>`;
+const arcs = (l: boolean) => `<g class="rp ${l ? 'l' : 'r'}">${[0, 1, 2].map((i) => { const x = l ? 172 + i * 38 : 468 - i * 38, h = 26 + i * 16, b = l ? 16 + i * 6 : -16 - i * 6; return `<path style="--i:${i}" d="M${x} ${108 - h}q${b} ${h} 0 ${h * 2}"/>`; }).join('')}</g>`;
+// Frequency test: a wave that gets tighter from low to high
+const X = (f: number) => 24 + (Math.log(f / 40) / Math.log(200)) * 312;
+const chirp = (to: number) => { let d = '', p = 0; for (let x = 24; x <= to; x += 0.7) { p += 0.045 * 22 ** ((x - 24) / 312); d += `${x === 24 ? 'M' : 'L'}${x.toFixed(1)} ${(40 + 27 * Math.sin(p)).toFixed(1)}`; } return d; };
+// Polarity test: the left and right wave, and under them what you hear (they add up, or cancel)
+const wave = (y: number, amp: number, c: string) => { let d = ''; for (let x = 0; x <= 200; x += 4) d += `${x ? 'L' : 'M'}${x} ${(y - amp * Math.sin((x / 200) * Math.PI * 6)).toFixed(1)}`; return `<path class="wv ${c}" d="${d}"/>`; };
+const tile = (n: string, lit: boolean) => `<div class="wtile ${lit ? 'on' : ''}"><b>Sound ${n}</b><svg viewBox="0 0 200 74" preserveAspectRatio="none" aria-hidden="true">${wave(20, 9, 'a')}${wave(20, n === '1' ? 9 : -9, 'b')}${wave(54, n === '1' ? 16 : 0.8, 'sum')}</svg></div>`;
+const PIC: Record<string, () => string> = {
+  lr: () => spk(60, 'l', 'Left') + spk(496, 'r', 'Right') + arcs(true) + arcs(false),
+  tone: () => `<path d="${chirp(336)}"/><path class="on" id="fw" d="${st.tone === 'idle' ? '' : chirp(st.tone === 'play' ? X(hz) : 336)}"/><text x="24" y="87" class="s">Low 40 Hz</text><text x="336" y="87" class="e">High 8,000 Hz</text>`,
+  wire: () => ['1', '2'].map((n) => tile(n, on === n || (res.wire ? !!res.wire.fix === (n === '2') && res.wire.word !== 'Not sure' : false))).join(''),
 };
-holdPlay.addEventListener('click', () => {
-  if (holdPlay.classList.contains('play')) { quiet(); return; }
-  sound({ f: note, dur: 20 }, () => { holdPlay.classList.remove('play'); holdPlay.textContent = 'Play'; });
-  holdPlay.classList.add('play'); holdPlay.textContent = 'Playing';
+/* screen */
+const b = (a: string, t: string, c = '') => `<button type="button" data-a="${a}" class="${c}">${t}</button>`;
+const nextKey = () => KEYS.find((k) => !res[k]);
+// The one bright button: the current test, its fix, or the next test.
+const hot = () => (!res[last] ? last : res[last].fix || last === 'lr' ? last : nextKey() || '');
+const SAY: Record<string, () => string> = { tone: () => (res.tone.ok ? 'All clear' + (lowAt ? ', heard from ' + num(lowAt) : '') : res.tone.word + (res.tone.note ? ' ' + res.tone.note : '')), wire: () => (res.wire.ok ? 'Correct. Both are wired the same way.' : !res.wire.fix ? 'Sit in the middle, then play it again.' : 'Reversed. Swap the wires on one speaker.') };
+function card(k: string) {
+  const c = $(`#t-${k}`), r = res[k], s = st[k], go = hot() === k ? 'go' : '', was = on; if (k !== pk) on = '';
+  c.dataset.s = s; c.querySelector('.qp')!.innerHTML = k === 'tone' ? `<svg viewBox="0 8 360 84" aria-hidden="true">${PIC.tone()}</svg>` : PIC.wire(); on = was;
+  const t = c.querySelector('.qs')!; t.className = 'qs' + (r ? (r.ok ? ' ok' : ' bad') : '');
+  t.textContent = r ? SAY[k]() : s === 'play' ? (k === 'tone' ? num(Math.round(hz)) : 'Sound ' + (on || '1')) : s === 'ask' ? (k === 'tone' ? 'How did it sound?' : 'Which one had more bass?') : HINT[k];
+  c.querySelector('.qa')!.innerHTML = r ? (r.fix ? b('fix', 'See the fix', go) + b('start', 'Test again') : b('start', 'Test again'))
+    : s === 'play' ? (k === 'wire' ? '' : lowAt ? '<span>Listen…</span>' : b('heard', 'I hear it', 'go'))
+    : s === 'ask' ? (k === 'tone' ? b('clear', 'Clear') + b('part', 'Parts missing') + b('buzz', 'It buzzed') : b('s1', 'Sound 1') + b('s2', 'Sound 2') + b('same', 'Hard to tell'))
+    : b('start', k === 'wire' ? 'Play both sounds' : 'Start', go);
+}
+function draw(k: string, focus = false) {
+  if (k !== 'lr') { card(k); if (focus) $(`#t-${k}`).querySelector<HTMLElement>('.qa button')?.focus({ preventScroll: true }); return; }
+  const c = $(`[data-c="${k}"]`), r = res[k], n = nextKey(), s = st[k], go = k === last ? 'go' : '', sound = k === pk ? on : '', was = on; on = sound;
+  c.querySelector('.xp')!.innerHTML = `<svg viewBox="0 0 640 214" class="${k} on-${sound}" aria-hidden="true">${PIC[k]()}</svg>`; on = was;
+  c.querySelector('.xs')!.textContent = s === 'play' ? (sound ? 'Playing: ' + { L: 'Left', R: 'Right', B: 'Both' }[sound] : 'Listen…') : s === 'step' ? 'Ready for the next sound' : s === 'ask' ? 'Was every side correct?' : s === 'wrong' ? 'What did you hear?' : r ? r.word : 'Ready to test';
+  c.querySelector('.xa')!.innerHTML = s === 'play' ? '<small>Listen for this sound.</small>' : s === 'step' ? b('step', 'Play next', 'go') : s === 'ask' ? b('ok', '✓ Yes') + b('wrong', '✕ No')
+    : s === 'wrong' ? b('w-Left silent', 'Left silent') + b('w-Right silent', 'Right silent') + b('w-Swapped', 'Swapped') + b('w-Same on both', 'Same on both') + b('w-No sound', 'No sound')
+    : r ? (r.fix ? b('fix', 'See the fix', go) : '') + (n && k === last ? b('next', 'Next test', r.fix ? '' : 'go') : b('start', 'Test again')) : b('start', 'Start', go) + `<small>${HINT[k]}</small>`;
+  const chip = c.querySelector('em')!; chip.textContent = r ? r.word : 'Not tested'; chip.className = r ? (r.ok ? 'ok' : 'bad') : '';
+  if (focus) c.querySelector<HTMLElement>('.xa button')?.focus({ preventScroll: true });
+}
+function panel() {
+  $('[data-result]').innerHTML = resultHTML(res); const n = nextKey();
+  all('.rr').forEach((row, i) => { if (KEYS[i] === n) { row.classList.add('now'); row.querySelector('em')!.innerHTML = n === 'lr' ? 'Next' : `<a href="#t-${n}" data-go="${n}">Next ↓</a>`; } });
+  const bar = $('#xbar'), full = !!lowAt && st.tone === 'done' && res.tone?.fix !== 'high', P = (f: number) => (Math.log(f / 30) / Math.log(16000 / 30)) * 100; bar.hidden = !full; if (full) { bar.style.left = P(lowAt) + '%'; bar.style.right = 100 - P(8000) + '%'; }
+  $('#xyou').textContent = res.tone ? (full ? 'from ' + num(lowAt) : res.tone.word) : 'Not tested yet';
+  all('.fr').forEach((f) => { const hit = KEYS.some((k) => res[k]?.fix && f.id === 'fr-' + res[k].fix), c = f.querySelector('.stc')!; const fine = res[f.dataset.t!]?.ok; c.className = hit ? 'stc you' : fine ? 'stc none' : 'stc'; c.textContent = hit ? 'Your result' : fine ? 'OK' : 'Not tested'; });
+}
+const paint = () => { KEYS.forEach((k) => draw(k)); panel(); };
+const done = (k: string, ok: boolean, word: string, note = '', fix?: string) => { st[k] = 'done'; on = ''; pk = ''; res[k] = { ok, word, note, fix }; paint(); draw(k, true); };
+const clear = (k: string) => { delete res[k]; st[k] = 'idle'; if (k === 'tone') { lowAt = 0; hz = 40; } };
+let go: (() => void) | null = null;
+const pause = async (k: string, ms: number) => { if (auto) { draw(k); return wait(ms); } st[k] = 'step'; draw(k, true); const me = token; await new Promise<void>((r) => (go = r)); return me === token; };
+async function start(k: string) {
+  hush(); clear(k); last = k; pk = k; st[k] = 'play'; paint();
+  if (k === 'lr') {
+    for (const p of ['L', 'R', 'B']) {
+      st.lr = 'play'; const s = out({ pan: p === 'L' ? -1 : p === 'R' ? 1 : 0, ...(sound === 'voice' ? { url: { L: leftUrl, R: rightUrl, B: bothUrl }[p] } : { beeps: true }) }); on = p; draw(k);
+      if (!(await s)) return; on = ''; if (p !== 'B' && !(await pause(k, 600))) return;
+    }
+    st.lr = 'ask'; draw(k, true);
+  } else if (k === 'tone') {
+    const s = out({ f: 40, to: 8000, dur: 15 }), t0 = performance.now(), me = token, c = $('#t-tone'); draw(k, true);
+    const tick = () => { if (st.tone !== 'play' || me !== token) return; hz = 40 * 200 ** Math.min(1, (performance.now() - t0) / 15e3); c.querySelector('.qs')!.textContent = num(Math.round(hz)); $('#fw').setAttribute('d', chirp(X(hz))); requestAnimationFrame(tick); }; tick();
+    if (await s) { st.tone = 'ask'; draw(k, true); }
+  } else {
+    for (const n of ['1', '2']) { const s = out({ noise: true, flip: n === '2', dur: 2.4 }); on = n; draw(k); if (!(await s)) return; on = ''; draw(k); if (n === '1' && !(await wait(400))) return; }
+    st.wire = 'ask'; draw(k, true);
+  }
+}
+function answer(k: string, a: string) {
+  if (k === 'lr') { if (a === 'ok') done(k, true, 'Works'); else if (a === 'wrong') { st.lr = 'wrong'; draw(k, true); } else { const w = a.slice(2); done(k, false, w, '', w === 'Swapped' ? 'swapped' : w === 'No sound' ? 'home-nosound' : w === 'Same on both' ? 'home-mono' : 'silent'); } }
+  if (k === 'tone') {
+    if (a === 'heard') { lowAt = near(hz); draw(k); }
+    else if (a === 'buzz') done(k, false, 'It buzzes', '', 'buzz');
+    else if (a === 'part') lowAt > 150 ? done(k, false, 'Weak bass', 'from ' + num(lowAt), 'low') : done(k, false, 'Parts missing', '', 'high');
+    else lowAt > 150 ? done(k, false, 'Weak bass', 'from ' + num(lowAt), 'low') : done(k, true, 'All clear', lowAt ? 'from ' + num(lowAt) : 'to 8,000 Hz');
+  }
+  if (k === 'wire' && a === 'same') done(k, false, 'Not sure', 'play again');
+  else if (k === 'wire') done(k, a === 's1', a === 's1' ? 'Correct' : 'Reversed', '', a === 's1' ? undefined : 'wire');
+}
+const pick = (k: string) => { hush(); last = k; paint(); const c = $('#t-' + k); c.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); c.querySelector<HTMLElement>('.xa button,.qa button')?.focus({ preventScroll: true }); };
+const reset = (k?: string) => { hush(); (k ? [k] : KEYS).forEach(clear); last = k || 'lr'; paint(); };
+/* fixes */
+const open = (k: string, scroll = false, toggle = false) => { all('.fr').forEach((r) => { const y = r.id === 'fr-' + k && !(toggle && r.classList.contains('open')); r.classList.toggle('open', y); r.querySelector('button')!.setAttribute('aria-expanded', String(y)); }); if (scroll) $('#fr-' + k).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); };
+
+root.addEventListener('click', (e) => {
+  const t = (e.target as Element).closest<HTMLElement>('button,a'); if (!t) return; const d = t.dataset, k = t.closest<HTMLElement>('[data-c]')?.dataset.c || '';
+  if (d.go) { e.preventDefault(); pick(d.go); } else if (d.row) { e.preventDefault(); fix(d.row); }
+  else if (d.x) { const o = t.parentElement!.dataset.o!; if (o === 'sound') sound = d.x; t.parentElement!.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === t))); }
+  else if (d.h) { note = Math.max(40, Math.min(900, note + +d.h)); $('#xhz').textContent = note + ' Hz'; hush(); out({ f: note, dur: 4 }); }
+  else if (t.id === 'auto2') { auto = !auto; t.setAttribute('aria-checked', String(auto)); } else if ('all' in d) reset(); else if ('reset' in d) reset(k);
+  else if (t.closest('.fr') && !t.closest('.fp')) open(t.closest('.fr')!.id.slice(3), false, true);
+  else if (d.a === 'start') start(k); else if (d.a === 'next') pick(nextKey()!); else if (d.a === 'step') { const g = go; go = null; g?.(); } else if (d.a === 'fix') fix(res[k].fix!); else if (d.a) answer(k, d.a);
 });
-hold.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => {
-  note = Math.max(40, Math.min(900, note + +b.dataset.step!)); showNote();
-  if (osc && ac && holdPlay.classList.contains('play')) osc.frequency.setTargetAtTime(note, ac.currentTime, 0.02);
-}));
-
-/* ---------- Hick's Law: one bright action at a time ---------- */
-let lastCard = 'lr', played = false;
-const cardOf = (k: string) => pg.querySelector<HTMLElement>(`[data-t="${k}"]>.cd`)!;
-const asks = (c: HTMLElement) => !!c.querySelector('.cf [data-a]:not([hidden])');
-function sync() {
-  pg.querySelectorAll('.nx').forEach((e) => e.classList.remove('nx'));
-  pg.querySelectorAll('.fixb').forEach((e) => e.remove());
-  pg.querySelectorAll<HTMLElement>('.q[data-was]').forEach((e) => { e.textContent = e.dataset.was!; delete e.dataset.was; });
-  KEYS.forEach((k) => cardOf(k).classList.toggle('asking', asks(cardOf(k))));
-  const untested = (s: string) => pg.querySelector<HTMLElement>(s);
-  const silent = res.lr?.word === 'Both silent', asking = KEYS.find((k) => asks(cardOf(k)));
-  const bad = KEYS.filter((k) => res[k]?.fix), main = !!(res.lr && res.tone && res.buzz);
-  const lr = ['L', 'R'].map((p) => pg.querySelector<HTMLElement>(`.sbtn[data-p="${p}"]`)!).find((b) => !b.querySelector('small.ok,small.bad'));
-  const lane = untested('.lanes button:not(.ok):not(.bad)');
-  let el: HTMLElement | null = null, row = '', fix = false;
-  if (asking) row = asking;
-  else if (cardOf('wire').classList.contains('playing')) { row = 'wire'; el = untested('.seg button:not(.heard)'); }
-  else if (silent) el = pg.querySelector<HTMLElement>('.vol a');
-  else if (lr) { row = 'lr'; el = lr; }
-  else if (lane) { row = 'tone'; el = lane; }
-  else if (!res.buzz) { row = 'buzz'; el = cardOf('buzz').querySelector<HTMLElement>('.pl'); }
-  else if (main && bad.length) fix = true; // the sync test is optional, so a found problem comes first
-  else if (!res.wire) { row = 'wire'; el = cardOf('wire').querySelector<HTMLElement>('.pl'); }
-  el?.classList.add('nx');
-  if (fix) {
-    const k = bad.includes(lastCard) ? lastCard : bad[0], c = cardOf(lastCard), q = c.querySelector<HTMLElement>('.q')!;
-    if (k !== lastCard) { q.dataset.was = q.textContent!; q.textContent = `To fix: ${res[k].word}.`; }
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'fixb'; b.textContent = 'See the fix'; b.dataset.row = res[k].fix!;
-    c.querySelector('.cf')!.append(b);
-  }
-  // Result panel: point at the next test.
-  pg.querySelectorAll<HTMLElement>('.rr').forEach((r, i) => {
-    const k = KEYS[i], em = r.querySelector('em')!, on = k === row && !res[k];
-    r.classList.toggle('now', on);
-    if (!res[k]) em.innerHTML = !on ? 'Not tested' : k === 'lr' ? 'Next' : `<a href="#t-${k}">Next ↓</a>`;
-  });
-  pg.classList.toggle('played', played);
-  pg.classList.toggle('all-ok', KEYS.every((k) => res[k]?.ok));
-}
-
-/* ---------- the four tests ---------- */
-function reset(k?: string) {
-  quiet(); const old = volume().value;
-  hosts.forEach((h) => {
-    const t = h.dataset.t!; if (k && t !== k) return;
-    delete res[t]; delete marks[t]; h.innerHTML = cardHTML(t); init(h);
-    if (t === 'buzz') { note = 100; showNote(false); }
-  });
-  if (!k) played = false;
-  volume().value = old; pg.querySelector('[data-vv]')!.textContent = old + '%'; render(); sync();
-  pg.querySelector<HTMLElement>(k ? `[data-t="${k}"] [data-reset]` : '[data-all]')!.focus({ preventScroll: true });
-}
-
-function init(host: HTMLElement) {
-  const k = host.dataset.t!, part: Record<string, string> = {}; let last = '', prog = 0;
-  const cd = host.firstElementChild as HTMLElement;
-  const $ = (s: string) => cd.querySelector<HTMLElement>(s)!, all = (s: string) => [...cd.querySelectorAll<HTMLElement>(s)];
-  const q = (t: string, c = '') => { $('.q').textContent = t; $('.q').className = 'q ' + c; };
-  const show = (keep: string[] | boolean) => all('.cf [data-a]').forEach((b) => (b.hidden = keep === true ? false : !keep || !keep.includes(b.dataset.a!)));
-  const chip = (t: string, c = '') => { const e = $('.ch em'); e.textContent = t; e.className = c; };
-  const done = (ok: boolean, word: string, note = '', fix?: string) => { res[k] = { ok, word, note, fix }; chip(word, ok ? 'ok' : 'bad'); render(); };
-  const undo = () => { delete res[k]; chip('Not tested'); render(); };
-  const end = () => {
-    all('.play').forEach((e) => e.classList.remove('play')); cd.classList.remove('playing', 'm-n', 'm-f');
-    const b = cd.querySelector<HTMLElement>('.pl'); if (b) b.textContent = 'Start';
-    if (cd.isConnected) sync();
-  };
-  const climb = () => 40 * Math.pow(22.5, prog);
-
-  function draw(dur: number) {
-    const W = 300, H = 72, path = $('.dw path'), num = $('[data-hz]'), t0 = performance.now(); let prev = t0, ph = 0;
-    const step = (now: number) => {
-      if (!cd.classList.contains('playing')) return;
-      prog = Math.min(1, Math.max(0, (now - t0) / dur / 1000)); const per = 150 * Math.pow(16 / 150, prog);
-      if (!still) ph += ((now - prev) / 1000) * Math.min(4, 170 / per) * 6.283; prev = now;
-      let d = ''; for (let x = 0; x <= W; x += Math.max(1, per / 32)) d += (x ? 'L' : 'M') + x.toFixed(1) + ' ' + (H / 2 + (H / 2 - 6) * Math.sin((x / per) * 6.283 - ph)).toFixed(1);
-      path.setAttribute('d', d); num.textContent = String(Math.round(climb())); requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }
-
-  function play(p: string, b: HTMLElement) {
-    if (b.classList.contains('play')) { quiet(); return; }
-    const mark = () => { b.classList.add('play'); cd.classList.add('playing'); if (b.classList.contains('pl')) b.textContent = 'Playing'; };
-    last = p; played = true;
-    // Leaving another test unanswered puts its question away.
-    hosts.forEach((h) => { if (h === host) return; const o = h.querySelectorAll<HTMLElement>('.cf [data-a]:not([hidden])'); if (o.length) { o.forEach((x) => (x.hidden = true)); h.querySelector('.q')!.textContent = START[h.dataset.t!]; } });
-    if (k === 'lr') {
-      const s = b.querySelector('small')!;
-      sound({ f: 660, dur: 1.1, pan: p === 'L' ? -1 : 1 }, () => { end(); if (s.textContent === 'Playing') s.textContent = 'Played'; });
-      mark(); s.textContent = 'Playing'; s.className = ''; q(`Did it come from the ${p === 'L' ? 'left' : 'right'}?`); show(true);
-    }
-    if (k === 'tone') { sound({ f: TONES[p][1], dur: 1.8 }, end); mark(); q(`${hz(TONES[p][1])} sounds:`); show(true); }
-    if (k === 'buzz') {
-      prog = 0;
-      sound({ f: 40, to: 900, dur: 10 }, () => { end(); show(false); q(START.buzz); }, () => { quiet(); end(); q('Did anything buzz?'); show(['ok', 'bad']); sync(); });
-      mark(); draw(10); q('Press when it buzzes:'); show(['bad']);
-    }
-    if (k === 'wire') {
-      b = $(`.seg [data-p="${p}"]`);
-      if (cd.classList.contains('playing') && flip && ac) {
-        flip.gain.setValueAtTime(flip.gain.value, ac.currentTime); flip.gain.linearRampToValueAtTime(p === 'f' ? -1 : 1, ac.currentTime + 0.04);
-        all('.play').forEach((e) => e.classList.remove('play'));
-      } else sound({ noise: 350, dur: 20, invert: p === 'f' }, end);
-      cd.classList.remove('m-n', 'm-f'); mark(); cd.classList.add('m-' + p); part[p] = 'heard'; b.classList.add('heard');
-      const both = !!(part.n && part.f); show(both); q(both ? 'More bass in:' : `Now press ${p === 'n' ? 'Flipped' : 'Normal'}.`);
-    }
-  }
-
-  function answer(a: string) {
-    const at = k === 'buzz' && cd.classList.contains('playing') ? Math.max(40, Math.round(climb() / 5) * 5) : 0;
-    quiet(); show(false); lastCard = k; const ok = a === 'ok';
-    if (k === 'lr') {
-      part[last] = a; const L = last === 'L', o = L ? 'R' : 'L', s = $(`[data-p="${last}"] small`);
-      s.textContent = ok ? 'Works' : a === 'other' ? 'Swapped' : 'Silent'; s.className = ok ? 'ok' : 'bad';
-      const none = ['L', 'R'].filter((x) => part[x] === 'none'), swapped = ['L', 'R'].some((x) => part[x] === 'other');
-      marks.lr = {}; if (none.length) marks.lr.silent = 'you'; if (swapped) marks.lr.swapped = 'you';
-      if (none.length === 2) { done(false, 'Both silent'); q('Press No sound? below for the steps.', 'bad'); return; }
-      if (none.length || swapped) {
-        done(false, none.length ? `${none[0] === 'L' ? 'Left' : 'Right'} silent` : 'Swapped', '', none.length ? 'silent' : 'swapped');
-        if (!ok) q(a === 'none' ? 'Center the balance, then check that speaker’s cable.' : 'Swap the two speaker plugs, then test again.', 'bad');
-        else q(`Tap the ${L ? 'right' : 'left'} speaker again.`);
-      } else if (part[o]) { marks.lr = { silent: 'none', swapped: 'none' }; done(true, 'Works'); q('Both speakers work.', 'ok'); }
-      else { undo(); q(`Now tap the ${L ? 'right' : 'left'} speaker.`); }
-    }
-    if (k === 'tone') {
-      part[last] = a; const b = $(`[data-p="${last}"]`); b.classList.remove('ok', 'bad'); b.classList.add(ok ? 'ok' : 'bad');
-      b.querySelector('.ls')!.textContent = ok ? 'Clear' : a === 'buzz' ? 'Buzzy' : 'Missing';
-      const keys = Object.keys(TONES), bad = keys.filter((x) => part[x] && part[x] !== 'ok'), next = keys.find((x) => !part[x]);
-      const row = (x: string) => (part[x] === 'buzz' ? 'buzz' : x === 'low' ? 'low' : 'high');
-      marks.tone = {}; if (part.low) marks.tone.low = 'none'; if (part.mid && part.high) marks.tone.high = 'none'; bad.forEach((x) => (marks.tone[row(x)] = 'you'));
-      if (bad.length) {
-        const f = bad.includes(last) ? last : bad[0];
-        done(false, bad.length > 1 ? `${bad.length} problems` : `${TONES[f][0]} ${part[f] === 'buzz' ? 'buzzy' : 'missing'}`, 'at ' + bad.map((x) => TONES[x][1].toLocaleString('en-US')).join(', ').replace(/, ([^ ]+)$/, ' and $1') + ' Hz', row(f));
-      } else if (!next) done(true, 'All clear', '110, 1,000 and 7,000 Hz'); else undo();
-      if (!ok) q(a === 'buzz' ? 'Lower the volume and try again.' : last === 'low' ? 'Normal on laptops and phones.' : 'Try headphones to compare.', 'bad');
-      else if (next) q(`Now play ${TONES[next][0]}.`); else if (!bad.length) q('All three sounds are clear.', 'ok'); else q('Tap any one again to change it.');
-    }
-    if (k === 'buzz') {
-      marks.buzz = { buzz: ok ? 'none' : 'you' };
-      done(ok, ok ? 'Clean' : 'Buzzes', at ? 'near ' + hz(at) : '40 to 900 Hz', ok ? undefined : 'buzz');
-      q(ok ? 'Clean from 40 to 900 Hz.' : `${at ? `Buzz near ${hz(at)}. ` : ''}Look for a loose part.`, ok ? 'ok' : 'bad');
-      if (at) { note = at; showNote(true); }
-    }
-    if (k === 'wire') {
-      if (a === 'same') { q('Sit between the speakers and try again.'); return; }
-      cd.classList.remove('good', 'bad'); cd.classList.add(a); marks.wire = { wire: a === 'good' ? 'none' : 'you' };
-      done(a === 'good', a === 'good' ? 'In sync' : 'Backwards', 'bass below 350 Hz', a === 'good' ? undefined : 'wire');
-      q(a === 'good' ? 'Nothing to change.' : 'Fix it, then press reset.', a === 'good' ? 'ok' : 'bad');
-    }
-  }
-
-  cd.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return;
-    if (b.dataset.p) play(b.dataset.p, b); else if (b.dataset.a) answer(b.dataset.a); else if (b.dataset.reset !== undefined) reset(k);
-    sync();
-  });
-}
-
-hosts.forEach(init); sync();
-volume().value = '30'; // some browsers restore the old slider position
-pg.addEventListener('input', (e) => (pg.querySelector('[data-vv]')!.textContent = (e.target as HTMLInputElement).value + '%'));
-pg.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('[data-all]')) reset(); });
-addEventListener('pagehide', quiet);
+const fix = (f: string) => { if (f.startsWith('home-')) location.href = '/#fr-' + f.slice(5); else open(f, true); };
+$('#xvol').oninput = () => { $('#xvo').textContent = $<HTMLInputElement>('#xvol').value + '%'; if (main && ac) main.gain.setTargetAtTime(vol(), ac.currentTime, 0.02); };
+/* where to sit */
+const tri = () => { const m = +$<HTMLInputElement>('#xgap').value / 10, s = 60 + m * 46, h = s * 0.866, x = 220, top = 20, L = x - s / 2, Rr = x + s / 2, y = top + 14 + h; const box = (p: number, a: number) => `<rect x="${p - 13}" y="${top - 6}" width="26" height="22" rx="4" transform="rotate(${a} ${p} ${top + 5})"/>`; $('#xtri').innerHTML = `<svg viewBox="0 0 440 226" aria-hidden="true"><path d="M${L} ${top + 14}H${Rr}L${x} ${y}Z"/>${box(L, -30)}${box(Rr, 30)}<circle cx="${x}" cy="${y}" r="11"/><text x="${x}" y="${top + 6}">${m.toFixed(1)} m</text><text x="${x + s / 4 + 34}" y="${top + 20 + h / 2}">${m.toFixed(1)} m</text></svg>`; $('#xsay').innerHTML = `Sit <b>${m.toFixed(1)} m (${(m * 3.281).toFixed(1)} ft)</b> from each speaker.`; };
+$('#xgap').oninput = tri; tri(); open('silent'); paint();
