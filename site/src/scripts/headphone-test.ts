@@ -7,14 +7,16 @@ let last = 'lr', token = 0, ac: AudioContext | null = null, kill: (() => void) |
 const btn = (a: string, t: string, c = '') => `<button type="button" data-a="${a}" class="${c}">${t}</button>`;
 const wait = (ms: number) => { const me = token; return new Promise<boolean>((r) => setTimeout(() => r(me === token), ms)); };
 const hzt = (n: number) => n.toLocaleString('en-US') + ' Hz', vol = () => (+($('#xvol') as HTMLInputElement).value / 100) ** 1.5;
-/* sound: one at a time */
+/* sound: one at a time, through one volume control so the slider works while a sound plays */
+let mg: GainNode | null = null;
 function cut() { token++; kill?.(); kill = pan = null; on = ''; }
 function hush(k: string) { cut(); for (const x of KEYS) if (x !== k && st[x] !== 'idle' && st[x] !== 'done') { st[x] = 'idle'; draw(x); } }
 async function play(o: { url?: string; clicks?: boolean; f?: number; to?: number; dur?: number; pan?: number }) {
-  kill?.(); kill = null; ac ||= new AudioContext(); const a = ac, me = token; await a.resume(); let n: AudioBufferSourceNode | OscillatorNode, d = o.dur || 0, gain = vol();
+  kill?.(); kill = null; ac ||= new AudioContext(); const a = ac, me = token; await a.resume(); let n: AudioBufferSourceNode | OscillatorNode, d = o.dur || 0, gain = 1; if (!mg) { mg = a.createGain(); mg.connect(a.destination); } mg.gain.value = vol();
   if (o.f) { const x = a.createOscillator(); x.frequency.setValueAtTime(o.f, a.currentTime); if (o.to) x.frequency.exponentialRampToValueAtTime(o.to, a.currentTime + d); n = x; gain *= o.f > 4000 ? 0.3 : o.to ? 0.9 : 0.3; }
-  else { let b: AudioBuffer; if (o.url) b = await a.decodeAudioData(await (await fetch(o.url)).arrayBuffer()); else { b = a.createBuffer(1, a.sampleRate * 0.9, a.sampleRate); const c = b.getChannelData(0); for (let i = 0; i < c.length; i++) { const p = (i / a.sampleRate) % 0.3; c[i] = p < 0.12 ? (Math.random() * 2 - 1) * 0.5 * Math.min(1, p / 0.006) * Math.exp(-p * 28) : 0; } gain *= 2; } const s = a.createBufferSource(); s.buffer = b; d = b.duration; n = s; }
-  if (me !== token) return false; const g = a.createGain(), p = a.createStereoPanner(), t = a.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + (o.f ? 0.05 : 0.003)); p.pan.value = o.pan || 0; pan = p; n.connect(g); g.connect(p); p.connect(a.destination); n.start(t); if (d) n.stop(t + d);
+  else { let b: AudioBuffer; const file = o.url ? await fetch(o.url).then((r) => r.arrayBuffer()).then((x) => a.decodeAudioData(x)).catch(() => null) : null; if (file) b = file; else { // clicks, also used when the voice file can’t load
+      b = a.createBuffer(1, a.sampleRate * 0.9, a.sampleRate); const c = b.getChannelData(0); for (let i = 0; i < c.length; i++) { const p = (i / a.sampleRate) % 0.3; c[i] = p < 0.12 ? (Math.random() * 2 - 1) * 0.5 * Math.min(1, p / 0.006) * Math.exp(-p * 28) : 0; } gain *= 2; } const s = a.createBufferSource(); s.buffer = b; d = b.duration; n = s; }
+  if (me !== token) return false; const g = a.createGain(), p = a.createStereoPanner(), t = a.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + (o.f ? 0.05 : 0.003)); p.pan.value = o.pan || 0; pan = p; n.connect(g); g.connect(p); p.connect(mg); n.start(t); if (d) n.stop(t + d);
   return new Promise<boolean>((r) => { n.onended = () => r(me === token); kill = () => { g.gain.cancelScheduledValues(a.currentTime); g.gain.setTargetAtTime(0, a.currentTime, 0.015); try { n.stop(a.currentTime + 0.1); } catch {} r(false); }; });
 }
 /* tests */
@@ -32,7 +34,10 @@ const next = () => KEYS.find((k) => !res[k]);
 const goKey = () => (st[last] !== 'done' ? last : last === 'lr' && next() ? 'lr' : next() || '');
 function drawHz() { $('#t-range .rw b').textContent = hz ? hzt(hz < 1000 ? Math.round(hz) : Math.round(hz / 100) * 100) : '– Hz'; const s = $('#t-range .rw s'), x = (f: number) => (Math.log10(f / 20) / 3) * 100; if (res.range) { s.style.left = x(lo) + '%'; s.style.width = x(hi) - x(lo) + '%'; } else { s.style.left = hz ? `calc(${x(hz)}% - 6px)` : '0'; s.style.width = hz ? '12px' : '0'; } }
 const end = (k: string, go: string) => (res[k].fix ? btn('fix', 'See the fix', k === 'lr' ? go : '') : '') ;
+// Reset buttons work only when there is something to reset.
+const resets = () => { for (const k of KEYS) ($(`[data-reset=${k}]`) as HTMLButtonElement).disabled = st[k] === 'idle' && !res[k]; ($('[data-all]') as HTMLButtonElement).disabled = KEYS.every((k) => st[k] === 'idle' && !res[k]); };
 function draw(k: string) {
+  resets();
   const c = $('#t-' + k), s = st[k], r = res[k], go = goKey() === k ? 'go' : '';
   if (k === 'lr') { c.dataset.on = on; $('.xs', c).textContent = on ? 'Playing: ' + { L: 'Left', R: 'Right', B: 'Both' }[on] : r ? (r.ok ? 'Both ears work' : r.w) : s === 'play' ? 'Listen…' : s === 'ask' ? 'Was every side correct?' : s === 'wrong' ? 'What did you hear?' : 'Ready to test';
     $('.xa', c).innerHTML = r ? end(k, go) + (next() ? btn('next', 'Next test', r.fix ? '' : go) : '') + btn('start', 'Test again') : s === 'play' ? '<small>Listen for this sound.</small>' : s === 'ask' ? btn('ok', '✓ Yes') + btn('no', '✕ No') : s === 'wrong' ? ['Left silent', 'Right silent', 'Swapped', 'No sound'].map((x) => btn('w', x)).join('') : btn('start', 'Start', go) + '<small>Plays left, right, then both. About 6 seconds.</small>';
@@ -64,7 +69,7 @@ function drawAll() {
 function goTo(id: string) { const e = document.getElementById(id); if (!e) return; if (e instanceof HTMLDetailsElement) e.open = true; e.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
 $('#test').addEventListener('click', async (e) => {
   const t = (e.target as HTMLElement).closest('button'); if (!t) return; const k = t.closest('[id^=t-]')?.id.slice(2) || '', a = t.dataset.a;
-  if (t.dataset.reset) { reset(t.dataset.reset); last = next() || 'lr'; drawAll(); }
+  if (t.dataset.reset) { reset(t.dataset.reset); last = next() || 'lr'; drawAll(); $(`#t-${k} [data-a=start]`)?.focus({ preventScroll: true }); }
   else if ('all' in t.dataset) { KEYS.forEach(reset); last = 'lr'; drawAll(); }
   else if (t.dataset.to) goTo(t.dataset.to);
   else if ('copy' in t.dataset) { const x = 'Headphone test: ' + $('.nv b').textContent + '\n' + $$('.nr').map((r) => $('span', r).textContent + ': ' + $('em', r).textContent).join('\n'); try { await navigator.clipboard.writeText(x); t.textContent = 'Copied'; } catch { t.textContent = 'Could not copy'; } setTimeout(() => (t.textContent = 'Copy result'), 1800); }
@@ -76,6 +81,6 @@ $('#test').addEventListener('click', async (e) => {
   else if (a === 'gone') gone(); else if (a === 'high') sweep('high');
 });
 $('#t-bal input').addEventListener('input', (e) => { bal = +(e.target as HTMLInputElement).value; if (pan && ac) pan.pan.setTargetAtTime(bal / 100, ac.currentTime, 0.02); $('#t-bal .bw span').textContent = bal ? `${Math.abs(bal)}% ${bal < 0 ? 'left' : 'right'}` : 'Middle'; });
-$('#xvol').addEventListener('input', () => ($('#xvo').textContent = ($('#xvol') as HTMLInputElement).value + '%'));
+$('#xvol').addEventListener('input', () => { $('#xvo').textContent = ($('#xvol') as HTMLInputElement).value + '%'; if (mg && ac) mg.gain.setTargetAtTime(vol(), ac.currentTime, 0.02); });
 document.addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest<HTMLElement>('[data-open]'); if (a?.dataset.open) ($('#fr-' + a.dataset.open) as HTMLDetailsElement).open = true; });
 KEYS.forEach((k) => (st[k] = 'idle')); drawAll();

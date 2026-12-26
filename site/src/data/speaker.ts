@@ -1,6 +1,6 @@
 // Content for the Speaker page. Edit text here; the page only lays it out.
 const bars = (v: number[]) => v.map((x) => `<span class="${x ? '' : 'off'}" style="height:${x ? Math.round(6 + 20 * x) : 24}px"></span>`).join('');
-const line = (d: string) => `<svg width="62" height="24" viewBox="0 0 62 24" fill="none" stroke="#14B8A6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const line = (d: string) => `<svg width="62" height="24" viewBox="0 0 62 24" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 
 // Each key matches a result in src/scripts/speaker-test.ts. test: the test that finds it. Steps: [what to do, how].
 export const fixes: { key: string; title: string; cause: string; signal: string; test: string; steps: [string, string][] }[] = [
@@ -33,7 +33,7 @@ export const fixes: { key: string; title: string; cause: string; signal: string;
     ['Using a laptop?', 'Play the same note on headphones. Clean there? Turn off audio enhancements.'],
     ['Look at the speaker cone', 'A torn edge needs a repair or a new speaker.'],
   ] },
-  { key: 'wire', title: 'Bass is weak with both speakers on', cause: 'One speaker is wired backwards', signal: line('<path d="M2 8c5-8 10-8 15 0s10 8 15 0 10-8 15 0 9 7 13 2"/><path stroke="#F59E0B" d="M2 16c5 8 10 8 15 0s10-8 15 0 10 8 15 0 9-7 13-2"/>'), test: 'wire', steps: [
+  { key: 'wire', title: 'Bass is weak with both speakers on', cause: 'One speaker is wired backwards', signal: line('<path d="M2 8c5-8 10-8 15 0s10 8 15 0 10-8 15 0 9 7 13 2"/><path stroke="var(--warn-mark)" d="M2 16c5 8 10 8 15 0s10-8 15 0 10 8 15 0 9-7 13-2"/>'), test: 'wire', steps: [
     ['Turn the amp off', 'Always do this before you touch the wires.'],
     ['Check the wires on both speakers', '+ goes to +, and − goes to −. The wire with a stripe helps you follow it.'],
     ['Fix one speaker only', 'Swap the two wires on the wrong one. Don’t swap both.'],
@@ -42,7 +42,7 @@ export const fixes: { key: string; title: string; cause: string; signal: string;
 ];
 
 // Lowest note each kind of speaker usually plays. Rough guide: check against real specs before launch.
-export const kinds: [string, number, string][] = [['Phone', 300, 'about 300 Hz'], ['Laptop', 200, 'about 200 Hz'], ['Small desk pair', 90, 'about 90 Hz'], ['Bookshelf pair', 55, 'about 55 Hz'], ['With a subwoofer', 35, 'about 35 Hz']];
+export const kinds: [string, number, string][] = [['Phone', 300, 'about 300 Hz'], ['Laptop', 150, 'about 150 Hz'], ['Small desk pair', 80, 'about 80 Hz'], ['Bookshelf pair', 50, 'about 50 Hz'], ['With a subwoofer', 25, 'about 25 Hz']];
 
 // Situations: each one comes from real owner questions on support forums.
 export const situations: { tag: string; text: string; from: string; to: string; test: string }[] = [
@@ -64,4 +64,11 @@ export const speakerFaq: [string, string, 'ok' | 'warn' | 'bad', string][] = [
   ['Sound 2 goes silent on my Bluetooth speaker. Is it broken?', 'No, it plays in mono', 'ok', 'A single Bluetooth speaker often adds left and right together. Sound 2 sends opposite sound to each side, so the two cancel and little or nothing is left. This test is only for two separate speakers, so use the other two tests on yours.'],
   ['Can a test tone damage my speakers?', 'Not at a normal volume', 'warn', 'A steady tone works a speaker harder than music does, so keep it at a level you could talk over. Every sound here starts at 30% on the slider and stops by itself. If a cone flaps or the tone turns rough, lower the volume straight away.'],
   ['Can I check a 5.1 or 7.1 system here?', 'Front pair only', 'warn', 'This page plays two channels, so it covers the front left and front right. For the center, rear and subwoofer, use the test tone in your receiver’s speaker setup menu, which plays each one in turn.'],
+];
+
+// What each result means: [test, normal, not normal, what to do next]
+export const meaning: [string, string, string, string][] = [
+  ['Left and right', 'Each speaker plays on its own side', 'One is silent, or the sides are swapped', 'Check the balance and the cables'],
+  ['Frequency', 'A smooth sound from low to high. Small speakers miss the lowest part', 'Gaps in the middle, or a buzz', 'Find the buzzing note in the fixes below'],
+  ['Polarity', 'Sound 1 has more bass', 'Sound 2 has more bass', 'Swap the two wires on one speaker'],
 ];

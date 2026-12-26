@@ -7,7 +7,7 @@ const lv: Record<string, [number, number]> = { nosound: [0, 0], silent: [100, 0]
 const list = (s: Step[]) => s.map(([t, , x, m], i) => `<li><i>${i + 1}</i><span><b>${t}</b>${x}</span><em>${m}</em></li>`).join('');
 ---
   <div class="two">
-   <section class="sec" id="fix"><CardHead title="One side silent, swapped or flat? Find the fix" badge="6 problems" />
+   <section class="sec" id="fix"><CardHead title="Fix a sound problem" badge="6 problems" />
     <div class="fl">{faults.map((f, n) => <div class={n ? 'fr' : 'fr open'} id={`fr-${f.key}`}><button aria-expanded={n ? 'false' : 'true'} aria-controls={`fp-${f.key}`}><span class="sy"><b>{f.title}</b><small>{f.cause}</small></span><Fragment set:html={bars(lv[f.key][0], lv[f.key][1], f.key)} /><span class="stc" id={`sc-${f.key}`}>Not tested</span></button></div>)}</div>
    </section>
    <section class="sec" id="steps"><CardHead title={faults[0].title} badge="Try in order" id="fpT" />

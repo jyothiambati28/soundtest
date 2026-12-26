@@ -66,14 +66,23 @@ export const faults: {
   ], more: ['/headphone-test', 'Compare each ear'] },
 ];
 
-// "Who it helps": situations based on real forum problems, written to the reader.
-export const situations: { img: string; tag: string; game?: boolean; text: string; fix: FaultKey | string; link: string }[] = [
-  { img: 'val', tag: 'Valorant', game: true, text: 'You’re streaming Valorant. The enemy is on your left, but your viewers hear the shots from the right.', fix: 'swapped', link: 'Check left and right' },
-  { img: 'cs', tag: 'CS2', game: true, text: 'You plug in a new gaming headset for CS2. Footsteps on your right now come from your left ear.', fix: 'swapped', link: 'See the swap fix' },
-  { img: 'bar', tag: 'Netflix · soundbar', text: 'You set up a soundbar with rear speakers. In a movie, a car passing left to right sounds backwards at the front.', fix: '/speaker-test', link: 'Check your front speakers' },
-  { img: 'rca', tag: 'Desk speakers', text: 'Short cables force you to put the right speaker on the left. You wonder if swapping the red and white plugs is safe.', fix: 'swapped', link: 'Swap, then test again' },
-  { img: 'lap', tag: 'Laptop', text: 'One day your laptop’s left speaker goes quiet, while the right one still plays.', fix: 'silent', link: 'Check one silent side' },
-  { img: 'bt', tag: 'Bluetooth headset', text: 'After reinstalling Windows, your Bluetooth headset sounds flat, like a phone call, with no left or right.', fix: 'mono', link: 'Fix mono sound' },
+// "Which test do you need?": [the visitor's problem, what the test does, test name, link]. Most common first.
+export const needs: [string, string, string, string][] = [
+  ['No sound, or only one side plays', 'Hear left and right, one at a time', 'Sound test', '#test'],
+  ['One earbud or headphone side is quieter', 'Compare your left and right ear', 'Headphone test', '/headphone-test#t-bal'],
+  ['People can’t hear me on calls', 'Record 5 seconds and hear yourself', 'Mic test', '/mic-test'],
+  ['My speakers buzz or crackle', 'Play low to high sounds and listen', 'Speaker test', '/speaker-test#t-tone'],
+  ['I can’t tell where sounds come from in games', 'Tap where you hear each of 5 sounds', 'Direction test', '/headphone-test#t-dir'],
+  ['The bass is weak or something rattles', 'Find the lowest note you can hear', 'Bass test', '/bass-test'],
+  ['Which frequencies can I hear?', 'Find your lowest and highest sound', 'Low and high test', '/headphone-test#t-range'],
+  ['New speakers sound thin', 'Check that both are wired the same way', 'Polarity test', '/speaker-test#t-wire'],
+];
+
+// What each answer means: [test or answer, normal, not normal, what to do next]
+export const meaning: [string, string, string, string][] = [
+  ['Left', 'Heard on your left only', 'Silent, or heard on the right', 'Check the balance and the plugs'],
+  ['Right', 'Heard on your right only', 'Silent, or heard on the left', 'Check the balance and the plugs'],
+  ['Both', 'Heard equally from both sides', 'Louder on one side', 'Set the balance to the middle'],
 ];
 
 export const apps = [

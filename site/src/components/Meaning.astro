@@ -1,0 +1,18 @@
+---
+// "What your result means": one row per test, below the test on every test page.
+import CardHead from './CardHead.astro';
+interface Props { rows: [string, string, string, string][]; name: string; icon?: boolean }
+const { rows, name, icon } = Astro.props;
+const title = `What your ${name} result means`;
+---
+<section class="sec" id="how">{icon ? <CardHead title={title} badge={`${rows.length} results`} /> : <h2>{title}</h2>}
+ <table class="me"><thead><tr><th>Test</th><th>Normal</th><th>Not normal</th><th>Do this next</th></tr></thead>
+  <tbody>{rows.map(([t, n, b, d]) => <tr><th scope="row">{t}</th><td data-l="Normal" class="y">{n}</td><td data-l="Not normal" class="n">{b}</td><td data-l="Do this next">{d}</td></tr>)}</tbody></table>
+</section>
+<style>
+ .me{width:100%;border-collapse:collapse;font-size:14px;line-height:1.5;color:var(--muted)}
+ th,td{text-align:left;vertical-align:top;padding:11px 14px 11px 0;border-top:1px solid var(--border)}
+ thead th{border-top:0;padding-top:0;font-size:13px;font-weight:600}tbody th{color:var(--text);width:18%}
+ td{width:27%}.y::before,.n::before{content:'✓';margin-right:7px;color:var(--accent);font-weight:700}.n::before{content:'!';color:var(--warn)}
+ @media (max-width:700px){thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}tr,tbody th,td{display:block;width:auto}tr{padding:12px 0;border-top:1px solid var(--border)}tr:first-child{border-top:0;padding-top:0}th,td{border:0;padding:0}tbody th{font-size:15px;margin-bottom:2px}td+td{margin-top:2px}td:last-child::before{content:'Next: ';color:var(--text);font-weight:600}}
+</style>

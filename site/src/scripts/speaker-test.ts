@@ -13,6 +13,9 @@ let last = 'lr', pk = '', on = '', auto = true, sound = 'voice', hz = 40, lowAt 
 const res: Record<string, R> = {};
 /* sound */
 let ac: AudioContext | null = null, kill: (() => void) | null = null;
+// Every sound goes through one volume control, so the slider works while a sound plays.
+let mg: GainNode | null = null;
+const main = (a: AudioContext) => { if (!mg) { mg = a.createGain(); mg.connect(a.destination); } mg.gain.value = vol(); return mg; };
 const vol = () => (+$<HTMLInputElement>('#xvol').value / 100) ** 1.5;
 function cutSound() { token++; on = ''; kill?.(); kill = null; }
 // Stops the sound and puts an unfinished test back to its start.
@@ -24,9 +27,9 @@ async function out(o: { f?: number; to?: number; dur?: number; pan?: number; noi
   else if (o.beeps || o.noise) { dur = o.beeps ? 1.1 : dur; const b = a.createBuffer(1, a.sampleRate * dur, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) { const t = i / a.sampleRate, p = t % 0.4; d[i] = o.noise ? Math.random() * 2 - 1 : p < 0.27 ? 0.5 * Math.min(1, p / 0.015, (0.27 - p) / 0.03) * Math.sin(TAU * 880 * t) : 0; } const n = a.createBufferSource(); n.buffer = b; src = n; }
   else { const n = a.createOscillator(); n.frequency.value = o.f!; if (o.to) { n.frequency.setValueAtTime(o.f!, a.currentTime); n.frequency.exponentialRampToValueAtTime(o.to, a.currentTime + dur); } src = n; }
   if (o.noise) { const l = a.createBiquadFilter(); l.frequency.value = o.lp || 350; src.connect(l); l.connect(g); } else src.connect(g);
-  const t = a.currentTime, v = vol() * (o.url || o.beeps ? 1 : o.noise ? 2.2 : o.f! > 4000 ? 0.3 : 0.6);
+  const t = a.currentTime, v = (o.url || o.beeps ? 1 : o.noise ? 2.2 : o.f! > 4000 ? 0.3 : 0.6);
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.04); if (o.to) g.gain.linearRampToValueAtTime(v * 0.35, t + dur - 0.06); else g.gain.setValueAtTime(v, t + dur - 0.06); g.gain.linearRampToValueAtTime(0, t + dur);
-  if (o.noise) { const m = a.createChannelMerger(2), i = a.createGain(); i.gain.value = o.flip ? -1 : 1; g.connect(m, 0, 0); g.connect(i); i.connect(m, 0, 1); m.connect(a.destination); } else { const p = a.createStereoPanner(); p.pan.value = o.pan || 0; g.connect(p); p.connect(a.destination); }
+  if (o.noise) { const m = a.createChannelMerger(2), i = a.createGain(); i.gain.value = o.flip ? -1 : 1; g.connect(m, 0, 0); g.connect(i); i.connect(m, 0, 1); m.connect(main(a)); } else { const p = a.createStereoPanner(); p.pan.value = o.pan || 0; g.connect(p); p.connect(main(a)); }
   src.start(t); src.stop(t + dur);
   await new Promise<void>((r) => { src.onended = () => r(); kill = () => { g.gain.cancelScheduledValues(a.currentTime); g.gain.setTargetAtTime(0, a.currentTime, 0.015); src.stop(a.currentTime + 0.1); r(); }; });
   if (me !== token) return false; kill = null; return true;
@@ -48,6 +51,8 @@ const PIC: Record<string, () => string> = {
 };
 /* screen */
 const b = (a: string, t: string, c = '') => `<button type="button" data-a="${a}" class="${c}">${t}</button>`;
+// Reset buttons work only when there is something to reset.
+const resets = () => { for (const k of KEYS) ($(`#t-${k} [data-reset]`) as HTMLButtonElement).disabled = st[k] === 'idle' && !res[k]; ($('[data-all]') as HTMLButtonElement).disabled = KEYS.every((k) => st[k] === 'idle' && !res[k]); };
 const nextKey = () => KEYS.find((k) => !res[k]);
 // The one bright button: the current test, its fix, or the next test.
 const hot = () => (!res[last] ? last : res[last].fix || last === 'lr' ? last : nextKey() || '');
@@ -63,6 +68,7 @@ function card(k: string) {
     : b('start', k === 'wire' ? 'Play both sounds' : 'Start', go);
 }
 function draw(k: string, focus = false) {
+  resets();
   if (k !== 'lr') { card(k); if (focus) $(`#t-${k}`).querySelector<HTMLElement>('.qa button')?.focus({ preventScroll: true }); return; }
   const c = $(`[data-c="${k}"]`), r = res[k], n = nextKey(), s = st[k], go = k === last ? 'go' : '', sound = k === pk ? on : '', was = on; on = sound;
   c.querySelector('.xp')!.innerHTML = `<svg viewBox="0 0 640 214" class="${k} on-${sound}" aria-hidden="true">${PIC[k]()}</svg>`; on = was;
@@ -80,7 +86,7 @@ function panel() {
   $('#xyou').textContent = res.tone ? (full ? 'from ' + num(lowAt) : res.tone.word) : 'Not tested yet';
   all('.fr').forEach((f) => { const hit = KEYS.some((k) => res[k]?.fix && f.id === 'fr-' + res[k].fix), c = f.querySelector('.stc')!; const fine = res[f.dataset.t!]?.ok; c.className = hit ? 'stc you' : fine ? 'stc none' : 'stc'; c.textContent = hit ? 'Your result' : fine ? 'OK' : 'Not tested'; });
 }
-const paint = () => { KEYS.forEach((k) => draw(k)); panel(); };
+const paint = () => { KEYS.forEach((k) => draw(k)); panel(); resets(); };
 const done = (k: string, ok: boolean, word: string, note = '', fix?: string) => { st[k] = 'done'; on = ''; pk = ''; res[k] = { ok, word, note, fix }; paint(); draw(k, true); };
 const clear = (k: string) => { delete res[k]; st[k] = 'idle'; if (k === 'tone') { lowAt = 0; hz = 40; } };
 let go: (() => void) | null = null;
@@ -114,7 +120,7 @@ function answer(k: string, a: string) {
   else if (k === 'wire') done(k, a === 's1', a === 's1' ? 'Correct' : 'Reversed', '', a === 's1' ? undefined : 'wire');
 }
 const pick = (k: string) => { hush(); last = k; paint(); const c = $('#t-' + k); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.querySelector<HTMLElement>('.xa button,.qa button')?.focus({ preventScroll: true }); };
-const reset = (k?: string) => { hush(); (k ? [k] : KEYS).forEach(clear); last = k || 'lr'; paint(); };
+const reset = (k?: string) => { hush(); (k ? [k] : KEYS).forEach(clear); last = k || 'lr'; paint(); $(`#t-${last}`).querySelector<HTMLElement>('[data-a=start]')?.focus({ preventScroll: true }); };
 /* fixes */
 const open = (k: string, scroll = false, toggle = false) => { all('.fr').forEach((r) => { const y = r.id === 'fr-' + k && !(toggle && r.classList.contains('open')); r.classList.toggle('open', y); r.querySelector('button')!.setAttribute('aria-expanded', String(y)); }); if (scroll) $('#fr-' + k).scrollIntoView({ behavior: 'smooth', block: 'center' }); };
 
@@ -128,7 +134,7 @@ root.addEventListener('click', (e) => {
   else if (d.a === 'start') start(k); else if (d.a === 'next') pick(nextKey()!); else if (d.a === 'step') { const g = go; go = null; g?.(); } else if (d.a === 'fix') fix(res[k].fix!); else if (d.a) answer(k, d.a);
 });
 const fix = (f: string) => { if (f === 'home') location.href = '/#fr-nosound'; else open(f, true); };
-$('#xvol').oninput = () => ($('#xvo').textContent = $<HTMLInputElement>('#xvol').value + '%');
+$('#xvol').oninput = () => { $('#xvo').textContent = $<HTMLInputElement>('#xvol').value + '%'; if (mg && ac) mg.gain.setTargetAtTime(vol(), ac.currentTime, 0.02); };
 /* where to sit */
 const tri = () => { const m = +$<HTMLInputElement>('#xgap').value / 10, s = 60 + m * 46, h = s * 0.866, x = 220, top = 20, L = x - s / 2, Rr = x + s / 2, y = top + 14 + h; const box = (p: number, a: number) => `<rect x="${p - 13}" y="${top - 6}" width="26" height="22" rx="4" transform="rotate(${a} ${p} ${top + 5})"/>`; $('#xtri').innerHTML = `<svg viewBox="0 0 440 226" aria-hidden="true"><path d="M${L} ${top + 14}H${Rr}L${x} ${y}Z"/>${box(L, -30)}${box(Rr, 30)}<circle cx="${x}" cy="${y}" r="11"/><text x="${x}" y="${top + 6}">${m.toFixed(1)} m</text><text x="${x + s / 4 + 34}" y="${top + 20 + h / 2}">${m.toFixed(1)} m</text></svg>`; $('#xsay').innerHTML = `Sit <b>${m.toFixed(1)} m (${(m * 3.281).toFixed(1)} ft)</b> from each speaker.`; };
 $('#xgap').oninput = tri; tri(); open('silent'); paint();

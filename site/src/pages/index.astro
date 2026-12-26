@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Tool from '../components/Tool.astro';
-import HowItWorks from '../components/HowItWorks.astro';
+import Meaning from '../components/Meaning.astro';
 import FaultFinder from '../components/FaultFinder.astro';
 import WhoItHelps from '../components/WhoItHelps.astro';
 import AppOutput from '../components/AppOutput.astro';
@@ -10,7 +10,7 @@ import Glossary from '../components/Glossary.astro';
 import Plugs from '../components/Plugs.astro';
 import Safety from '../components/Safety.astro';
 import '../styles/home-cards.css';
-import { faq } from '../data/home';
+import { faq, meaning } from '../data/home';
 
 const title = 'Sound Test: Check Left and Right Speakers Online';
 const description =
@@ -42,13 +42,13 @@ const schema = [
 <Base title={title} description={description} schema={schema}>
   <div id="hm">
   <Tool />
-  <FaultFinder />
-  <HowItWorks />
   <WhoItHelps />
-  <Glossary />
-  <Plugs />
+  <Meaning name="sound test" rows={meaning} icon />
+  <FaultFinder />
   <div class="two"><AppOutput /><Safety /></div>
-  <Faq badge={faq.length} />
+  <Plugs />
+  <Glossary />
+  <Faq title="Sound test questions" badge={faq.length} />
   </div>
 </Base>
 

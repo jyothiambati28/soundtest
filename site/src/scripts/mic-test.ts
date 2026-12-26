@@ -25,10 +25,13 @@ const finish = (k: string, r: R) => { cut(); res[k] = r; st[k] = 'done'; last = 
 /* tests */
 async function voice() {
   if (!(await ready('voice'))) return; st.voice = 'talk'; left = TALK; hist = []; draw('voice');
-  const parts: Blob[] = [], mr = new MediaRecorder(stream!), me = token; mr.ondataavailable = (e) => parts.push(e.data); mr.start(); let pk = -90;
+  const parts: Blob[] = [], me = token; let mr: MediaRecorder | null = null, pk = -90;
+  // Some browsers can’t record. The level is still measured, only the playback is skipped.
+  try { mr = new MediaRecorder(stream!); mr.ondataavailable = (e) => parts.push(e.data); mr.start(); } catch { mr = null; }
   const ok = await listen(TALK, (f, t) => { if (t > 0.3) pk = Math.max(pk, f.peak); bars(f.peak); const l = Math.max(1, Math.ceil(TALK - t)); if (l !== left) { left = l; draw('voice'); } });
-  await new Promise<void>((r) => { mr.onstop = () => r(); mr.stop(); }); if (!ok || me !== token) return;
+  if (mr) await new Promise<void>((r) => { mr!.onstop = () => r(); mr!.state === 'inactive' ? r() : mr!.stop(); }); if (!ok || me !== token) return;
   if (pk <= -60) return finish('voice', { ok: false, w: 'No sound', fix: 'fr-none' }); val.voice = pk;
+  if (!mr) return finish('voice', pk < -30 ? { ok: false, w: 'Too quiet', fix: 'fr-quiet' } : pk > -6 ? { ok: false, w: 'Too loud', fix: 'fr-loud' } : { ok: true, w: 'Good level' });
   if (clip) URL.revokeObjectURL(clip); clip = URL.createObjectURL(new Blob(parts, { type: mr.mimeType })); st.voice = 'play'; draw('voice'); const a = (au = new Audio(clip));
   await new Promise<void>((r) => { a.onended = a.onerror = () => r(); a.onpause = () => r(); a.play().catch(() => r()); }); if (me !== token) return;
   if (pk < -30) return finish('voice', { ok: false, w: 'Too quiet', fix: 'fr-quiet' }); if (pk > -6) return finish('voice', { ok: false, w: 'Too loud', fix: 'fr-loud' }); st.voice = 'ask'; draw('voice');
@@ -50,16 +53,19 @@ const bars = (d: number) => { hist.unshift(d); hist.length = Math.min(hist.lengt
 const paint = () => $$('.vb').forEach((b) => { const d = hist[+b.dataset.b! * 4]; b.style.transform = `scaleY(${d === undefined ? 0.05 : Math.max(0.05, Math.min(1.5, (d + 60) / 36))})`; });
 function meters() { const n = val.noise, c = $('#t-noise'); $('.rw b', c).textContent = n === undefined ? '– dB' : n + ' dB'; const s = $('.rw s', c); s.style.left = (n === undefined ? 0 : pc(n)) + '%'; s.style.opacity = n === undefined ? '0' : '1'; $$('#t-keys .kw').forEach((w) => ['voice', 'keys'].forEach((k, i) => { const x = val[k]; $$('s', w)[i].style.width = (x === undefined ? 0 : pc(x)) + '%'; $$('em', w)[i].textContent = x === undefined ? '–' : x + ' dB'; })); }
 const end = (k: string, go: string) => (res[k].fix ? btn('fix', 'See the fix', k === 'voice' ? go : '') : '');
+// Reset buttons work only when there is something to reset.
+const resets = () => { for (const k of KEYS) ($(`[data-reset=${k}]`) as HTMLButtonElement).disabled = st[k] === 'idle' && !res[k]; ($('[data-all]') as HTMLButtonElement).disabled = KEYS.every((k) => st[k] === 'idle' && !res[k]); };
 function draw(k: string) {
+  resets();
   const c = $('#t-' + k), s = st[k], r = res[k], go = goKey() === k ? 'go' : ''; c.dataset.s = s;
   if (k === 'voice') {
-    const no = shut(); $('.xs', c).textContent = r ? (no ? no[0] : r.ok ? 'You sound clear' : r.w === 'No sound' ? 'No sound reached the page' : r.w === 'No playback' ? 'You heard nothing back' : 'Your voice is ' + r.w.toLowerCase()) : s === 'wait' ? 'Allow your mic' : s === 'talk' ? `Talk now: ${left}` : s === 'play' ? 'Playing: your voice' : s === 'ask' ? 'Did you sound clear?' : s === 'wrong' ? 'What was wrong?' : 'Ready to test';
+    const no = shut(); $('.xs', c).textContent = r ? (no ? no[0] : r.w === 'Good level' ? 'Your voice level is good' : r.ok ? 'You sound clear' : r.w === 'No sound' ? 'No sound reached the page' : r.w === 'No playback' ? 'You heard nothing back' : 'Your voice is ' + r.w.toLowerCase()) : s === 'wait' ? 'Allow your mic' : s === 'talk' ? `Talk now: ${left}` : s === 'play' ? 'Playing: your voice' : s === 'ask' ? 'Did you sound clear?' : s === 'wrong' ? 'What was wrong?' : 'Ready to test';
     $('.xa', c).innerHTML = r ? end(k, go) + (next() && !no && r.w !== 'No sound' ? btn('next', 'Next test', r.fix ? '' : go) : '') + btn('start', 'Test again') : s === 'wait' ? '<small>Press Allow in the box your browser shows.</small>' : s === 'talk' ? '<small>Say what you would say in a match or a call.</small>' : s === 'play' ? '<small>This is what your mic picks up.</small>' : s === 'ask' ? btn('ok', '✓ Yes') + btn('no', '✕ No') : s === 'wrong' ? ['Crackly', 'Muffled', 'Heard nothing'].map((x) => btn('w', x)).join('') : btn('start', 'Start', go) + '<small>Talk for 5 seconds, then hear yourself.</small>';
     const e = $('.xh em', c); e.textContent = r ? r.w : 'Not tested'; e.className = r ? (r.ok ? 'ok' : 'bad') : ''; return;
   }
   const n = val[k]; let t = '', h = ''; meters();
   if (k === 'noise') t = r ? (r.ok ? (r.w === 'Quiet' ? 'Quiet room. Good for voice chat.' : 'Some noise, but fine for voice chat.') : 'Noisy. Others may hear your room.') : s === 'play' ? 'Stay quiet…' : 'Stay quiet for 3 seconds.';
-  if (k === 'keys') { t = r ? (r.w === 'Skipped' ? 'Skipped.' : r.w === 'Room too noisy' ? 'Your room hides the keys. Quieten it first.' : val.voice === undefined ? (r.ok ? 'Your keys are quiet.' : 'Your keys are loud.') : `Keys are ${Math.abs(val.voice - n!)} dB ${n! > val.voice ? 'louder' : 'quieter'} than you.`) : s === 'play' ? 'Type like you do in a game…' : 'Type for 4 seconds. Don’t talk.'; if (!r && s === 'idle' && phone) h = btn('start', 'Start', go) + btn('skip', 'No keyboard'); }
+  if (k === 'keys') { t = r ? (r.w === 'Skipped' ? 'Skipped.' : r.w === 'Room too noisy' ? 'Your room hides the keys. Quieten it first.' : val.voice === undefined ? (r.ok ? 'Your keys are quiet.' : 'Your keys are loud.') : n === val.voice ? 'Your keys are as loud as your voice.' : `Keys are ${Math.abs(val.voice - n!)} dB ${n! > val.voice ? 'louder' : 'quieter'} than your voice.`) : s === 'play' ? 'Type like you do in a game…' : 'Type for 4 seconds. Don’t talk.'; if (!r && s === 'idle' && phone) h = btn('start', 'Start', go) + btn('skip', 'No keyboard'); }
   if (k === 'echo') { c.classList.toggle('leak', r?.ok === false); t = r ? (r.ok ? 'No echo. Your mic didn’t hear it.' : 'Echo. Your mic heard the tone.') : s === 'play' ? 'Stay quiet. A tone plays…' : s === 'ask' ? 'Did you hear the tone?' : note.echo || 'Headphones on, at your usual volume.'; h = s === 'ask' ? btn('ey', 'Yes') + btn('en', 'No') : ''; }
   if (s === 'wait') t = 'Allow your mic first.'; const q = $('.qs', c); q.textContent = t; q.className = 'qs' + (r ? (r.ok === false ? ' bad' : ' ok') : '');
   $('.qa', c).innerHTML = r ? end(k, go) + btn('start', 'Test again') : h || (s === 'idle' ? btn('start', 'Start', go) : '<span>Listening…</span>');
@@ -86,7 +92,7 @@ function drawAll() {
 function goTo(id: string) { const e = document.getElementById(id); if (!e) return; if (e instanceof HTMLDetailsElement) e.open = true; e.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
 $('#test').addEventListener('click', async (e) => {
   const t = (e.target as HTMLElement).closest('button'); if (!t) return; const k = t.closest('[id^=t-]:is(.xm,.qc)')?.id.slice(2) || '', a = t.dataset.a;
-  if (t.dataset.reset) { reset(t.dataset.reset); last = next() || 'voice'; drawAll(); }
+  if (t.dataset.reset) { reset(t.dataset.reset); last = next() || 'voice'; drawAll(); $(`#t-${k} [data-a=start]`)?.focus({ preventScroll: true }); }
   else if ('all' in t.dataset) { cut(); KEYS.forEach(reset); close(); $('.mnm').textContent = 'Nothing is saved or sent.'; last = 'voice'; drawAll(); }
   else if (t.dataset.to) t.dataset.to[0] === '/' ? (location.href = t.dataset.to) : goTo(t.dataset.to);
   else if ('copy' in t.dataset) { const x = 'Mic test: ' + $('.nv b').textContent + '\n' + $$('.nr').map((r) => $('span', r).textContent + ': ' + $('em', r).textContent).join('\n'); try { await navigator.clipboard.writeText(x); t.textContent = 'Copied'; } catch { t.textContent = 'Could not copy'; } setTimeout(() => (t.textContent = 'Copy result'), 1800); }

@@ -79,3 +79,11 @@ export const fixes: [string, string, string, string, [string, string, string, st
     ['Check the EQ', 'Still weak', 'Turn off any bass-reducing EQ in Spotify, your phone or the earbud app.', '1 min'],
   ]],
 ];
+
+// What each result means: [test, normal, not normal, what to do next]
+export const meaning: [string, string, string, string][] = [
+  ['Lowest bass', 'Laptops stop near 150 Hz. Subwoofers reach about 25 Hz', 'You hear none of the four notes', 'Raise the volume a little, then test again'],
+  ['Rattle check', 'A smooth hum all the way up', 'A buzz or rattle at one note', 'Press on nearby parts to find the loose one'],
+  ['Even bass', 'Each lower note is a little softer', 'One note jumps out or disappears', 'Move the speaker or your seat'],
+  ['Subwoofer phase', 'One setting is louder, or both are the same', 'There is no wrong answer here', 'Keep the louder setting'],
+];

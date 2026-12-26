@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Meaning from '../components/Meaning.astro';
 import Faq from '../components/Faq.astro';
 import '../styles/home.css';
 import '../styles/speaker.css';
@@ -8,7 +9,7 @@ import '../styles/home-cards.css';
 import '../styles/speaker-page.css';
 import '../styles/headphone-page.css';
 import { resetIcon } from '../scripts/speaker-cards';
-import { fixes, faq, flip, ruler, real } from '../data/headphone';
+import { meaning, fixes, faq, flip, ruler, real } from '../data/headphone';
 const rows = [['lr', 'Left and right'], ['bal', 'Balance'], ['range', 'Low and high'], ['dir', 'Direction']];
 const spots = ['Far left', 'Left', 'Middle', 'Right', 'Far right'];
 const sp = (x: number, y: number, c = '') => `<rect class="${c}" x="${x - 7}" y="${y - 9}" width="14" height="18" rx="3"/>`;
@@ -30,23 +31,24 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
    {rows.map(([k, n]) => <div class="nr" data-r={k}><span>{n}</span><em>Not tested</em></div>)}
    <div class="na">Also test: <a href="/speaker-test">Speakers</a><a href="/mic-test">Mic</a><a href="/bass-test">Bass</a></div></aside>
   <div class="q3">
-   {[['bal', 'Balance', 'Is one ear louder?'], ['range', 'Low and high', 'How far can they play?'], ['dir', 'Direction test', 'Can you tell where a sound is?']].map(([k, n, t]) => <section class="qc" id={`t-${k}`}><div class="qh"><div><h2>{n}</h2><p>{t}</p></div><button type="button" class="qr" data-reset={k} aria-label={`Reset ${n}`} title="Reset this test" set:html={resetIcon} /></div>
+   {[['bal', 'Balance', 'Is one ear louder?'], ['range', 'Low and high', 'What is the lowest and highest sound?'], ['dir', 'Direction test', 'Can you tell where a sound is?']].map(([k, n, t]) => <section class="qc" id={`t-${k}`}><div class="qh"><div><h2>{n}</h2><p>{t}</p></div><button type="button" class="qr" data-reset={k} aria-label={`Reset ${n}`} title="Reset this test" set:html={resetIcon} /></div>
     <div class="qp">{k === 'bal' ? <div class="bw"><b>L</b><input type="range" min="-100" max="100" step="5" value="0" aria-label="Balance" disabled /><b>R</b><span>Middle</span></div> : k === 'range' ? <div class="rw"><b>– Hz</b><i><s></s></i><small><span>20 Hz</span><span>20,000 Hz</span></small></div> : <div class="sp5">{spots.map((s, i) => <button type="button" data-i={i} disabled aria-label={s}><i></i><span>{s}</span></button>)}<svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="M30 80Q150 -40 270 80" /></svg></div>}</div>
     <p class="qs" role="status"></p><div class="qa"></div></section>)}
   </div>
  </div>
 </div>
-<section class="hc m1" id="fix"><h2>Silent ear, uneven volume or weak bass: what to try</h2><p class="lead">Rows that match your result open first.</p>
+<Meaning name="headphone test" rows={meaning} />
+<section class="hc m1" id="fix"><h2>Fix a silent ear, uneven volume or weak bass</h2><p class="lead">Rows that match your result open first.</p>
  <div class="rows">{fixes.map((f) => <details class="row" id={`fr-${f.id}`}><summary><span class="pic" set:html={f.pic} /><span class="rt"><b>{f.t}</b><small>{f.why}</small></span><em class="yc" data-chip={f.id} data-def={f.test}>{f.test}</em></summary><ol>{f.steps.map((x) => <li>{x}</li>)}</ol></details>)}</div></section>
 <section class="hc" id="sur"><h2>Stereo or 7.1: which one to try first</h2>
  <div class="sv"><article><svg viewBox="0 0 300 130" aria-hidden="true"><path class="ln" d="M100 24q-10 40 0 70M200 24q10 40 0 70"/><Fragment set:html={sp(100, 16, 'on') + sp(200, 16, 'on') + ears} /></svg><h3>Stereo</h3><p>The game’s sound goes straight to your ears. <b>Try this first.</b></p></article>
   <article><svg viewBox="0 0 300 130" aria-hidden="true"><path class="ln d" d="M150 24L112 100M150 24L188 100M100 20L112 100M200 20L188 100M56 48L108 104M244 48L192 104M70 100H106M230 100H194"/><Fragment set:html={[[150, 14], [100, 16], [200, 16], [52, 46], [248, 46], [62, 100], [238, 100]].map(([x, y]) => sp(x, y)).join('') + ears} /></svg><h3>Virtual 7.1</h3><p>Software copies extra speakers into your two ear cups. Some games sound wider, some less exact.</p></article></div>
  <p class="svn">Score both with the <a href="#t-dir">Direction test</a> and keep the better one. Front and back depend on the game, so this test checks left to right only.</p></section>
-<div class="hc-two"><div class="hc hc-box" id="flip"><h2>Headphones or your ears? Turn them around</h2><p class="lead">Wear the pair backwards and run Balance again.</p><Fragment set:html={flip} /></div>
- <div class="hc hc-box" id="range"><h2>Where your range sits from 20 to 20,000 Hz</h2><p class="lead">Your Low and high result, next to typical hearing.</p><Fragment set:html={ruler} /></div></div>
-<section class="hc" id="who"><h2>Valorant, AirPods, PS5 or Teams: find your problem</h2><p class="lead">Each one comes from real owner posts. Find your case, fix it, then test again.</p>
+<div class="hc-two"><div class="hc hc-box" id="flip"><h2>Is it the headphones or your ears?</h2><p class="lead">Wear them the wrong way round, then run Balance again.</p><Fragment set:html={flip} /></div>
+ <div class="hc hc-box" id="range"><h2>The lowest and highest sound you hear</h2><p class="lead">Your Low and high result, next to typical hearing.</p><Fragment set:html={ruler} /></div></div>
+<section class="hc" id="who"><h2>Common headphone problems</h2><p class="lead">Find the one that sounds like yours, fix it, then test again.</p>
  <div class="rp">{real.map((r) => <article><div class="ph" set:html={r.pic} /><span class="tag">{r.tag}</span><p>{r.text}</p>{r.tip && <p class="tp">{r.tip}</p>}<a href={r.href || `#fr-${r.fix}`} data-open={r.fix}>{r.link} <span aria-hidden="true">→</span></a></article>)}</div></section>
-<Faq items={faq} title="FAQs" lead="Short answer first. Open one for what to press next." />
+<Faq items={faq} title="Headphone questions" lead="Open a question for the full answer." />
 </Base>
 <script>
   import '../scripts/headphone-test';

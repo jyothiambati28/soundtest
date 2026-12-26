@@ -4,7 +4,7 @@ import CardHead from './CardHead.astro';
 import { faq } from '../data/home';
 interface Props { items?: typeof faq; title?: string; lead?: string; badge?: number }
 const { items = faq, title = 'FAQs', lead = 'Questions people ask on forums, plus how this test works.', badge } = Astro.props;
-const dot = { ok: '#10B981', warn: '#E59A2F', bad: '#E5484D' };
+const dot = { ok: 'var(--accent)', warn: 'var(--warn-mark)', bad: 'var(--bad-mark)' };
 ---
 <section class="sec" id="faq">
   {badge ? <CardHead title={title} badge={badge} /> : <><h2>{title}</h2><p class="lead">{lead}</p></>}

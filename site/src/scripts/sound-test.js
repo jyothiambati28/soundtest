@@ -80,7 +80,10 @@ async function single(k) { if (st !== 'play' && st !== 'step' && (await play(k))
 function reset() { hush(); st = 'idle'; fault = ''; played = 0; mark(); draw(); }
 
 /* ---------- radar: one colour, slow ripples on the playing side ---------- */
-const cv = $('cv'), g = cv.getContext('2d'), H = 266, GREY = '#4C5866', TEAL = '#2DD4BF', calm = matchMedia('(prefers-reduced-motion: reduce)');
+const cv = $('cv'), g = cv.getContext('2d'), H = 266, calm = matchMedia('(prefers-reduced-motion: reduce)');
+// Canvas colours come from the page colours, and change with light and dark mode.
+const C = {}, readColours = () => { const s = getComputedStyle(document.documentElement); for (const k of ['draw', 'accent', 'surface', 'line', 'text', 'muted']) C[k] = s.getPropertyValue('--' + k).trim(); };
+readColours(); addEventListener('themechange', () => { readColours(); paint(); });
 const lean = { L: 0, R: 0 };
 let last = 0, frame = 0, W = 840, X = 420, A = 205, text = 16; // width, centre, arc radius, label size
 const line = (c, w, a, f) => { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); f(); g.stroke(); g.globalAlpha = 1; };
@@ -88,16 +91,16 @@ const fill = (c, a, f) => { g.globalAlpha = a; g.fillStyle = c; g.beginPath(); f
 const Y = 250, dir = (d, r) => [X + r * Math.sin(d * TAU / 360), Y - r * Math.cos(d * TAU / 360)];
 function speaker(x, k) {
   const m = lean[k], r = 34;
-  fill('#171C23', 1, () => g.roundRect(x - 54, 40, 108, 172, 12));
-  for (const [c, a] of [[GREY, 1 - m], [TEAL, m]]) line(c, 2.5, a, () => { g.roundRect(x - 54, 40, 108, 172, 12); g.moveTo(x + r, 156); g.arc(x, 156, r, 0, TAU); g.moveTo(x + 13, 80); g.arc(x, 80, 13, 0, TAU); });
-  g.font = `600 ${text}px system-ui,sans-serif`; g.textAlign = 'center'; g.fillStyle = m > 0.4 ? TEAL : '#AEB8C4'; g.fillText(NAME[k], x, 238);
+  fill(C.surface, 1, () => g.roundRect(x - 54, 40, 108, 172, 12));
+  for (const [c, a] of [[C.draw, 1 - m], [C.accent, m]]) line(c, 2.5, a, () => { g.roundRect(x - 54, 40, 108, 172, 12); g.moveTo(x + r, 156); g.arc(x, 156, r, 0, TAU); g.moveTo(x + 13, 80); g.arc(x, 80, 13, 0, TAU); });
+  g.font = `600 ${text}px system-ui,sans-serif`; g.textAlign = 'center'; g.fillStyle = m > 0.4 ? C.accent : C.muted; g.fillText(NAME[k], x, 238);
 }
 // Three soft ripples drift slowly from the playing side to the middle. Nothing swings across.
 const SLOW = 4500; // ms for one ripple to reach the middle
 function ripples(a, m, now) {
   for (let n = 0; n < 3; n++) {
     const f = 1 - ((now / SLOW + n / 3) % 1);
-    line(TEAL, 3, m * Math.sin(f * Math.PI) ** 0.8, () => g.arc(X, Y, 20 + f * (A - 34), (a - 104) * TAU / 360, (a - 76) * TAU / 360));
+    line(C.accent, 3, m * Math.sin(f * Math.PI) ** 0.8, () => g.arc(X, Y, 20 + f * (A - 34), (a - 104) * TAU / 360, (a - 76) * TAU / 360));
   }
 }
 function paint() {
@@ -107,10 +110,10 @@ function paint() {
   text = Math.max(16, (13 * d) / k);
   if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(k, 0, 0, k, (cv.width - W * k) / 2, box.offsetTop * d + (ih * d - H * k) / 2);
-  line('#333D48', 2, 1, () => g.arc(X, Y, A, Math.PI, TAU));
+  line(C.line, 2, 1, () => g.arc(X, Y, A, Math.PI, TAU));
   const now = calm.matches ? 0 : performance.now();
   ripples(-60, lean.L, now); ripples(60, lean.R, now);
-  fill('#E6EAF0', 1, () => g.arc(X, Y, 6, 0, TAU));
+  fill(C.text, 1, () => g.arc(X, Y, 6, 0, TAU));
   speaker(small ? 57 : 92, 'L'); speaker(small ? 603 : 748, 'R');
 }
 function tick() {
@@ -145,7 +148,7 @@ function draw(focus) {
   const f = FAULT[fault], end = st === 'ok' || st === 'bad', act = $('act'), up = NAME[SEQ[played]]?.toLowerCase();
   $('status').textContent = on ? 'Playing: ' + NAME[on] : { idle: 'Ready to test', play: 'Listen…', step: 'Now play ' + up, ask: 'Was every side correct?', wrong: 'What did you hear?', ok: 'Your sound works', bad: f?.[1] }[st];
   const html = {
-    idle: () => btn('start', 'Start test', 'go') + `<small>${auto ? 'Plays left, right, then both. About 6 seconds.' : 'Plays one side at a time. You press for the next one.'}</small>`,
+    idle: () => btn('start', 'Start test', 'go') + `<small>${auto ? 'You hear left, right, then both. About 6 seconds.' : 'You hear one side at a time. Press for the next one.'}</small>`,
     step: () => btn('next', 'Play ' + up, 'go') + `<small>${played} of 3 played</small>`,
     play: () => `<div class="rd-row">${SEQ.map((k, i) => `<span class="${on === k ? 'now' : i < played ? 'was' : ''}">${NAME[k]}</span>`).join('')}</div>`,
     ask: () => `<div class="rd-row two">${btn('yes', '✓ Yes')}${btn('no', '✕ No')}</div><small>Left on the left, right on the right, then both.</small>`,
@@ -163,6 +166,8 @@ function draw(focus) {
     e.classList.toggle('on', on === k); e.classList.toggle('was', i < played); e.classList.toggle('good', good); e.classList.toggle('wrong', !!bad);
     e.lastElementChild.textContent = on === k ? 'Playing' : bad || (good ? 'Works' : i < played ? 'Played' : 'Not played');
   });
+  document.querySelectorAll('.rd [data-ch]').forEach((e) => (e.disabled = st === 'play' || st === 'step'));
+  $('reset').disabled = st === 'idle' && !on;
   $('badge').textContent = end ? (f ? 'Problem found' : 'All 3 work') : played + ' of 3 played';
   $('badge').className = end ? (f ? 'n' : 'y') : '';
   wake();

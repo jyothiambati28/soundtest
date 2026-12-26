@@ -35,7 +35,10 @@ function reset(k: string) { if (st[k] !== 'idle' && st[k] !== 'done') cut(); wip
 const next = () => KEYS.find((k) => !res[k]), goKey = () => (st[last] !== 'done' ? last : last === 'low' && next() ? 'low' : next() || '');
 function meter() { const c = $('#t-rat'); $('small b', c).textContent = hz ? (res.rat ? 'Near ' : '') + hz + ' Hz' : '– Hz'; const i = $('.rv i', c); i.style.left = lg(hz || 20) + '%'; i.style.opacity = hz ? '1' : '0'; }
 const end = (k: string, go: string) => (res[k].fix ? btn('fix', k === 'low' && res.low.ok === null ? 'Is this normal?' : 'See the fix', k === 'low' && res.low.ok === false ? go : '') : '');
+// Reset buttons work only when there is something to reset.
+const resets = () => { for (const k of KEYS) ($(`[data-reset=${k}]`) as HTMLButtonElement).disabled = st[k] === 'idle' && !res[k]; ($('[data-all]') as HTMLButtonElement).disabled = KEYS.every((k) => st[k] === 'idle' && !res[k]); };
 function draw(k: string) {
+  resets();
   const c = $('#t-' + k), s = st[k], r = res[k], go = goKey() === k ? 'go' : ''; c.dataset.s = s;
   if (k === 'low') { const live = s !== 'idle' && s !== 'done', b = B[Math.min(bi, 3)], l = low();
     B.forEach(([id], i) => ($(`[data-b=${id}]`, c).setAttribute('class', live && i === bi ? 'cur' : heard[i] ? 'yes' : heard[i] === false ? 'no' : '')));
@@ -69,7 +72,7 @@ function drawAll() {
 function goTo(id: string) { const e = document.getElementById(id); if (!e) return; if (e instanceof HTMLDetailsElement) e.open = true; e.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
 $('#test').addEventListener('click', async (e) => {
   const t = (e.target as HTMLElement).closest('button'); if (!t) return; const k = t.closest('[id^=t-]')?.id.slice(2) || '', a = t.dataset.a;
-  if (t.dataset.reset) { reset(t.dataset.reset); last = next() || 'low'; drawAll(); }
+  if (t.dataset.reset) { reset(t.dataset.reset); last = next() || 'low'; drawAll(); $(`#t-${k} [data-a=start]`)?.focus({ preventScroll: true }); }
   else if ('all' in t.dataset) { KEYS.forEach(reset); last = 'low'; drawAll(); }
   else if (t.dataset.to) goTo(t.dataset.to);
   else if ('copy' in t.dataset) { const x = 'Bass test: ' + $('.nv b').textContent + '\n' + $$('.nr').map((r) => $('span', r).textContent + ': ' + $('em', r).textContent).join('\n'); try { await navigator.clipboard.writeText(x); t.textContent = 'Copied'; } catch { t.textContent = 'Could not copy'; } setTimeout(() => (t.textContent = 'Copy result'), 1800); }

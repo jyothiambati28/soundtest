@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Meaning from '../components/Meaning.astro';
 import Faq from '../components/Faq.astro';
 import MicExtra from '../components/MicExtra.astro';
 import MicWho from '../components/MicWho.astro';
@@ -12,7 +13,7 @@ import '../styles/speaker-page.css';
 import '../styles/headphone-page.css';
 import '../styles/mic.css';
 import { resetIcon } from '../scripts/speaker-cards';
-import { fixes, faq, chips, icon } from '../data/mic';
+import { meaning, fixes, faq, chips, icon } from '../data/mic';
 const rows = [['voice', 'Your voice'], ['noise', 'Background noise'], ['keys', 'Keyboard noise'], ['echo', 'Echo']];
 const N = 23; // bars on each side of the mic picture
 const title = 'Mic Test: Hear Yourself, Check Echo and Keyboard Noise';
@@ -38,16 +39,17 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
   </div>
  </div>
 </div>
-<section class="hc m1" id="fix"><h2>Echo, keyboard noise or a silent mic: what to try</h2><p class="lead">Rows that match your result open first, and show your own number.</p>
+<Meaning name="mic test" rows={meaning} />
+<section class="hc m1" id="fix"><h2>Fix a silent mic, echo or keyboard noise</h2><p class="lead">Rows that match your result open first, and show your own number.</p>
  <div class="rows">{fixes.map(([id, t, why, pic, steps]) => <details class="row" id={`fr-${id}`}><summary><span class="pic" set:html={icon(pic)} /><span class="rt"><b>{t}</b><small>{why}</small></span><em class="yc" data-chip={id} data-def={chips[id]}>{chips[id]}</em></summary><ol>{steps.map((x) => <li>{x}</li>)}</ol></details>)}</div></section>
-<section class="hc" id="room"><h2>What your team hears: voice, keys and room</h2><p class="lead">Your own numbers on one scale. The longer the voice bar is next to the others, the clearer you sound.</p>
+<section class="hc" id="room"><h2>How loud are your voice, keys and room?</h2><p class="lead">Your own numbers on one scale. The longer the voice bar is next to the others, the clearer you sound.</p>
  <div class="tm">{[['voice', 'Your voice'], ['keys', 'Your keyboard'], ['noise', 'Your room']].map(([k, n]) => <div data-tm={k}><span>{n}</span><i>{k === 'voice' && <u></u>}<s></s></i><em>Not tested</em></div>)}
  <div class="ax"><span></span><i><small style="left:0">-90</small><small style="left:33.3%">-60</small><small style="left:66.7%">-30</small><small style="left:93.3%">-6 dB</small></i><em></em></div></div>
  <p class="svn" data-gap>Shaded: a good level for your loudest word, -30 to -6 dB.</p></section>
 <MicExtra />
 <MicWorks />
 <MicWho />
-<Faq items={faq} title="FAQs" lead="Short answer first. Open one for what to press next." />
+<Faq items={faq} title="Mic questions" lead="Open a question for the full answer." />
 </Base>
 <script>
   import '../scripts/mic-test';

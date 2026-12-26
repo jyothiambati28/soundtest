@@ -18,8 +18,8 @@ const groups: { icon: string; title: string; points: [string, string][] }[] = [
 ];
 ---
 <section class="sec" id="safe">
-  <CardHead title="Is it safe to use SoundTests.io?" badge="No sign-up" />
-  <p class="lead">Yes. Here’s how this audio test protects you.</p>
+  <CardHead title="Is this left and right test safe?" badge="No sign-up" />
+  <p class="lead">Yes. The test starts quietly, stops by itself and sends nothing.</p>
   <div class="sb">
     {groups.map((g) => (
       <div class="g">
@@ -31,14 +31,14 @@ const groups: { icon: string; title: string; points: [string, string][] }[] = [
 </section>
 <style>
   .sb{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .g{background:#fff;border:1px solid #E3E7EC;border-radius:12px;overflow:hidden}
-  .gh{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#F0FBF9;color:#0F7A6C;border-bottom:1px solid #D5F2EC}
+  .g{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .gh{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--soft);color:var(--accent);border-bottom:1px solid var(--accent-line)}
   .gi{display:flex}
-  .gh h3{margin:0;color:#1B2430;font-size:15px}
+  .gh h3{margin:0;color:var(--text);font-size:15px}
   ul{list-style:none;margin:0;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
   li{display:grid;grid-template-columns:20px 1fr;column-gap:6px}
-  li::before{content:'✓';grid-row:span 2;color:#0F7A6C;font-weight:700}
-  li b{color:#1B2430;font-size:14px}
-  li span{color:#5B6573;font-size:13px}
+  li::before{content:'✓';grid-row:span 2;color:var(--accent);font-weight:700}
+  li b{color:var(--text);font-size:14px}
+  li span{color:var(--muted);font-size:13px}
   @media (max-width:820px){.sb{grid-template-columns:1fr}}
 </style>

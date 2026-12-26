@@ -1,13 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import CardHead from '../components/CardHead.astro';
+import Meaning from '../components/Meaning.astro';
 import Faq from '../components/Faq.astro';
 import '../styles/home.css';
 import '../styles/speaker.css';
 import '../styles/home-cards.css';
 import '../styles/speaker-page.css';
 import { NAME, resetIcon, resultHTML } from '../scripts/speaker-cards';
-import { fixes, kinds, situations, speakerFaq } from '../data/speaker';
+import { meaning, fixes, kinds, situations, speakerFaq } from '../data/speaker';
 
 const title = 'Speaker Test: Left, Right, Frequency and Polarity';
 const description =
@@ -47,7 +48,8 @@ const schema = [
   </div>
  </div>
 
- <section class="sec" id="fix"><CardHead title="Buzz, missing sound or weak bass: what to do next" badge={`${fixes.length} problems`} />
+ <Meaning name="speaker test" rows={meaning} icon />
+ <section class="sec" id="fix"><CardHead title="Fix buzz, missing sound or weak bass" badge={`${fixes.length} problems`} />
   <p class="lead">Your result marks the row that matches. Open it and follow the steps.</p>
   <div class="ft"><div class="fh" aria-hidden="true"><span>SYMPTOM</span><span>SIGNAL</span><span>STATUS</span><span></span></div>
    {fixes.map((f) => <div class="fr" id={`fr-${f.key}`} data-t={f.test}><button aria-expanded="false" aria-controls={`fp-${f.key}`}><span class="sy"><b>{f.title}</b><small>{f.cause}</small></span><span class="sig" aria-hidden="true" set:html={f.signal} /><span class="stc">Not tested</span><span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
@@ -60,9 +62,9 @@ const schema = [
   <section class="sec" id="dist"><CardHead title="Where should you sit?" badge="Drag to set" /><p class="lead">Make three equal sides: speaker, speaker, you.</p>
    <div id="xtri"></div><label class="xsl">Space between speakers <input type="range" id="xgap" min="6" max="30" value="12"></label><p class="xsay" id="xsay"></p></section>
  </div>
- <section class="sec" id="who"><CardHead title="New pair, old laptop, second-hand deal: pick your case" badge="6 cases" />
+ <section class="sec" id="who"><CardHead title="Which speaker test do you need?" badge="6 cases" />
   <div class="wl">{situations.map((s) => <div class="wr"><div class="wt"><b>{s.tag}</b><span>{s.text}</span></div><div class="wc"><span>{s.from}</span><i aria-hidden="true">→</i><span class="w">{s.to}</span></div><a href="#test" data-go={s.test}>{NAME[s.test]} →</a></div>)}</div></section>
- <Faq items={speakerFaq} title="FAQ" badge={speakerFaq.length} />
+ <Faq items={speakerFaq} title="Speaker questions" badge={speakerFaq.length} />
 </div>
 </Base>
 <script>

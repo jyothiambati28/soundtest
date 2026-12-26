@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import '../styles/cards.css';
 import { tests } from '../data/home';
+import { contactEmail } from '../data/site-pages';
 
 interface Props {
   title: string;
@@ -16,6 +17,7 @@ const nav = [{ href: '/', name: 'Sound test' }, ...tests];
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script is:inline>try{if(localStorage.getItem('theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
@@ -32,13 +34,17 @@ const nav = [{ href: '/', name: 'Sound test' }, ...tests];
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header>
-    <div class="hd">
-      <a class="logo" href="/"><i></i>Sound Test</a>
-      <nav class="main" aria-label="Main">
+    <div class="hd" id="hd">
+      <a class="logo" href="/"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></i>SoundTests.io</a>
+      <nav class="main" id="nav" aria-label="Main">
         {nav.map((n) => (
           <a href={n.href} class={path === n.href ? 'on' : undefined} aria-current={path === n.href ? 'page' : undefined}>{n.name}</a>
         ))}
       </nav>
+      <div class="hb">
+        <button type="button" id="theme" aria-label="Dark mode" aria-pressed="false" title="Light or dark"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5"/></svg></button>
+        <button type="button" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
     </div>
   </header>
   <main id="main">
@@ -46,10 +52,24 @@ const nav = [{ href: '/', name: 'Sound test' }, ...tests];
   </main>
   <footer>
     <div class="fo">
-      <div><b>Sound Test</b>A quick left and right sound check.<br />Free, nothing is uploaded.</div>
+      <div><b>SoundTests.io</b>Free tests for speakers, headphones, mics and bass.<br />They run in your browser. Nothing is uploaded.<br /><small>© {new Date().getFullYear()} SoundTests.io</small></div>
       <div><b>Tests</b>{nav.map((n) => <a href={n.href}>{n.name}</a>)}</div>
-      <div><b>Site</b><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+      <div><b>Site</b><a href="/about">About us</a>{contactEmail && <a href="/about#contact">Contact us</a>}<a href="/privacy">Privacy policy</a><a href="/terms">Terms</a></div>
     </div>
   </footer>
+  <script>
+    const root = document.documentElement, theme = document.getElementById('theme')!, hd = document.getElementById('hd')!, menu = document.getElementById('menu')!;
+    const show = () => theme.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+    theme.onclick = () => {
+      if (root.dataset.theme === 'dark') delete root.dataset.theme; else root.dataset.theme = 'dark';
+      try { localStorage.setItem('theme', root.dataset.theme || 'light'); } catch {}
+      show(); dispatchEvent(new Event('themechange'));
+    };
+    show();
+    const open = (o: boolean) => { hd.classList.toggle('open', o); menu.setAttribute('aria-expanded', String(o)); };
+    menu.onclick = () => open(!hd.classList.contains('open'));
+    document.addEventListener('click', (e) => { if (!hd.contains(e.target as Node)) open(false); });
+    hd.addEventListener('focusout', (e) => { if (e.relatedTarget && !hd.contains(e.relatedTarget as Node)) open(false); });
+  </script>
 </body>
 </html>

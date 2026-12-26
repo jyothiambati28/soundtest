@@ -18,6 +18,7 @@ const dist = [['Close', 'one finger away'], ['Hand width', 'about 10 cm'], ['Arm
   document.querySelectorAll<HTMLButtonElement>('#dist [data-m]').forEach((b) => b.addEventListener('click', async () => {
     if (busy) return; busy = true;
     const card = b.closest('.d') as HTMLElement, i = +card.dataset.i!, v = card.querySelector('[data-v]')!, bar = card.querySelector('.bar i') as HTMLElement;
+    v.textContent = 'Allow your mic…';
     try {
       const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
       const ctx = new AudioContext(), an = ctx.createAnalyser(); an.fftSize = 1024; ctx.createMediaStreamSource(s).connect(an);
@@ -38,17 +39,17 @@ const dist = [['Close', 'one finger away'], ['Hand width', 'about 10 cm'], ['Arm
 </script>
 
 <style is:global>
-  .mx-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.mx-h .mx-r{min-height:40px;border:0;background:none;color:#4B5563;font:600 13px system-ui;padding:0 8px;cursor:pointer}
-  .mx small{color:#5B6573;font-size:13px}
+  .mx-h{display:flex;align-items:center;justify-content:space-between;gap:10px}.mx-h .mx-r{min-height:40px;border:0;background:none;color:var(--muted);font:600 13px system-ui;padding:0 8px;cursor:pointer}
+  .mx small{color:var(--muted);font-size:13px}
   .mx-dist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .mx-dist .d{position:relative;background:#fff;border:1px solid #E3E8EE;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
-  .mx-dist .bar{height:10px;border-radius:99px;background:#EEF2F6;overflow:hidden}.mx-dist .bar i{display:block;height:100%;width:0;background:#94A3B8}
-  .mx-dist [data-k=good] .bar i{background:#3F8F87}.mx-dist [data-k=loud] .bar i{background:#D9A0A0}
+  .mx-dist .d{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
+  .mx-dist .bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}.mx-dist .bar i{display:block;height:100%;width:0;background:var(--draw)}
+  .mx-dist [data-k=good] .bar i{background:var(--accent)}.mx-dist [data-k=loud] .bar i{background:var(--bad-mark)}
   .mx-dist .mx-ft{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .mx-dist em{font-style:normal;font-weight:700;font-size:14px}
-  .mx-dist button{min-height:40px;border:1px solid #9CC9C4;background:#fff;color:#0F5F58;border-radius:8px;padding:0 14px;font:600 14px system-ui;cursor:pointer}
+  .mx-dist button{min-height:40px;border:1px solid var(--accent-line);background:var(--surface);color:var(--accent);border-radius:8px;padding:0 14px;font:600 14px system-ui;cursor:pointer}
   #dist button:disabled{opacity:.5;cursor:default}
-  .mx-dist strong{position:absolute;top:10px;right:10px;font-size:12px;color:#0F5F58;background:#E6F4F2;border-radius:99px;padding:2px 9px;visibility:hidden}
-  .mx-dist .best{border-color:#9CC9C4;background:#F4FAF9}.mx-dist .best strong{visibility:visible}
+  .mx-dist strong{position:absolute;top:10px;right:10px;font-size:12px;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:2px 9px;visibility:hidden}
+  .mx-dist .best{border-color:var(--accent-line);background:var(--soft)}.mx-dist .best strong{visibility:visible}
   @media (max-width:700px){.mx-dist{grid-template-columns:1fr}}
 </style>

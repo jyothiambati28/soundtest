@@ -22,8 +22,8 @@ const icons: Record<string, string> = {
   <p class="mini">Others can't hear <em>you</em>? <a href="/mic-test">Test your mic →</a></p>
 </section>
 <style>
-  .al{background:#fff;border:1px solid #E3E8EE;border-radius:14px;padding:4px 16px}
-  .al>div{display:grid;grid-template-columns:24px 90px 1fr auto;gap:10px;align-items:center;padding:14px 0;font-size:14px}.al>div+div{border-top:1px solid #EDF1F4}
-  svg{color:#5B6573}b{font-size:15px;color:#11161C}span{color:#1B2430}small{font-size:13px;color:#4B5563}
+  .al{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:4px 16px}
+  .al>div{display:grid;grid-template-columns:24px 90px 1fr auto;gap:10px;align-items:center;padding:14px 0;font-size:14px}.al>div+div{border-top:1px solid var(--border)}
+  svg{color:var(--muted)}b{font-size:15px;color:var(--text)}span{color:var(--text)}small{font-size:13px;color:var(--muted)}
   @media (max-width:700px){.al>div{grid-template-columns:24px 1fr;gap:4px 10px}.al span,.al small{grid-column:2}}
 </style>
