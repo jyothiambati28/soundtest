@@ -44,7 +44,7 @@
   .hc .faq summary em{font-style:normal;font-size:12px;font-weight:600;color:var(--x-0f766e);background:var(--b-e6faf7);border-radius:99px;padding:3px 9px;white-space:nowrap}
   .hc .faq p{margin:0;padding:0 14px 14px;font-size:14px;color:var(--x-374151);line-height:1.55}
   @media (max-width:900px){.hc-two,.x-unused,.x-unused,.hc .faq.cols{grid-template-columns:1fr}.m1 .row ol{padding-left:36px}.x-unused{min-height:0}}
-  @media (max-width:600px){.rul .tk span:nth-child(4){display:none}.hc{padding:16px}.m1 summary{grid-template-columns:44px 1fr 18px}.m1 summary>span:nth-child(3){grid-column:2;grid-row:2}.m1 .pic{width:44px;height:34px}.flip{grid-template-columns:1fr}.x-unused{grid-template-columns:1fr}}
+  @media (max-width:600px){.rul .tk span:nth-child(4){display:none}.hc{padding:16px}.m1 summary{grid-template-columns:44px 1fr 18px}.m1 summary{row-gap:6px}.m1 summary>:nth-child(3){grid-column:2;grid-row:2;justify-self:start}.m1 summary::after{grid-column:3;grid-row:1}.m1 .pic{width:44px;height:34px}.flip{grid-template-columns:1fr}.x-unused{grid-template-columns:1fr}}
 .yc.ok{background:var(--b-e6faf7);color:var(--x-0f766e)}.hc.m1{margin-top:28px}
 
 /* Real problems */

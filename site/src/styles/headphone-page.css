@@ -13,3 +13,6 @@
 main #sur{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23000'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%3E%3Cpath%20d%3D'M4%2015v-3a8%208%200%200%201%2016%200v3M4%2014h3v6H4zM17%2014h3v6h-3z'%2F%3E%3C%2Fsvg%3E")}
 @media (max-width:900px){.q3{grid-template-columns:1fr}}@media (max-width:700px){.sv{grid-template-columns:1fr}.hn .xm .xo{min-height:54px;flex-wrap:nowrap}}
 @media (max-width:340px){.xv input{width:96px}}
+.fg{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:6px;background:var(--b-e6faf7);color:var(--x-0f766e);font-size:12px;font-weight:600;vertical-align:2px}
+/* Phone: all four tests first, then the result. */
+@media (max-width:600px){.hn #res{order:3;height:auto}.hn .nv{height:auto;min-height:96px;gap:4px}.hn .nv div{margin-top:8px}.hn .nr{flex:none;height:46px}.hn #t-bal,.hn #t-range{height:248px}}

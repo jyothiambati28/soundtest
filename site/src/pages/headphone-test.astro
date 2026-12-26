@@ -9,7 +9,7 @@ import '../styles/speaker-page.css';
 import '../styles/headphone-page.css';
 import { resetIcon } from '../scripts/speaker-cards';
 import { fixes, faq, flip, ruler, real } from '../data/headphone';
-const rows = [['lr', 'Left and right'], ['bal', 'Balance'], ['range', 'Low and high'], ['dir', 'Direction']];
+const rows = [['lr', 'Left and right'], ['bal', 'Balance'], ['range', 'Low and high'], ['dir', 'Direction for games']];
 const spots = ['Far left', 'Left', 'Middle', 'Right', 'Far right'];
 const sp = (x: number, y: number, c = '') => `<rect class="${c}" x="${x - 7}" y="${y - 9}" width="14" height="18" rx="3"/>`;
 const ears = '<path d="M116 96v-8a34 34 0 0 1 68 0v8"/><rect class="on" x="108" y="92" width="16" height="28" rx="6"/><rect class="on" x="176" y="92" width="16" height="28" rx="6"/>';
@@ -30,7 +30,7 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
    {rows.map(([k, n]) => <div class="nr" data-r={k}><span>{n}</span><em>Not tested</em></div>)}
    <div class="na">Also test: <a href="/speaker-test/">Speakers</a><a href="/mic-test/">Mic</a><a href="/bass-test/">Bass</a></div></aside>
   <div class="q3">
-   {[['bal', 'Balance', 'Is one ear louder?'], ['range', 'Low and high', 'How far can they play?'], ['dir', 'Direction test', 'Can you tell where a sound is?']].map(([k, n, t]) => <section class="qc" id={`t-${k}`}><div class="qh"><div><h2>{n}</h2><p>{t}</p></div><button type="button" class="qr" data-reset={k} aria-label={`Reset ${n}`} title="Reset this test" set:html={resetIcon} /></div>
+   {[['bal', 'Balance', 'Is one ear louder?'], ['range', 'Low and high', 'How far can they play?'], ['dir', 'Direction test', 'Can you hear which side the enemy is on?']].map(([k, n, t]) => <section class="qc" id={`t-${k}`}><div class="qh"><div><h2>{n}{k === 'dir' && <span class="fg">For gamers</span>}</h2><p>{t}</p></div><button type="button" class="qr" data-reset={k} aria-label={`Reset ${n}`} title="Reset this test" set:html={resetIcon} /></div>
     <div class="qp">{k === 'bal' ? <div class="bw"><b>L</b><input type="range" min="-100" max="100" step="5" value="0" aria-label="Balance" disabled /><b>R</b><span>Middle</span></div> : k === 'range' ? <div class="rw"><b>– Hz</b><i><s></s></i><small><span>20 Hz</span><span>20,000 Hz</span></small></div> : <div class="sp5">{spots.map((s, i) => <button type="button" data-i={i} disabled aria-label={s}><i></i><span>{s}</span></button>)}<svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="M30 80Q150 -40 270 80" /></svg></div>}</div>
     <p class="qs" role="status"></p><div class="qa"></div></section>)}
   </div>

@@ -6,7 +6,7 @@ if (!out || fs.existsSync(out)) throw new Error('Give a folder that does not exi
 const pages = ['', 'speaker-test', 'headphone-test', 'mic-test', 'bass-test', 'about', 'privacy', 'terms'];
 const names = pages.filter(Boolean).join('|'), done = new Set();
 const put = (rel, data) => { const f = path.join(out, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); };
-const fix = (s) => s.replace(new RegExp(`(["'\`(=])/(${names})(?=["'\`#/?)])`, 'g'), `$1${base}/$2`).replace(/(["'`(=])\/(_astro\/|favicon\.svg)/g, `$1${base}/$2`).replace(/href="\/(#[^"]*)?"/g, (_, h = '') => `href="${base}/${h}"`).replace(/https:\/\/(soundtests\.io|example\.com)/g, home);
+const fix = (s) => s.replace(new RegExp(`(["'\`(=])/(${names})(?=["'\`#/?)])`, 'g'), `$1${base}/$2`).replace(/(["'`(=])\/(_astro\/|favicon\.svg)/g, `$1${base}/$2`).replace(/(['"`])\/#fr-/g, `$1${base}/#fr-`).replace(/href="\/(#[^"]*)?"/g, (_, h = '') => `href="${base}/${h}"`).replace(/https:\/\/(soundtests\.io|example\.com)/g, home);
 // Copy a built file and everything it points to.
 function asset(rel) {
   if (done.has(rel)) return; done.add(rel); const f = path.join('dist', rel);
