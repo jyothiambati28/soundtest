@@ -1,8 +1,8 @@
 import { defineConfig } from 'astro/config';
 
-// Change site to your real domain before going live: it is used for canonical URLs.
+// The site's public address, used for canonical URLs.
 export default defineConfig({
-  site: 'https://example.com',
+  site: 'https://soundtests.io',
   trailingSlash: 'ignore',
   build: { format: 'directory' },
 });

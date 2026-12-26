@@ -36,6 +36,7 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 - Bass page: `src/pages/bass-test.astro`, text in `src/data/bass.ts` (notes, cases, reach chart, music sounds, FAQ, fixes), fix rows in `src/components/BassFixes.astro`, all logic in `src/scripts/bass-test.ts`, styles in `src/styles/bass.css` on top of `headphone-page.css` and `speaker-page.css`. Four tests: Lowest bass (one Start, 4 notes on the dial), Rattle check, Even bass (is one note louder or missing), Subwoofer phase (can be skipped with No subwoofer). After all four, the panel gives a final result: Deep, clean bass, Good, but not deep, or the one thing to fix first. Even bass picks its notes from the first test's result.
 - Mic page: `src/pages/mic-test.astro`, text (fixes, FAQs) in `src/data/mic.ts`, all logic in `src/scripts/mic-test.ts`, other sections in `src/components/Mic*.astro`, styles in `src/styles/mic.css` on top of `headphone-page.css` and `speaker-page.css`. Four tests: Your voice (one Start: talk 5 seconds, hear it back, Yes/No), Background noise, Keyboard noise, Echo (plays a tone). After all four, the panel gives a final result: Ready to talk, or the one thing to fix first. The mic is read raw (no noise removal), so rooms can look noisier than in call apps. No mic picker or sound switches.
 - About, Privacy, Terms: `src/pages/about.astro`, `privacy.astro`, `terms.astro`, text in `src/data/site-pages.ts`, layout in `src/components/SitePage.astro`. Update Privacy before adding analytics or ads.
+- Public preview: https://jyothiambati28.github.io/soundtest/ (GitHub Pages, branch `gh-pages`). To update it: build, run `node scripts/make-preview.mjs <new folder>` in `site/`, then push that folder to `gh-pages`. It leaves out the mock pages and is hidden from Google.
 - `site/old-pages` holds the previous Speaker, Headphone and Mic pages.
 
 ## Status (26 December 2026)
@@ -48,7 +49,7 @@ Next:
 Before going live:
 - Try the Mic page with a real mic. The echo limit (10 dB rise) and keyboard limit (20 dB below the voice) in `mic-test.ts` are starting values.
 - Replace the Windows voice in `site/src/sounds/*.wav` with the owner's own recordings (same file names).
-- Put the real domain in `site/astro.config.mjs`.
+- The domain is soundtests.io (set in `site/astro.config.mjs`). On 26 December 2026 it did not resolve yet: check that the owner has registered it.
 - Delete every `site/src/pages/mock-*.astro` page.
 - Confirm the Samsung diagnostics menu name in the homepage phone fixes.
 - Check the Hz numbers in the Speaker page's weak bass chart (`kinds` in `src/data/speaker.ts`) against real speaker specs. They are rough estimates. The same goes for `reach` and `sounds` in `src/data/bass.ts`.
