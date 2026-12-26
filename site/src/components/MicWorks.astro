@@ -1,6 +1,6 @@
 ---
 // Mic page: "Works here but not in your app?" (option E, soft colours like the other pillar pages).
-const bars = (live: boolean) => `<svg viewBox="0 0 120 40" width="150" height="50" aria-hidden="true">${(live ? [10, 22, 30, 16, 34, 26, 12, 28, 20, 8] : Array(10).fill(4)).map((v, i) => `<rect x="${4 + i * 11.5}" y="${20 - v / 2}" width="6" height="${v}" rx="${live ? 3 : 2}" fill="${live ? '#3F8F87' : '#CBD5E1'}"/>`).join('')}</svg>`;
+const bars = (live: boolean) => `<svg viewBox="0 0 120 40" width="150" height="50" aria-hidden="true">${(live ? [10, 22, 30, 16, 34, 26, 12, 28, 20, 8] : Array(10).fill(4)).map((v, i) => `<rect x="${4 + i * 11.5}" y="${20 - v / 2}" width="6" height="${v}" rx="${live ? 3 : 2}" fill="${live ? '#3F8F87' : 'var(--p-cbd5e1)'}"/>`).join('')}</svg>`;
 const cards = [
   { k: 'ok', live: true, b: 'Pick this mic in your app', p: 'Zoom, Teams or Discord: Settings → Audio → Microphone.' },
   { k: 'no', live: false, b: 'Check your mic and computer', p: 'Mute switch, cable or Bluetooth, then mic privacy.' },
@@ -24,11 +24,11 @@ const cards = [
 
 <style is:global>
   .mwe{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .mwc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;background:#fff;border:1px solid #E3E8EE;border-radius:12px;padding:18px 16px;border-top:3px solid #9CC9C4}
-  .mwc.no{border-top-color:#E2B4B4}
-  .mwc small{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#64748B;font-weight:700}
-  .mwc b{font-size:16px;color:#111827}.mwc p{margin:0;font-size:14px;color:#4B5563}
-  .mwm{background:#F8FAFC;border:1px solid #EEF2F6;border-radius:10px;padding:6px 14px}
+  .mwc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;background:var(--b-fff);border:1px solid var(--l-e3e8ee);border-radius:12px;padding:18px 16px;border-top:3px solid var(--l-9cc9c4)}
+  .mwc.no{border-top-color:var(--l-e2b4b4)}
+  .mwc small{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--x-64748b);font-weight:700}
+  .mwc b{font-size:16px;color:var(--x-111827)}.mwc p{margin:0;font-size:14px;color:var(--x-4b5563)}
+  .mwm{background:var(--b-f8fafc);border:1px solid var(--l-eef2f6);border-radius:10px;padding:6px 14px}
   .mwm.live rect{transform-origin:center;transform-box:fill-box;animation:mwb 1.1s ease-in-out infinite alternate}
   .mwm.live rect:nth-child(2n){animation-delay:.3s}.mwm.live rect:nth-child(3n){animation-delay:.6s}
   @keyframes mwb{from{transform:scaleY(.45)}to{transform:scaleY(1)}}

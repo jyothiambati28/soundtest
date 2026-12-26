@@ -11,7 +11,7 @@ function openRow(k, scroll) {
   if (!r) return;
   r.classList.add('open');
   r.querySelector('button').setAttribute('aria-expanded', 'true');
-  if (scroll) r.scrollIntoView({ behavior: 'smooth', block: r.offsetHeight > innerHeight * 0.8 ? 'start' : 'center' });
+  if (scroll) r.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: r.offsetHeight > innerHeight * 0.8 ? 'start' : 'center' });
 }
 document.querySelectorAll('.fr>button').forEach((b) => (b.onclick = () => {
   const o = b.parentNode.classList.toggle('open');

@@ -12,10 +12,11 @@ const buf = new Float32Array(2048);
 /* The mic: raw sound, so noise removal does not hide the room, keys or echo. */
 function cut() { token++; au?.pause(); au = null; try { tone?.stop(); } catch {} tone = null; }
 function hush(k: string) { cut(); for (const x of KEYS) if (x !== k && st[x] !== 'idle' && st[x] !== 'done') { st[x] = 'idle'; draw(x); } }
-function close() { stream?.getTracks().forEach((t) => t.stop()); stream = null; ac?.close(); ac = an = null; }
+let used = 0, idle = 0;
+function close() { clearInterval(idle); if (stream) $('.mnm').textContent = 'The mic is off.'; stream?.getTracks().forEach((t) => t.stop()); stream = null; ac?.close(); ac = an = null; }
 async function open() {
   if (stream?.getAudioTracks()[0]?.readyState === 'live') { await ac!.resume(); return ''; } close();
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); ac = new AudioContext(); an = ac.createAnalyser(); an.fftSize = 2048; ac.createMediaStreamSource(stream).connect(an); await ac.resume(); $('.mnm').textContent = 'Using: ' + (stream.getAudioTracks()[0].label || 'your default mic'); return ''; }
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); ac = new AudioContext(); an = ac.createAnalyser(); an.fftSize = 2048; ac.createMediaStreamSource(stream).connect(an); await ac.resume(); used = performance.now(); idle = window.setInterval(() => { if (KEYS.some((k) => ['wait', 'talk', 'play'].includes(st[k]))) used = performance.now(); else if (performance.now() - used > 30000) close(); }, 1000); $('.mnm').textContent = 'Mic on: ' + (stream.getAudioTracks()[0].label || 'your default mic'); return ''; }
   catch (e) { const n = (e as DOMException)?.name; return n === 'NotFoundError' ? 'none' : n === 'NotReadableError' ? 'busy' : 'blocked'; }
 }
 function frame() { an!.getFloatTimeDomainData(buf); let s = 0, m = 0, a = 0, b = 0; const w = (2 * Math.PI * 1000) / ac!.sampleRate; for (let i = 0; i < buf.length; i++) { const x = buf[i]; s += x * x; m = Math.max(m, Math.abs(x)); a += x * Math.cos(w * i); b += x * Math.sin(w * i); } return { rms: db(Math.sqrt(s / buf.length)), peak: db(m), hz: db((2 * Math.hypot(a, b)) / buf.length) }; }
@@ -93,7 +94,7 @@ $('#test').addEventListener('click', async (e) => {
   else if (a === 'start') run[k](); else if (a === 'fix') { const x = res[k].fix!; x[0] === '/' ? (location.href = x) : goTo(x); }
   else if (a === 'next') { const n = next()!; last = n; drawAll(); goTo('t-' + n); $(`#t-${n} [data-a=start]`).focus({ preventScroll: true }); }
   else if (a === 'ok') finish('voice', { ok: true, w: 'Clear' }); else if (a === 'no') { st.voice = 'wrong'; draw('voice'); }
-  else if (a === 'w') { const w = t.textContent!; finish('voice', w === 'Crackly' ? { ok: false, w, fix: 'fr-loud' } : w === 'Muffled' ? { ok: false, w, fix: 'fr-call' } : { ok: false, w: 'No playback', fix: '/headphone-test' }); }
+  else if (a === 'w') { const w = t.textContent!; finish('voice', w === 'Crackly' ? { ok: false, w, fix: 'fr-loud' } : w === 'Muffled' ? { ok: false, w, fix: 'fr-call' } : { ok: false, w: 'No playback', fix: '/headphone-test/' }); }
   else if (a === 'skip') finish('keys', { ok: null, w: 'Skipped' });
   else if (a === 'ey') finish('echo', leak ? { ok: false, w: 'Echo', fix: 'fr-echo' } : { ok: true, w: 'No echo' }); else if (a === 'en') { cut(); st.echo = 'idle'; note.echo = 'Turn your volume up, then try again.'; draw('echo'); }
 });

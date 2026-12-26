@@ -3,7 +3,7 @@ import lu from '../sounds/left.wav?url'; import ru from '../sounds/right.wav?url
 type R = { ok: boolean | null; w: string; fix?: string };
 const $ = (s: string, r: ParentNode = document) => r.querySelector<HTMLElement>(s)!, $$ = (s: string, r: ParentNode = document) => [...r.querySelectorAll<HTMLElement>(s)];
 const KEYS = ['lr', 'bal', 'range', 'dir'], st: Record<string, string> = {}, res: Record<string, R> = {};
-let last = 'lr', token = 0, ac: AudioContext | null = null, kill: (() => void) | null = null, pan: StereoPannerNode | null = null, on = '';
+let last = 'lr', token = 0, ac: AudioContext | null = null, kill: (() => void) | null = null, pan: StereoPannerNode | null = null, main: GainNode | null = null, on = ''; // main: the volume slider, live
 const btn = (a: string, t: string, c = '') => `<button type="button" data-a="${a}" class="${c}">${t}</button>`;
 const wait = (ms: number) => { const me = token; return new Promise<boolean>((r) => setTimeout(() => r(me === token), ms)); };
 const hzt = (n: number) => n.toLocaleString('en-US') + ' Hz', vol = () => (+($('#xvol') as HTMLInputElement).value / 100) ** 1.5;
@@ -11,10 +11,10 @@ const hzt = (n: number) => n.toLocaleString('en-US') + ' Hz', vol = () => (+($('
 function cut() { token++; kill?.(); kill = pan = null; on = ''; }
 function hush(k: string) { cut(); for (const x of KEYS) if (x !== k && st[x] !== 'idle' && st[x] !== 'done') { st[x] = 'idle'; draw(x); } }
 async function play(o: { url?: string; clicks?: boolean; f?: number; to?: number; dur?: number; pan?: number }) {
-  kill?.(); kill = null; ac ||= new AudioContext(); const a = ac, me = token; await a.resume(); let n: AudioBufferSourceNode | OscillatorNode, d = o.dur || 0, gain = vol();
+  kill?.(); kill = null; ac ||= new AudioContext(); const a = ac, me = token; await a.resume(); if (!main) { main = a.createGain(); main.connect(a.destination); } main.gain.value = vol(); let n: AudioBufferSourceNode | OscillatorNode, d = o.dur || 0, gain = 1;
   if (o.f) { const x = a.createOscillator(); x.frequency.setValueAtTime(o.f, a.currentTime); if (o.to) x.frequency.exponentialRampToValueAtTime(o.to, a.currentTime + d); n = x; gain *= o.f > 4000 ? 0.3 : o.to ? 0.9 : 0.3; }
-  else { let b: AudioBuffer; if (o.url) b = await a.decodeAudioData(await (await fetch(o.url)).arrayBuffer()); else { b = a.createBuffer(1, a.sampleRate * 0.9, a.sampleRate); const c = b.getChannelData(0); for (let i = 0; i < c.length; i++) { const p = (i / a.sampleRate) % 0.3; c[i] = p < 0.12 ? (Math.random() * 2 - 1) * 0.5 * Math.min(1, p / 0.006) * Math.exp(-p * 28) : 0; } gain *= 2; } const s = a.createBufferSource(); s.buffer = b; d = b.duration; n = s; }
-  if (me !== token) return false; const g = a.createGain(), p = a.createStereoPanner(), t = a.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + (o.f ? 0.05 : 0.003)); p.pan.value = o.pan || 0; pan = p; n.connect(g); g.connect(p); p.connect(a.destination); n.start(t); if (d) n.stop(t + d);
+  else { let b: AudioBuffer | null = null; if (o.url) try { b = await a.decodeAudioData(await (await fetch(o.url)).arrayBuffer()); } catch {} /* no voice file: play clicks */ if (!b) { b = a.createBuffer(1, a.sampleRate * 0.9, a.sampleRate); const c = b.getChannelData(0); for (let i = 0; i < c.length; i++) { const p = (i / a.sampleRate) % 0.3; c[i] = p < 0.12 ? (Math.random() * 2 - 1) * 0.5 * Math.min(1, p / 0.006) * Math.exp(-p * 28) : 0; } gain *= 2; } const s = a.createBufferSource(); s.buffer = b; d = b.duration; n = s; }
+  if (me !== token) return false; const g = a.createGain(), p = a.createStereoPanner(), t = a.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + (o.f ? 0.05 : 0.003)); p.pan.value = o.pan || 0; pan = p; n.connect(g); g.connect(p); p.connect(main); n.start(t); if (d) n.stop(t + d);
   return new Promise<boolean>((r) => { n.onended = () => r(me === token); kill = () => { g.gain.cancelScheduledValues(a.currentTime); g.gain.setTargetAtTime(0, a.currentTime, 0.015); try { n.stop(a.currentTime + 0.1); } catch {} r(false); }; });
 }
 /* tests */
@@ -35,7 +35,7 @@ const end = (k: string, go: string) => (res[k].fix ? btn('fix', 'See the fix', k
 function draw(k: string) {
   const c = $('#t-' + k), s = st[k], r = res[k], go = goKey() === k ? 'go' : '';
   if (k === 'lr') { c.dataset.on = on; $('.xs', c).textContent = on ? 'Playing: ' + { L: 'Left', R: 'Right', B: 'Both' }[on] : r ? (r.ok ? 'Both ears work' : r.w) : s === 'play' ? 'Listen…' : s === 'ask' ? 'Was every side correct?' : s === 'wrong' ? 'What did you hear?' : 'Ready to test';
-    $('.xa', c).innerHTML = r ? end(k, go) + (next() ? btn('next', 'Next test', r.fix ? '' : go) : '') + btn('start', 'Test again') : s === 'play' ? '<small>Listen for this sound.</small>' : s === 'ask' ? btn('ok', '✓ Yes') + btn('no', '✕ No') : s === 'wrong' ? ['Left silent', 'Right silent', 'Swapped', 'No sound'].map((x) => btn('w', x)).join('') : btn('start', 'Start', go) + '<small>Plays left, right, then both. About 6 seconds.</small>';
+    $('.xa', c).innerHTML = r ? end(k, go) + (next() ? btn('next', 'Next test', r.fix ? '' : go) : '') + btn('start', 'Test again') : s === 'play' ? '<small>Listen for this sound.</small>' : s === 'ask' ? btn('ok', '✓ Yes') + btn('no', '✕ No') : s === 'wrong' ? ['Left silent', 'Right silent', 'Swapped', 'Same on both', 'No sound'].map((x) => btn('w', x)).join('') : btn('start', 'Start', go) + '<small>Plays left, right, then both. About 6 seconds.</small>';
     const e = $('.xh em', c); e.textContent = r ? r.w : 'Not tested'; e.className = r ? (r.ok ? 'ok' : 'bad') : ''; return; }
   const q = $('.qs', c), a = $('.qa', c); let t = '', h = '';
   if (k === 'bal') { const i = $('input', c) as HTMLInputElement; i.disabled = s !== 'play'; i.value = String(bal); $('.bw span', c).textContent = bal ? `${Math.abs(bal)}% ${bal < 0 ? 'left' : 'right'}` : 'Middle'; t = r ? (r.ok ? 'Both ears are even.' : r.w + '.') : s === 'play' ? 'Drag until it sits in the middle.' : 'One tone plays in both ears.'; h = s === 'play' ? btn('mid', 'It’s in the middle', 'go') : ''; }
@@ -46,9 +46,10 @@ function draw(k: string) {
 // Final answer from the visitor's own four results, most serious first.
 function verdict(): [string, string, string, string, string] {
   const l = res.lr, d = res.dir, b = res.bal;
-  if (/silent|No sound/.test(l.w)) return ['bad', 'May be faulty', `${l.w}. Try the headphones on a second device first.`, 'fr-silent', 'See the fix'];
+  if (l.w === 'No sound') return ['bad', 'Check a setting', 'No sound at all. Check the volume and the output first.', '/#fr-nosound', 'See the fix'];
+  if (/silent/.test(l.w)) return ['bad', 'May be faulty', `${l.w}. Try the headphones on a second device first.`, 'fr-silent', 'See the fix'];
   if (l.w === 'Swapped' || d.w === 'Swapped') return ['bad', 'Check a setting', 'Left and right are swapped. Check the L and R marks first.', 'fr-swap', 'See the fix'];
-  if (d.w === 'Mono') return ['bad', 'Check a setting', 'Both ears play the same sound. This is usually a setting.', 'fr-call', 'See the fix'];
+  if (d.w === 'Mono' || l.w === 'Same on both') return ['bad', 'Check a setting', 'Both ears play the same sound. This is usually a setting.', 'fr-call', 'See the fix'];
   if (!b.ok) return ['bad', 'May be faulty', `${b.w}. Turn them around to rule out your ears.`, 'flip', 'Turn them around'];
   if (!d.ok) return ['bad', 'Check a setting', 'Direction was not clear. If 7.1 is on, turn it off and try again.', 'sur', 'Stereo or 7.1'];
   return ['ok', 'Ready to play', 'Both ears work, the volume is even and direction is clear.', '', ''];
@@ -57,11 +58,11 @@ function drawAll() {
   KEYS.forEach(draw); const n = KEYS.filter((k) => res[k]).length; $('[data-cnt]').textContent = n + ' of 4 done';
   for (const k of KEYS) { const e = $(`[data-r=${k}] em`), r = res[k]; e.textContent = r ? r.w : k === next() ? 'Next' : 'Not tested'; e.className = r ? (r.ok === false ? 'bad' : 'ok') : k === next() ? 'nx' : ''; }
   const v = $('.nv'); if (n < 4) { v.className = 'nv'; v.innerHTML = '<b>Final result</b><p>Finish all four tests to see if your headphones are ready.</p>'; } else { const [c, t, p, to, l] = verdict(); v.className = 'nv ' + c; v.innerHTML = `<b>${t}</b><p>${p}</p><div>${to ? `<button type="button" class="go" data-to="${to}">${l}</button>` : ''}<button type="button" data-copy>Copy result</button></div>`; }
-  const marks: Record<string, [string, boolean | null] | undefined> = { silent: res.lr && !/Swapped/.test(res.lr.w) ? [res.lr.ok ? 'Both ears work' : res.lr.w, res.lr.ok] : undefined, swap: res.lr?.w === 'Swapped' || res.dir?.w === 'Swapped' ? ['Swapped', false] : res.lr?.ok ? ['Not swapped', true] : undefined, uneven: res.bal && [res.bal.w, res.bal.ok], bass: res.range && [`Lowest: ${hzt(lo)}`, null], high: res.range && [`Highest: ${hzt(hi)}`, null], call: res.dir && (res.dir.w === 'Mono' ? ['Mono', false] : ['Not mono', true]) };
+  const marks: Record<string, [string, boolean | null] | undefined> = { silent: res.lr && (res.lr.ok || /silent/.test(res.lr.w)) ? [res.lr.ok ? 'Both ears work' : res.lr.w, res.lr.ok] : undefined, swap: res.lr?.w === 'Swapped' || res.dir?.w === 'Swapped' ? ['Swapped', false] : res.lr?.ok ? ['Not swapped', true] : undefined, uneven: res.bal && [res.bal.w, res.bal.ok], bass: res.range && [`Lowest: ${hzt(lo)}`, null], high: res.range && [`Highest: ${hzt(hi)}`, null], call: res.dir?.w === 'Mono' || res.lr?.w === 'Same on both' ? ['Mono', false] : res.dir && ['Not mono', true] };
   $$('[data-chip]').forEach((c) => { const m = marks[c.dataset.chip!], d = c.closest('details')!; c.textContent = m ? m[0] : c.dataset.def!; c.className = 'yc ' + (m ? (m[1] === null ? 'mid' : m[1] ? 'ok' : 'bad') : ''); if (m && m[1] === false) { if (!d.dataset.auto) { d.open = true; d.dataset.auto = '1'; } } else if (d.dataset.auto) { d.open = false; delete d.dataset.auto; } });
   const bar = $('[data-ru]'), lab = $('[data-rl]'), x = (f: number) => (Math.log10(f / 20) / 3) * 100; if (res.range) { bar.style.left = x(lo) + '%'; bar.style.width = x(hi) - x(lo) + '%'; lab.textContent = `You heard ${res.range.w}`; } else { bar.style.width = '0'; lab.textContent = 'Run Low and high to see your range'; }
 }
-function goTo(id: string) { const e = document.getElementById(id); if (!e) return; if (e instanceof HTMLDetailsElement) e.open = true; e.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
+function goTo(id: string) { if (id[0] === '/') { location.href = id; return; } const e = document.getElementById(id); if (!e) return; if (e instanceof HTMLDetailsElement) e.open = true; e.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
 $('#test').addEventListener('click', async (e) => {
   const t = (e.target as HTMLElement).closest('button'); if (!t) return; const k = t.closest('[id^=t-]')?.id.slice(2) || '', a = t.dataset.a;
   if (t.dataset.reset) { reset(t.dataset.reset); last = next() || 'lr'; drawAll(); }
@@ -71,11 +72,11 @@ $('#test').addEventListener('click', async (e) => {
   else if (t.dataset.i) { got.push(+t.dataset.i); got.length < 5 ? dirAsk() : dirDone(); }
   else if (a === 'start') start(k); else if (a === 'again') dirAsk(); else if (a === 'fix') goTo(res[k].fix!);
   else if (a === 'next') { const n = next()!; last = n; drawAll(); goTo('t-' + n); $(`#t-${n} [data-a=start]`).focus({ preventScroll: true }); }
-  else if (a === 'ok') finish('lr', { ok: true, w: 'Works' }); else if (a === 'no') { st.lr = 'wrong'; draw('lr'); } else if (a === 'w') finish('lr', { ok: false, w: t.textContent!, fix: t.textContent === 'Swapped' ? 'fr-swap' : 'fr-silent' });
+  else if (a === 'ok') finish('lr', { ok: true, w: 'Works' }); else if (a === 'no') { st.lr = 'wrong'; draw('lr'); } else if (a === 'w') finish('lr', { ok: false, w: t.textContent!, fix: ({ Swapped: 'fr-swap', 'Same on both': 'fr-call', 'No sound': '/#fr-nosound' } as Record<string, string>)[t.textContent!] || 'fr-silent' });
   else if (a === 'mid') { const ok = Math.abs(bal) <= 10; finish('bal', { ok, w: ok ? 'Even' : (bal > 0 ? 'Left' : 'Right') + ' ear is louder', fix: ok ? undefined : 'fr-uneven' }); }
   else if (a === 'gone') gone(); else if (a === 'high') sweep('high');
 });
 $('#t-bal input').addEventListener('input', (e) => { bal = +(e.target as HTMLInputElement).value; if (pan && ac) pan.pan.setTargetAtTime(bal / 100, ac.currentTime, 0.02); $('#t-bal .bw span').textContent = bal ? `${Math.abs(bal)}% ${bal < 0 ? 'left' : 'right'}` : 'Middle'; });
-$('#xvol').addEventListener('input', () => ($('#xvo').textContent = ($('#xvol') as HTMLInputElement).value + '%'));
+$('#xvol').addEventListener('input', () => { $('#xvo').textContent = ($('#xvol') as HTMLInputElement).value + '%'; if (main && ac) main.gain.setTargetAtTime(vol(), ac.currentTime, 0.02); });
 document.addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest<HTMLElement>('[data-open]'); if (a?.dataset.open) ($('#fr-' + a.dataset.open) as HTMLDetailsElement).open = true; });
 KEYS.forEach((k) => (st[k] = 'idle')); drawAll();

@@ -28,7 +28,7 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
   <aside class="np" id="res"><div class="nh"><h2>Your result</h2><small data-cnt>0 of 4 done</small><button type="button" data-all>Reset all</button></div>
    <div class="nv" role="status"></div>
    {rows.map(([k, n]) => <div class="nr" data-r={k}><span>{n}</span><em>Not tested</em></div>)}
-   <div class="na">Also test: <a href="/speaker-test">Speakers</a><a href="/mic-test">Mic</a><a href="/bass-test">Bass</a></div></aside>
+   <div class="na">Also test: <a href="/speaker-test/">Speakers</a><a href="/mic-test/">Mic</a><a href="/bass-test/">Bass</a></div></aside>
   <div class="q3">
    {[['bal', 'Balance', 'Is one ear louder?'], ['range', 'Low and high', 'How far can they play?'], ['dir', 'Direction test', 'Can you tell where a sound is?']].map(([k, n, t]) => <section class="qc" id={`t-${k}`}><div class="qh"><div><h2>{n}</h2><p>{t}</p></div><button type="button" class="qr" data-reset={k} aria-label={`Reset ${n}`} title="Reset this test" set:html={resetIcon} /></div>
     <div class="qp">{k === 'bal' ? <div class="bw"><b>L</b><input type="range" min="-100" max="100" step="5" value="0" aria-label="Balance" disabled /><b>R</b><span>Middle</span></div> : k === 'range' ? <div class="rw"><b>– Hz</b><i><s></s></i><small><span>20 Hz</span><span>20,000 Hz</span></small></div> : <div class="sp5">{spots.map((s, i) => <button type="button" data-i={i} disabled aria-label={s}><i></i><span>{s}</span></button>)}<svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="M30 80Q150 -40 270 80" /></svg></div>}</div>

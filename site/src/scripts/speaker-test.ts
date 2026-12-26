@@ -12,21 +12,21 @@ const st: Record<string, string> = { lr: 'idle', tone: 'idle', wire: 'idle' };
 let last = 'lr', pk = '', on = '', auto = true, sound = 'voice', hz = 40, lowAt = 0, note = 100, token = 0;
 const res: Record<string, R> = {};
 /* sound */
-let ac: AudioContext | null = null, kill: (() => void) | null = null;
+let ac: AudioContext | null = null, kill: (() => void) | null = null, main: GainNode | null = null; // main: the volume slider, live
 const vol = () => (+$<HTMLInputElement>('#xvol').value / 100) ** 1.5;
 function cutSound() { token++; on = ''; kill?.(); kill = null; }
 // Stops the sound and puts an unfinished test back to its start.
 function hush() { cutSound(); pk = ''; KEYS.forEach((k) => { if (['play', 'step', 'ask', 'wrong'].includes(st[k])) { st[k] = 'idle'; draw(k); } }); }
 async function out(o: { f?: number; to?: number; dur?: number; pan?: number; noise?: boolean; flip?: boolean; url?: string; beeps?: boolean; lp?: number }) {
-  cutSound(); const me = token; ac ||= new AudioContext(); await ac.resume(); const a = ac; let dur = o.dur || 1, src: OscillatorNode | AudioBufferSourceNode;
+  cutSound(); const me = token; ac ||= new AudioContext(); await ac.resume(); const a = ac; if (!main) { main = a.createGain(); main.connect(a.destination); } main.gain.value = vol(); let dur = o.dur || 1, src: OscillatorNode | AudioBufferSourceNode;
   const g = a.createGain();
   if (o.url) { try { const b = await a.decodeAudioData(await (await fetch(o.url)).arrayBuffer()); if (me !== token) return false; const n = a.createBufferSource(); n.buffer = b; dur = b.duration; src = n; } catch { return out({ ...o, url: undefined, beeps: true }); } }
   else if (o.beeps || o.noise) { dur = o.beeps ? 1.1 : dur; const b = a.createBuffer(1, a.sampleRate * dur, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) { const t = i / a.sampleRate, p = t % 0.4; d[i] = o.noise ? Math.random() * 2 - 1 : p < 0.27 ? 0.5 * Math.min(1, p / 0.015, (0.27 - p) / 0.03) * Math.sin(TAU * 880 * t) : 0; } const n = a.createBufferSource(); n.buffer = b; src = n; }
   else { const n = a.createOscillator(); n.frequency.value = o.f!; if (o.to) { n.frequency.setValueAtTime(o.f!, a.currentTime); n.frequency.exponentialRampToValueAtTime(o.to, a.currentTime + dur); } src = n; }
   if (o.noise) { const l = a.createBiquadFilter(); l.frequency.value = o.lp || 350; src.connect(l); l.connect(g); } else src.connect(g);
-  const t = a.currentTime, v = vol() * (o.url || o.beeps ? 1 : o.noise ? 2.2 : o.f! > 4000 ? 0.3 : 0.6);
+  const t = a.currentTime, v = o.url || o.beeps ? 1 : o.noise ? 2.2 : o.f! > 4000 ? 0.3 : 0.6;
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.04); if (o.to) g.gain.linearRampToValueAtTime(v * 0.35, t + dur - 0.06); else g.gain.setValueAtTime(v, t + dur - 0.06); g.gain.linearRampToValueAtTime(0, t + dur);
-  if (o.noise) { const m = a.createChannelMerger(2), i = a.createGain(); i.gain.value = o.flip ? -1 : 1; g.connect(m, 0, 0); g.connect(i); i.connect(m, 0, 1); m.connect(a.destination); } else { const p = a.createStereoPanner(); p.pan.value = o.pan || 0; g.connect(p); p.connect(a.destination); }
+  if (o.noise) { const m = a.createChannelMerger(2), i = a.createGain(); i.gain.value = o.flip ? -1 : 1; g.connect(m, 0, 0); g.connect(i); i.connect(m, 0, 1); m.connect(main); } else { const p = a.createStereoPanner(); p.pan.value = o.pan || 0; g.connect(p); p.connect(main); }
   src.start(t); src.stop(t + dur);
   await new Promise<void>((r) => { src.onended = () => r(); kill = () => { g.gain.cancelScheduledValues(a.currentTime); g.gain.setTargetAtTime(0, a.currentTime, 0.015); src.stop(a.currentTime + 0.1); r(); }; });
   if (me !== token) return false; kill = null; return true;
@@ -68,7 +68,7 @@ function draw(k: string, focus = false) {
   c.querySelector('.xp')!.innerHTML = `<svg viewBox="0 0 640 214" class="${k} on-${sound}" aria-hidden="true">${PIC[k]()}</svg>`; on = was;
   c.querySelector('.xs')!.textContent = s === 'play' ? (sound ? 'Playing: ' + { L: 'Left', R: 'Right', B: 'Both' }[sound] : 'Listen…') : s === 'step' ? 'Ready for the next sound' : s === 'ask' ? 'Was every side correct?' : s === 'wrong' ? 'What did you hear?' : r ? r.word : 'Ready to test';
   c.querySelector('.xa')!.innerHTML = s === 'play' ? '<small>Listen for this sound.</small>' : s === 'step' ? b('step', 'Play next', 'go') : s === 'ask' ? b('ok', '✓ Yes') + b('wrong', '✕ No')
-    : s === 'wrong' ? b('w-Left silent', 'Left silent') + b('w-Right silent', 'Right silent') + b('w-Swapped', 'Swapped') + b('w-No sound', 'No sound')
+    : s === 'wrong' ? b('w-Left silent', 'Left silent') + b('w-Right silent', 'Right silent') + b('w-Swapped', 'Swapped') + b('w-Same on both', 'Same on both') + b('w-No sound', 'No sound')
     : r ? (r.fix ? b('fix', 'See the fix', go) : '') + (n && k === last ? b('next', 'Next test', r.fix ? '' : 'go') : b('start', 'Test again')) : b('start', 'Start', go) + `<small>${HINT[k]}</small>`;
   const chip = c.querySelector('em')!; chip.textContent = r ? r.word : 'Not tested'; chip.className = r ? (r.ok ? 'ok' : 'bad') : '';
   if (focus) c.querySelector<HTMLElement>('.xa button')?.focus({ preventScroll: true });
@@ -103,7 +103,7 @@ async function start(k: string) {
   }
 }
 function answer(k: string, a: string) {
-  if (k === 'lr') { if (a === 'ok') done(k, true, 'Works'); else if (a === 'wrong') { st.lr = 'wrong'; draw(k, true); } else { const w = a.slice(2); done(k, false, w, '', w === 'Swapped' ? 'swapped' : w === 'No sound' ? 'home' : 'silent'); } }
+  if (k === 'lr') { if (a === 'ok') done(k, true, 'Works'); else if (a === 'wrong') { st.lr = 'wrong'; draw(k, true); } else { const w = a.slice(2); done(k, false, w, '', w === 'Swapped' ? 'swapped' : w === 'No sound' ? 'home-nosound' : w === 'Same on both' ? 'home-mono' : 'silent'); } }
   if (k === 'tone') {
     if (a === 'heard') { lowAt = near(hz); draw(k); }
     else if (a === 'buzz') done(k, false, 'It buzzes', '', 'buzz');
@@ -113,10 +113,10 @@ function answer(k: string, a: string) {
   if (k === 'wire' && a === 'same') done(k, false, 'Not sure', 'play again');
   else if (k === 'wire') done(k, a === 's1', a === 's1' ? 'Correct' : 'Reversed', '', a === 's1' ? undefined : 'wire');
 }
-const pick = (k: string) => { hush(); last = k; paint(); const c = $('#t-' + k); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); c.querySelector<HTMLElement>('.xa button,.qa button')?.focus({ preventScroll: true }); };
+const pick = (k: string) => { hush(); last = k; paint(); const c = $('#t-' + k); c.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); c.querySelector<HTMLElement>('.xa button,.qa button')?.focus({ preventScroll: true }); };
 const reset = (k?: string) => { hush(); (k ? [k] : KEYS).forEach(clear); last = k || 'lr'; paint(); };
 /* fixes */
-const open = (k: string, scroll = false, toggle = false) => { all('.fr').forEach((r) => { const y = r.id === 'fr-' + k && !(toggle && r.classList.contains('open')); r.classList.toggle('open', y); r.querySelector('button')!.setAttribute('aria-expanded', String(y)); }); if (scroll) $('#fr-' + k).scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+const open = (k: string, scroll = false, toggle = false) => { all('.fr').forEach((r) => { const y = r.id === 'fr-' + k && !(toggle && r.classList.contains('open')); r.classList.toggle('open', y); r.querySelector('button')!.setAttribute('aria-expanded', String(y)); }); if (scroll) $('#fr-' + k).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); };
 
 root.addEventListener('click', (e) => {
   const t = (e.target as Element).closest<HTMLElement>('button,a'); if (!t) return; const d = t.dataset, k = t.closest<HTMLElement>('[data-c]')?.dataset.c || '';
@@ -127,8 +127,8 @@ root.addEventListener('click', (e) => {
   else if (t.closest('.fr') && !t.closest('.fp')) open(t.closest('.fr')!.id.slice(3), false, true);
   else if (d.a === 'start') start(k); else if (d.a === 'next') pick(nextKey()!); else if (d.a === 'step') { const g = go; go = null; g?.(); } else if (d.a === 'fix') fix(res[k].fix!); else if (d.a) answer(k, d.a);
 });
-const fix = (f: string) => { if (f === 'home') location.href = '/#fr-nosound'; else open(f, true); };
-$('#xvol').oninput = () => ($('#xvo').textContent = $<HTMLInputElement>('#xvol').value + '%');
+const fix = (f: string) => { if (f.startsWith('home-')) location.href = '/#fr-' + f.slice(5); else open(f, true); };
+$('#xvol').oninput = () => { $('#xvo').textContent = $<HTMLInputElement>('#xvol').value + '%'; if (main && ac) main.gain.setTargetAtTime(vol(), ac.currentTime, 0.02); };
 /* where to sit */
 const tri = () => { const m = +$<HTMLInputElement>('#xgap').value / 10, s = 60 + m * 46, h = s * 0.866, x = 220, top = 20, L = x - s / 2, Rr = x + s / 2, y = top + 14 + h; const box = (p: number, a: number) => `<rect x="${p - 13}" y="${top - 6}" width="26" height="22" rx="4" transform="rotate(${a} ${p} ${top + 5})"/>`; $('#xtri').innerHTML = `<svg viewBox="0 0 440 226" aria-hidden="true"><path d="M${L} ${top + 14}H${Rr}L${x} ${y}Z"/>${box(L, -30)}${box(Rr, 30)}<circle cx="${x}" cy="${y}" r="11"/><text x="${x}" y="${top + 6}">${m.toFixed(1)} m</text><text x="${x + s / 4 + 34}" y="${top + 20 + h / 2}">${m.toFixed(1)} m</text></svg>`; $('#xsay').innerHTML = `Sit <b>${m.toFixed(1)} m (${(m * 3.281).toFixed(1)} ft)</b> from each speaker.`; };
 $('#xgap').oninput = tri; tri(); open('silent'); paint();

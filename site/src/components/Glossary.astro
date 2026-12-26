@@ -1,18 +1,18 @@
 ---
 import CardHead from './CardHead.astro';
 // Audio terms glossary: words used in the fixes, each with a picture and what the visitor notices.
-const t = (x: number, y: number, s: string, c = '#4B5563', w = 500, a = 'middle') => `<text x="${x}" y="${y}" fill="${c}" font-size="11" font-weight="${w}" text-anchor="${a}" font-family="system-ui">${s}</text>`;
+const t = (x: number, y: number, s: string, c = 'var(--x-4b5563)', w = 500, a = 'middle') => `<text x="${x}" y="${y}" fill="${c}" font-size="11" font-weight="${w}" text-anchor="${a}" font-family="system-ui">${s}</text>`;
 const svg = (w: number, h: number, b: string) => `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${b}</svg>`;
-const sp = (x: number, on = 1, c = '#0F9C8C') => `<rect x="${x}" y="22" width="30" height="46" rx="6" fill="#fff" stroke="${on ? c : '#CBD5DF'}" stroke-width="2"/><circle cx="${x + 15}" cy="52" r="8" fill="${on ? '#DDF1EE' : '#F1F4F7'}" stroke="${on ? c : '#CBD5DF'}" stroke-width="2"/><circle cx="${x + 15}" cy="33" r="3" fill="${on ? c : '#CBD5DF'}"/>`;
+const sp = (x: number, on = 1, c = '#0F9C8C') => `<rect x="${x}" y="22" width="30" height="46" rx="6" fill="var(--p-fff)" stroke="${on ? c : 'var(--k-cbd5df)'}" stroke-width="2"/><circle cx="${x + 15}" cy="52" r="8" fill="${on ? 'var(--p-ddf1ee)' : 'var(--p-f1f4f7)'}" stroke="${on ? c : 'var(--k-cbd5df)'}" stroke-width="2"/><circle cx="${x + 15}" cy="33" r="3" fill="${on ? c : 'var(--k-cbd5df)'}"/>`;
 const wv = (x: number, w: number, c: string, f = 2, a = 8, y = 45) => { let d = `M${x} ${y}`; for (let i = 1; i <= 36; i++) d += `L${(x + w * i / 36).toFixed(1)} ${(y + a * Math.sin(i / 36 * Math.PI * 2 * f)).toFixed(1)}`; return `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`; };
 const T1 = '#0F9C8C', T2 = '#C98A2B';
 const pic: Record<string, string> = {
-  stereo: svg(220, 92, `${sp(14)}${sp(176, 1, T2)}${wv(52, 46, T1, 2)}${wv(122, 46, T2, 3.5)}${t(75, 80, 'guitar', '#0F5F58')}${t(145, 80, 'drums', '#8A5A12')}`),
-  mono: svg(220, 92, `${sp(14)}${sp(176)}${wv(52, 46, T1, 2)}${wv(122, 46, T1, 2)}${t(110, 80, 'guitar + drums on both', '#0F5F58')}`),
-  balance: svg(220, 92, `<path d="M50 40h120" stroke="#CBD5DF" stroke-width="6" stroke-linecap="round"/><path d="M110 28v24" stroke="#9CC9C4" stroke-width="2"/><circle cx="110" cy="40" r="10" fill="${T1}"/>${t(32, 44, 'L', '#374151', 700)}${t(188, 44, 'R', '#374151', 700)}${t(110, 78, 'middle = both equal')}`),
-  output: svg(220, 92, `<rect x="24" y="10" width="172" height="22" rx="6" fill="#fff" stroke="#CBD5DF"/><rect x="24" y="36" width="172" height="22" rx="6" fill="#E6F4F2" stroke="#9CC9C4"/><rect x="24" y="62" width="172" height="22" rx="6" fill="#fff" stroke="#CBD5DF"/>${t(38, 25, 'Monitor (HDMI)', '#4B5563', 500, 'start')}${t(38, 51, 'Speakers', '#0F5F58', 700, 'start')}${t(38, 77, 'Bluetooth headset', '#4B5563', 500, 'start')}<path d="M174 47l4 4 7-8" fill="none" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round"/>`),
-  hands: svg(220, 92, `<path d="M34 52v-8a24 24 0 0 1 48 0v8" fill="none" stroke="#7B8794" stroke-width="3"/><rect x="27" y="48" width="13" height="22" rx="5" fill="${T2}"/><rect x="76" y="48" width="13" height="22" rx="5" fill="#CBD5DF"/><path d="M33 70q2 12 18 11" fill="none" stroke="${T2}" stroke-width="2.5"/><circle cx="54" cy="81" r="3.5" fill="${T2}"/>${wv(112, 88, T2, 3, 4)}${t(156, 76, 'thin, like a phone call', '#8A5A12')}`),
-  virtual: svg(220, 92, `<circle cx="110" cy="46" r="34" fill="none" stroke="#CBD5DF" stroke-dasharray="3 5"/><circle cx="110" cy="46" r="12" fill="#DDF1EE" stroke="${T1}" stroke-width="2"/>${[[80, 28], [140, 28], [80, 64], [140, 64]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#FBEFDC" stroke="${T2}" stroke-width="2" stroke-dasharray="3 2"/>`).join('')}${t(34, 50, 'pretend')}${t(188, 50, 'speakers')}`),
+  stereo: svg(220, 92, `${sp(14)}${sp(176, 1, T2)}${wv(52, 46, T1, 2)}${wv(122, 46, T2, 3.5)}${t(75, 80, 'guitar', 'var(--x-0f5f58)')}${t(145, 80, 'drums', 'var(--p-8a5a12)')}`),
+  mono: svg(220, 92, `${sp(14)}${sp(176)}${wv(52, 46, T1, 2)}${wv(122, 46, T1, 2)}${t(110, 80, 'guitar + drums on both', 'var(--x-0f5f58)')}`),
+  balance: svg(220, 92, `<path d="M50 40h120" stroke="var(--k-cbd5df)" stroke-width="6" stroke-linecap="round"/><path d="M110 28v24" stroke="var(--k-9cc9c4)" stroke-width="2"/><circle cx="110" cy="40" r="10" fill="${T1}"/>${t(32, 44, 'L', 'var(--p-374151)', 700)}${t(188, 44, 'R', 'var(--p-374151)', 700)}${t(110, 78, 'middle = both equal')}`),
+  output: svg(220, 92, `<rect x="24" y="10" width="172" height="22" rx="6" fill="var(--p-fff)" stroke="var(--k-cbd5df)"/><rect x="24" y="36" width="172" height="22" rx="6" fill="var(--p-e6f4f2)" stroke="var(--k-9cc9c4)"/><rect x="24" y="62" width="172" height="22" rx="6" fill="var(--p-fff)" stroke="var(--k-cbd5df)"/>${t(38, 25, 'Monitor (HDMI)', 'var(--k-4b5563)', 500, 'start')}${t(38, 51, 'Speakers', 'var(--k-0f5f58)', 700, 'start')}${t(38, 77, 'Bluetooth headset', 'var(--x-4b5563)', 500, 'start')}<path d="M174 47l4 4 7-8" fill="none" stroke="var(--k-0f766e)" stroke-width="2.5" stroke-linecap="round"/>`),
+  hands: svg(220, 92, `<path d="M34 52v-8a24 24 0 0 1 48 0v8" fill="none" stroke="#7B8794" stroke-width="3"/><rect x="27" y="48" width="13" height="22" rx="5" fill="${T2}"/><rect x="76" y="48" width="13" height="22" rx="5" fill="var(--p-cbd5df)"/><path d="M33 70q2 12 18 11" fill="none" stroke="${T2}" stroke-width="2.5"/><circle cx="54" cy="81" r="3.5" fill="${T2}"/>${wv(112, 88, T2, 3, 4)}${t(156, 76, 'thin, like a phone call', 'var(--p-8a5a12)')}`),
+  virtual: svg(220, 92, `<circle cx="110" cy="46" r="34" fill="none" stroke="var(--k-cbd5df)" stroke-dasharray="3 5"/><circle cx="110" cy="46" r="12" fill="var(--p-ddf1ee)" stroke="${T1}" stroke-width="2"/>${[[80, 28], [140, 28], [80, 64], [140, 64]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="var(--p-fbefdc)" stroke="${T2}" stroke-width="2" stroke-dasharray="3 2"/>`).join('')}${t(34, 50, 'pretend')}${t(188, 50, 'speakers')}`),
 };
 const terms: [string, string, string, string][] = [
   ['stereo', 'Stereo', 'Left and right are two separate sounds.', 'Left and Right both say Works'],
@@ -30,9 +30,9 @@ const terms: [string, string, string, string][] = [
 </section>
 <style>
   .gw{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .gt{display:grid;grid-template-columns:190px 1fr;gap:14px;align-items:center;padding:14px;background:#fff;border:1px solid #E3E8EE;border-radius:14px}
-  .gp{background:#F4F7F9;border-radius:10px;padding:10px}.gp :global(svg){display:block;width:100%}
-  .gx{display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.5;color:#4B5563}.gx b{font-size:15.5px;color:#11161C}.gx small{font-size:13px;color:#0F6B61}
+  .gt{display:grid;grid-template-columns:190px 1fr;gap:14px;align-items:center;padding:14px;background:var(--b-fff);border:1px solid var(--l-e3e8ee);border-radius:14px}
+  .gp{background:var(--b-f4f7f9);border-radius:10px;padding:10px}.gp :global(svg){display:block;width:100%}
+  .gx{display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.5;color:var(--x-4b5563)}.gx b{font-size:15.5px;color:var(--x-11161c)}.gx small{font-size:13px;color:var(--x-0f6b61)}
   @media (max-width:900px){.gw{grid-template-columns:1fr}}
   @media (max-width:480px){.gt{grid-template-columns:118px 1fr;padding:10px;gap:12px}.gp{padding:6px}}
 </style>
