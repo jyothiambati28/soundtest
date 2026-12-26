@@ -1,141 +1,86 @@
-// Bass page logic: band tones, rattle sweep, subwoofer phase tone, results and resets.
-const mk = document.querySelector<HTMLElement>('[data-mk]')!;
-const $ = <T extends Element = HTMLElement>(s: string) => mk.querySelector<T>(s)!;
-const $$ = <T extends Element = HTMLElement>(s: string) => [...mk.querySelectorAll<T>(s)];
-const lg = (f: number) => (Math.log(f / 20) / Math.log(10)) * 100;
-let ctx: AudioContext | null = null, osc: OscillatorNode | null = null, raf = 0;
-
-const stop = () => { cancelAnimationFrame(raf); $$('.bs-tile').forEach((t) => t.classList.remove('run')); try { osc?.stop(); } catch {} osc = null; mk.classList.remove('on'); };
-const tone = (f: number, to = f, secs = 2.5, tick?: (f: number, k: number) => void, done?: () => void) => {
-  stop(); mk.classList.add('on');
-  const a = (ctx ??= new AudioContext()), g = a.createGain(), o = (osc = a.createOscillator()), t0 = a.currentTime;
-  const v = (+$<HTMLInputElement>('[data-vol]').value / 100) * 0.5;
-  o.frequency.value = f; if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t0 + secs);
-  g.gain.value = 0; g.gain.linearRampToValueAtTime(v, t0 + 0.1); g.gain.setValueAtTime(v, t0 + secs - 0.15); g.gain.linearRampToValueAtTime(0, t0 + secs);
-  o.connect(g).connect(a.destination); o.start();
-  const step = () => { if (osc !== o) return; const k = Math.min(1, (a.currentTime - t0) / secs); tick?.(Math.round(f * Math.pow(to / f, k)), k); if (k < 1) raf = requestAnimationFrame(step); else { stop(); done?.(); } };
-  step();
-};
-
-const R = (k: string, t: string, c = '') => $$(`[data-r="${k}"]`).forEach((e) => { e.textContent = t; e.classList.remove('bs-ok', 'bs-warn'); if (c) e.classList.add('bs-' + c); });
-const done = () => {
-  const n = ['low', 'rat', 'ph'].filter((k) => $(`.bs-rep [data-r="${k}"]`).matches('.bs-ok,.bs-warn')).length;
-  $('[data-done]').textContent = `${n} of 3 done`;
-  $<HTMLAnchorElement>('[data-more="low"]').hidden = !$('.bs-rep [data-r="low"]').classList.contains('bs-warn');
-  $<HTMLAnchorElement>('[data-more="rat"]').hidden = !$('.bs-rep [data-r="rat"]').classList.contains('bs-warn');
-  sync();
-};
-const name = (f: number) => (f <= 30 ? 'Sub-bass' : f <= 50 ? 'Deep bass' : f <= 100 ? 'Mid-bass' : 'Upper bass');
-
-// Your line in the "how low common speakers go" chart.
-const you = (f: number | null) => {
-  const y = document.querySelector<HTMLElement>('[data-you]')!, note = document.querySelector<HTMLElement>('[data-you-note]')!;
-  y.hidden = f === null; note.hidden = f !== null;
-  if (f !== null) { y.style.left = (Math.log(f / 20) / Math.log(20)) * 100 + '%'; document.querySelector('[data-you-hz]')!.textContent = `${f} Hz`; }
-};
-
-// Fix rows below the test: mark the one that matches a result.
-const fix = (k: string, t: string | null, warn = true) => {
-  const r = document.getElementById('fix-' + k) as HTMLDetailsElement, e = r.querySelector<HTMLElement>('[data-fix-st]')!;
-  e.textContent = t ?? 'Not tested'; e.className = t ? (warn ? 'bs-warn' : 'bs-ok') : '';
-  r.classList.toggle('mine', !!t && warn); r.open = !!t && warn;
-};
-const openFix = () => { if (location.hash.startsWith('#fix-')) { const r = document.getElementById(location.hash.slice(1)) as HTMLDetailsElement | null; if (r) r.open = true; } };
-addEventListener('hashchange', openFix); openFix();
-document.querySelectorAll<HTMLAnchorElement>('a[href^="#fix-"]').forEach((a) => a.addEventListener('click', () => ((document.querySelector(a.hash) as HTMLDetailsElement).open = true)));
-
-// Dial needle: 240° from 20 to 200 Hz
-const ndl = $<SVGGElement>('.bs-ndl');
-const needle = (f: number) => (ndl.style.transform = `rotate(${150 + 2.4 * lg(f)}deg)`);
-needle(20);
-
-// Bass bands
-const ans = (on: boolean) => $$<HTMLButtonElement>('[data-yes],[data-no]').forEach((b) => (b.disabled = !on));
-const upd = () => {
-  const heard = $$('[data-band].heard').map((b) => +b.dataset.band!), all = $$('[data-band].heard,[data-band].silent').length;
-  $('[data-prog]').textContent = `${all} of 4 bands`;
-  $$('[data-seg]').forEach((i) => i.classList.toggle('on', $(`[data-band][data-k="${i.dataset.seg}"]`).classList.contains('heard')));
-  $('[data-sum]').textContent = heard.length ? `${name(Math.min(...heard))}, ${Math.min(...heard)} Hz` : 'None heard';
-  if (all && all < 4) { R('low', 'Not tested'); you(heard.length ? Math.min(...heard) : null); fix('early', null); }
-  else if (heard.length) { const lo = Math.min(...heard); R('low', `${name(lo)}, ${lo} Hz`, lo <= 40 ? 'ok' : 'warn'); you(lo); fix('early', all === 4 ? `Lowest ${lo} Hz` : null, lo >= 80); }
-  else if (all) { R('low', 'None heard', 'warn'); you(null); fix('early', all === 4 ? 'None heard' : null); }
-  done();
-};
-$$('[data-band]').forEach((b) => b.addEventListener('click', () => {
-  leave('bands'); mk.classList.add('picked');
-  $$('[data-band]').forEach((x) => x.classList.toggle('cur', x === b));
-  const f = +b.dataset.band!;
-  $('[data-hz]').textContent = String(f); $('[data-lab]').textContent = `${b.dataset.name}. Did you hear it?`;
-  $('[data-rng]').textContent = b.dataset.r2!; $('[data-ex]').textContent = b.dataset.s!; needle(f);
-  $$<SVGPathElement>('[data-arc]').forEach((a) => a.classList.toggle('on', a.dataset.arc === b.dataset.k));
-  tone(f); ans(true); sync();
-}));
-$$('[data-yes],[data-no]').forEach((b) => b.addEventListener('click', () => {
-  const c = $$('[data-band].cur')[0]; if (!c) return; stop(); const y = b.matches('[data-yes]');
-  c.classList.remove('cur', 'heard', 'silent'); c.classList.add(y ? 'heard' : 'silent');
-  c.querySelector('.bs-stt')!.textContent = y ? 'Heard' : 'Silent'; ans(false); upd();
-}));
-
-// Rattle check
-const rt = $('[data-tile="rat"]'), hit = $<HTMLButtonElement>('[data-rat]');
-let cur = 20, found = false;
-$('[data-rat-go]').addEventListener('click', () => {
-  leave('rat'); found = false; rt.classList.remove('hit');
-  tone(20, 200, 15, (f) => { cur = f; rt.style.setProperty('--p', lg(f) + '%'); $('[data-hz2]').textContent = String(f); }, () => { hit.disabled = true; if (!found) { R('rat', 'No rattle', 'ok'); fix('rat', 'No rattle', false); done(); } });
-  rt.classList.add('run'); hit.disabled = false; sync();
-});
-hit.addEventListener('click', () => { stop(); found = true; hit.disabled = true; rt.classList.add('hit'); rt.style.setProperty('--m', lg(cur) + '%'); $('[data-mkhz]').textContent = `${cur} Hz`; rt.classList.toggle('far', cur > 120); R('rat', `Near ${cur} Hz`, 'warn'); fix('rat', `Near ${cur} Hz`); done(); });
-
-// Subwoofer phase
-const pt = $('[data-tile="ph"]'), pb = $$<HTMLButtonElement>('[data-ph]');
-const say = (now: string, next: string, at180 = false) => { if ($('[data-now]').textContent !== now) { $('[data-now]').textContent = now; $('[data-next]').textContent = next; } pt.classList.toggle('flip', at180); };
-const bar = (k: number) => ($('[data-cnt]').style.width = k * 100 + '%');
-$('[data-ph-go]').addEventListener('click', () => {
-  leave('ph');
-  tone(80, 80, 20, (_, k) => { bar(k); Math.floor(k * 3.999) % 2 ? say('Now flip to 180°', 'Louder or quieter than at 0°?', true) : say('Set the switch to 0°', 'Listen to how loud the bass is.'); }, () => say('Which was louder?', 'Pick your answer below.', true));
-  pt.classList.add('run'); pb.forEach((b) => (b.disabled = false)); sync();
-});
-pb.forEach((b) => b.addEventListener('click', () => { stop(); pb.forEach((x) => (x.disabled = true)); const v = b.dataset.ph!; say(`Keep it at ${v}°`, 'Leave the switch there.', v === '180'); R('ph', `Keep ${v}°`, 'ok'); fix('thin', `Keep ${v}°`, false); done(); }));
-
-// Hick's Law: one bright action at a time. Bands in order, then Rattle check, then its fix or Subwoofer phase.
-function sync() {
-  mk.querySelectorAll('.nx').forEach((e) => e.classList.remove('nx'));
-  const em = (k: string) => $(`.bs-rep [data-r="${k}"]`), has = (k: string) => em(k).matches('.bs-ok,.bs-warn');
-  const cur = $$('[data-band].cur')[0], band = $$('[data-band]:not(.heard):not(.silent)')[0], n = $$('[data-band].heard,[data-band].silent').length;
-  if (!cur) $('[data-lab]').textContent = !band ? 'All 4 bands done' : n ? `Next: tap ${band.dataset.name}` : `Start with ${band.dataset.name}`;
-  const row = cur ? 'low' : !hit.disabled ? 'rat' : !pb[0].disabled ? 'ph' : band ? 'low' : !has('rat') ? 'rat' : em('rat').matches('.bs-warn') ? '' : !has('ph') ? 'ph' : '';
-  const busy = cur || !hit.disabled || !pb[0].disabled, fixed = !busy && !row && em('rat').matches('.bs-warn');
-  if (!busy && row) (row === 'low' ? band : $(row === 'rat' ? '[data-rat-go]' : '[data-ph-go]')).classList.add('nx');
-  $('[data-fixgo]').hidden = !fixed; hit.hidden = fixed;
-  ['low', 'rat', 'ph'].forEach((k) => {
-    const on = k === row && !has(k); em(k).closest('li')!.classList.toggle('now', on);
-    if (!has(k)) em(k).innerHTML = k === 'low' && n ? `${n} of 4 bands` : !on ? 'Not tested' : k === 'low' ? 'Next' : `<a href="#t-${k}">Next ↓</a>`;
-  });
-  mk.classList.toggle('all-ok', ['low', 'rat', 'ph'].every(has) && !em('rat').matches('.bs-warn'));
+// Bass page: four tests, the result panel with a final answer, and the matching fix.
+type R = { ok: boolean | null; w: string; fix?: string };
+const $ = (s: string, r: ParentNode = document) => r.querySelector<HTMLElement>(s)!, $$ = (s: string, r: ParentNode = document) => [...r.querySelectorAll<HTMLElement>(s)];
+const KEYS = ['low', 'rat', 'even', 'ph'], st: Record<string, string> = {}, res: Record<string, R> = {};
+const B: [string, string, number][] = [['up', 'Upper bass', 150], ['mid', 'Mid-bass', 80], ['deep', 'Deep bass', 40], ['sub', 'Sub-bass', 25]];
+let last = 'low', token = 0, ac: AudioContext | null = null, vg: GainNode | null = null, kill: (() => void) | null = null;
+let heard: (boolean | undefined)[] = [], bi = 0, hz = 0, ni = -1, kind = '', pk = 0, bad = -1;
+const btn = (a: string, t: string, c = '') => `<button type="button" data-a="${a}" class="${c}">${t}</button>`;
+const vol = () => (+($('#xvol') as HTMLInputElement).value / 100) * 0.5, lg = (f: number) => Math.log10(f / 20) * 100;
+const low = () => { const h = B.filter((_, i) => heard[i]).map((b) => b[2]); return h.length ? Math.min(...h) : 0; };
+// Even bass uses notes this speaker can play, once the first test is done.
+const notes = () => { const l = res.low ? low() : 40; return l && l <= 40 ? [100, 80, 60, 45] : l === 80 ? [150, 120, 100, 80] : [250, 220, 180, 150]; };
+/* sound: one tone at a time */
+function cut() { token++; kill?.(); kill = null; }
+function hush(k: string) { cut(); for (const x of KEYS) if (x !== k && st[x] !== 'idle' && st[x] !== 'done') { st[x] = 'idle'; if (x === 'low') { heard = []; bi = 0; } if (x === 'rat') hz = 0; draw(x); } }
+const wait = (ms: number) => { const me = token; return new Promise<boolean>((r) => setTimeout(() => r(me === token), ms)); };
+async function tone(f: number, dur: number, to = f, tick?: (k: number) => void) {
+  kill?.(); kill = null; ac ||= new AudioContext(); const a = ac, me = token; await a.resume(); if (me !== token) return false; if (!vg) { vg = a.createGain(); vg.connect(a.destination); } vg.gain.value = vol();
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.frequency.setValueAtTime(f, t); if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.08); g.gain.setValueAtTime(1, t + dur - 0.12); g.gain.linearRampToValueAtTime(0, t + dur); o.connect(g); g.connect(vg); o.start(t); o.stop(t + dur);
+  const step = () => { if (me !== token) return; tick?.(Math.min(1, (a.currentTime - t) / dur)); if (a.currentTime < t + dur) requestAnimationFrame(step); }; if (tick) step();
+  return new Promise<boolean>((r) => { o.onended = () => r(me === token); kill = () => { g.gain.cancelScheduledValues(a.currentTime); g.gain.setTargetAtTime(0, a.currentTime, 0.02); try { o.stop(a.currentTime + 0.12); } catch {} r(false); }; });
 }
-// Starting one test puts the open question of another away.
-function leave(k: string) {
-  if (k !== 'bands') { $$('[data-band].cur').forEach((x) => x.classList.remove('cur')); ans(false); }
-  if (k !== 'rat' && !hit.disabled) { hit.disabled = true; $('[data-hz2]').textContent = '–'; }
-  if (k !== 'ph' && !pb[0].disabled) { pb.forEach((b) => (b.disabled = true)); bar(0); say('Press Play 80 Hz', 'This card tells you when to flip the switch.'); }
+const finish = (k: string, r: R) => { cut(); res[k] = r; st[k] = 'done'; last = k; drawAll(); };
+/* tests */
+async function band() { cut(); st.low = 'play'; draw('low'); if (await tone(B[bi][2], 3)) { st.low = 'ask'; draw('low'); } }
+async function answer(y: boolean) { cut(); heard[bi] = y; if (++bi < 4) { st.low = 'gap'; draw('low'); if (await wait(350)) band(); return; } const l = low(); finish('low', l ? { ok: l <= 40 ? true : null, w: `Down to ${l} Hz`, fix: l <= 40 ? undefined : 'reach' } : { ok: false, w: 'None heard', fix: 'fix-early' }); }
+async function rattle() { st.rat = 'play'; draw('rat'); if (await tone(20, 15, 200, (k) => { hz = Math.round(20 * 10 ** k); meter(); })) { hz = 0; finish('rat', { ok: true, w: 'No rattle' }); } }
+async function even() { st.even = 'play'; for (const [i, f] of notes().entries()) { ni = i; draw('even'); if (!(await tone(f, 1.5))) return; ni = -1; draw('even'); if (!(await wait(250))) return; } st.even = 'ask'; draw('even'); }
+async function phase() { st.ph = 'play'; pk = 0; draw('ph'); let q = 0; if (await tone(80, 20, 80, (k) => { pk = k; $('.pw s').style.width = k * 100 + '%'; const n = Math.min(3, Math.floor(k * 4)); if (n !== q) { q = n; draw('ph'); } })) { st.ph = 'ask'; draw('ph'); } }
+function start(k: string) { hush(k); wipe(k); last = k; st[k] = 'play'; drawAll(); k === 'low' ? band() : k === 'rat' ? rattle() : k === 'even' ? even() : phase(); }
+function wipe(k: string) { delete res[k]; if (k === 'low') { heard = []; bi = 0; } if (k === 'rat') hz = 0; if (k === 'even') { ni = bad = -1; kind = ''; } if (k === 'ph') { pk = 0; $('.pw s').style.width = '0'; } }
+function reset(k: string) { if (st[k] !== 'idle' && st[k] !== 'done') cut(); wipe(k); st[k] = 'idle'; }
+/* screen */
+const next = () => KEYS.find((k) => !res[k]), goKey = () => (st[last] !== 'done' ? last : last === 'low' && next() ? 'low' : next() || '');
+function meter() { const c = $('#t-rat'); $('small b', c).textContent = hz ? (res.rat ? 'Near ' : '') + hz + ' Hz' : '– Hz'; const i = $('.rv i', c); i.style.left = lg(hz || 20) + '%'; i.style.opacity = hz ? '1' : '0'; }
+const end = (k: string, go: string) => (res[k].fix ? btn('fix', k === 'low' && res.low.ok === null ? 'Is this normal?' : 'See the fix', k === 'low' && res.low.ok === false ? go : '') : '');
+function draw(k: string) {
+  const c = $('#t-' + k), s = st[k], r = res[k], go = goKey() === k ? 'go' : ''; c.dataset.s = s;
+  if (k === 'low') { const live = s !== 'idle' && s !== 'done', b = B[Math.min(bi, 3)], l = low();
+    B.forEach(([id], i) => ($(`[data-b=${id}]`, c).setAttribute('class', live && i === bi ? 'cur' : heard[i] ? 'yes' : heard[i] === false ? 'no' : '')));
+    const f = live ? b[2] : r && l ? l : 0; $('.nd', c).style.transform = `rotate(${150 + 2.4 * lg(f || 20)}deg)`; $('.bz', c).textContent = f ? f + ' Hz' : '';
+    $('.xs', c).textContent = r ? (l ? `You hear bass down to ${l} Hz` : 'You heard no bass notes') : s === 'play' ? `Playing: ${b[1]}` : s === 'gap' ? 'Next note…' : s === 'ask' ? `Did you hear ${b[1]}?` : 'Ready to test';
+    $('.xa', c).innerHTML = r ? end(k, go) + (next() ? btn('next', 'Next test', r.ok === false ? '' : go) : '') + btn('start', 'Test again') : s === 'idle' ? btn('start', 'Start', go) + '<small>Plays 4 notes, from 150 down to 25 Hz.</small>' : s === 'gap' ? `<small>Note ${bi + 1} of 4</small>` : btn('yes', '✓ Heard it') + btn('no', '✕ Silent') + (s === 'ask' ? btn('again', 'Play again') : '') + `<small>Note ${bi + 1} of 4</small>`;
+    const e = $('.xh em', c); e.textContent = r ? r.w : 'Not tested'; e.className = r ? (r.ok === false ? 'bad' : 'ok') : ''; return; }
+  let t = '', h = '';
+  if (k === 'rat') { meter(); t = r ? (r.ok ? 'No rattle from 20 to 200 Hz.' : `Something buzzed ${r.w.toLowerCase().replace('hz', 'Hz')}.`) : s === 'play' ? 'Press the moment anything buzzes.' : 'A tone climbs for 15 seconds.'; h = s === 'play' ? btn('hit', 'It rattled', 'go') : ''; }
+  if (k === 'even') { const n = notes(); $$('.ev button', c).forEach((b, i) => { (b as HTMLButtonElement).disabled = s !== 'pick'; $('span', b).textContent = n[i] + ' Hz'; b.className = ni === i ? 'on' : bad === i && r ? (kind === 'loud' ? 'loud' : 'gone') : ''; }); t = r ? (r.ok ? 'Your bass is even.' : r.w + '.') : s === 'play' ? 'Listen to all four notes…' : s === 'ask' ? 'Did one clearly stand out?' : s === 'pick' ? (kind === 'loud' ? 'Tap the loud note.' : 'Tap the missing note.') : 'Four notes at the same level.'; h = s === 'play' ? '<span>Listen…</span>' : s === 'ask' ? btn('even', 'All even') + btn('loud', 'One louder') + btn('gone', 'One missing') : s === 'pick' ? btn('back', 'Back') : ''; }
+  if (k === 'ph') { const q = Math.min(3, Math.floor(pk * 4)), at = r ? r.w.includes('180') : s === 'play' && q % 2 === 1; c.classList.toggle('flip', at); t = r ? (r.w === 'Skipped' ? 'Skipped. No subwoofer.' : r.w === 'No difference' ? 'No difference. Leave it at 0°.' : r.w + '. It gives you more bass.') : s === 'play' ? (at ? 'Now flip the switch to 180°.' : 'Set the switch to 0°.') : s === 'ask' ? 'Which was louder?' : 'Sit in your usual seat. 80 Hz plays.'; h = s === 'idle' ? btn('start', 'Start', go) + btn('skip', 'No subwoofer') : s === 'ask' || (s === 'play' && q > 1) ? btn('p0', '0° louder') + btn('p180', '180° louder') + btn('same', 'Same') : s === 'play' ? '<span>Listen…</span>' : ''; }
+  const q = $('.qs', c); q.textContent = t; q.className = 'qs' + (r ? (r.ok === false ? ' bad' : ' ok') : ''); $('.qa', c).innerHTML = r ? end(k, go) + btn('start', 'Test again') : h || btn('start', 'Start', go);
 }
-$('[data-fixgo]').addEventListener('click', () => { const r = document.getElementById('fix-rat') as HTMLDetailsElement; r.open = true; r.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
-sync();
-
-// Resets
-const reset = (k: string) => {
-  stop();
-  if (k === 'bands') {
-    $$('[data-band]').forEach((x) => { x.classList.remove('cur', 'heard', 'silent'); x.querySelector('.bs-stt')!.textContent = 'Not tested'; });
-    $('[data-hz]').textContent = '–'; mk.classList.remove('picked'); $('[data-prog]').textContent = '0 of 4 bands'; ans(false); R('low', 'Not tested'); you(null); fix('early', null); needle(20);
-    ['[data-rng]', '[data-ex]', '[data-sum]'].forEach((q) => ($(q).textContent = '–')); $$('[data-seg]').forEach((i) => i.classList.remove('on')); $$<SVGPathElement>('[data-arc]').forEach((a) => a.classList.remove('on'));
-  }
-  if (k === 'rat') { rt.classList.remove('run', 'hit'); hit.disabled = true; $('[data-hz2]').textContent = '–'; R('rat', 'Not tested'); fix('rat', null); }
-  if (k === 'ph') { pt.classList.remove('run'); pb.forEach((b) => (b.disabled = true)); R('ph', 'Not tested'); fix('thin', null); bar(0); say('Press Play 80 Hz', 'This card tells you when to flip the switch.'); }
-  done();
-};
-$$('[data-reset-one]').forEach((b) => b.addEventListener('click', () => reset(b.dataset.resetOne!)));
-$('[data-all]').addEventListener('click', () => ['bands', 'rat', 'ph'].forEach(reset));
-
-const vol = $<HTMLInputElement>('[data-vol]');
-vol.addEventListener('input', () => (vol.nextElementSibling!.textContent = vol.value + '%'));
+// Final answer from the visitor's own four results, most serious first.
+function verdict(): [string, string, string, string, string] {
+  const l = low(); if (!l) return ['bad', 'No bass heard', 'Turn the volume up a little and test again.', 'fix-early', 'See the fix'];
+  if (!res.rat.ok) return ['bad', 'Fix the rattle', `Something buzzes ${res.rat.w.toLowerCase().replace('hz', 'Hz')}. A loose part is the usual cause.`, res.rat.fix!, 'See the fix'];
+  if (!res.even.ok) return ['bad', kind === 'loud' ? 'One note booms' : 'One note is missing', `${res.even.w}. On speakers, the room is often the cause.`, res.even.fix!, 'See the fix'];
+  if (l > 40) return ['ok', 'Good, but not deep', `Clean and even down to ${l} Hz. Many small speakers stop here.`, 'reach', 'Is this normal?'];
+  return ['ok', 'Deep, clean bass', `You hear down to ${l} Hz, with no rattle and no booming note.`, '', ''];
+}
+function drawAll() {
+  KEYS.forEach(draw); const n = KEYS.filter((k) => res[k]).length; $('[data-cnt]').textContent = n + ' of 4 done';
+  for (const k of KEYS) { const e = $(`[data-r=${k}] em`), r = res[k]; e.textContent = r ? r.w : k === next() ? 'Next' : 'Not tested'; e.className = r ? (r.ok === false ? 'bad' : 'ok') : k === next() ? 'nx' : ''; }
+  const v = $('.nv'); if (n < 4) { v.className = 'nv'; v.innerHTML = '<b>Final result</b><p>Finish all four tests to see how good your bass is.</p>'; } else { const [c, t, p, to, l] = verdict(); v.className = 'nv ' + c; v.innerHTML = `<b>${t}</b><p>${p}</p><div>${to ? `<button type="button" class="go" data-to="${to}">${l}</button>` : ''}<button type="button" data-copy>Copy result</button></div>`; }
+  const l = low(), L = res.low, E = res.even, m: Record<string, [string, boolean] | undefined> = { rat: res.rat && [res.rat.w, !!res.rat.ok], boom: E && (kind === 'loud' ? [E.w, false] : ['No boom', true]), dip: E && (kind === 'gone' ? [E.w, false] : ['None missing', true]), thin: res.ph && [res.ph.w, true], early: L && (l ? [`Lowest: ${l} Hz`, true] : ['None heard', false]) };
+  for (const k of ['rat', 'boom', 'dip', 'thin', 'early']) { const d = $('#fix-' + k) as HTMLDetailsElement, e = $('[data-fix-st]', d), x = m[k], w = !!x && !x[1]; e.textContent = x ? x[0] : 'Not tested'; e.className = x ? (w ? 'bs-warn' : 'bs-ok') : ''; d.classList.toggle('mine', w); if (w) { if (!d.dataset.auto) { d.open = true; d.dataset.auto = '1'; } } else if (d.dataset.auto) { d.open = false; delete d.dataset.auto; } }
+  const y = $('[data-you]'); y.hidden = !(L && l); $('[data-you-note]').hidden = !!(L && l); if (L && l) { y.style.left = (Math.log(l / 20) / Math.log(20)) * 100 + '%'; $('[data-you-hz]').textContent = l + ' Hz'; }
+  $$('.mu [data-f]').forEach((d) => { const e = $('em', d), hit = +d.dataset.f! >= l && !!l; e.textContent = !L ? 'Not tested' : hit ? 'You hear it' : 'Likely missing'; e.className = !L ? '' : hit ? 'bs-ok' : 'bs-warn'; });
+}
+function goTo(id: string) { const e = document.getElementById(id); if (!e) return; if (e instanceof HTMLDetailsElement) e.open = true; e.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
+$('#test').addEventListener('click', async (e) => {
+  const t = (e.target as HTMLElement).closest('button'); if (!t) return; const k = t.closest('[id^=t-]')?.id.slice(2) || '', a = t.dataset.a;
+  if (t.dataset.reset) { reset(t.dataset.reset); last = next() || 'low'; drawAll(); }
+  else if ('all' in t.dataset) { KEYS.forEach(reset); last = 'low'; drawAll(); }
+  else if (t.dataset.to) goTo(t.dataset.to);
+  else if ('copy' in t.dataset) { const x = 'Bass test: ' + $('.nv b').textContent + '\n' + $$('.nr').map((r) => $('span', r).textContent + ': ' + $('em', r).textContent).join('\n'); try { await navigator.clipboard.writeText(x); t.textContent = 'Copied'; } catch { t.textContent = 'Could not copy'; } setTimeout(() => (t.textContent = 'Copy result'), 1800); }
+  else if (t.dataset.n) { bad = +t.dataset.n; finish('even', { ok: false, w: `${notes()[bad]} Hz ${kind === 'loud' ? 'booms' : 'is missing'}`, fix: kind === 'loud' ? 'fix-boom' : 'fix-dip' }); }
+  else if (a === 'start') start(k); else if (a === 'fix') goTo(res[k].fix!);
+  else if (a === 'next') { const n = next()!; last = n; drawAll(); goTo('t-' + n); $(`#t-${n} [data-a=start]`).focus({ preventScroll: true }); }
+  else if (a === 'yes' || a === 'no') answer(a === 'yes'); else if (a === 'again') band();
+  else if (a === 'hit') finish('rat', { ok: false, w: `Near ${hz} Hz`, fix: 'fix-rat' });
+  else if (a === 'even') { kind = ''; finish('even', { ok: true, w: 'Even' }); } else if (a === 'loud' || a === 'gone') { kind = a; st.even = 'pick'; draw('even'); } else if (a === 'back') { kind = ''; st.even = 'ask'; draw('even'); }
+  else if (a === 'skip') { hush('ph'); finish('ph', { ok: null, w: 'Skipped' }); } else if (a === 'p0' || a === 'p180') finish('ph', { ok: true, w: a === 'p0' ? 'Keep 0°' : 'Keep 180°' }); else if (a === 'same') finish('ph', { ok: null, w: 'No difference' });
+});
+$('#xvol').addEventListener('input', () => { $('#xvo').textContent = ($('#xvol') as HTMLInputElement).value + '%'; if (vg && ac) vg.gain.setTargetAtTime(vol(), ac.currentTime, 0.02); });
+document.addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#fix-"]'); if (a) (document.querySelector(a.hash) as HTMLDetailsElement).open = true; });
+KEYS.forEach((k) => (st[k] = 'idle')); drawAll();
