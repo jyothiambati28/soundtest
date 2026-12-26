@@ -1,0 +1,196 @@
+---
+// MOCK ONLY: the full new Bass page. Delete before going live.
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import BassFixes from '../components/BassFixes.astro';
+import '../styles/home.css';
+import '../styles/speaker.css';
+import '../styles/headphone.css';
+import '../styles/home-cards.css';
+import '../styles/speaker-page.css';
+import '../styles/headphone-page.css';
+import '../styles/bass.css';
+import { resetIcon } from '../scripts/speaker-cards';
+import { bands, who, reach, fixes } from '../data/bass';
+const L = (f: number, max = 200) => (Math.log(f / 20) / Math.log(max / 20)) * 100;
+// Rattle wave: 20 Hz wide on the left, 200 Hz tight on the right.
+let wave = ''; for (let x = 0; x <= 600; x += 1.5) wave += `${x ? 'L' : 'M'}${x} ${(40 - 33 * Math.sin((2 * Math.PI * 34 * (Math.pow(10, x / 600) - 1)) / 9)).toFixed(1)}`;
+const box = '<rect x="8" y="6" width="134" height="62" rx="5" fill="#F1F5F9" stroke="#D5DCE3"/>';
+const spk = (x: number, y: number) => `<g transform="translate(${x} ${y})"><rect width="26" height="40" rx="4" fill="#475569"/><circle cx="13" cy="26" r="8" fill="#94A3B8"/><circle cx="13" cy="10" r="4" fill="#94A3B8"/></g>`;
+const art: Record<string, string> = {
+  sub: `<svg viewBox="0 0 150 74">${box}<rect x="22" y="16" width="40" height="40" rx="5" fill="#475569"/><circle cx="42" cy="36" r="13" fill="#94A3B8"/><circle cx="42" cy="36" r="5" fill="#475569"/><path d="M74 30h20M74 42h12" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/><rect x="102" y="20" width="30" height="13" rx="6.5" fill="#CCFBF1" stroke="#0F766E"/><circle cx="109" cy="26.5" r="4" fill="#0F766E"/><text x="117" y="50" fill="#475569" font-family="system-ui" font-size="9" text-anchor="middle">0° / 180°</text></svg>`,
+  car: `<svg viewBox="0 0 150 74">${box}<path d="M20 50l8-16h50l14 10h26a6 6 0 0 1 6 6v6H20z" fill="#94A3B8"/><circle cx="40" cy="56" r="7" fill="#475569"/><circle cx="106" cy="56" r="7" fill="#475569"/><path d="M98 16l4 4-4 4 4 4-4 4M110 16l4 4-4 4 4 4-4 4" fill="none" stroke="#DC2626" stroke-width="2"/></svg>`,
+  laptop: `<svg viewBox="0 0 150 74">${box}<rect x="28" y="14" width="60" height="38" rx="3" fill="#475569"/><rect x="32" y="18" width="52" height="30" fill="#E2E8F0"/><path d="M22 52h72l-4 6H26z" fill="#94A3B8"/><path d="M104 46h6M114 42h6M124 38h6" stroke="#CBD5E1" stroke-width="3"/><path d="M102 30l28 18" stroke="#DC2626" stroke-width="2"/><text x="117" y="24" fill="#475569" font-family="system-ui" font-size="9" text-anchor="middle">no low end</text></svg>`,
+  studio: `<svg viewBox="0 0 150 74">${box}${spk(16, 18)}${spk(108, 18)}<rect x="50" y="22" width="50" height="30" rx="3" fill="#E2E8F0" stroke="#94A3B8"/><path d="M54 44l8-8 6 6 8-12 8 10 10-6" fill="none" stroke="#0F766E" stroke-width="2"/></svg>`,
+  used: `<svg viewBox="0 0 150 74">${box}${spk(26, 18)}${spk(60, 18)}<rect x="96" y="22" width="36" height="18" rx="4" fill="#FEF3C7" stroke="#B45309"/><text x="114" y="35" fill="#92400E" font-family="system-ui" font-size="10" font-weight="700" text-anchor="middle">USED</text><path d="M100 50h28" stroke="#CBD5E1" stroke-width="3"/></svg>`,
+  buds: `<svg viewBox="0 0 150 74">${box}<path d="M34 20a9 9 0 0 1 9 9v6a7 7 0 0 1-7 7h-2z" fill="#94A3B8"/><rect x="34" y="40" width="5" height="16" rx="2.5" fill="#94A3B8"/><path d="M64 20a9 9 0 0 0-9 9v6a7 7 0 0 0 7 7h2z" fill="#94A3B8"/><rect x="59" y="40" width="5" height="16" rx="2.5" fill="#94A3B8"/><path d="M88 46h6v-6h6v-8h6v-4h6" fill="none" stroke="#0F766E" stroke-width="2"/><text x="108" y="58" fill="#475569" font-family="system-ui" font-size="9" text-anchor="middle">weak bass</text></svg>`,
+};
+
+art.game = `<svg viewBox="0 0 150 74">${box}<path d="M34 44v-6a19 19 0 0 1 38 0v6" fill="none" stroke="#475569" stroke-width="4"/><rect x="28" y="40" width="12" height="20" rx="5" fill="#475569"/><rect x="66" y="40" width="12" height="20" rx="5" fill="#475569"/><path d="M90 50h8V38h8V18h8v26h8v6h8" fill="none" stroke="#D97706" stroke-width="2.5"/><text x="110" y="62" fill="#475569" font-family="system-ui" font-size="9" text-anchor="middle">one boom</text></svg>`;
+const go: Record<string, string> = { sub: '#t-ph', car: '#t-rat', laptop: '#reach', used: '#test', buds: '#fix-seal' };
+const cases = [who[0], ['game', 'Call of Duty · headset', 'Every explosion turns into one long boom, and it covers the other sounds in the match.', 'Check for a booming note', '#t-even'], who[1], who[2], who[4], who[5]].map(([a, b, c, d, e]) => [a, b, c, a === 'used' ? 'Run all four tests' : d, go[a] || e]);
+// Fix steps reworded for the new tests.
+const swap: [string, string][] = [['Tap the bass bands again and note which one sounds much louder.', 'Run Even bass and tap the note that sounds much louder.'], ['Find the loud band', 'Find the loud note'], ['One band jumps out', 'One note jumps out'], ['play the loud band', 'play a song with steady bass'], ['tap that band again', 'run Even bass again'], ['tap the bands again', 'run the test again'], ['Play Deep bass and gently press each earbud.', 'Run the test and gently press each earbud while the low notes play.'], ['tap Deep bass again', 'run the test again']];
+const fx = JSON.parse(swap.reduce((s, [a, b]) => s.split(a).join(b), JSON.stringify(fixes)));
+const rows = [['low', 'Lowest bass'], ['rat', 'Rattle'], ['even', 'Even bass'], ['ph', 'Subwoofer phase']];
+const pt = (t: number, r: number) => { const a = ((150 + 240 * t) * Math.PI) / 180; return [+(320 + r * Math.cos(a)).toFixed(1), +(118 + r * Math.sin(a)).toFixed(1)]; };
+const arc = (a: number, b: number, r: number) => `M${pt(a, r).join(' ')} A${r} ${r} 0 0 1 ${pt(b, r).join(' ')}`;
+const seg = bands.map(([k, n, , , r]) => { const [a, b] = r.replace(' Hz', '').split('–').map((x) => L(+x) / 100); const [x, y] = pt((a + b) / 2, 112); return { k, n, d: arc(a + 0.008, b - 0.008, 94), x, y: y + 5, end: x < 320 }; });
+const sounds: [string, number][] = [['Male voice', 90], ['Kick drum thump', 50], ['Bass guitar, lowest string', 41], ['Five-string bass, lowest string', 31], ['Piano, lowest key', 28]];
+const faq = [
+  ['How low should my speakers go?', 'It depends on the speaker', 'ok', 'Press Start and answer Heard it or Silent for four notes: 150, 80, 40 and 25 Hz. Laptops often stop near 150 Hz and small Bluetooth speakers near 80 Hz. A subwoofer or good over-ear headphones can reach 25 Hz. Compare your line with the chart below the test.'],
+  ['Why can’t I hear the 25 Hz note?', 'Usually normal', 'ok', 'Phones, laptops and small speakers can’t play a note that low, so Silent is the right answer. It doesn’t mean they are broken. On a subwoofer or over-ear headphones, raise the volume a little and test again.'],
+  ['Why does my subwoofer rattle when I turn the bass up?', 'Often a loose part', 'warn', 'Run Rattle check. A tone climbs from 20 to 200 Hz in 15 seconds, so press It rattled the moment anything buzzes. The card saves the Hz where it happened and opens the matching fix. Check nearby shelves, screws and the grille for loose parts, then run it again.'],
+  ['Why is one bass note much louder than the others?', 'Often the room', 'warn', 'Walls and corners can boost one note, so it booms. Run Even bass. It plays four notes at the same level, and you tap the one that stood out. Then move the speaker away from the corner and run it again. On headphones, check for a bass boost instead.'],
+  ['Do lower notes always sound quieter?', 'Yes, a little', 'ok', 'Our ears are less sensitive to low notes, so each lower note sounds a little softer even at the same level. That is normal. In Even bass, only pick a note that clearly jumps out or disappears.'],
+  ['Should my subwoofer phase switch be at 0° or 180°?', 'Whichever sounds louder', 'ok', 'Run Subwoofer phase from your usual seat. It plays 80 Hz for 20 seconds and tells you when to flip the switch on the back of your subwoofer. Keep the louder setting. If both sound the same, press Same and leave it at 0°.'],
+  ['I don’t have a subwoofer. Can I still use this page?', 'Yes, skip one card', 'ok', 'Press No subwoofer on the phase card. It counts as done, and your final result uses the other three tests. They work on any speaker or headphones.'],
+  ['Can I test the bass in my car?', 'Yes, from your phone', 'ok', 'Connect your phone to the car by cable or Bluetooth, park, and open this page. Start with the volume low. Rattle check is the most useful one here, because door panels and boot trim often buzz at one note.'],
+  ['Is it safe to turn up the volume for deep notes?', 'Yes, in small steps', 'warn', 'The slider starts at 30%. Raise it slowly, and turn it down if anything buzzes, distorts or feels uncomfortable. Deep notes push a small speaker hard, so don’t jump to full volume.'],
+  ['Why does the bass sound weak on my headphones?', 'Often a loose fit', 'warn', 'Over-ear headphones and earbuds lose bass when air leaks out. Press the cups or tips in gently while a low note plays. If the bass grows, adjust the fit or try a bigger ear tip, then test again.'],
+] as any;
+---
+<Base title="Mock: full Bass page" description="Mock of the full new Bass page.">
+<div id="hm" class="x hn bn">
+ <div class="pg hs" id="test">
+  <section class="xm" id="t-low"><div class="xh"><h1>Bass test</h1><span>How low does it go?</span><em>Not tested</em><button type="button" class="rst" data-reset="low" aria-label="Reset Lowest bass" title="Reset this test" set:html={resetIcon} /></div>
+   <div class="xst"><p class="xs" role="status"></p>
+    <div class="xp"><svg viewBox="0 0 640 214" aria-hidden="true">{seg.map((s) => <g data-b={s.k}><path class="ba" d={s.d} /><text x={s.x} y={s.y} style={`text-anchor:${s.end ? 'end' : 'start'}`}>{s.n}</text></g>)}{[20, 30, 60, 100, 200].map((f) => { const [x, y] = pt(L(f) / 100, 70); return <text class="m" x={x} y={y + 4}>{f}</text>; })}<path class="nd" d="M320 118H372" /><circle class="hb" cx="320" cy="118" r="6" /><text class="bz" x="320" y="192"></text></svg></div>
+    <div class="xa"></div></div>
+   <div class="xo"><span class="hint">Start quiet. Deep notes push small speakers hard.</span><label class="xv">Volume <input type="range" id="xvol" min="0" max="100" value="30"><output id="xvo">30%</output></label></div></section>
+  <aside class="np" id="res"><div class="nh"><h2>Your result</h2><small data-cnt>0 of 4 done</small><button type="button" data-all>Reset all</button></div>
+   <div class="nv" role="status"></div>
+   {rows.map(([k, n]) => <div class="nr" data-r={k}><span>{n}</span><em>Not tested</em></div>)}
+   <div class="na">Also test: <a href="/speaker-test">Speakers</a><a href="/headphone-test">Headphones</a><a href="/mic-test">Mic</a></div></aside>
+  <div class="q3">
+   {[['rat', 'Rattle check', 'Does anything buzz?'], ['even', 'Even bass', 'Does one note stand out?'], ['ph', 'Subwoofer phase', 'Is the switch set right?']].map(([k, n, t]) => <section class="qc" id={`t-${k}`} data-s="idle"><div class="qh"><div><h2>{n}</h2><p>{t}</p></div><button type="button" class="qr" data-reset={k} aria-label={`Reset ${n}`} title="Reset this test" set:html={resetIcon} /></div>
+    <div class="qp">{k === 'rat' ? <div class="rtw"><div class="rv"><svg viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true"><path d={wave} /></svg><i></i></div><small><span>20</span><b>– Hz</b><span>200</span></small></div> : k === 'even' ? <div class="ev">{[0, 1, 2, 3].map((i) => <button type="button" data-n={i} disabled><i></i><span></span></button>)}</div> : <div class="pw"><svg viewBox="0 0 200 74" aria-hidden="true"><rect x="58" y="16" width="84" height="38" rx="19"/><circle class="kn" cx="77" cy="35" r="13"/><text x="38" y="40">0°</text><text x="166" y="40">180°</text></svg><i><s></s></i></div>}</div>
+    <p class="qs" role="status"></p><div class="qa"></div></section>)}
+  </div>
+ </div>
+</div>
+<BassFixes items={fx} />
+  <section class="bs-box" id="reach">
+    <h2>Is your lowest note normal for your speakers?</h2>
+    <p class="lead">Typical lowest notes. Your own speakers may go a little higher or lower. <span data-you-note>Run the first test to add your line.</span></p>
+    <div class="bs-chart">
+      {reach.map(([n, f]) => (
+        <div class="bs-cr"><span>{n}</span><div class="bs-cb"><i style={`left:${L(f, 400)}%`}></i><small class={L(f, 400) > 80 ? "end" : ""} style={`left:${L(f, 400)}%`}>{f} Hz</small></div></div>
+      ))}
+      <div class="bs-cr bs-ax"><span></span><div class="bs-cb">{[20, 50, 100, 200, 400].map((t) => <small style={`left:${L(t, 400)}%`}>{t}</small>)}</div></div>
+      <div class="bs-yl"><div class="bs-you" data-you hidden><span>You: <b data-you-hz></b></span></div></div>
+    </div>
+  </section>
+
+
+  <section class="bs-box" id="music"><h2>What you hear in music, and what you miss</h2><p class="lead">The lowest note of each sound, checked against your own result.</p>
+    <div class="mu">{sounds.map(([n, f]) => <div data-f={f}><b>{n}</b><span>{f} Hz</span><em>Not tested</em></div>)}</div></section>
+  <section class="bs-box" id="who">
+    <h2>Subwoofers, car boots and earbuds: where low notes go wrong</h2>
+    <p class="lead">Common reasons people check their low end, and the part of this page that helps.</p>
+    <div class="bs-who">{cases.map(([img, tag, text, link, href]) => (
+      <div class="bs-wc"><div class="bs-wp" aria-hidden="true" set:html={art[img]} /><div class="bs-wt"><span class="bs-tag">{tag}</span><span class="bs-ws">{text}</span><a href={href}>{link} →</a></div></div>
+    ))}</div>
+  </section>
+
+
+<Faq items={faq} title="FAQs" lead="Short answer first. Open one for what to press next." />
+</Base>
+<script>
+type R = { ok: boolean | null; w: string; fix?: string };
+const $ = (s: string, r: ParentNode = document) => r.querySelector<HTMLElement>(s)!, $$ = (s: string, r: ParentNode = document) => [...r.querySelectorAll<HTMLElement>(s)];
+const KEYS = ['low', 'rat', 'even', 'ph'], st: Record<string, string> = {}, res: Record<string, R> = {};
+const B: [string, string, number][] = [['up', 'Upper bass', 150], ['mid', 'Mid-bass', 80], ['deep', 'Deep bass', 40], ['sub', 'Sub-bass', 25]];
+let last = 'low', token = 0, ac: AudioContext | null = null, vg: GainNode | null = null, kill: (() => void) | null = null;
+let heard: (boolean | undefined)[] = [], bi = 0, hz = 0, ni = -1, kind = '', pk = 0, bad = -1;
+const btn = (a: string, t: string, c = '') => `<button type="button" data-a="${a}" class="${c}">${t}</button>`;
+const vol = () => (+($('#xvol') as HTMLInputElement).value / 100) * 0.5, lg = (f: number) => Math.log10(f / 20) * 100;
+const low = () => { const h = B.filter((_, i) => heard[i]).map((b) => b[2]); return h.length ? Math.min(...h) : 0; };
+// Even bass uses notes this speaker can play, once the first test is done.
+const notes = () => { const l = res.low ? low() : 40; return l && l <= 40 ? [100, 80, 60, 45] : l === 80 ? [150, 120, 100, 80] : [250, 220, 180, 150]; };
+/* sound: one tone at a time */
+function cut() { token++; kill?.(); kill = null; }
+function hush(k: string) { cut(); for (const x of KEYS) if (x !== k && st[x] !== 'idle' && st[x] !== 'done') { st[x] = 'idle'; if (x === 'low') { heard = []; bi = 0; } if (x === 'rat') hz = 0; draw(x); } }
+const wait = (ms: number) => { const me = token; return new Promise<boolean>((r) => setTimeout(() => r(me === token), ms)); };
+async function tone(f: number, dur: number, to = f, tick?: (k: number) => void) {
+  kill?.(); kill = null; ac ||= new AudioContext(); const a = ac, me = token; await a.resume(); if (me !== token) return false; if (!vg) { vg = a.createGain(); vg.connect(a.destination); } vg.gain.value = vol();
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.frequency.setValueAtTime(f, t); if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.08); g.gain.setValueAtTime(1, t + dur - 0.12); g.gain.linearRampToValueAtTime(0, t + dur); o.connect(g); g.connect(vg); o.start(t); o.stop(t + dur);
+  const step = () => { if (me !== token) return; tick?.(Math.min(1, (a.currentTime - t) / dur)); if (a.currentTime < t + dur) requestAnimationFrame(step); }; if (tick) step();
+  return new Promise<boolean>((r) => { o.onended = () => r(me === token); kill = () => { g.gain.cancelScheduledValues(a.currentTime); g.gain.setTargetAtTime(0, a.currentTime, 0.02); try { o.stop(a.currentTime + 0.12); } catch {} r(false); }; });
+}
+const finish = (k: string, r: R) => { cut(); res[k] = r; st[k] = 'done'; last = k; drawAll(); };
+/* tests */
+async function band() { cut(); st.low = 'play'; draw('low'); if (await tone(B[bi][2], 3)) { st.low = 'ask'; draw('low'); } }
+async function answer(y: boolean) { cut(); heard[bi] = y; if (++bi < 4) { st.low = 'gap'; draw('low'); if (await wait(350)) band(); return; } const l = low(); finish('low', l ? { ok: l <= 40 ? true : null, w: `Down to ${l} Hz`, fix: l <= 40 ? undefined : 'reach' } : { ok: false, w: 'None heard', fix: 'fix-early' }); }
+async function rattle() { st.rat = 'play'; draw('rat'); if (await tone(20, 15, 200, (k) => { hz = Math.round(20 * 10 ** k); meter(); })) { hz = 0; finish('rat', { ok: true, w: 'No rattle' }); } }
+async function even() { st.even = 'play'; for (const [i, f] of notes().entries()) { ni = i; draw('even'); if (!(await tone(f, 1.5))) return; ni = -1; draw('even'); if (!(await wait(250))) return; } st.even = 'ask'; draw('even'); }
+async function phase() { st.ph = 'play'; pk = 0; draw('ph'); let q = 0; if (await tone(80, 20, 80, (k) => { pk = k; $('.pw s').style.width = k * 100 + '%'; const n = Math.min(3, Math.floor(k * 4)); if (n !== q) { q = n; draw('ph'); } })) { st.ph = 'ask'; draw('ph'); } }
+function start(k: string) { hush(k); wipe(k); last = k; st[k] = 'play'; drawAll(); k === 'low' ? band() : k === 'rat' ? rattle() : k === 'even' ? even() : phase(); }
+function wipe(k: string) { delete res[k]; if (k === 'low') { heard = []; bi = 0; } if (k === 'rat') hz = 0; if (k === 'even') { ni = bad = -1; kind = ''; } if (k === 'ph') { pk = 0; $('.pw s').style.width = '0'; } }
+function reset(k: string) { if (st[k] !== 'idle' && st[k] !== 'done') cut(); wipe(k); st[k] = 'idle'; }
+/* screen */
+const next = () => KEYS.find((k) => !res[k]), goKey = () => (st[last] !== 'done' ? last : last === 'low' && next() ? 'low' : next() || '');
+function meter() { const c = $('#t-rat'); $('small b', c).textContent = hz ? (res.rat ? 'Near ' : '') + hz + ' Hz' : '– Hz'; const i = $('.rv i', c); i.style.left = lg(hz || 20) + '%'; i.style.opacity = hz ? '1' : '0'; }
+const end = (k: string, go: string) => (res[k].fix ? btn('fix', k === 'low' && res.low.ok === null ? 'Is this normal?' : 'See the fix', k === 'low' && res.low.ok === false ? go : '') : '');
+function draw(k: string) {
+  const c = $('#t-' + k), s = st[k], r = res[k], go = goKey() === k ? 'go' : ''; c.dataset.s = s;
+  if (k === 'low') { const live = s !== 'idle' && s !== 'done', b = B[Math.min(bi, 3)], l = low();
+    B.forEach(([id], i) => ($(`[data-b=${id}]`, c).setAttribute('class', live && i === bi ? 'cur' : heard[i] ? 'yes' : heard[i] === false ? 'no' : '')));
+    const f = live ? b[2] : r && l ? l : 0; $('.nd', c).style.transform = `rotate(${150 + 2.4 * lg(f || 20)}deg)`; $('.bz', c).textContent = f ? f + ' Hz' : '';
+    $('.xs', c).textContent = r ? (l ? `You hear bass down to ${l} Hz` : 'You heard no bass notes') : s === 'play' ? `Playing: ${b[1]}` : s === 'gap' ? 'Next note…' : s === 'ask' ? `Did you hear ${b[1]}?` : 'Ready to test';
+    $('.xa', c).innerHTML = r ? end(k, go) + (next() ? btn('next', 'Next test', r.ok === false ? '' : go) : '') + btn('start', 'Test again') : s === 'idle' ? btn('start', 'Start', go) + '<small>Plays 4 notes, from 150 down to 25 Hz.</small>' : s === 'gap' ? `<small>Note ${bi + 1} of 4</small>` : btn('yes', '✓ Heard it') + btn('no', '✕ Silent') + (s === 'ask' ? btn('again', 'Play again') : '') + `<small>Note ${bi + 1} of 4</small>`;
+    const e = $('.xh em', c); e.textContent = r ? r.w : 'Not tested'; e.className = r ? (r.ok === false ? 'bad' : 'ok') : ''; return; }
+  let t = '', h = '';
+  if (k === 'rat') { meter(); t = r ? (r.ok ? 'No rattle from 20 to 200 Hz.' : `Something buzzed ${r.w.toLowerCase().replace('hz', 'Hz')}.`) : s === 'play' ? 'Press the moment anything buzzes.' : 'A tone climbs for 15 seconds.'; h = s === 'play' ? btn('hit', 'It rattled', 'go') : ''; }
+  if (k === 'even') { const n = notes(); $$('.ev button', c).forEach((b, i) => { (b as HTMLButtonElement).disabled = s !== 'pick'; $('span', b).textContent = n[i] + ' Hz'; b.className = ni === i ? 'on' : bad === i && r ? (kind === 'loud' ? 'loud' : 'gone') : ''; }); t = r ? (r.ok ? 'Your bass is even.' : r.w + '.') : s === 'play' ? 'Listen to all four notes…' : s === 'ask' ? 'Did one clearly stand out?' : s === 'pick' ? (kind === 'loud' ? 'Tap the loud note.' : 'Tap the missing note.') : 'Four notes at the same level.'; h = s === 'play' ? '<span>Listen…</span>' : s === 'ask' ? btn('even', 'All even') + btn('loud', 'One louder') + btn('gone', 'One missing') : s === 'pick' ? btn('back', 'Back') : ''; }
+  if (k === 'ph') { const q = Math.min(3, Math.floor(pk * 4)), at = r ? r.w.includes('180') : s === 'play' && q % 2 === 1; c.classList.toggle('flip', at); t = r ? (r.w === 'Skipped' ? 'Skipped. No subwoofer.' : r.w === 'No difference' ? 'No difference. Leave it at 0°.' : r.w + '. It gives you more bass.') : s === 'play' ? (at ? 'Now flip the switch to 180°.' : 'Set the switch to 0°.') : s === 'ask' ? 'Which was louder?' : 'Sit in your usual seat. 80 Hz plays.'; h = s === 'idle' ? btn('start', 'Start', go) + btn('skip', 'No subwoofer') : s === 'ask' || (s === 'play' && q > 1) ? btn('p0', '0° louder') + btn('p180', '180° louder') + btn('same', 'Same') : s === 'play' ? '<span>Listen…</span>' : ''; }
+  const q = $('.qs', c); q.textContent = t; q.className = 'qs' + (r ? (r.ok === false ? ' bad' : ' ok') : ''); $('.qa', c).innerHTML = r ? end(k, go) + btn('start', 'Test again') : h || btn('start', 'Start', go);
+}
+// Final answer from the visitor's own four results, most serious first.
+function verdict(): [string, string, string, string, string] {
+  const l = low(); if (!l) return ['bad', 'No bass heard', 'Turn the volume up a little and test again.', 'fix-early', 'See the fix'];
+  if (!res.rat.ok) return ['bad', 'Fix the rattle', `Something buzzes ${res.rat.w.toLowerCase().replace('hz', 'Hz')}. A loose part is the usual cause.`, res.rat.fix!, 'See the fix'];
+  if (!res.even.ok) return ['bad', kind === 'loud' ? 'One note booms' : 'One note is missing', `${res.even.w}. On speakers, the room is often the cause.`, res.even.fix!, 'See the fix'];
+  if (l > 40) return ['ok', 'Good, but not deep', `Clean and even down to ${l} Hz. Many small speakers stop here.`, 'reach', 'Is this normal?'];
+  return ['ok', 'Deep, clean bass', `You hear down to ${l} Hz, with no rattle and no booming note.`, '', ''];
+}
+function drawAll() {
+  KEYS.forEach(draw); const n = KEYS.filter((k) => res[k]).length; $('[data-cnt]').textContent = n + ' of 4 done';
+  for (const k of KEYS) { const e = $(`[data-r=${k}] em`), r = res[k]; e.textContent = r ? r.w : k === next() ? 'Next' : 'Not tested'; e.className = r ? (r.ok === false ? 'bad' : 'ok') : k === next() ? 'nx' : ''; }
+  const v = $('.nv'); if (n < 4) { v.className = 'nv'; v.innerHTML = '<b>Final result</b><p>Finish all four tests to see how good your bass is.</p>'; } else { const [c, t, p, to, l] = verdict(); v.className = 'nv ' + c; v.innerHTML = `<b>${t}</b><p>${p}</p><div>${to ? `<button type="button" class="go" data-to="${to}">${l}</button>` : ''}<button type="button" data-copy>Copy result</button></div>`; }
+  const l = low(), L = res.low, E = res.even, m: Record<string, [string, boolean] | undefined> = { rat: res.rat && [res.rat.w, !!res.rat.ok], boom: E && (kind === 'loud' ? [E.w, false] : ['No boom', true]), dip: E && (kind === 'gone' ? [E.w, false] : ['None missing', true]), thin: res.ph && [res.ph.w, true], early: L && (l ? [`Lowest: ${l} Hz`, true] : ['None heard', false]) };
+  for (const k of ['rat', 'boom', 'dip', 'thin', 'early']) { const d = $('#fix-' + k) as HTMLDetailsElement, e = $('[data-fix-st]', d), x = m[k], w = !!x && !x[1]; e.textContent = x ? x[0] : 'Not tested'; e.className = x ? (w ? 'bs-warn' : 'bs-ok') : ''; d.classList.toggle('mine', w); if (w) { if (!d.dataset.auto) { d.open = true; d.dataset.auto = '1'; } } else if (d.dataset.auto) { d.open = false; delete d.dataset.auto; } }
+  const y = $('[data-you]'); y.hidden = !(L && l); $('[data-you-note]').hidden = !!(L && l); if (L && l) { y.style.left = (Math.log(l / 20) / Math.log(20)) * 100 + '%'; $('[data-you-hz]').textContent = l + ' Hz'; }
+  $$('.mu [data-f]').forEach((d) => { const e = $('em', d), hit = +d.dataset.f! >= l && !!l; e.textContent = !L ? 'Not tested' : hit ? 'You hear it' : 'Likely missing'; e.className = !L ? '' : hit ? 'bs-ok' : 'bs-warn'; });
+}
+function goTo(id: string) { const e = document.getElementById(id); if (!e) return; if (e instanceof HTMLDetailsElement) e.open = true; e.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
+$('#test').addEventListener('click', async (e) => {
+  const t = (e.target as HTMLElement).closest('button'); if (!t) return; const k = t.closest('[id^=t-]')?.id.slice(2) || '', a = t.dataset.a;
+  if (t.dataset.reset) { reset(t.dataset.reset); last = next() || 'low'; drawAll(); }
+  else if ('all' in t.dataset) { KEYS.forEach(reset); last = 'low'; drawAll(); }
+  else if (t.dataset.to) goTo(t.dataset.to);
+  else if ('copy' in t.dataset) { const x = 'Bass test: ' + $('.nv b').textContent + '\n' + $$('.nr').map((r) => $('span', r).textContent + ': ' + $('em', r).textContent).join('\n'); try { await navigator.clipboard.writeText(x); t.textContent = 'Copied'; } catch { t.textContent = 'Could not copy'; } setTimeout(() => (t.textContent = 'Copy result'), 1800); }
+  else if (t.dataset.n) { bad = +t.dataset.n; finish('even', { ok: false, w: `${notes()[bad]} Hz ${kind === 'loud' ? 'booms' : 'is missing'}`, fix: kind === 'loud' ? 'fix-boom' : 'fix-dip' }); }
+  else if (a === 'start') start(k); else if (a === 'fix') goTo(res[k].fix!);
+  else if (a === 'next') { const n = next()!; last = n; drawAll(); goTo('t-' + n); $(`#t-${n} [data-a=start]`).focus({ preventScroll: true }); }
+  else if (a === 'yes' || a === 'no') answer(a === 'yes'); else if (a === 'again') band();
+  else if (a === 'hit') finish('rat', { ok: false, w: `Near ${hz} Hz`, fix: 'fix-rat' });
+  else if (a === 'even') { kind = ''; finish('even', { ok: true, w: 'Even' }); } else if (a === 'loud' || a === 'gone') { kind = a; st.even = 'pick'; draw('even'); } else if (a === 'back') { kind = ''; st.even = 'ask'; draw('even'); }
+  else if (a === 'skip') { hush('ph'); finish('ph', { ok: null, w: 'Skipped' }); } else if (a === 'p0' || a === 'p180') finish('ph', { ok: true, w: a === 'p0' ? 'Keep 0°' : 'Keep 180°' }); else if (a === 'same') finish('ph', { ok: null, w: 'No difference' });
+});
+$('#xvol').addEventListener('input', () => { $('#xvo').textContent = ($('#xvol') as HTMLInputElement).value + '%'; if (vg && ac) vg.gain.setTargetAtTime(vol(), ac.currentTime, 0.02); });
+document.addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#fix-"]'); if (a) (document.querySelector(a.hash) as HTMLDetailsElement).open = true; });
+KEYS.forEach((k) => (st[k] = 'idle')); drawAll();
+</script>
+<style is:global>
+.bn .xp path.ba{stroke-width:14;stroke-linecap:butt;stroke:#3A4552}.bn .xp g text{fill:var(--sm);transition:fill .3s}.bn .xp .cur path.ba{stroke:var(--sa)}.bn .xp .cur text{fill:#fff;font-weight:700}.bn .xp .yes path.ba{stroke:#2B8C80}.bn .xp .yes text{fill:#7FE0D3}.bn .xp .no path.ba{stroke-dasharray:4 5}
+.bn .xp .nd{stroke:var(--st);stroke-width:3;transform-origin:320px 118px;transition:transform .7s ease-out}.bn .xp .hb{fill:var(--sa);stroke:none}.bn .xp text.bz{font:700 26px system-ui;fill:#fff}.bn .xo .hint{font-size:13.5px;color:#4B5563;opacity:1}
+.rtw{height:100%;padding:0 16px;display:grid;align-content:center;gap:8px}.rv{position:relative;height:84px;background:#F6F8FA;border-radius:8px;overflow:hidden}.rv svg{width:100%;height:100%;display:block}.rv path{fill:none;stroke:#A9B6C2;stroke-width:1.5;vector-effect:non-scaling-stroke}[data-s=play] .rv path{stroke:#0F766E}.rv i{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:#1B2430}[data-s=done] .rv i{background:#C77A1B}.rtw small{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--m)}.rtw b{font-size:18px;color:var(--t);font-variant-numeric:tabular-nums}
+.ev{height:100%;padding:8px 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.ev button{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;color:var(--m);font-size:13px;cursor:pointer}.ev button:disabled{opacity:1;cursor:default}.ev i{width:100%;height:62px;border-radius:8px;background:#E3E8EE;border:1.5px solid transparent;transition:background .3s}.ev .on i{background:#0F766E}.ev .on span{color:#0F766E;font-weight:700}[data-s=pick] .ev i{background:#EDF7F5;border-color:#0F766E}.ev .loud i{height:98px;background:#E9B872}.ev .gone i{height:14px;background:#fff;border:1.5px dashed #C77A1B}.ev :is(.loud,.gone) span{color:#9A4A06;font-weight:700}
+.pw{height:100%;display:grid;align-content:center;justify-items:center;gap:10px}.pw svg{height:92px}.pw rect{fill:#F6F8FA;stroke:#8B98A5;stroke-width:2}.pw .kn{fill:#8B98A5;transition:transform .4s}.pw text{font:600 14px system-ui;fill:var(--t);text-anchor:middle}[data-s=play] .kn,[data-s=done] .kn{fill:#0F766E}.flip .kn{transform:translateX(46px)}.pw>i{width:60%;height:6px;border-radius:3px;background:#E3E8EE;overflow:hidden}.pw s{display:block;height:100%;width:0;background:#0F766E}
+.mu{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.mu div{border:1px solid #E3E8EE;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px;font-size:14px}.mu span{font-size:20px;font-weight:700;color:#0F766E;margin-top:auto}.mu em{align-self:flex-start;font-style:normal;font-size:12.5px;font-weight:600;color:#4B5563;background:#F1F4F7;border-radius:99px;padding:3px 9px}.mu .bs-ok{color:#0F5F58;background:#E6F4F2}.mu .bs-warn{color:#92400E;background:#FEF3C7}
+main #music{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23000'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%3E%3Cpath%20d%3D'M9%2018V5l11-2v13'%2F%3E%3Ccircle%20cx%3D'6'%20cy%3D'18'%20r%3D'3'%2F%3E%3Ccircle%20cx%3D'17'%20cy%3D'16'%20r%3D'3'%2F%3E%3C%2Fsvg%3E")}
+@media (max-width:900px){.mu{grid-template-columns:1fr}.mu div{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px}.mu span{font-size:15px;margin:0}.mu em{min-width:104px;text-align:center}}
+@media (max-width:600px){.bn .hint{display:none}.bn .xp text.bz{font-size:38px}.bn .xp text.m{font-size:17px}}
+</style>

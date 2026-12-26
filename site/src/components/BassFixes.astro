@@ -1,6 +1,7 @@
 ---
 // Bass page: fix rows with a picture, a level chart and a step path. bass-test.ts marks the row that matches.
 import { fixes } from '../data/bass';
+const { items = fixes } = Astro.props;
 // Small scene per problem, light style.
 const scene: Record<string, string> = {
   rat: `<rect x="20" y="78" width="120" height="7" rx="2" fill="#CBD5E1"/><rect x="40" y="34" width="34" height="44" rx="5" fill="#475569"/><circle cx="57" cy="62" r="10" fill="#94A3B8"/><circle cx="57" cy="44" r="4" fill="#94A3B8"/><rect x="96" y="60" width="14" height="18" rx="2" fill="#fff" stroke="#94A3B8"/><path d="M82 40l6 4-6 4 6 4-6 4M118 52l6 4-6 4 6 4" stroke="#D97706" stroke-width="2" fill="none"/>`,
@@ -15,7 +16,7 @@ const chart = (d: string) => `<svg viewBox="0 0 60 22" preserveAspectRatio="none
 <section class="bs-box" id="fixes">
   <h2>Rattles, booms or thin bass? Find the fix</h2>
   <p class="lead">Your bass check marks the row that matches. Open a row for the steps, in order.</p>
-  <div class="bs-fx">{fixes.map(([k, t, cause, sig, steps]) => (
+  <div class="bs-fx">{items.map(([k, t, cause, sig, steps]) => (
     <details class="bs-fr" id={`fix-${k}`}>
       <summary><span class="bs-fa"><svg viewBox="8 12 160 82" aria-hidden="true" set:html={scene[k]} /></span><span class="bs-ft"><b>{t}</b><small>{cause}</small></span><span class="bs-fc" set:html={chart(sig)} /><em data-fix-st>{['rat', 'early', 'thin'].includes(k) ? 'Not tested' : ''}</em><i aria-hidden="true">⌄</i></summary>
       <ol>{steps.map(([st, when, how, time], n) => <li><span class="bs-fn">{n + 1}</span><b>{st}</b><em>{when}</em><p>{how}</p>{time !== '—' && <small>{time}</small>}</li>)}</ol>
