@@ -16,7 +16,7 @@ art.ps5 = `<svg width="150" height="86" viewBox="0 0 150 86">${box}<path d="M42 
 art.twitch = `<svg width="150" height="86" viewBox="0 0 150 86">${box}<rect x="16" y="12" width="26" height="12" rx="3" fill="#E5484D"/><text x="29" y="21" fill="#fff" text-anchor="middle" font-family="system-ui" font-size="8" font-weight="700">LIVE</text><text x="18" y="42" fill="#475569" ${T}>Game</text><rect x="52" y="35" width="82" height="8" rx="4" fill="#94A3B8"/><text x="18" y="58" fill="#475569" ${T}>Voice</text><rect x="52" y="51" width="24" height="8" rx="4" fill="#D97706"/><text x="75" y="80" fill="#475569" text-anchor="middle" ${T}>voice buried under game</text></svg>`;
 const who = [
   ['valorant', 'Valorant', true, 'You call out an enemy in a ranked Valorant match. Your team keeps asking why you went quiet.', 'Run the Mic test'],
-  ['stream', 'CS2', true, 'You play CS2 with open mic. Teammates hear your keyboard and fan over your callouts.', 'Check background noise'],
+  ['stream', 'CS2', true, 'You play CS2 with open mic. Teammates hear your keyboard and fan over your callouts.', 'Check keyboard noise'],
   ['ps5', 'PS5 · Call of Duty', true, 'Your headset is plugged into the PS5 controller. Twenty minutes into a match, your mic goes silent.', 'Fix a muted mic'],
   ['twitch', 'Twitch · OBS', true, 'You go live on Twitch. Chat says the game is loud, but they can barely hear you.', 'Check your voice level'],
   ['exam', 'Online exam', false, 'Five minutes before an online exam, the proctor app says no microphone found.', 'Fix a blocked mic'],
@@ -24,7 +24,7 @@ const who = [
   ['meet', 'Google Meet', false, 'You teach an online class on Google Meet. Students say your voice sounds robotic and cuts out.', 'Hear yourself back'],
   ['airpods', 'AirPods · Teams', false, 'Your AirPods show connected to your laptop, but the Teams call hears nothing from you.', 'Fix the Bluetooth mic'],
 ];
-const go: Record<string, string> = { 'Run the Mic test': '#test', 'Fix a blocked mic': '#fr-blocked', 'Fix a muted mic': '#fr-none', 'Fix the Bluetooth mic': '#fr-call', 'Check background noise': '#t-noise', 'Check your voice level': '#t-voice', 'Hear yourself back': '#t-rec' };
+const go: Record<string, string> = { 'Run the Mic test': '#test', 'Fix a blocked mic': '#fr-blocked', 'Fix a muted mic': '#fr-none', 'Fix the Bluetooth mic': '#fr-call', 'Check keyboard noise': '#t-keys', 'Check your voice level': '#t-voice', 'Hear yourself back': '#t-rec' };
 ---
   <section class="hc mwho" id="who">
   <h2>Valorant, CS2, Twitch and Zoom: when your mic lets you down</h2>

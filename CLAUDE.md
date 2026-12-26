@@ -32,9 +32,9 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 - Homepage: `src/pages/index.astro`, text in `src/data/home.ts`, logic in `src/scripts/sound-test.js`, test area styles in `src/styles/home.css`. Sections below the test: visual cards in `src/styles/home-cards.css`, title bars in `src/components/CardHead.astro`, left/right bars in `src/data/bars.ts`. The problem list (`FaultFinder.astro`) shows the chosen problem's steps in the card beside it, or under the row on a phone.
 - Speaker page: `src/pages/speaker-test.astro`, text in `src/data/speaker.ts` (fixes, cases, weak bass chart, FAQ), test names and result panel in `src/scripts/speaker-cards.ts`, logic in `src/scripts/speaker-test.ts`, styles in `src/styles/speaker-page.css` on top of `speaker.css` (shared with Headphone and Mic) and `home-cards.css`. Three tests: Left and right (one Start, homepage style), Frequency, Polarity. No surround (planned as its own page), no Balance, no water eject.
 - Shared: `src/layouts/Base.astro`, `src/styles/global.css`, `src/components/`.
-- Headphone page: `src/pages/headphone-test.astro`, text in `src/data/headphone.ts`, card markup in `src/scripts/headphone-cards.ts`, logic in `src/scripts/headphone-test.ts` and `src/scripts/headphone-fix.ts` (links results to the fix rows and range ruler), styles in `src/styles/headphone.css` on top of `speaker.css`.
+- Headphone page: `src/pages/headphone-test.astro`, text in `src/data/headphone.ts` (fixes, cases, FAQ, range ruler), all logic in `src/scripts/headphone-test.ts`, styles in `src/styles/headphone-page.css` on top of `speaker-page.css`, `headphone.css` (shared with Mic) and `speaker.css`. Four tests: Left and right (one Start), Balance, Low and high, Direction (five spots on a curve). After all four, the panel gives a final result: Ready to play, Check a setting or May be faulty. Direction checks left to right only, never front and back. No polarity, rattle, delay or burn-in test here.
 - Bass page: `src/pages/bass-test.astro`, text in `src/data/bass.ts`, fix rows in `src/components/BassFixes.astro`, logic in `src/scripts/bass-test.ts`, styles in `src/styles/bass.css`.
-- Mic page: `src/pages/mic-test.astro`, text (fixes, FAQs) in `src/data/mic.ts`, card markup in `src/scripts/mic-cards.ts`, logic in `src/scripts/mic-test.ts`, `src/scripts/mic-fix.ts` (links results to the fix rows and dB scales) and `src/scripts/mic-scale.ts`, other sections in `src/components/Mic*.astro`, styles in `src/styles/mic.css`.
+- Mic page: `src/pages/mic-test.astro`, text (fixes, FAQs) in `src/data/mic.ts`, all logic in `src/scripts/mic-test.ts`, other sections in `src/components/Mic*.astro`, styles in `src/styles/mic.css` on top of `headphone-page.css` and `speaker-page.css`. Four tests: Your voice (one Start: talk 5 seconds, hear it back, Yes/No), Background noise, Keyboard noise, Echo (plays a tone). After all four, the panel gives a final result: Ready to talk, or the one thing to fix first. The mic is read raw (no noise removal), so rooms can look noisier than in call apps. No mic picker or sound switches.
 - About, Privacy, Terms: `src/pages/about.astro`, `privacy.astro`, `terms.astro`, text in `src/data/site-pages.ts`, layout in `src/components/SitePage.astro`. Update Privacy before adding analytics or ads.
 - `site/old-pages` holds the previous Speaker, Headphone and Mic pages.
 
@@ -42,10 +42,11 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 Done: homepage, Speaker, Headphone, Mic, Bass, About, Privacy and Terms pages. All five test areas use 70/30 with Hick's Law. No sounds have been checked by ear, and the mic tests have not been tried with a real mic.
 
 Next:
-1. Keep the 70/30 layout and Hick's Law on every test page (all five are done). Speaker was rebuilt on 24 December with its own logic; Headphone and Mic share the `.hs` rules in `speaker.css`; Headphone and Mic also use `src/scripts/next-step.ts`; Bass has its own `sync()` in `bass-test.ts`.
+1. Keep the 70/30 layout and Hick's Law on every test page (all five are done). Speaker was rebuilt on 24 December with its own logic; Headphone was rebuilt the same day with its own logic; Mic was rebuilt the same day with its own logic; Bass has its own `sync()` in `bass-test.ts`.
 2. Add the public contact email in `site/src/data/site-pages.ts` (the contact cards stay hidden while it is empty).
 
 Before going live:
+- Try the Mic page with a real mic. The echo limit (10 dB rise) and keyboard limit (20 dB below the voice) in `mic-test.ts` are starting values.
 - Replace the Windows voice in `site/src/sounds/*.wav` with the owner's own recordings (same file names).
 - Put the real domain in `site/astro.config.mjs`.
 - Delete every `site/src/pages/mock-*.astro` page.

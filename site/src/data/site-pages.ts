@@ -23,7 +23,7 @@ export type SitePage = {
 
 export const sitePages: SitePage[] = [
   { id: 'about', h1: 'About Sound Test', lead: 'Five free checks that tell you what is wrong with your sound, and what to try next.',
-    tiles: [[I.vol, 'Sound', 'Left, right or both', '/'], [I.spk, 'Speakers', 'Low to high, buzz, polarity', '/speaker-test'], [I.ear, 'Headphones', 'Each ear, balance and range', '/headphone-test'], [I.mic, 'Mic', 'Voice level and room noise', '/mic-test'], [I.bass, 'Bass', 'Lowest note, rattle and phase', '/bass-test']],
+    tiles: [[I.vol, 'Sound', 'Left, right or both', '/'], [I.spk, 'Speakers', 'Low to high, buzz, polarity', '/speaker-test'], [I.ear, 'Headphones', 'Each ear, balance and range', '/headphone-test'], [I.mic, 'Mic', 'Your voice, echo and keyboard', '/mic-test'], [I.bass, 'Bass', 'Lowest note, rattle and phase', '/bass-test']],
     secs: [
       ['Who it is for', 'Anyone with a silent speaker, a quiet ear or a mic nobody can hear. You don’t need to know any audio terms.'],
       ['How the results work', 'The sound tests play a tone and ask what you heard, so your answer is the result. The mic tests measure the level your browser receives, in dB.'],
@@ -32,7 +32,7 @@ export const sitePages: SitePage[] = [
   { id: 'privacy', h1: 'Privacy', lead: 'The tests run inside your browser. Your voice and your results are not sent to us.',
     tiles: [[I.mic, 'Your voice', 'Stays on your device'], [I.no, 'No cookies', 'No ads or tracking either'], [I.dev, 'Your results', 'Gone when you close the page'], [I.user, 'No account', 'We never ask your name']],
     secs: [
-      ['When you use the mic', 'The Mic page listens only after you press a test button and your browser allows it. Hear yourself records 5 seconds and plays it back to you. The recording is never uploaded, and it is gone when you close or reload the page.'],
+      ['When you use the mic', 'The Mic page listens only after you press a test button and your browser allows it. The first test records 5 seconds and plays it back to you. The recording is never uploaded, and it is gone when you test again, reset, or close the page.'],
       ['Turning the mic off', 'Close the page, and it stops listening. To take back permission, click the icon left of the web address and set Microphone to Block.'],
       ['What our web host sees', 'Like any website, the company that hosts this one receives your IP address, your browser type and the page you opened. It needs this to send you the page and keep the site safe.'],
       ['If this changes', 'If we add visitor statistics or ads, we will update this page first and ask for your consent where the law requires it.'],

@@ -1,33 +1,7 @@
-/* Mic page, on top of speaker.css and headphone.css */
-  .mstage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:250px}
-  .mbtn{position:relative;width:132px;height:132px;border-radius:50%;border:2px solid #14B8A6;background:#171C23;color:#E6EBF0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;font:inherit;animation:nudge 2s ease-in-out infinite}
-  .mbtn b{font-size:14px;font-weight:600}.mbtn .ring{position:absolute;inset:-8px;border-radius:50%;border:3px solid #14B8A6;opacity:0;transform:scale(var(--s,1));transition:transform .08s}
-  .mic-top.on .mbtn{animation:none;background:#0F2E2B}.mic-top.on .ring{opacity:.6}
-  .mtr{position:relative;width:min(340px,86%);height:12px;border-radius:99px;background:#2A323C;overflow:hidden;visibility:hidden}
-  .mtr i{position:absolute;inset:0 auto 0 0;width:var(--l,0%);background:#14B8A6;border-radius:99px;transition:width .06s}
-  .mtr.z{height:28px;display:flex;overflow:visible}.mtr.z span{flex:1;display:flex;align-items:center;justify-content:center;font-size:12px;color:#C9D1DA;border-right:1px solid #11161C;z-index:1}.mtr.z span:last-of-type{border:0}
-  .mtr.z i{background:rgba(20,184,166,.45)}
-  .wvw{display:flex;align-items:center;gap:14px;visibility:hidden}.wv{display:flex;align-items:center;gap:3px;height:48px}.wv i{width:5px;height:calc(4px + var(--h,0) * 44px);background:#14B8A6;border-radius:3px}
-  .dbn{display:flex;flex-direction:column;align-items:center;min-width:58px;color:#E6EBF0}.dbn span{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.dbn small{color:#9AA4B2;font-size:12px}
-  .mic-top.on .mtr,.mic-top.on .wvw,.mic-top.done .mtr,.mic-top.done .wvw{visibility:visible}
-  .mic-top .cf .ns{margin-left:auto;color:#5EEAD4;font-size:13px}.dev{margin-left:auto;height:36px;border-radius:8px;border:1px solid #46525F;background:#171C23;color:#E6EBF0;padding:0 8px;font:inherit;font-size:13px;max-width:52%}
-  .mic-top .cf .q.bad{color:#FCA5A5}.mic-top .cf .q.ok{color:#5EEAD4}
-  .cbar{width:min(260px,90%);height:10px;border-radius:99px;background:#E3E8EE;overflow:hidden}.cbar i{display:block;height:100%;width:var(--p,0%);background:#14B8A6}
-  .zones{position:relative;display:flex;width:min(280px,92%);height:26px;border-radius:8px;overflow:hidden;font-size:12px}.zones span{flex:1;display:flex;align-items:center;justify-content:center;color:#374151}
-  .zones span:nth-child(1){background:#FEF3C7}.zones span:nth-child(2){background:#CCFBF1}.zones span:nth-child(3){background:#FEE2E2}
-  .zones i{position:absolute;top:-2px;bottom:-2px;left:var(--x,0%);width:3px;margin-left:-1px;background:#111827}
-  .hzn{display:block;text-align:center;margin-top:10px;font-size:13px;color:#4B5563}
-  .cd.done .lv{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}.cd.done .say{display:none}
-/* One bright action at a time (Hick's Law), on top of the .hs rules in speaker.css */
-.hs .mbtn:not(.nx){animation:none;border-color:#46525F}.hs .mic-top:not(.on) .mbtn.nx{background:#2DD4BF;border-color:#2DD4BF;color:#062B27}.hs .mic-top.on .mbtn{border-color:#14B8A6}
-.hs .mic-top .cf .ns{visibility:hidden;white-space:nowrap}.hs.played .mic-top .cf .ns{visibility:visible}
-.hs.played .mic-top:has(.ch em.ok) .cf .ns{visibility:hidden}
-/* Sections below the tool */
-.pg.mic~.hc{margin-top:28px}
-.scale{position:relative;display:flex;height:34px;margin-top:38px;border-radius:8px;font-size:12px;line-height:1.15;text-align:center}
-.scale span{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;color:#1F2937}.scale span:first-child{border-radius:8px 0 0 8px}.scale span:last-of-type{border-radius:0 8px 8px 0}
-.q1{background:#CCFBF1}.q2{background:#FEF3C7}.q3{background:#FEE2E2}
-.scale i{display:none;position:absolute;top:-6px;bottom:-6px;left:var(--x,0%);width:3px;margin-left:-1px;background:#111827}.scale.on i{display:block}
-.scale i em{position:absolute;bottom:100%;left:0;transform:translateX(calc(var(--x,0%) * -1));white-space:nowrap;font-style:normal;font-weight:600;background:#111827;color:#fff;padding:2px 8px;border-radius:6px;margin-bottom:4px}
-.ticks{position:relative;display:flex;justify-content:space-between;margin-top:6px;color:#4B5563}.ticks small[style]{position:absolute;transform:translateX(-50%)}
-.sc-tip{margin:8px 0 0;font-size:13px;color:#4B5563}
+/* Mic page only. Shares speaker-page.css and headphone-page.css. */
+.mn .vb{stroke-width:5!important;transform-origin:center 100px;transition:none!important}.mn [data-s=talk] :is(.vb,.mi *){stroke:var(--sa)!important}.mn [data-s=play] .vb{stroke:var(--sa)!important}.mnm{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mn .zn{background:linear-gradient(90deg,#CDEAE5 0 38.9%,#E3E8EE 38.9% 55.6%,#F3DDBB 55.6%)!important}.mn .zn s{top:-5px;bottom:-5px;width:4px;margin-left:-2px;background:#1B2430}
+.kw{height:100%;padding:0 18px;display:grid;grid-template-columns:42px 1fr 52px;gap:16px 10px;align-content:center;align-items:center;font-size:14px}.kw i{height:14px;border-radius:7px;background:#E3E8EE;overflow:hidden}.kw s{display:block;height:100%;width:0;border-radius:7px;background:#0F766E}.kw i:nth-of-type(2) s{background:#8B98A5}.kw em{font-style:normal;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+#t-echo .qp :is(path,rect){fill:none;stroke:#8B98A5;stroke-width:2.2;stroke-linecap:round}#t-echo .qp .lk{stroke:#D3DAE1;stroke-dasharray:4 6}#t-echo[data-s=play] .cp{fill:#CDEAE5;stroke:#0F766E}#t-echo.leak .lk,#t-echo.leak .mc{stroke:#C77A1B}
+.tm{display:grid;gap:14px}.tm>div{display:grid;grid-template-columns:112px 1fr 84px;gap:12px;align-items:center;font-size:14px}.tm i{position:relative;height:18px;border-radius:6px;background:#EEF1F4;display:block}.tm s{position:absolute;inset:4px auto 4px 0;width:0;border-radius:5px;background:#8B98A5}.tm [data-tm=voice] s{background:#0F766E}.tm u{position:absolute;top:0;bottom:0;left:66.7%;width:26.6%;background:#CDEAE5}.tm em{font-style:normal;font-weight:600;color:#4B5563;text-align:right}.tm .ax{margin-top:-8px}.tm .ax i{background:none}.tm .ax small{position:absolute;transform:translateX(-50%);font-size:12.5px;color:#4B5563;white-space:nowrap}.tm .ax small:first-child{transform:none}
+@media (max-width:600px){.tm>div{grid-template-columns:1fr auto;gap:4px 10px}.tm i{grid-row:2;grid-column:1/-1}.tm .ax>span,.tm .ax>em{display:none}.mn .xm .xo{min-height:54px}}
