@@ -41,7 +41,7 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
    <div class="xst"><p class="xs" role="status"></p>
     <div class="xp"><svg viewBox="0 0 640 214" aria-hidden="true">{seg.map((s) => <g data-b={s.k}><path class="ba" d={s.d} /><text x={s.x} y={s.y} style={`text-anchor:${s.end ? 'end' : 'start'}`}>{s.n}</text></g>)}{[20, 30, 60, 100, 200].map((f) => { const [x, y] = pt(L(f) / 100, 70); return <text class="m" x={x} y={y + 4}>{f}</text>; })}<path class="nd" d="M320 118H372" /><circle class="hb" cx="320" cy="118" r="6" /><text class="bz" x="320" y="192"></text></svg></div>
     <div class="xa"></div></div>
-   <div class="xo"><span class="hint">Start quiet. Deep notes push small speakers hard.</span><label class="xv">Volume <input type="range" id="xvol" min="0" max="100" value="30"><output id="xvo">30%</output></label></div></section>
+   <div class="xo"><span class="hint">Phones and laptops can’t play deep bass. Use headphones to hear more.</span><label class="xv">Volume <input type="range" id="xvol" min="0" max="100" value="50"><output id="xvo">50%</output></label></div></section>
   <aside class="np" id="res"><div class="nh"><h2>Your result</h2><small data-cnt>0 of 4 done</small><button type="button" data-all>Reset all</button></div>
    <div class="nv" role="status"></div>
    {rows.map(([k, n]) => <div class="nr" data-r={k}><span>{n}</span><em>Not tested</em></div>)}

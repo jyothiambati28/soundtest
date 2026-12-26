@@ -1,57 +1,62 @@
 // Bass page: four tests, the result panel with a final answer, and the matching fix.
+// iPhone: play even when the silent switch is on.
+const ses = (navigator as unknown as { audioSession?: { type: string } }).audioSession; if (ses) ses.type = 'playback';
 type R = { ok: boolean | null; w: string; fix?: string };
 const $ = (s: string, r: ParentNode = document) => r.querySelector<HTMLElement>(s)!, $$ = (s: string, r: ParentNode = document) => [...r.querySelectorAll<HTMLElement>(s)];
 const KEYS = ['low', 'rat', 'even', 'ph'], st: Record<string, string> = {}, res: Record<string, R> = {};
 const B: [string, string, number][] = [['up', 'Upper bass', 150], ['mid', 'Mid-bass', 80], ['deep', 'Deep bass', 40], ['sub', 'Sub-bass', 25]];
+const phone = matchMedia('(pointer:coarse)').matches;
 let last = 'low', token = 0, ac: AudioContext | null = null, vg: GainNode | null = null, kill: (() => void) | null = null;
 let heard: (boolean | undefined)[] = [], bi = 0, hz = 0, ni = -1, kind = '', pk = 0, bad = -1;
 const btn = (a: string, t: string, c = '') => `<button type="button" data-a="${a}" class="${c}">${t}</button>`;
-const vol = () => (+($('#xvol') as HTMLInputElement).value / 100) * 0.5, lg = (f: number) => Math.log10(f / 20) * 100;
+const vol = () => (+($('#xvol') as HTMLInputElement).value / 100) * 0.9, lg = (f: number) => Math.log10(f / 20) * 100;
 const low = () => { const h = B.filter((_, i) => heard[i]).map((b) => b[2]); return h.length ? Math.min(...h) : 0; };
 // Even bass uses notes this speaker can play, once the first test is done.
-const notes = () => { const l = res.low ? low() : 40; return l && l <= 40 ? [100, 80, 60, 45] : l === 80 ? [150, 120, 100, 80] : [250, 220, 180, 150]; };
+const notes = () => { const l = res.low ? low() : phone ? 0 : 40; return l && l <= 40 ? [100, 80, 60, 45] : l === 80 ? [150, 120, 100, 80] : [250, 220, 180, 150]; };
 /* sound: one tone at a time */
 function cut() { token++; kill?.(); kill = null; }
 function hush(k: string) { cut(); for (const x of KEYS) if (x !== k && st[x] !== 'idle' && st[x] !== 'done') { st[x] = 'idle'; if (x === 'low') { heard = []; bi = 0; } if (x === 'rat') hz = 0; draw(x); } }
 const wait = (ms: number) => { const me = token; return new Promise<boolean>((r) => setTimeout(() => r(me === token), ms)); };
-async function tone(f: number, dur: number, to = f, tick?: (k: number) => void) {
+async function tone(f: number, dur: number, to = f, tick?: (k: number) => void, lv = 1) {
   kill?.(); kill = null; ac ||= new AudioContext(); const a = ac, me = token; await a.resume(); if (me !== token) return false; if (!vg) { vg = a.createGain(); vg.connect(a.destination); } vg.gain.value = vol();
   const o = a.createOscillator(), g = a.createGain(), t = a.currentTime; o.frequency.setValueAtTime(f, t); if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t + dur);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.08); g.gain.setValueAtTime(1, t + dur - 0.12); g.gain.linearRampToValueAtTime(0, t + dur); o.connect(g); g.connect(vg); o.start(t); o.stop(t + dur);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lv, t + 0.08); g.gain.setValueAtTime(lv, t + dur - 0.12); g.gain.linearRampToValueAtTime(0, t + dur); o.connect(g); g.connect(vg); o.start(t); o.stop(t + dur);
   const step = () => { if (me !== token) return; tick?.(Math.min(1, (a.currentTime - t) / dur)); if (a.currentTime < t + dur) requestAnimationFrame(step); }; if (tick) step();
   return new Promise<boolean>((r) => { o.onended = () => r(me === token); kill = () => { g.gain.cancelScheduledValues(a.currentTime); g.gain.setTargetAtTime(0, a.currentTime, 0.02); try { o.stop(a.currentTime + 0.12); } catch {} r(false); }; });
 }
 const finish = (k: string, r: R) => { cut(); res[k] = r; st[k] = 'done'; last = k; drawAll(); };
 /* tests */
+// A beep any speaker can play comes first, so silence later means no bass, not no sound.
+async function beep() { st.low = 'beep'; draw('low'); if ((await tone(500, 0.5, 500, undefined, 0.35)) && (await wait(700))) band(); }
 async function band() { cut(); st.low = 'play'; draw('low'); if (await tone(B[bi][2], 3)) { st.low = 'ask'; draw('low'); } }
 async function answer(y: boolean) { cut(); heard[bi] = y; if (++bi < 4) { st.low = 'gap'; draw('low'); if (await wait(350)) band(); return; } const l = low(); finish('low', l ? { ok: l <= 40 ? true : null, w: `Down to ${l} Hz`, fix: l <= 40 ? undefined : 'reach' } : { ok: false, w: 'None heard', fix: 'fix-early' }); }
 async function rattle() { st.rat = 'play'; draw('rat'); if (await tone(20, 15, 200, (k) => { hz = Math.round(20 * 10 ** k); meter(); })) { hz = 0; finish('rat', { ok: true, w: 'No rattle' }); } }
 async function even() { st.even = 'play'; for (const [i, f] of notes().entries()) { ni = i; draw('even'); if (!(await tone(f, 1.5))) return; ni = -1; draw('even'); if (!(await wait(250))) return; } st.even = 'ask'; draw('even'); }
 async function phase() { st.ph = 'play'; pk = 0; draw('ph'); let q = 0; if (await tone(80, 20, 80, (k) => { pk = k; $('.pw s').style.width = k * 100 + '%'; const n = Math.min(3, Math.floor(k * 4)); if (n !== q) { q = n; draw('ph'); } })) { st.ph = 'ask'; draw('ph'); } }
-function start(k: string) { hush(k); wipe(k); last = k; st[k] = 'play'; drawAll(); k === 'low' ? band() : k === 'rat' ? rattle() : k === 'even' ? even() : phase(); }
+function start(k: string) { hush(k); wipe(k); last = k; st[k] = 'play'; drawAll(); k === 'low' ? beep() : k === 'rat' ? rattle() : k === 'even' ? even() : phase(); }
 function wipe(k: string) { delete res[k]; if (k === 'low') { heard = []; bi = 0; } if (k === 'rat') hz = 0; if (k === 'even') { ni = bad = -1; kind = ''; } if (k === 'ph') { pk = 0; $('.pw s').style.width = '0'; } }
 function reset(k: string) { if (st[k] !== 'idle' && st[k] !== 'done') cut(); wipe(k); st[k] = 'idle'; }
 /* screen */
-const next = () => KEYS.find((k) => !res[k]), goKey = () => (st[last] !== 'done' ? last : last === 'low' && next() ? 'low' : next() || '');
+const next = () => KEYS.find((k) => !res[k]), goKey = () => (st[last] !== 'done' ? last : last === 'low' && res.low?.ok === false ? 'low' : next() || '');
 function meter() { const c = $('#t-rat'); $('small b', c).textContent = hz ? (res.rat ? 'Near ' : '') + hz + ' Hz' : '– Hz'; const i = $('.rv i', c); i.style.left = lg(hz || 20) + '%'; i.style.opacity = hz ? '1' : '0'; }
 const end = (k: string, go: string) => (res[k].fix ? btn('fix', k === 'low' && res.low.ok === null ? 'Is this normal?' : 'See the fix', k === 'low' && res.low.ok === false ? go : '') : '');
 function draw(k: string) {
   const c = $('#t-' + k), s = st[k], r = res[k], go = goKey() === k ? 'go' : ''; c.dataset.s = s;
   if (k === 'low') { const live = s !== 'idle' && s !== 'done', b = B[Math.min(bi, 3)], l = low();
-    B.forEach(([id], i) => ($(`[data-b=${id}]`, c).setAttribute('class', live && i === bi ? 'cur' : heard[i] ? 'yes' : heard[i] === false ? 'no' : '')));
-    const f = live ? b[2] : r && l ? l : 0; $('.nd', c).style.transform = `rotate(${150 + 2.4 * lg(f || 20)}deg)`; $('.bz', c).textContent = f ? f + ' Hz' : '';
-    $('.xs', c).textContent = r ? (l ? `You hear bass down to ${l} Hz` : 'You heard no bass notes') : s === 'play' ? `Playing: ${b[1]}` : s === 'gap' ? 'Next note…' : s === 'ask' ? `Did you hear ${b[1]}?` : 'Ready to test';
-    $('.xa', c).innerHTML = r ? end(k, go) + (next() ? btn('next', 'Next test', r.ok === false ? '' : go) : '') + btn('start', 'Test again') : s === 'idle' ? btn('start', 'Start', go) + '<small>Plays 4 notes, from 150 down to 25 Hz.</small>' : s === 'gap' ? `<small>Note ${bi + 1} of 4</small>` : btn('yes', '✓ Heard it') + btn('no', '✕ Silent') + (s === 'ask' ? btn('again', 'Play again') : '') + `<small>Note ${bi + 1} of 4</small>`;
+    B.forEach(([id], i) => ($(`[data-b=${id}]`, c).setAttribute('class', live && s !== 'beep' && i === bi ? 'cur' : heard[i] ? 'yes' : heard[i] === false ? 'no' : '')));
+    const f = s === 'beep' ? 0 : live ? b[2] : r && l ? l : 0; $('.nd', c).style.transform = `rotate(${150 + 2.4 * lg(f || 20)}deg)`; $('.bz', c).textContent = f ? f + ' Hz' : '';
+    $('.xs', c).textContent = r ? (l ? `You hear bass down to ${l} Hz` : 'No bass heard. Try headphones.') : s === 'beep' ? 'First, a short beep' : s === 'play' ? `Playing: ${b[1]}` : s === 'gap' ? 'Next note…' : s === 'ask' ? `Did you hear ${b[1]}?` : 'Ready to test';
+    $('.xa', c).innerHTML = r ? end(k, go) + btn('start', 'Test again') : s === 'idle' ? btn('start', 'Start', go) + '<small>A beep, then 4 notes from 150 down to 25 Hz.</small>' : s === 'beep' ? '<small>No beep? Check your volume and output.</small>' : s === 'gap' ? `<small>Note ${bi + 1} of 4</small>` : btn('yes', '✓ Heard it') + btn('no', '✕ Silent') + (s === 'ask' ? btn('again', 'Play again') : '') + `<small>Note ${bi + 1} of 4</small>`;
     const e = $('.xh em', c); e.textContent = r ? r.w : 'Not tested'; e.className = r ? (r.ok === false ? 'bad' : 'ok') : ''; return; }
   let t = '', h = '';
-  if (k === 'rat') { meter(); t = r ? (r.ok ? 'No rattle from 20 to 200 Hz.' : `Something buzzed ${r.w.toLowerCase().replace('hz', 'Hz')}.`) : s === 'play' ? 'Press the moment anything buzzes.' : 'A tone climbs for 15 seconds.'; h = s === 'play' ? btn('hit', 'It rattled', 'go') : ''; }
+  if (k === 'rat') { meter(); t = r ? (r.ok ? 'No rattle from 20 to 200 Hz.' : `Something buzzed ${r.w.toLowerCase().replace('hz', 'Hz')}.`) : s === 'play' ? 'Press the moment anything buzzes.' : 'Starts very low, climbs for 15 seconds.'; h = s === 'play' ? btn('hit', 'It rattled', 'go') : ''; }
   if (k === 'even') { const n = notes(); $$('.ev button', c).forEach((b, i) => { (b as HTMLButtonElement).disabled = s !== 'pick'; $('span', b).textContent = n[i] + ' Hz'; b.className = ni === i ? 'on' : bad === i && r ? (kind === 'loud' ? 'loud' : 'gone') : ''; }); t = r ? (r.ok ? 'Your bass is even.' : r.w + '.') : s === 'play' ? 'Listen to all four notes…' : s === 'ask' ? 'Did one clearly stand out?' : s === 'pick' ? (kind === 'loud' ? 'Tap the loud note.' : 'Tap the missing note.') : 'Four notes at the same level.'; h = s === 'play' ? '<span>Listen…</span>' : s === 'ask' ? btn('even', 'All even') + btn('loud', 'One louder') + btn('gone', 'One missing') : s === 'pick' ? btn('back', 'Back') : ''; }
   if (k === 'ph') { const q = Math.min(3, Math.floor(pk * 4)), at = r ? r.w.includes('180') : s === 'play' && q % 2 === 1; c.classList.toggle('flip', at); t = r ? (r.w === 'Skipped' ? 'Skipped. No subwoofer.' : r.w === 'No difference' ? 'No difference. Leave it at 0°.' : r.w + '. It gives you more bass.') : s === 'play' ? (at ? 'Now flip the switch to 180°.' : 'Set the switch to 0°.') : s === 'ask' ? 'Which was louder?' : 'Sit in your usual seat. 80 Hz plays.'; h = s === 'idle' ? btn('start', 'Start', go) + btn('skip', 'No subwoofer') : s === 'ask' || (s === 'play' && q > 1) ? btn('p0', '0° louder') + btn('p180', '180° louder') + btn('same', 'Same') : s === 'play' ? '<span>Listen…</span>' : ''; }
   const q = $('.qs', c); q.textContent = t; q.className = 'qs' + (r ? (r.ok === false ? ' bad' : ' ok') : ''); $('.qa', c).innerHTML = r ? end(k, go) + btn('start', 'Test again') : h || btn('start', 'Start', go);
 }
 // Final answer from the visitor's own four results, most serious first.
 function verdict(): [string, string, string, string, string] {
-  const l = low(); if (!l) return ['bad', 'No bass heard', 'Turn the volume up a little and test again.', 'fix-early', 'See the fix'];
+  const l = low(); if (!l) return ['bad', 'No bass heard', 'If you heard the beep, your speaker is too small for bass. Try headphones.', 'fix-early', 'See the fix'];
   if (!res.rat.ok) return ['bad', 'Fix the rattle', `Something buzzes ${res.rat.w.toLowerCase().replace('hz', 'Hz')}. A loose part is the usual cause.`, res.rat.fix!, 'See the fix'];
   if (!res.even.ok) return ['bad', kind === 'loud' ? 'One note booms' : 'One note is missing', `${res.even.w}. On speakers, the room is often the cause.`, res.even.fix!, 'See the fix'];
   if (l > 40) return ['ok', 'Good, but not deep', `Clean and even down to ${l} Hz. Many small speakers stop here.`, 'reach', 'Is this normal?'];
@@ -75,7 +80,6 @@ $('#test').addEventListener('click', async (e) => {
   else if ('copy' in t.dataset) { const x = 'Bass test: ' + $('.nv b').textContent + '\n' + $$('.nr').map((r) => $('span', r).textContent + ': ' + $('em', r).textContent).join('\n'); try { await navigator.clipboard.writeText(x); t.textContent = 'Copied'; } catch { t.textContent = 'Could not copy'; } setTimeout(() => (t.textContent = 'Copy result'), 1800); }
   else if (t.dataset.n) { bad = +t.dataset.n; finish('even', { ok: false, w: `${notes()[bad]} Hz ${kind === 'loud' ? 'booms' : 'is missing'}`, fix: kind === 'loud' ? 'fix-boom' : 'fix-dip' }); }
   else if (a === 'start') start(k); else if (a === 'fix') goTo(res[k].fix!);
-  else if (a === 'next') { const n = next()!; last = n; drawAll(); goTo('t-' + n); $(`#t-${n} [data-a=start]`).focus({ preventScroll: true }); }
   else if (a === 'yes' || a === 'no') answer(a === 'yes'); else if (a === 'again') band();
   else if (a === 'hit') finish('rat', { ok: false, w: `Near ${hz} Hz`, fix: 'fix-rat' });
   else if (a === 'even') { kind = ''; finish('even', { ok: true, w: 'Even' }); } else if (a === 'loud' || a === 'gone') { kind = a; st.even = 'pick'; draw('even'); } else if (a === 'back') { kind = ''; st.even = 'ask'; draw('even'); }

@@ -16,7 +16,7 @@ let used = 0, idle = 0;
 function close() { clearInterval(idle); if (stream) $('.mnm').textContent = 'The mic is off.'; stream?.getTracks().forEach((t) => t.stop()); stream = null; ac?.close(); ac = an = null; }
 async function open() {
   if (stream?.getAudioTracks()[0]?.readyState === 'live') { await ac!.resume(); return ''; } close();
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); ac = new AudioContext(); an = ac.createAnalyser(); an.fftSize = 2048; ac.createMediaStreamSource(stream).connect(an); await ac.resume(); used = performance.now(); idle = window.setInterval(() => { if (KEYS.some((k) => ['wait', 'talk', 'play'].includes(st[k]))) used = performance.now(); else if (performance.now() - used > 30000) close(); }, 1000); $('.mnm').textContent = 'Mic on: ' + (stream.getAudioTracks()[0].label || 'your default mic'); return ''; }
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); ac = new AudioContext(); an = ac.createAnalyser(); an.fftSize = 2048; ac.createMediaStreamSource(stream).connect(an); await ac.resume(); used = performance.now(); idle = window.setInterval(() => { if (KEYS.some((k) => ['wait', 'talk', 'play'].includes(st[k]))) used = performance.now(); else if (performance.now() - used > 30000) close(); }, 1000); $('.mnm').textContent = 'Mic on: ' + (stream.getAudioTracks()[0].label.replace(/^(Default|Communications) - /, '').replace(/ \([0-9a-f]{4}:[0-9a-f]{4}\)$/i, '') || 'your default mic'); return ''; }
   catch (e) { const n = (e as DOMException)?.name; return n === 'NotFoundError' ? 'none' : n === 'NotReadableError' ? 'busy' : 'blocked'; }
 }
 function frame() { an!.getFloatTimeDomainData(buf); let s = 0, m = 0, a = 0, b = 0; const w = (2 * Math.PI * 1000) / ac!.sampleRate; for (let i = 0; i < buf.length; i++) { const x = buf[i]; s += x * x; m = Math.max(m, Math.abs(x)); a += x * Math.cos(w * i); b += x * Math.sin(w * i); } return { rms: db(Math.sqrt(s / buf.length)), peak: db(m), hz: db((2 * Math.hypot(a, b)) / buf.length) }; }
@@ -46,7 +46,7 @@ const run: Record<string, () => void> = { voice, noise, keys, echo };
 function reset(k: string) { if (st[k] !== 'idle' && st[k] !== 'done') cut(); delete res[k]; delete val[k]; note[k] = ''; st[k] = 'idle'; if (k === 'voice') { hist = []; paint(); if (clip) { URL.revokeObjectURL(clip); clip = ''; } } }
 /* screen */
 const next = () => KEYS.find((k) => !res[k]), shut = () => (res.voice?.to ? SHUT[res.voice.to] : null);
-const goKey = () => (st[last] !== 'done' ? last : last === 'voice' && next() ? 'voice' : next() || '');
+const goKey = () => (st[last] !== 'done' ? last : last === 'voice' && res.voice?.ok === false ? 'voice' : next() || '');
 const bars = (d: number) => { hist.unshift(d); hist.length = Math.min(hist.length, 92); paint(); };
 const paint = () => $$('.vb').forEach((b) => { const d = hist[+b.dataset.b! * 4]; b.style.transform = `scaleY(${d === undefined ? 0.05 : Math.max(0.05, Math.min(1.5, (d + 60) / 36))})`; });
 function meters() { const n = val.noise, c = $('#t-noise'); $('.rw b', c).textContent = n === undefined ? '– dB' : n + ' dB'; const s = $('.rw s', c); s.style.left = (n === undefined ? 0 : pc(n)) + '%'; s.style.opacity = n === undefined ? '0' : '1'; $$('#t-keys .kw').forEach((w) => ['voice', 'keys'].forEach((k, i) => { const x = val[k]; $$('s', w)[i].style.width = (x === undefined ? 0 : pc(x)) + '%'; $$('em', w)[i].textContent = x === undefined ? '–' : x + ' dB'; })); }
@@ -55,7 +55,7 @@ function draw(k: string) {
   const c = $('#t-' + k), s = st[k], r = res[k], go = goKey() === k ? 'go' : ''; c.dataset.s = s;
   if (k === 'voice') {
     const no = shut(); $('.xs', c).textContent = r ? (no ? no[0] : r.ok ? 'You sound clear' : r.w === 'No sound' ? 'No sound reached the page' : r.w === 'No playback' ? 'You heard nothing back' : 'Your voice is ' + r.w.toLowerCase()) : s === 'wait' ? 'Allow your mic' : s === 'talk' ? `Talk now: ${left}` : s === 'play' ? 'Playing: your voice' : s === 'ask' ? 'Did you sound clear?' : s === 'wrong' ? 'What was wrong?' : 'Ready to test';
-    $('.xa', c).innerHTML = r ? end(k, go) + (next() && !no && r.w !== 'No sound' ? btn('next', 'Next test', r.fix ? '' : go) : '') + btn('start', 'Test again') : s === 'wait' ? '<small>Press Allow in the box your browser shows.</small>' : s === 'talk' ? '<small>Say what you would say in a match or a call.</small>' : s === 'play' ? '<small>This is what your mic picks up.</small>' : s === 'ask' ? btn('ok', '✓ Yes') + btn('no', '✕ No') : s === 'wrong' ? ['Crackly', 'Muffled', 'Heard nothing'].map((x) => btn('w', x)).join('') : btn('start', 'Start', go) + '<small>Talk for 5 seconds, then hear yourself.</small>';
+    $('.xa', c).innerHTML = r ? end(k, go) + btn('start', 'Test again') : s === 'wait' ? '<small>Press Allow in the box your browser shows.</small>' : s === 'talk' ? '<small>Say what you would say in a match or a call.</small>' : s === 'play' ? '<small>This is what your mic picks up.</small>' : s === 'ask' ? btn('ok', '✓ Yes') + btn('no', '✕ No') : s === 'wrong' ? ['Crackly', 'Muffled', 'Heard nothing'].map((x) => btn('w', x)).join('') : btn('start', 'Start', go) + '<small>Talk for 5 seconds, then hear yourself.</small>';
     const e = $('.xh em', c); e.textContent = r ? r.w : 'Not tested'; e.className = r ? (r.ok ? 'ok' : 'bad') : ''; return;
   }
   const n = val[k]; let t = '', h = ''; meters();
@@ -92,7 +92,6 @@ $('#test').addEventListener('click', async (e) => {
   else if (t.dataset.to) t.dataset.to[0] === '/' ? (location.href = t.dataset.to) : goTo(t.dataset.to);
   else if ('copy' in t.dataset) { const x = 'Mic test: ' + $('.nv b').textContent + '\n' + $$('.nr').map((r) => $('span', r).textContent + ': ' + $('em', r).textContent).join('\n'); try { await navigator.clipboard.writeText(x); t.textContent = 'Copied'; } catch { t.textContent = 'Could not copy'; } setTimeout(() => (t.textContent = 'Copy result'), 1800); }
   else if (a === 'start') run[k](); else if (a === 'fix') { const x = res[k].fix!; x[0] === '/' ? (location.href = x) : goTo(x); }
-  else if (a === 'next') { const n = next()!; last = n; drawAll(); goTo('t-' + n); $(`#t-${n} [data-a=start]`).focus({ preventScroll: true }); }
   else if (a === 'ok') finish('voice', { ok: true, w: 'Clear' }); else if (a === 'no') { st.voice = 'wrong'; draw('voice'); }
   else if (a === 'w') { const w = t.textContent!; finish('voice', w === 'Crackly' ? { ok: false, w, fix: 'fr-loud' } : w === 'Muffled' ? { ok: false, w, fix: 'fr-call' } : { ok: false, w: 'No playback', fix: '/headphone-test/' }); }
   else if (a === 'skip') finish('keys', { ok: null, w: 'Skipped' });

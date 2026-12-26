@@ -28,7 +28,7 @@ const NAME = { L: 'Left', R: 'Right', B: 'Both' }, SEQ = ['L', 'R', 'B'], TAU = 
 let ctx, vol, src, token = 0, on = '', st = 'idle', fault = '', played = 0, auto = true, next = null;
 const level = () => ($('vol').value / 100) ** 1.5;
 function audio() {
-  if (!ctx) { ctx = new AudioContext(); vol = ctx.createGain(); vol.gain.value = level(); vol.connect(ctx.destination); }
+  if (!ctx) { if (navigator.audioSession) navigator.audioSession.type = 'playback'; /* iPhone: play with the silent switch on */ ctx = new AudioContext(); vol = ctx.createGain(); vol.gain.value = level(); vol.connect(ctx.destination); }
   return ctx.resume();
 }
 function make(len, fn) {

@@ -1,5 +1,7 @@
 // Headphone page: four tests, the result panel with a final answer, and the matching fix.
 import lu from '../sounds/left.wav?url'; import ru from '../sounds/right.wav?url'; import bu from '../sounds/both.wav?url';
+// iPhone: play even when the silent switch is on.
+const ses = (navigator as unknown as { audioSession?: { type: string } }).audioSession; if (ses) ses.type = 'playback';
 type R = { ok: boolean | null; w: string; fix?: string };
 const $ = (s: string, r: ParentNode = document) => r.querySelector<HTMLElement>(s)!, $$ = (s: string, r: ParentNode = document) => [...r.querySelectorAll<HTMLElement>(s)];
 const KEYS = ['lr', 'bal', 'range', 'dir'], st: Record<string, string> = {}, res: Record<string, R> = {};

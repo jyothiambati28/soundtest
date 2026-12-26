@@ -3,6 +3,8 @@ import leftUrl from '../sounds/left.wav?url';
 import rightUrl from '../sounds/right.wav?url';
 import bothUrl from '../sounds/both.wav?url';
 import { resultHTML, KEYS } from './speaker-cards';
+// iPhone: play even when the silent switch is on.
+const ses = (navigator as unknown as { audioSession?: { type: string } }).audioSession; if (ses) ses.type = 'playback';
 type R = { ok: boolean; word: string; note: string; fix?: string };
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!, all = (s: string) => [...document.querySelectorAll<HTMLElement>(s)];
 const root = $('.x'), TAU = Math.PI * 2;
