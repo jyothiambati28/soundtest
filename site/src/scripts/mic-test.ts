@@ -21,9 +21,13 @@ async function open() {
 }
 function frame() { an!.getFloatTimeDomainData(buf); let s = 0, m = 0, a = 0, b = 0; const w = (2 * Math.PI * 1000) / ac!.sampleRate; for (let i = 0; i < buf.length; i++) { const x = buf[i]; s += x * x; m = Math.max(m, Math.abs(x)); a += x * Math.cos(w * i); b += x * Math.sin(w * i); } return { rms: db(Math.sqrt(s / buf.length)), peak: db(m), hz: db((2 * Math.hypot(a, b)) / buf.length) }; }
 const listen = (sec: number, on: (f: ReturnType<typeof frame>, t: number) => void) => { const me = token, t0 = performance.now(); return new Promise<boolean>((done) => { const go = () => { if (me !== token || !an) return done(false); const t = (performance.now() - t0) / 1000; on(frame(), t); t < sec ? requestAnimationFrame(go) : done(true); }; go(); }); };
-async function ready(k: string) { hush(k); delete res[k]; delete val[k]; note[k] = ''; last = k; st[k] = 'wait'; drawAll(); const me = token, e = await open(); if (me !== token) return false; if (e) { cut(); res.voice = { ok: false, w: e === 'none' ? 'No mic' : e === 'busy' ? 'In use' : 'Blocked', fix: 'fr-' + e, to: e }; st.voice = 'done'; if (k !== 'voice') st[k] = 'idle'; last = 'voice'; drawAll(); return false; } return true; }
+async function ready(k: string) { hush(k); delete res[k]; delete val[k]; note[k] = ''; last = k; st[k] = 'wait'; drawAll(); const me = token, e = await open(); if (me !== token) return false; if (e) { cut(); res.voice = { ok: false, w: e === 'none' ? 'No mic' : e === 'busy' ? 'In use' : 'Blocked', fix: 'fr-' + e, to: e }; st.voice = 'done'; if (k !== 'voice') st[k] = 'idle'; last = 'voice'; drawAll(); return false; } if (res.voice?.to) { delete res.voice; st.voice = 'idle'; drawAll(); } /* the mic works now */ return true; }
 const finish = (k: string, r: R) => { cut(); res[k] = r; st[k] = 'done'; last = k; if (KEYS.every((x) => res[x])) close(); drawAll(); };
 /* tests */
+// Total silence before the voice test: a muted mic, not a quiet room.
+const muted = (k: string, v: number[]) => { if (val.voice !== undefined || pick(v, 0.9) > -88) return false; cut(); delete val[k]; st[k] = 'idle'; note[k] = 'No sound from your mic. Is it muted?'; drawAll(); return true; };
+// Keys against the voice. Runs again when the voice test changes.
+const rate = (): R => ((val.voice ?? -18) - val.keys! >= 20 ? { ok: true, w: 'Quiet keys' } : { ok: false, w: 'Loud keys', fix: 'fr-keys' });
 async function voice() {
   if (!(await ready('voice'))) return; st.voice = 'talk'; left = TALK; hist = []; draw('voice');
   const parts: Blob[] = [], mr = new MediaRecorder(stream!), me = token; mr.ondataavailable = (e) => parts.push(e.data); mr.start(); let pk = -90;
@@ -34,11 +38,11 @@ async function voice() {
   await new Promise<void>((r) => { a.onended = a.onerror = () => r(); a.onpause = () => r(); a.play().catch(() => r()); }); if (me !== token) return;
   if (pk < -30) return finish('voice', { ok: false, w: 'Too quiet', fix: 'fr-quiet' }); if (pk > -6) return finish('voice', { ok: false, w: 'Too loud', fix: 'fr-loud' }); st.voice = 'ask'; draw('voice');
 }
-async function noise() { if (!(await ready('noise'))) return; st.noise = 'play'; draw('noise'); const v: number[] = []; if (!(await listen(3.5, (f, t) => { if (t > 0.5) { v.push(f.rms); val.noise = f.rms; meters(); } }))) return; const n = (val.noise = pick(v, 0.5)); finish('noise', n < -40 ? { ok: true, w: n < -55 ? 'Quiet' : 'Some noise' } : { ok: false, w: 'Noisy', fix: 'fr-noise' }); }
-async function keys() { if (!(await ready('keys'))) return; st.keys = 'play'; draw('keys'); const v: number[] = []; if (!(await listen(4.5, (f, t) => { if (t > 0.5) { v.push(f.peak); val.keys = pick(v, 0.9); meters(); } }))) return; if (res.noise?.ok === false && val.keys! - val.noise! < 10) return finish('keys', { ok: null, w: 'Room too noisy' }); const gap = (val.voice ?? -18) - val.keys!; finish('keys', gap >= 20 ? { ok: true, w: 'Quiet keys' } : { ok: false, w: 'Loud keys', fix: 'fr-keys' }); }
+async function noise() { if (!(await ready('noise'))) return; st.noise = 'play'; draw('noise'); const v: number[] = []; if (!(await listen(3.5, (f, t) => { if (t > 0.5) { v.push(f.rms); val.noise = f.rms; meters(); } }))) return; if (muted('noise', v)) return; const n = (val.noise = pick(v, 0.5)); finish('noise', n < -40 ? { ok: true, w: n < -55 ? 'Quiet' : 'Some noise' } : { ok: false, w: 'Noisy', fix: 'fr-noise' }); }
+async function keys() { if (!(await ready('keys'))) return; st.keys = 'play'; draw('keys'); const v: number[] = []; if (!(await listen(4.5, (f, t) => { if (t > 0.5) { v.push(f.peak); val.keys = pick(v, 0.95); meters(); } }))) return; if (muted('keys', v)) return; if (val.keys! - pick(v, 0.1) < 6) { delete val.keys; return finish('keys', { ok: null, w: res.noise?.ok === false ? 'Room too noisy' : 'No keys heard' }); } finish('keys', rate()); }
 let leak = false;
 async function echo() {
-  if (!(await ready('echo'))) return; st.echo = 'play'; draw('echo'); const base: number[] = [], v: number[] = []; if (!(await listen(1, (f, t) => { if (t > 0.3) base.push(f.hz); }))) return;
+  if (!(await ready('echo'))) return; st.echo = 'play'; draw('echo'); const base: number[] = [], all: number[] = [], v: number[] = []; if (!(await listen(1, (f, t) => { if (t > 0.3) { base.push(f.hz); all.push(f.rms); } }))) return; if (muted('echo', all)) return;
   const g = ac!.createGain(), o = (tone = ac!.createOscillator()), t0 = ac!.currentTime; o.frequency.value = 1000; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.15, t0 + 0.08); g.gain.setValueAtTime(0.15, t0 + 1.9); g.gain.linearRampToValueAtTime(0, t0 + 2); o.connect(g); g.connect(ac!.destination); o.start(); o.stop(t0 + 2.05);
   if (!(await listen(2, (f, t) => { if (t > 0.5 && t < 1.8) v.push(f.hz); }))) return; leak = pick(v, 0.5) - pick(base, 0.5) >= 10 && pick(v, 0.5) > -75; st.echo = 'ask'; draw('echo');
 }
@@ -60,9 +64,9 @@ function draw(k: string) {
   }
   const n = val[k]; let t = '', h = ''; meters();
   if (k === 'noise') t = r ? (r.ok ? (r.w === 'Quiet' ? 'Quiet room. Good for voice chat.' : 'Some noise, but fine for voice chat.') : 'Noisy. Others may hear your room.') : s === 'play' ? 'Stay quiet…' : 'Stay quiet for 3 seconds.';
-  if (k === 'keys') { t = r ? (r.w === 'Skipped' ? 'Skipped.' : r.w === 'Room too noisy' ? 'Your room hides the keys. Quieten it first.' : val.voice === undefined ? (r.ok ? 'Your keys are quiet.' : 'Your keys are loud.') : `Keys are ${Math.abs(val.voice - n!)} dB ${n! > val.voice ? 'louder' : 'quieter'} than you.`) : s === 'play' ? 'Type like you do in a game…' : 'Type for 4 seconds. Don’t talk.'; if (!r && s === 'idle' && phone) h = btn('start', 'Start', go) + btn('skip', 'No keyboard'); }
-  if (k === 'echo') { c.classList.toggle('leak', r?.ok === false); t = r ? (r.ok ? 'No echo. Your mic didn’t hear it.' : 'Echo. Your mic heard the tone.') : s === 'play' ? 'Stay quiet. A tone plays…' : s === 'ask' ? 'Did you hear the tone?' : note.echo || 'Headphones on, at your usual volume.'; h = s === 'ask' ? btn('ey', 'Yes') + btn('en', 'No') : ''; }
-  if (s === 'wait') t = 'Allow your mic first.'; const q = $('.qs', c); q.textContent = t; q.className = 'qs' + (r ? (r.ok === false ? ' bad' : ' ok') : '');
+  if (k === 'keys') { t = r ? (r.w === 'Skipped' ? 'Skipped.' : r.w === 'Room too noisy' ? 'Your room hides the keys. Quieten it first.' : r.w === 'No keys heard' ? 'No keys heard. Did you type?' : val.voice === undefined ? (r.ok ? 'Your keys are quiet.' : 'Your keys are loud.') : `Keys are ${Math.abs(val.voice - n!)} dB ${n! > val.voice ? 'louder' : 'quieter'} than you.`) : s === 'play' ? 'Type like you do in a game…' : 'Type for 4 seconds. Don’t talk.'; if (!r && s === 'idle' && phone) h = btn('start', 'Start', go) + btn('skip', 'No keyboard'); }
+  if (k === 'echo') { c.classList.toggle('leak', r?.ok === false); t = r ? (r.ok ? 'No echo. Your mic didn’t hear it.' : 'Echo. Your mic heard the tone.') : s === 'play' ? 'Stay quiet. A tone plays…' : s === 'ask' ? 'Did you hear the tone?' : 'Headphones on, at your usual volume.'; h = s === 'ask' ? btn('ey', 'Yes') + btn('en', 'No') : ''; }
+  if (s === 'wait') t = 'Allow your mic first.'; else if (s === 'idle' && note[k]) t = note[k]; const q = $('.qs', c); q.textContent = t; q.className = 'qs' + (r ? (r.ok === false ? ' bad' : ' ok') : '');
   $('.qa', c).innerHTML = r ? end(k, go) + btn('start', 'Test again') : h || (s === 'idle' ? btn('start', 'Start', go) : '<span>Listening…</span>');
 }
 // Final answer from the visitor's own four results, most serious first.
@@ -74,7 +78,7 @@ function verdict(): [string, string, string, string, string] {
   return ['ok', 'Ready to talk', 'Your voice is clear, with no echo and little noise.', '', ''];
 }
 function drawAll() {
-  KEYS.forEach(draw); const n = KEYS.filter((k) => res[k]).length, no = shut(); $('[data-cnt]').textContent = n + ' of 4 done';
+  if (res.keys && res.keys.ok !== null) res.keys = rate(); KEYS.forEach(draw); const n = KEYS.filter((k) => res[k]).length, no = shut(); $('[data-cnt]').textContent = n + ' of 4 done';
   for (const k of KEYS) { const e = $(`[data-r=${k}] em`), r = res[k]; e.textContent = r ? r.w + (val[k] !== undefined && k !== 'voice' ? `, ${val[k]} dB` : '') : k === next() && !no ? 'Next' : 'Not tested'; e.className = r ? (r.ok === false ? 'bad' : 'ok') : k === next() && !no ? 'nx' : ''; }
   const v = $('.nv'); if (no) { v.className = 'nv bad'; v.innerHTML = `<b>${no[0]}</b><p>${no[1]}</p>`; } else if (n < 4) { v.className = 'nv'; v.innerHTML = '<b>Final result</b><p>Finish all four tests to see if your mic is ready for voice chat.</p>'; } else { const [c, t, p, to, l] = verdict(); v.className = 'nv ' + c; v.innerHTML = `<b>${t}</b><p>${p}</p><div>${to ? `<button type="button" class="go" data-to="${to}">${l}</button>` : ''}<button type="button" data-copy>Copy result</button></div>`; }
   const m: Record<string, [string, boolean] | undefined> = {}, r = res.voice, lv = val.voice === undefined ? '' : `Loudest ${val.voice} dB`;
