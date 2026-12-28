@@ -39,6 +39,7 @@ export const faults: {
   { key: 'silent', title: 'One side is silent', cause: 'Balance, a loose cable or a dead speaker', steps: [
     ['Center the balance', 'First thing to check', 'Sound settings › your device › set left and right to the same level.', '30 s'],
     ['Try another device', 'Is it the computer or the speakers?', 'Play music from your phone through the same speakers. If both sides work, the computer is the cause.', '1 min'],
+    ['Reconnect wireless earbuds', 'AirPods or other earbuds', 'Put both in the case for 30 seconds, then take them out. Still silent? Remove them in Bluetooth settings and pair again.', '1 min'],
     ['Push the cable in', 'Wired speakers', 'Unplug the silent side and plug it back in firmly.', '30 s'],
     ['Swap the two speakers', 'Still silent', 'If the silence moves with the speaker, the speaker is faulty. If not, it’s the cable or port.', '2 min'],
   ], more: ['/headphone-test/', 'On headphones? Check each ear'] },
@@ -66,14 +67,16 @@ export const faults: {
   ], more: ['/headphone-test/', 'Compare each ear'] },
 ];
 
-// "Who it helps": situations based on real forum problems, written to the reader.
-export const situations: { img: string; tag: string; game?: boolean; text: string; fix: FaultKey | string; link: string }[] = [
-  { img: 'val', tag: 'Valorant', game: true, text: 'You’re streaming Valorant. The enemy is on your left, but your viewers hear the shots from the right.', fix: 'swapped', link: 'Check left and right' },
-  { img: 'cs', tag: 'CS2', game: true, text: 'You plug in a new gaming headset for CS2. Footsteps on your right now come from your left ear.', fix: 'swapped', link: 'See the swap fix' },
-  { img: 'bar', tag: 'Netflix · soundbar', text: 'You set up a soundbar with rear speakers. In a movie, a car passing left to right sounds backwards at the front.', fix: '/speaker-test/', link: 'Check your front speakers' },
-  { img: 'rca', tag: 'Desk speakers', text: 'Short cables force you to put the right speaker on the left. You wonder if swapping the red and white plugs is safe.', fix: 'swapped', link: 'Swap, then test again' },
-  { img: 'lap', tag: 'Laptop', text: 'One day your laptop’s left speaker goes quiet, while the right one still plays.', fix: 'silent', link: 'Check one silent side' },
-  { img: 'bt', tag: 'Bluetooth headset', text: 'After reinstalling Windows, your Bluetooth headset sounds flat, like a phone call, with no left or right.', fix: 'mono', link: 'Fix mono sound' },
+// "Who it helps": situations based on real forum reports, written to the reader.
+// hear: [what should play, what you hear, left level, right level, bar style].
+type Hear = [string, string, number, number, string?];
+export const situations: { title: string; text: string; hear: Hear; fix: FaultKey; link: string }[] = [
+  { title: 'Footsteps on the wrong side', text: 'In Valorant, an enemy walks on your left. You hear the steps in your right ear.', hear: ['Enemy left', 'Heard right', 0, 100], fix: 'swapped', link: 'Fix swapped sides' },
+  { title: 'Only one game is swapped', text: 'YouTube plays left and right correctly. Then you open CS2, and the two sides trade places.', hear: ['YouTube fine', 'CS2 swapped', 100, 100, 'swapped'], fix: 'swapped', link: 'Check the game setting' },
+  { title: 'A call spoils your music', text: 'You join a Discord call on a Bluetooth headset. Spotify turns flat, with the same sound in both ears.', hear: ['Left and right', 'Same on both', 100, 100], fix: 'mono', link: 'Get stereo back' },
+  { title: 'One earbud goes quiet', text: 'You watch Netflix on your laptop with AirPods. Sound plays in the right ear only.', hear: ['Both ears', 'Only right', 0, 100], fix: 'silent', link: 'Fix the silent side' },
+  { title: 'New desk speakers', text: 'You plug in new speakers. This test says “Left channel”, but the voice comes from the right speaker.', hear: ['Voice says left', 'Right speaker', 0, 100], fix: 'swapped', link: 'Swap the plugs' },
+  { title: 'Sound goes to the monitor', text: 'You connect a monitor by HDMI. Your speakers go silent, because the PC now sends sound to the screen.', hear: ['Your speakers', 'No sound', 0, 0], fix: 'nosound', link: 'Pick the right output' },
 ];
 
 export const apps = [
@@ -85,9 +88,9 @@ export const apps = [
 
 // FAQ: [question, short answer, dot colour, full answer (may hold a link)]
 export const faq: [string, string, 'ok' | 'warn' | 'bad', string][] = [
-  ["I heard Left on both sides. Why?","Mono is on","warn","Press No after the sounds and pick Same on both. Your result then shows “Both sides”, and the fix list marks “Every sound plays on both sides”. That almost always means Mono audio is on, or a Bluetooth headset has dropped to Hands-Free mode. Turn Mono off or pick the Stereo output, then press Test again: Left should now play on the left only."],
-  ["I hear Left from my right speaker. Is a speaker broken?","No, they’re swapped","ok","Press No and pick Swapped, and the fix list marks “Left and right are swapped”. Nothing is broken: the plugs or speakers are on the wrong sides, or a game flips them. After swapping the plugs, press Test again and check that Left plays on the left."],
-  ["One speaker makes no sound. Is it dead?","Check balance first","warn","Press No and pick Left silent or Right silent, and the fix list marks “One side is silent”. Before blaming the speaker, center the balance and push the cable in firmly. Then swap the two speakers: if the silence moves with the speaker, the speaker is faulty; if it stays on the same side, it’s the cable or port."],
+  ['I can’t tell left from right. What should I do?', 'Move the speakers apart', 'ok', 'Sit in the middle and put the speakers at least one metre apart. Laptop speakers are very close together, so headphones make the sides much clearer. Then press Test again.'],
+  ['Does this test surround speakers, like 5.1 or 7.1?', 'No, left and right only', 'warn', 'It plays two channels: left and right. Your center, rear and other speakers may stay silent here, and that is normal. It doesn’t mean they are broken.'],
+  ['Should I pick Voice or Beeps?', 'Voice is easiest', 'ok', 'Voice says which side should be playing, so you can tell at once if it comes from the wrong place. Pick Beeps if you don’t want speech, or to compare how loud each side is.'],
   ["Why do some problems say “Not found” and others “Not tested”?","It depends on your answer","ok","“Not found” appears once you finish the test, and means your answer ruled that problem out. Crackling and a quieter side stay “Not tested”, because a short sound can’t measure them. Listen for those yourself and open their rows if you hear them."],
   ["One side sounds quieter. Does the test catch that?","Only by ear","warn","This audio test checks where sound comes from, not how loud it is. Tap Left and Right under Your result to compare them at the same volume, or use the ← and → keys. If one is weaker, follow “One side is quieter”: balance first, then cleaning the mesh. For headphones, the <a href=\"/headphone-test/\">Headphone test</a> compares each ear."],
   ["The test says Works, but a game still sounds swapped. Why?","A game setting","warn","Works here means your speakers and cables are fine, so the game is mixing the sides. Set its audio to Stereo or Headphones and turn off virtual surround or Windows Sonic. If footsteps still come from the wrong side, the game’s own setting is the cause, not your speakers."],

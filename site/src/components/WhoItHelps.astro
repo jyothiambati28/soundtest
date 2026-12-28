@@ -1,18 +1,14 @@
 ---
-// Situations: what should happen, what you hear instead, and the side that plays.
+// Situations: a title and one sentence, what should play and what you hear, and the side that plays.
 import CardHead from './CardHead.astro';
 import { situations } from '../data/home';
 import { bars } from '../data/bars';
-const hear: Record<string, [string, string, number, number]> = {
-  val: ['Enemy left', 'Heard right', 0, 100], cs: ['Steps right', 'Heard left', 100, 0], bar: ['Car ends right', 'Heard left', 100, 0],
-  rca: ['Right sound', 'Left speaker', 100, 0], lap: ['Both sides', 'Only right', 0, 100], bt: ['Left and right', 'Same on both', 100, 100],
-};
 ---
-  <section class="sec" id="who"><CardHead title="Games, calls and movies where the sound goes wrong" badge="6 situations" /><p class="lead">What should happen, what you hear instead, and the side that plays.</p>
-   <div class="wl">{situations.map((p) => { const h = hear[p.img]; return <div class="wr">
-     <div class="wt"><b>{p.tag}</b><span>{p.text}</span></div>
-     <div class="wc"><span>{h[0]}</span><i aria-hidden="true">→</i><span class="w">{h[1]}</span></div>
-     <Fragment set:html={bars(h[2], h[3])} />
-     {p.fix.startsWith('/') ? <a href={p.fix}>{p.link} →</a> : <a href="#fix" data-row={p.fix}>{p.link} →</a>}
-   </div>; })}</div>
+  <section class="sec" id="who"><CardHead title="Games, calls and music where the sound goes wrong" badge={`${situations.length} situations`} /><p class="lead">What should happen, what you hear instead, and the side that plays.</p>
+   <div class="wl">{situations.map((s) => <div class="wr">
+     <div class="wt"><b>{s.title}</b><span>{s.text}</span></div>
+     <div class="wc"><span>{s.hear[0]}</span><i aria-hidden="true">→</i><span class="w">{s.hear[1]}</span></div>
+     <Fragment set:html={bars(s.hear[2], s.hear[3], s.hear[4])} />
+     <a href={'#fr-' + s.fix} data-row={s.fix}>{s.link} →</a>
+   </div>)}</div>
   </section>

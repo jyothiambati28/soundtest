@@ -6,16 +6,18 @@ const $ = (id) => document.getElementById(id);
 
 /* ---------- fix rows ---------- */
 const ROWS = [...document.querySelectorAll('.fr')].map((r) => r.id.slice(3));
+function closeRow(r) { r.classList.remove('open'); r.querySelector('button').setAttribute('aria-expanded', 'false'); }
 function openRow(k, scroll) {
   const r = $('fr-' + k);
   if (!r) return;
+  document.querySelectorAll('.fr.open').forEach((x) => x !== r && closeRow(x)); // one open at a time
   r.classList.add('open');
   r.querySelector('button').setAttribute('aria-expanded', 'true');
   if (scroll) r.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: r.offsetHeight > innerHeight * 0.8 ? 'start' : 'center' });
 }
 document.querySelectorAll('.fr>button').forEach((b) => (b.onclick = () => {
-  const o = b.parentNode.classList.toggle('open');
-  b.setAttribute('aria-expanded', String(o));
+  const r = b.parentNode;
+  if (r.classList.contains('open')) closeRow(r); else openRow(r.id.slice(3));
 }));
 document.querySelectorAll('[data-open],[data-row]').forEach((a) => (a.onclick = (e) => {
   e.preventDefault(); openRow(a.dataset.open || a.dataset.row, true);
@@ -136,8 +138,10 @@ function mark() {
   const done = st === 'ok' || st === 'bad', row = FAULT[fault]?.[3];
   ROWS.forEach((k) => {
     const c = $('sc-' + k), mine = done && k === row, out = done && !mine && ['silent', 'swapped', 'mono', 'nosound'].includes(k);
+    if (!done || !row) closeRow($('fr-' + k));
     c.className = 'stc' + (mine ? ' you' : out ? ' none' : ''); c.textContent = mine ? 'Your result' : out ? 'Not found' : 'Not tested';
   });
+  if (done && row) openRow(row); // the matching fix opens by itself
 }
 const btn = (a, t, c = '') => `<button type="button" data-a="${a}" class="${c}">${t}</button>`;
 let shown = $('act').innerHTML;
