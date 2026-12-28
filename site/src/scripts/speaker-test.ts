@@ -75,11 +75,15 @@ function draw(k: string, focus = false) {
   const chip = c.querySelector('em')!; chip.textContent = r ? r.word : 'Not tested'; chip.className = r ? (r.ok ? 'ok' : 'bad') : '';
   if (focus) c.querySelector<HTMLElement>('.xa button')?.focus({ preventScroll: true });
 }
+let shown = '';
 function panel() {
   $('[data-result]').innerHTML = resultHTML(res); const n = nextKey();
   all('.rr').forEach((row, i) => { if (KEYS[i] === n) { row.classList.add('now'); row.querySelector('em')!.innerHTML = n === 'lr' ? 'Next' : `<a href="#t-${n}" data-go="${n}">Next ↓</a>`; } });
   const bar = $('#xbar'), full = !!lowAt && st.tone === 'done' && res.tone?.fix !== 'high', P = (f: number) => (Math.log(f / 30) / Math.log(16000 / 30)) * 100; bar.hidden = !full; if (full) { bar.style.left = P(lowAt) + '%'; bar.style.right = 100 - P(8000) + '%'; }
   $('#xyou').textContent = res.tone ? (full ? 'from ' + num(lowAt) : res.tone.word) : 'Not tested yet';
+  // The latest problem opens its fix by itself. A reset or a new test closes it.
+  const want = res[last]?.fix || '';
+  if (want !== shown && $('#fr-' + want)) open((shown = want)); else if (shown && !KEYS.some((k) => res[k]?.fix === shown)) { if ($('#fr-' + shown).classList.contains('open')) open(''); shown = ''; }
   all('.fr').forEach((f) => { const hit = KEYS.some((k) => res[k]?.fix && f.id === 'fr-' + res[k].fix), c = f.querySelector('.stc')!; const fine = res[f.dataset.t!]?.ok; c.className = hit ? 'stc you' : fine ? 'stc none' : 'stc'; c.textContent = hit ? 'Your result' : fine ? 'OK' : 'Not tested'; });
 }
 const paint = () => { KEYS.forEach((k) => draw(k)); panel(); };
@@ -133,4 +137,4 @@ const fix = (f: string) => { if (f.startsWith('home-')) location.href = '/#fr-' 
 $('#xvol').oninput = () => { $('#xvo').textContent = $<HTMLInputElement>('#xvol').value + '%'; if (main && ac) main.gain.setTargetAtTime(vol(), ac.currentTime, 0.02); };
 /* where to sit */
 const tri = () => { const m = +$<HTMLInputElement>('#xgap').value / 10, s = 60 + m * 46, h = s * 0.866, x = 220, top = 20, L = x - s / 2, Rr = x + s / 2, y = top + 14 + h; const box = (p: number, a: number) => `<rect x="${p - 13}" y="${top - 6}" width="26" height="22" rx="4" transform="rotate(${a} ${p} ${top + 5})"/>`; $('#xtri').innerHTML = `<svg viewBox="0 0 440 226" aria-hidden="true"><path d="M${L} ${top + 14}H${Rr}L${x} ${y}Z"/>${box(L, -30)}${box(Rr, 30)}<circle cx="${x}" cy="${y}" r="11"/><text x="${x}" y="${top + 6}">${m.toFixed(1)} m</text><text x="${x + s / 4 + 34}" y="${top + 20 + h / 2}">${m.toFixed(1)} m</text></svg>`; $('#xsay').innerHTML = `Sit <b>${m.toFixed(1)} m (${(m * 3.281).toFixed(1)} ft)</b> from each speaker.`; };
-$('#xgap').oninput = tri; tri(); open('silent'); paint();
+$('#xgap').oninput = tri; tri(); paint();

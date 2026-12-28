@@ -27,7 +27,7 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 - Test cards never move or change height while testing. Graphics appear only once a test starts.
 - No Next test button on any page (the owner removed them). After a good result the next test's Start turns bright; after a problem, See the fix does.
 - Each test has its own reset. Hz is shown everywhere except the main left and right test.
-- Homepage: no fix is picked before the test. After a problem, the matching fix opens by itself. Reset sits in the test card, volume first on the left of the options row.
+- Homepage and Speaker page: no fix is picked before the test. After a problem, the matching fix opens by itself. Reset sits in the test card, volume first on the left of the options row.
 - Situation cards: a short title, one clear sentence naming a real game or app, the “this → that” labels and left/right bars, one link. One row each (the owner chose this over boxes).
 - No wiring pictures with crossing wires.
 
