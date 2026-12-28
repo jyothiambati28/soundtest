@@ -4,16 +4,33 @@ const line = (d: string) => `<svg width="62" height="24" viewBox="0 0 62 24" fil
 
 // Each key matches a result in src/scripts/speaker-test.ts. test: the test that finds it. Steps: [what to do, how].
 export const fixes: { key: string; title: string; cause: string; signal: string; test: string; steps: [string, string][] }[] = [
+  { key: 'nosound', title: 'No sound at all', cause: 'Power, volume or the wrong output', signal: bars([0, 0]), test: 'lr', steps: [
+    ['Look for the power light', 'No light? Check the power cable and the switch on the speaker.'],
+    ['Turn up every volume', 'There can be three: the knob on the speaker, your computer and the slider on this page.'],
+    ['Pick the right output', 'Open your sound settings and choose your speakers. A monitor or Bluetooth device may be taking the sound.'],
+    ['Try headphones', 'Sound there? The speakers or their cable are the cause. Still silent? It’s the computer or phone.'],
+  ] },
   { key: 'silent', title: 'One speaker stays silent', cause: 'The speaker, its cable or the amp', signal: bars([1, 0]), test: 'lr', steps: [
     ['Check the balance', 'Open sound settings. Set left and right to the same level.'],
     ['Push both cable ends in', 'One end is at the speaker, the other at the amp.'],
     ['Swap the two cables', 'Turn the amp off first. Then swap left and right at the amp.'],
     ['Test again', 'Is the other speaker silent now? The amp or source is the cause. If not, it’s the speaker or its cable.'],
   ] },
+  { key: 'quieter', title: 'One side is quieter', cause: 'Balance, a loose cable or where you sit', signal: bars([1, 0.5]), test: 'lr', steps: [
+    ['Check the balance', 'Open sound settings. Set left and right to the same level.'],
+    ['Check each speaker', 'Some speakers have their own volume knob. Set both the same, and push the cables in.'],
+    ['Sit in the middle', 'The closer speaker always sounds louder. Keep the same distance to both.'],
+    ['Swap the two speakers', 'The quiet side moved with the speaker? That speaker is weak. If not, it’s the cable or the device.'],
+  ] },
   { key: 'swapped', title: 'Left plays from the right', cause: 'Cables or speakers on the wrong sides', signal: '<em>L ⇄ R</em>', test: 'lr', steps: [
     ['Try another app', 'Wrong in one app only? Set that app to Stereo. You’re done.'],
     ['Swap the cables', 'Turn the amp off. Swap left and right at the amp. Keep + on + and − on −.'],
     ['No separate cables?', 'Move the left speaker to the right, and the right one to the left.'],
+  ] },
+  { key: 'mono', title: 'Both sides play the same sound', cause: 'Mono audio is on, or it’s one speaker', signal: '<em>L = R</em>', test: 'lr', steps: [
+    ['Only one speaker?', 'A single Bluetooth speaker often mixes left and right. That’s normal.'],
+    ['Turn off Mono audio', 'Windows: Settings, Accessibility, Audio. iPhone: Settings, Accessibility, Audio & Visual.'],
+    ['Push the plug all the way in', 'A plug that is halfway in can mix or cut one side.'],
   ] },
   { key: 'low', title: 'Low sound is missing', cause: 'Often normal. It depends on the speaker', signal: bars([0, 0.6, 0.9]), test: 'tone', steps: [
     ['Laptop, phone or tablet?', 'This is normal. Small speakers can’t play deep sound. Nothing is broken.'],
@@ -48,11 +65,11 @@ export const kinds: [string, number, string][] = [['Phone', 300, 'about 300 Hz']
 
 // FAQ: [question, short answer, dot colour, full answer (may hold a link)]. Each one is about what this test shows.
 export const speakerFaq: [string, string, 'ok' | 'warn' | 'bad', string][] = [
+  ['How do I know if my speaker is blown?', 'It buzzes or stays silent', 'bad', 'Run the Frequency test at a low volume. A blown speaker usually buzzes, scratches or drops out even when it’s quiet. Then play the same sound on headphones. If it’s clean there, the speaker is the likely cause. If headphones buzz too, look at the device or its settings.'],
   ['My result says Weak bass. Is my speaker broken?', 'Often normal', 'ok', 'You get Weak bass when you press I hear it after the sound has passed 150 Hz. Phones and laptops often start there, because their speakers are tiny. Look at the weak bass chart on this page: if your bar starts near your kind of speaker, nothing is broken.'],
-  ['What does “from 70 Hz” in my result mean?', 'Your lowest sound', 'ok', 'It’s the note that was playing when you pressed I hear it. A low number means your speaker plays deep sound. The sound keeps climbing while you react, so your real number is a little lower.'],
-  ['Should I pick Clear or Parts missing?', 'Did it drop out?', 'ok', 'Pick Parts missing if the sound went silent or very weak partway, then came back or never did. Pick Clear if you heard it all the way up. It gets a little softer near the end on purpose, to protect your ears, so that part is normal.'],
   ['It buzzed. Can I find the exact note?', 'Yes, step through the notes', 'ok', 'Open “Buzz or rattle” in the fix list and press Play. Use − 5 and + 5 until the buzz is loudest. The number on the screen is the note that shakes something loose.'],
   ['Sound 1 and Sound 2 are the same to me. What now?', 'Sit in the middle', 'warn', 'Press Hard to tell, so you don’t have to guess. The difference is clearest when both speakers are the same distance from you, so move to the middle, turn off virtual surround or sound effects, then play the Polarity test again. On a laptop the change can be hard to hear, so you can skip it there.'],
+  ['Only the bottom of my phone plays. Is that normal?', 'Often, yes', 'ok', 'On many phones, one of the two bottom openings is the mic, not a speaker. The second speaker is the small one you hold to your ear. Turn the phone sideways and run the test: you should hear one end, then the other. Some phones have only one speaker, so both sides come from the same place.'],
   ['Sound 2 goes silent on my Bluetooth speaker. Is it broken?', 'No, it plays in mono', 'ok', 'A single Bluetooth speaker often adds left and right together. Sound 2 sends opposite sound to each side, so the two cancel and little or nothing is left. This test is only for two separate speakers, so use the other two tests on yours.'],
   ['Can a test tone damage my speakers?', 'Not at a normal volume', 'warn', 'A steady tone works a speaker harder than music does, so keep it at a level you could talk over. Every sound here starts at 30% on the slider and stops by itself. If a cone flaps or the tone turns rough, lower the volume straight away.'],
   ['Can I check a 5.1 or 7.1 system here?', 'Front pair only', 'warn', 'This page plays two channels, so it covers the front left and front right. For the center, rear and subwoofer, use the test tone in your receiver’s speaker setup menu, which plays each one in turn.'],

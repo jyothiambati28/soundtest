@@ -11,9 +11,9 @@ import '../styles/speaker-page.css';
 import { NAME, resetIcon, resultHTML } from '../scripts/speaker-cards';
 import { fixes, kinds, speakerFaq } from '../data/speaker';
 
-const title = 'Speaker Test: Left, Right, Frequency and Polarity';
+const title = 'Speaker Test: Check Left and Right, Bass, Buzz and Wiring';
 const description =
-  'Check your speakers online: left and right, low to high frequency, buzz, and reversed wiring. Every problem comes with easy steps to fix it.';
+  'Press Start to hear your left, right and both speakers. Then check low to high sound, buzz and wiring, and get easy steps to fix any problem.';
 // Weak bass chart: where a frequency sits on a 30 to 16,000 Hz scale
 const pos = (f: number) => (Math.log(f / 30) / Math.log(16000 / 30)) * 100;
 const strip = (h: string) => h.replace(/<[^>]+>/g, '');
@@ -49,10 +49,10 @@ const schema = [
   </div>
  </div>
 
- <section class="sec" id="fix"><CardHead title="Buzz, missing sound or weak bass: what to do next" badge={`${fixes.length} problems`} />
-  <p class="lead">Your result marks the row that matches. Open it and follow the steps.</p>
-  <div class="ft"><div class="fh" aria-hidden="true"><span>SYMPTOM</span><span>SIGNAL</span><span>STATUS</span><span></span></div>
-   {fixes.map((f) => <div class="fr" id={`fr-${f.key}`} data-t={f.test}><button aria-expanded="false" aria-controls={`fp-${f.key}`}><span class="sy"><b>{f.title}</b><small>{f.cause}</small></span><span class="sig" aria-hidden="true" set:html={f.signal} /><span class="stc">Not tested</span><span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
+ <section class="sec" id="fix"><CardHead title="No sound, buzz or weak bass: what to do next" badge={`${fixes.length} problems`} />
+  <p class="lead">After the test, the matching fix opens by itself. You can also pick your problem.</p>
+  <div class="ft fg">
+   {fixes.map((f) => <div class="fr" id={`fr-${f.key}`} data-t={f.test}><button aria-expanded="false" aria-controls={`fp-${f.key}`}><span class="sig" aria-hidden="true" set:html={f.signal} /><span class="sy"><b>{f.title}</b><small>{f.cause}</small></span><span class="stc">Not tested</span><span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
     <div class="fp" id={`fp-${f.key}`}>{f.key === 'buzz' && <div class="xhold"><span><b id="xhz">100 Hz</b>Step until the buzz is loudest</span><button data-h="-5">− 5</button><button data-h="0">Play</button><button data-h="5">+ 5</button></div>}
      <ol class="es">{f.steps.map(([t, x], i) => <li><b><span class="no">{i + 1}.</span> {t}</b><p>{x}</p></li>)}</ol>
      <p class="ef"><a href={`#t-${f.test}`} data-go={f.test}>Test again</a></p></div></div>)}</div></section>

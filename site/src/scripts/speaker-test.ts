@@ -35,7 +35,9 @@ async function out(o: { f?: number; to?: number; dur?: number; pan?: number; noi
 }
 const wait = (ms: number) => { const me = token; return new Promise<boolean>((r) => setTimeout(() => r(me === token), ms)); };
 /* pictures: one accent, thin lines */
-const spk = (x: number, c: string, t: string) => `<g class="sp ${c}"><rect x="${x}" y="42" width="84" height="132" rx="12"/><circle cx="${x + 42}" cy="74" r="11"/><circle cx="${x + 42}" cy="126" r="27"/><circle class="co" cx="${x + 42}" cy="126" r="9"/><text x="${x + 42}" y="198">${t}</text></g>`;
+// After the sounds have played, each speaker picture plays its own side again.
+const canTap = () => !!res.lr || ['ask', 'wrong'].includes(st.lr);
+const spk = (x: number, c: string, t: string) => `<g class="sp ${c}"${canTap() ? ` role="button" tabindex="0" data-side="${c}" aria-label="Play the ${t.toLowerCase()} speaker again"` : ''}><rect class="hit" x="${x - 28}" y="30" width="140" height="178" rx="14"/><rect x="${x}" y="42" width="84" height="132" rx="12"/><circle cx="${x + 42}" cy="74" r="11"/><circle cx="${x + 42}" cy="126" r="27"/><circle class="co" cx="${x + 42}" cy="126" r="9"/><text x="${x + 42}" y="198">${t}</text></g>`;
 const arcs = (l: boolean) => `<g class="rp ${l ? 'l' : 'r'}">${[0, 1, 2].map((i) => { const x = l ? 172 + i * 38 : 468 - i * 38, h = 26 + i * 16, b = l ? 16 + i * 6 : -16 - i * 6; return `<path style="--i:${i}" d="M${x} ${108 - h}q${b} ${h} 0 ${h * 2}"/>`; }).join('')}</g>`;
 // Frequency test: a wave that gets tighter from low to high
 const X = (f: number) => 24 + (Math.log(f / 40) / Math.log(200)) * 312;
@@ -44,7 +46,7 @@ const chirp = (to: number) => { let d = '', p = 0; for (let x = 24; x <= to; x +
 const wave = (y: number, amp: number, c: string) => { let d = ''; for (let x = 0; x <= 200; x += 4) d += `${x ? 'L' : 'M'}${x} ${(y - amp * Math.sin((x / 200) * Math.PI * 6)).toFixed(1)}`; return `<path class="wv ${c}" d="${d}"/>`; };
 const tile = (n: string, lit: boolean) => `<div class="wtile ${lit ? 'on' : ''}"><b>Sound ${n}</b><svg viewBox="0 0 200 74" preserveAspectRatio="none" aria-hidden="true">${wave(20, 9, 'a')}${wave(20, n === '1' ? 9 : -9, 'b')}${wave(54, n === '1' ? 16 : 0.8, 'sum')}</svg></div>`;
 const PIC: Record<string, () => string> = {
-  lr: () => spk(60, 'l', 'Left') + spk(496, 'r', 'Right') + arcs(true) + arcs(false),
+  lr: () => spk(60, 'l', 'Left') + spk(496, 'r', 'Right') + arcs(true) + arcs(false) + (canTap() && !on ? '<text class="m" x="320" y="104">Tap a speaker<tspan x="320" dy="1.4em">to hear it again</tspan></text>' : ''),
   tone: () => `<path d="${chirp(336)}"/><path class="on" id="fw" d="${st.tone === 'idle' ? '' : chirp(st.tone === 'play' ? X(hz) : 336)}"/><text x="24" y="87" class="s">Low 40 Hz</text><text x="336" y="87" class="e">High 8,000 Hz</text>`,
   wire: () => ['1', '2'].map((n) => tile(n, on === n || (res.wire ? !!res.wire.fix === (n === '2') && res.wire.word !== 'Not sure' : false))).join(''),
 };
@@ -58,7 +60,7 @@ function card(k: string) {
   const c = $(`#t-${k}`), r = res[k], s = st[k], go = hot() === k ? 'go' : '', was = on; if (k !== pk) on = '';
   c.dataset.s = s; c.querySelector('.qp')!.innerHTML = k === 'tone' ? `<svg viewBox="0 8 360 84" aria-hidden="true">${PIC.tone()}</svg>` : PIC.wire(); on = was;
   const t = c.querySelector('.qs')!; t.className = 'qs' + (r ? (r.ok ? ' ok' : ' bad') : '');
-  t.textContent = r ? SAY[k]() : s === 'play' ? (k === 'tone' ? num(Math.round(hz)) : 'Sound ' + (on || '1')) : s === 'ask' ? (k === 'tone' ? 'How did it sound?' : 'Which one had more bass?') : HINT[k];
+  t.textContent = r ? SAY[k]() : s === 'play' ? (k === 'tone' ? num(Math.round(hz)) : 'Sound ' + (on || '1')) : s === 'ask' ? (k === 'tone' ? 'Heard it all the way up?' : 'Which one had more bass?') : HINT[k];
   c.querySelector('.qa')!.innerHTML = r ? (r.fix ? b('fix', 'See the fix', go) + b('start', 'Test again') : b('start', 'Test again'))
     : s === 'play' ? (k === 'wire' ? '' : lowAt ? '<span>Listen…</span>' : b('heard', 'I hear it', 'go'))
     : s === 'ask' ? (k === 'tone' ? b('clear', 'Clear') + b('part', 'Parts missing') + b('buzz', 'It buzzed') : b('s1', 'Sound 1') + b('s2', 'Sound 2') + b('same', 'Hard to tell'))
@@ -67,12 +69,12 @@ function card(k: string) {
 function draw(k: string, focus = false) {
   if (k !== 'lr') { card(k); if (focus) $(`#t-${k}`).querySelector<HTMLElement>('.qa button')?.focus({ preventScroll: true }); return; }
   const c = $(`[data-c="${k}"]`), r = res[k], s = st[k], go = k === last ? 'go' : '', sound = k === pk ? on : '', was = on; on = sound;
-  c.querySelector('.xp')!.innerHTML = `<svg viewBox="0 0 640 214" class="${k} on-${sound}" aria-hidden="true">${PIC[k]()}</svg>`; on = was;
+  c.querySelector('.xp')!.innerHTML = `<svg viewBox="0 0 640 214" class="${k} on-${sound}"${canTap() ? ' role="group" aria-label="Hear one side again"' : ' aria-hidden="true"'}>${PIC[k]()}</svg>`; on = was;
   c.querySelector('.xs')!.textContent = s === 'play' ? (sound ? 'Playing: ' + { L: 'Left', R: 'Right', B: 'Both' }[sound] : 'Listen…') : s === 'step' ? 'Ready for the next sound' : s === 'ask' ? 'Was every side correct?' : s === 'wrong' ? 'What did you hear?' : r ? r.word : 'Ready to test';
-  c.querySelector('.xa')!.innerHTML = s === 'play' ? '<small>Listen for this sound.</small>' : s === 'step' ? b('step', 'Play next', 'go') : s === 'ask' ? b('ok', '✓ Yes') + b('wrong', '✕ No')
-    : s === 'wrong' ? b('w-Left silent', 'Left silent') + b('w-Right silent', 'Right silent') + b('w-Swapped', 'Swapped') + b('w-Same on both', 'Same on both') + b('w-No sound', 'No sound')
+  c.querySelector('.xa')!.innerHTML = s === 'play' ? `<small>${sound ? `This should come from ${{ L: 'your left speaker', R: 'your right speaker', B: 'both speakers' }[sound]}.` : ''}</small>` : s === 'step' ? b('step', 'Play next', 'go') : s === 'ask' ? b('ok', '✓ Yes') + b('wrong', '✕ No')
+    : s === 'wrong' ? b('w-Left silent', 'Left silent') + b('w-Right silent', 'Right silent') + b('w-Swapped', 'Swapped') + b('w-One quieter', 'One quieter') + b('w-Same on both', 'Same on both') + b('w-No sound', 'No sound')
     : r ? (r.fix ? b('fix', 'See the fix', go) : '') + b('start', 'Test again') : b('start', 'Start', go) + `<small>${HINT[k]}</small>`;
-  const chip = c.querySelector('em')!; chip.textContent = r ? r.word : 'Not tested'; chip.className = r ? (r.ok ? 'ok' : 'bad') : '';
+  c.dataset.s = s; const chip = c.querySelector('em')!; chip.textContent = r ? r.word : 'Not tested'; chip.className = r ? (r.ok ? 'ok' : 'bad') : '';
   if (focus) c.querySelector<HTMLElement>('.xa button')?.focus({ preventScroll: true });
 }
 let shown = '';
@@ -108,8 +110,15 @@ async function start(k: string) {
     st.wire = 'ask'; draw(k, true);
   }
 }
+async function again(side: string) {
+  if (res.lr) hush(); else cutSound();
+  const L = side === 'l', s = out({ pan: L ? -1 : 1, ...(sound === 'voice' ? { url: L ? leftUrl : rightUrl } : { beeps: true }) });
+  const show = () => { draw('lr'); $<HTMLElement>(`[data-side="${side}"]`)?.focus({ preventScroll: true }); };
+  on = L ? 'L' : 'R'; pk = 'lr'; show(); if (await s) { on = ''; show(); }
+}
 function answer(k: string, a: string) {
-  if (k === 'lr') { if (a === 'ok') done(k, true, 'Works'); else if (a === 'wrong') { st.lr = 'wrong'; draw(k, true); } else { const w = a.slice(2); done(k, false, w, '', w === 'Swapped' ? 'swapped' : w === 'No sound' ? 'home-nosound' : w === 'Same on both' ? 'home-mono' : 'silent'); } }
+  if (k === 'lr') cutSound();
+  if (k === 'lr') { if (a === 'ok') done(k, true, 'Works'); else if (a === 'wrong') { st.lr = 'wrong'; draw(k, true); } else { const w = a.slice(2); done(k, false, w, '', w === 'Swapped' ? 'swapped' : w === 'No sound' ? 'nosound' : w === 'Same on both' ? 'mono' : w === 'One quieter' ? 'quieter' : 'silent'); } }
   if (k === 'tone') {
     if (a === 'heard') { lowAt = near(hz); draw(k); }
     else if (a === 'buzz') done(k, false, 'It buzzes', '', 'buzz');
@@ -124,7 +133,9 @@ const reset = (k?: string) => { hush(); (k ? [k] : KEYS).forEach(clear); last = 
 /* fixes */
 const open = (k: string, scroll = false, toggle = false) => { all('.fr').forEach((r) => { const y = r.id === 'fr-' + k && !(toggle && r.classList.contains('open')); r.classList.toggle('open', y); r.querySelector('button')!.setAttribute('aria-expanded', String(y)); }); if (scroll) $('#fr-' + k).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); };
 
+root.addEventListener('keydown', (e) => { const p = (e.target as Element).closest<HTMLElement>('[data-side]'); if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); again(p.dataset.side!); } });
 root.addEventListener('click', (e) => {
+  const p = (e.target as Element).closest<HTMLElement>('[data-side]'); if (p) { again(p.dataset.side!); return; }
   const t = (e.target as Element).closest<HTMLElement>('button,a'); if (!t) return; const d = t.dataset, k = t.closest<HTMLElement>('[data-c]')?.dataset.c || '';
   if (d.go) { e.preventDefault(); pick(d.go); } else if (d.row) { e.preventDefault(); fix(d.row); }
   else if (d.x) { const o = t.parentElement!.dataset.o!; if (o === 'sound') sound = d.x; t.parentElement!.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === t))); }
