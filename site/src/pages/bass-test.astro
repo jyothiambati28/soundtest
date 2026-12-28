@@ -18,7 +18,7 @@ const L = (f: number, max = 200) => (Math.log(f / 20) / Math.log(max / 20)) * 10
 // Rattle wave: 20 Hz wide on the left, 200 Hz tight on the right.
 let wave = ''; for (let x = 0; x <= 600; x += 1.5) wave += `${x ? 'L' : 'M'}${x} ${(40 - 33 * Math.sin((2 * Math.PI * 34 * (Math.pow(10, x / 600) - 1)) / 9)).toFixed(1)}`;
 
-const rows = [['low', 'Lowest bass'], ['rat', 'Rattle'], ['even', 'Even bass'], ['ph', 'Subwoofer phase']];
+const rows = [['low', 'Lowest bass'], ['rat', 'Rattle'], ['even', 'Even bass'], ['ph', 'Subwoofer switch']];
 const pt = (t: number, r: number) => { const a = ((150 + 240 * t) * Math.PI) / 180; return [+(320 + r * Math.cos(a)).toFixed(1), +(118 + r * Math.sin(a)).toFixed(1)]; };
 const arc = (a: number, b: number, r: number) => `M${pt(a, r).join(' ')} A${r} ${r} 0 0 1 ${pt(b, r).join(' ')}`;
 const seg = bands.map(([k, n, , , r]) => { const [a, b] = r.replace(' Hz', '').split('–').map((x) => L(+x) / 100); const [x, y] = pt((a + b) / 2, 112); return { k, n, d: arc(a + 0.008, b - 0.008, 94), x, y: y + 5, end: x < 320 }; });
@@ -39,8 +39,8 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
    {rows.map(([k, n]) => <div class="nr" data-r={k}><span>{n}</span><em>Not tested</em></div>)}
    <div class="na">Also test: <a href="/speaker-test/">Speakers</a><a href="/headphone-test/">Headphones</a><a href="/mic-test/">Mic</a></div></aside>
   <div class="q3">
-   {[['rat', 'Rattle check', 'Does anything buzz?'], ['even', 'Even bass', 'Does one note stand out?'], ['ph', 'Subwoofer phase', 'Is the switch set right?']].map(([k, n, t]) => <section class="qc" id={`t-${k}`} data-s="idle"><div class="qh"><div><h2>{n}</h2><p>{t}</p></div><button type="button" class="qr" data-reset={k} aria-label={`Reset ${n}`} title="Reset this test" set:html={resetIcon} /></div>
-    <div class="qp">{k === 'rat' ? <div class="rtw"><div class="rv"><svg viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true"><path d={wave} /></svg><i></i></div><small><span>20</span><b>– Hz</b><span>200</span></small></div> : k === 'even' ? <div class="ev">{[0, 1, 2, 3].map((i) => <button type="button" data-n={i} disabled><i></i><span></span></button>)}</div> : <div class="pw"><svg viewBox="0 0 200 74" aria-hidden="true"><rect x="58" y="16" width="84" height="38" rx="19"/><circle class="kn" cx="77" cy="35" r="13"/><text x="38" y="40">0°</text><text x="166" y="40">180°</text></svg><i><s></s></i></div>}</div>
+   {[['rat', 'Rattle check', 'Does anything buzz?', 'For speakers'], ['even', 'Even bass', 'Are all notes equally loud?', 'For music'], ['ph', 'Subwoofer switch', 'Which side gives more bass?', 'Optional']].map(([k, n, t, who]) => <section class="qc" id={`t-${k}`} data-s="idle"><div class="qh"><div><h2>{n}<span class="fg">{who}</span></h2><p>{t}</p></div><button type="button" class="qr" data-reset={k} aria-label={`Reset ${n}`} title="Reset this test" set:html={resetIcon} /></div>
+    <div class="qp">{k === 'rat' ? <div class="rtw"><div class="rv"><svg viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true"><path d={wave} /></svg><i></i></div><small><span>Low</span><b>15 seconds</b><span>Higher</span></small></div> : k === 'even' ? <div class="ev">{[0, 1, 2, 3].map((i) => <button type="button" data-n={i} disabled><i></i><span></span></button>)}</div> : <div class="pw"><svg viewBox="0 0 200 74" aria-hidden="true"><rect x="58" y="16" width="84" height="38" rx="19"/><circle class="kn" cx="77" cy="35" r="13"/><text x="38" y="40">0°</text><text x="166" y="40">180°</text></svg><i><s></s></i></div>}</div>
     <p class="qs" role="status"></p><div class="qa"></div></section>)}
   </div>
  </div>

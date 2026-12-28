@@ -25,11 +25,11 @@ export const sounds: [string, number][] = [['Male voice', 90], ['Kick drum thump
 export const faq: [string, string, 'ok' | 'warn' | 'bad', string][] = [
   ['How low should my speakers go?', 'It depends on the speaker', 'ok', 'Press Start and answer Heard it or Silent for four notes: 150, 80, 40 and 25 Hz. Laptops often stop near 150 Hz and small Bluetooth speakers near 80 Hz. A subwoofer or good over-ear headphones can reach 25 Hz. Compare your line with the chart below the test.'],
   ['Why can’t I hear the 25 Hz note?', 'Usually normal', 'ok', 'Phones, laptops and small speakers can’t play a note that low, so Silent is the right answer. The beep at the start shows your sound is on. It doesn’t mean they are broken. On a subwoofer or over-ear headphones, raise the volume a little and test again.'],
-  ['Why does my subwoofer rattle when I turn the bass up?', 'Often a loose part', 'warn', 'Run Rattle check. A tone climbs from 20 to 200 Hz in 15 seconds, so press It rattled the moment anything buzzes. The card saves the Hz where it happened and opens the matching fix. Check nearby shelves, screws and the grille for loose parts, then run it again.'],
+  ['Why does my subwoofer rattle when I turn the bass up?', 'Often a loose part', 'warn', 'Run Rattle check. A tone climbs from 20 to 200 Hz in 15 seconds, so press It buzzed the moment you hear a buzz. The card saves the Hz where it happened and opens the matching fix. Check nearby shelves, screws and the grille for loose parts, then run it again.'],
   ['Why is one bass note much louder than the others?', 'Often the room', 'warn', 'Walls and corners can boost one note, so it booms. Run Even bass. It plays four notes at the same level, and you tap the one that stood out. Then move the speaker away from the corner and run it again. On headphones, check for a bass boost instead.'],
   ['Do lower notes always sound quieter?', 'Yes, a little', 'ok', 'Our ears are less sensitive to low notes, so each lower note sounds a little softer even at the same level. That is normal. In Even bass, only pick a note that clearly jumps out or disappears.'],
-  ['Should my subwoofer phase switch be at 0° or 180°?', 'Whichever sounds louder', 'ok', 'Run Subwoofer phase from your usual seat. It plays 80 Hz for 20 seconds and tells you when to flip the switch on the back of your subwoofer. Keep the louder setting. If both sound the same, press Same and leave it at 0°.'],
-  ['I don’t have a subwoofer. Can I still use this page?', 'Yes, skip one card', 'ok', 'Press No subwoofer on the phase card. It counts as done, and your final result uses the other three tests. They work on any speaker or headphones.'],
+  ['Should my subwoofer phase switch be at 0° or 180°?', 'Whichever sounds louder', 'ok', 'Run Subwoofer switch from your usual seat. It plays 80 Hz for 20 seconds and tells you when to flip the switch on the back of your subwoofer. Keep the louder setting. If both sound the same, press Same and leave it at 0°.'],
+  ['I don’t have a subwoofer. Can I still use this page?', 'Yes, skip one card', 'ok', 'Press No subwoofer on the Subwoofer switch card. It counts as done, and your final result uses the other three tests. They work on any speaker or headphones.'],
   ['Can I test the bass in my car?', 'Yes, from your phone', 'ok', 'Connect your phone to the car by cable or Bluetooth, park, and open this page. Start with the volume low. Rattle check is the most useful one here, because door panels and boot trim often buzz at one note.'],
   ['Is it safe to turn up the volume for deep notes?', 'Yes, in small steps', 'warn', 'The slider starts at 50%. Raise it slowly, and turn it down if anything buzzes, distorts or feels uncomfortable. Deep notes push a small speaker hard, so don’t jump to full volume.'],
   ['Why does the bass sound weak on my headphones?', 'Often a loose fit', 'warn', 'Over-ear headphones and earbuds lose bass when air leaks out. Press the cups or tips in gently while a low note plays. If the bass grows, adjust the fit or try a bigger ear tip, then test again.'],
@@ -38,7 +38,7 @@ export const faq: [string, string, 'ok' | 'warn' | 'bad', string][] = [
 // Fix rows: [key, problem, cause, signal path, steps[title, when, how, time]]
 export const fixes: [string, string, string, string, [string, string, string, string][]][] = [
   ['rat', 'Rattle or buzz at one note', 'A loose panel, screw, grille or object shakes', 'M0 11H20L23 3L26 19L29 4L32 18L35 11H60', [
-    ['Find the Hz', 'First thing to check', 'Run Rattle check and press It rattled the moment it buzzes. Note the Hz.', '20 s'],
+    ['Find the Hz', 'First thing to check', 'Run Rattle check and press It buzzed the moment you hear it. Note the Hz.', '20 s'],
     ['Press on nearby parts', 'The buzz is near the speaker', 'Replay the tone and press on the shelf, grille, door panel or trim one at a time. When the buzz stops, you found it.', '2 min'],
     ['Tighten or pad it', 'A part was loose', 'Tighten screws and clips, or add foam tape or a rubber pad under the speaker.', '5 min'],
     ['Check the speaker itself', 'Still buzzes with nothing touching', 'Look for a torn cone or a loose rim. A damaged speaker buzzes at any volume and needs repair.', '5 min'],
@@ -51,11 +51,11 @@ export const fixes: [string, string, string, string, [string, string, string, st
   ]],
   ['dip', 'One note vanishes at your seat', 'Sound bouncing off walls cancels it where you sit', 'M0 7H18Q26 7 30 20Q34 7 42 7H60', [
     ['Move your seat', 'First thing to check', 'Move your chair 30 to 50 cm forward or back and run Even bass again.', '1 min'],
-    ['Try the other phase', 'You have a subwoofer', 'Run Subwoofer phase and keep the louder setting.', '1 min'],
+    ['Try the other phase', 'You have a subwoofer', 'Run Subwoofer switch and keep the louder setting.', '1 min'],
     ['Move the subwoofer', 'Still missing', 'Turning the EQ up can’t fill a gap like this. Moving the sub or your seat is the fix.', '10 min'],
   ]],
   ['thin', 'Thin bass with a subwoofer', 'Phase or crossover makes the sub and speakers fight', 'M0 8H22Q28 8 30 16Q32 8 38 8H60', [
-    ['Set the phase by ear', 'First thing to check', 'Run Subwoofer phase, flip 0° and 180° and keep the louder one.', '1 min'],
+    ['Set the phase by ear', 'First thing to check', 'Run Subwoofer switch, try 0° and 180° and keep the louder one.', '1 min'],
     ['Start both at 0°', 'The sub has a switch and an app setting', 'Set both to 0°, then flip only one of them.', '1 min'],
     ['Set the crossover to 80 Hz', 'Bass sounds thin or doubled', 'In your receiver or sub settings, set the crossover to 80 Hz, a common starting point.', '2 min'],
     ['Rerun room correction', 'Sonos Trueplay or similar', 'Room correction sets the phase for you, so the phase switch may be greyed out.', '5 min'],
