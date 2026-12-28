@@ -15,6 +15,8 @@ const rows = [['lr', 'Left and right'], ['bal', 'Balance'], ['range', 'Low and h
 const spots = ['Far left', 'Left', 'Middle', 'Right', 'Far right'];
 const sp = (x: number, y: number, c = '') => `<rect class="${c}" x="${x - 7}" y="${y - 9}" width="14" height="18" rx="3"/>`;
 const ears = '<path d="M116 96v-8a34 34 0 0 1 68 0v8"/><rect class="on" x="108" y="92" width="16" height="28" rx="6"/><rect class="on" x="176" y="92" width="16" height="28" rx="6"/>';
+// Balance picture: L and R with three sound bars each.
+const cups = '<svg viewBox="0 0 300 100" aria-hidden="true"><rect class="cup" x="42" y="22" width="30" height="56" rx="13"/><rect class="cup" x="228" y="22" width="30" height="56" rx="13"/><text x="57" y="55">L</text><text x="243" y="55">R</text>' + [14, 24, 34].map((h, i) => [['l', 84 + i * 13], ['r', 209 - i * 13]].map(([c, x]) => `<rect class="sb ${c}" x="${x}" y="${50 - h / 2}" width="7" height="${h}" rx="3.5"/>`).join('')).join('') + '<path d="M150 26v48"/></svg>';
 const title = 'Headphone Test: Left and Right Ear, Balance and Direction';
 const description = 'Check each ear, find out if one side is louder, see the lowest and highest Hz you hear, and score how well you hear direction. Free, in your browser.';
 const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, s, , a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: s + '. ' + a } })) }];
@@ -32,8 +34,8 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
    {rows.map(([k, n]) => <div class="nr" data-r={k}><span>{n}</span><em>Not tested</em></div>)}
    <div class="na">Also test: <a href="/speaker-test/">Speakers</a><a href="/mic-test/">Mic</a><a href="/bass-test/">Bass</a></div></aside>
   <div class="q3">
-   {[['bal', 'Balance', 'Is one ear louder?'], ['range', 'Low and high', 'How far can they play?'], ['dir', 'Direction test', 'Can you hear which side the enemy is on?']].map(([k, n, t]) => <section class="qc" id={`t-${k}`}><div class="qh"><div><h2>{n}{k === 'dir' && <span class="fg">For gamers</span>}</h2><p>{t}</p></div><button type="button" class="qr" data-reset={k} aria-label={`Reset ${n}`} title="Reset this test" set:html={resetIcon} /></div>
-    <div class="qp">{k === 'bal' ? <div class="bw"><b>L</b><input type="range" min="-100" max="100" step="5" value="0" aria-label="Balance" disabled /><b>R</b><span>Middle</span></div> : k === 'range' ? <div class="rw"><b>– Hz</b><i><s></s></i><small><span>20 Hz</span><span>20,000 Hz</span></small></div> : <div class="sp5">{spots.map((s, i) => <button type="button" data-i={i} disabled aria-label={s}><i></i><span>{s}</span></button>)}<svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="M30 80Q150 -40 270 80" /></svg></div>}</div>
+   {[['bal', 'Balance', 'Is one ear louder?', 'For everyone'], ['range', 'Low and high', 'How deep and high can you hear?', 'New headphones'], ['dir', 'Direction', 'Where does the sound come from?', 'For gamers']].map(([k, n, t, who]) => <section class="qc" id={`t-${k}`}><div class="qh"><div><h2>{n}<span class="fg">{who}</span></h2><p>{t}</p></div><button type="button" class="qr" data-reset={k} aria-label={`Reset ${n}`} title="Reset this test" set:html={resetIcon} /></div>
+    <div class="qp">{k === 'bal' ? <div class="bw" set:html={cups} /> : k === 'range' ? <div class="rw"><b>Lowest – highest</b><i><s></s></i><small><span>Deepest</span><span>Highest</span></small></div> : <div class="sp5">{spots.map((s, i) => <button type="button" data-i={i} disabled aria-label={s}><i></i><span>{s}</span></button>)}<svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="M30 80Q150 -40 270 80" /></svg></div>}</div>
     <p class="qs" role="status"></p><div class="qa"></div></section>)}
   </div>
  </div>
