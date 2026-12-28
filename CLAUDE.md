@@ -25,6 +25,7 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 - No emoji icons. Text contrast at least 4.5:1. Tap targets about 40px. No external requests.
 - Every section below a test is one card with a title bar and icon (`src/styles/cards.css`). Smaller cards sit inside it. No loose headings on the page background.
 - Test cards never move or change height while testing. Graphics appear only once a test starts.
+- No Next test button on any page (the owner removed them). After a good result the next test's Start turns bright; after a problem, See the fix does.
 - Each test has its own reset. Hz is shown everywhere except the main left and right test.
 - No wiring pictures with crossing wires.
 

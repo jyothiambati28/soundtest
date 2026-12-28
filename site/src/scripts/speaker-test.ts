@@ -52,7 +52,7 @@ const PIC: Record<string, () => string> = {
 const b = (a: string, t: string, c = '') => `<button type="button" data-a="${a}" class="${c}">${t}</button>`;
 const nextKey = () => KEYS.find((k) => !res[k]);
 // The one bright button: the current test, its fix, or the next test.
-const hot = () => (!res[last] ? last : res[last].fix || last === 'lr' ? last : nextKey() || '');
+const hot = () => (!res[last] ? last : res[last].fix ? last : nextKey() || '');
 const SAY: Record<string, () => string> = { tone: () => (res.tone.ok ? 'All clear' + (lowAt ? ', heard from ' + num(lowAt) : '') : res.tone.word + (res.tone.note ? ' ' + res.tone.note : '')), wire: () => (res.wire.ok ? 'Correct. Both are wired the same way.' : !res.wire.fix ? 'Sit in the middle, then play it again.' : 'Reversed. Swap the wires on one speaker.') };
 function card(k: string) {
   const c = $(`#t-${k}`), r = res[k], s = st[k], go = hot() === k ? 'go' : '', was = on; if (k !== pk) on = '';
@@ -66,12 +66,12 @@ function card(k: string) {
 }
 function draw(k: string, focus = false) {
   if (k !== 'lr') { card(k); if (focus) $(`#t-${k}`).querySelector<HTMLElement>('.qa button')?.focus({ preventScroll: true }); return; }
-  const c = $(`[data-c="${k}"]`), r = res[k], n = nextKey(), s = st[k], go = k === last ? 'go' : '', sound = k === pk ? on : '', was = on; on = sound;
+  const c = $(`[data-c="${k}"]`), r = res[k], s = st[k], go = k === last ? 'go' : '', sound = k === pk ? on : '', was = on; on = sound;
   c.querySelector('.xp')!.innerHTML = `<svg viewBox="0 0 640 214" class="${k} on-${sound}" aria-hidden="true">${PIC[k]()}</svg>`; on = was;
   c.querySelector('.xs')!.textContent = s === 'play' ? (sound ? 'Playing: ' + { L: 'Left', R: 'Right', B: 'Both' }[sound] : 'Listen…') : s === 'step' ? 'Ready for the next sound' : s === 'ask' ? 'Was every side correct?' : s === 'wrong' ? 'What did you hear?' : r ? r.word : 'Ready to test';
   c.querySelector('.xa')!.innerHTML = s === 'play' ? '<small>Listen for this sound.</small>' : s === 'step' ? b('step', 'Play next', 'go') : s === 'ask' ? b('ok', '✓ Yes') + b('wrong', '✕ No')
     : s === 'wrong' ? b('w-Left silent', 'Left silent') + b('w-Right silent', 'Right silent') + b('w-Swapped', 'Swapped') + b('w-Same on both', 'Same on both') + b('w-No sound', 'No sound')
-    : r ? (r.fix ? b('fix', 'See the fix', go) : '') + (n && k === last ? b('next', 'Next test', r.fix ? '' : 'go') : b('start', 'Test again')) : b('start', 'Start', go) + `<small>${HINT[k]}</small>`;
+    : r ? (r.fix ? b('fix', 'See the fix', go) : '') + b('start', 'Test again') : b('start', 'Start', go) + `<small>${HINT[k]}</small>`;
   const chip = c.querySelector('em')!; chip.textContent = r ? r.word : 'Not tested'; chip.className = r ? (r.ok ? 'ok' : 'bad') : '';
   if (focus) c.querySelector<HTMLElement>('.xa button')?.focus({ preventScroll: true });
 }
@@ -127,7 +127,7 @@ root.addEventListener('click', (e) => {
   else if (d.h) { note = Math.max(40, Math.min(900, note + +d.h)); $('#xhz').textContent = note + ' Hz'; hush(); out({ f: note, dur: 4 }); }
   else if (t.id === 'auto2') { auto = !auto; t.setAttribute('aria-checked', String(auto)); } else if ('all' in d) reset(); else if ('reset' in d) reset(k);
   else if (t.closest('.fr') && !t.closest('.fp')) open(t.closest('.fr')!.id.slice(3), false, true);
-  else if (d.a === 'start') start(k); else if (d.a === 'next') pick(nextKey()!); else if (d.a === 'step') { const g = go; go = null; g?.(); } else if (d.a === 'fix') fix(res[k].fix!); else if (d.a) answer(k, d.a);
+  else if (d.a === 'start') start(k); else if (d.a === 'step') { const g = go; go = null; g?.(); } else if (d.a === 'fix') fix(res[k].fix!); else if (d.a) answer(k, d.a);
 });
 const fix = (f: string) => { if (f.startsWith('home-')) location.href = '/#fr-' + f.slice(5); else open(f, true); };
 $('#xvol').oninput = () => { $('#xvo').textContent = $<HTMLInputElement>('#xvol').value + '%'; if (main && ac) main.gain.setTargetAtTime(vol(), ac.currentTime, 0.02); };

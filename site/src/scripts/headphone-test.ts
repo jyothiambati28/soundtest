@@ -31,13 +31,13 @@ function start(k: string) { hush(k); delete res[k]; last = k; if (k === 'lr') { 
 function reset(k: string) { if (st[k] !== 'idle' && st[k] !== 'done') cut(); delete res[k]; st[k] = 'idle'; if (k === 'bal') bal = 0; if (k === 'dir') got = []; if (k === 'range') hz = lo = hi = 0; }
 /* screen */
 const next = () => KEYS.find((k) => !res[k]);
-const goKey = () => (st[last] !== 'done' ? last : last === 'lr' && next() ? 'lr' : next() || '');
+const goKey = () => (st[last] !== 'done' ? last : last === 'lr' && res.lr?.ok === false ? 'lr' : next() || '');
 function drawHz() { $('#t-range .rw b').textContent = hz ? hzt(hz < 1000 ? Math.round(hz) : Math.round(hz / 100) * 100) : '– Hz'; const s = $('#t-range .rw s'), x = (f: number) => (Math.log10(f / 20) / 3) * 100; if (res.range) { s.style.left = x(lo) + '%'; s.style.width = x(hi) - x(lo) + '%'; } else { s.style.left = hz ? `calc(${x(hz)}% - 6px)` : '0'; s.style.width = hz ? '12px' : '0'; } }
 const end = (k: string, go: string) => (res[k].fix ? btn('fix', 'See the fix', k === 'lr' ? go : '') : '') ;
 function draw(k: string) {
   const c = $('#t-' + k), s = st[k], r = res[k], go = goKey() === k ? 'go' : '';
   if (k === 'lr') { c.dataset.on = on; $('.xs', c).textContent = on ? 'Playing: ' + { L: 'Left', R: 'Right', B: 'Both' }[on] : r ? (r.ok ? 'Both ears work' : r.w) : s === 'play' ? 'Listen…' : s === 'ask' ? 'Was every side correct?' : s === 'wrong' ? 'What did you hear?' : 'Ready to test';
-    $('.xa', c).innerHTML = r ? end(k, go) + (next() ? btn('next', 'Next test', r.fix ? '' : go) : '') + btn('start', 'Test again') : s === 'play' ? '<small>Listen for this sound.</small>' : s === 'ask' ? btn('ok', '✓ Yes') + btn('no', '✕ No') : s === 'wrong' ? ['Left silent', 'Right silent', 'Swapped', 'Same on both', 'No sound'].map((x) => btn('w', x)).join('') : btn('start', 'Start', go) + '<small>Plays left, right, then both. About 6 seconds.</small>';
+    $('.xa', c).innerHTML = r ? end(k, go) + btn('start', 'Test again') : s === 'play' ? '<small>Listen for this sound.</small>' : s === 'ask' ? btn('ok', '✓ Yes') + btn('no', '✕ No') : s === 'wrong' ? ['Left silent', 'Right silent', 'Swapped', 'Same on both', 'No sound'].map((x) => btn('w', x)).join('') : btn('start', 'Start', go) + '<small>Plays left, right, then both. About 6 seconds.</small>';
     const e = $('.xh em', c); e.textContent = r ? r.w : 'Not tested'; e.className = r ? (r.ok ? 'ok' : 'bad') : ''; return; }
   const q = $('.qs', c), a = $('.qa', c); let t = '', h = '';
   if (k === 'bal') { const i = $('input', c) as HTMLInputElement; i.disabled = s !== 'play'; i.value = String(bal); $('.bw span', c).textContent = bal ? `${Math.abs(bal)}% ${bal < 0 ? 'left' : 'right'}` : 'Middle'; t = r ? (r.ok ? 'Both ears are even.' : r.w + '.') : s === 'play' ? 'Drag until it sits in the middle.' : 'One tone plays in both ears.'; h = s === 'play' ? btn('mid', 'It’s in the middle', 'go') : ''; }
@@ -74,7 +74,6 @@ $('#test').addEventListener('click', async (e) => {
   else if ('copy' in t.dataset) { const x = 'Headphone test: ' + $('.nv b').textContent + '\n' + $$('.nr').map((r) => $('span', r).textContent + ': ' + $('em', r).textContent).join('\n'); try { await navigator.clipboard.writeText(x); t.textContent = 'Copied'; } catch { t.textContent = 'Could not copy'; } setTimeout(() => (t.textContent = 'Copy result'), 1800); }
   else if (t.dataset.i) { got.push(+t.dataset.i); got.length < 5 ? dirAsk() : dirDone(); }
   else if (a === 'start') start(k); else if (a === 'again') dirAsk(); else if (a === 'fix') goTo(res[k].fix!);
-  else if (a === 'next') { const n = next()!; last = n; drawAll(); goTo('t-' + n); $(`#t-${n} [data-a=start]`).focus({ preventScroll: true }); }
   else if (a === 'ok') finish('lr', { ok: true, w: 'Works' }); else if (a === 'no') { st.lr = 'wrong'; draw('lr'); } else if (a === 'w') finish('lr', { ok: false, w: t.textContent!, fix: ({ Swapped: 'fr-swap', 'Same on both': 'fr-call', 'No sound': '/#fr-nosound' } as Record<string, string>)[t.textContent!] || 'fr-silent' });
   else if (a === 'mid') { const ok = Math.abs(bal) <= 10; finish('bal', { ok, w: ok ? 'Even' : (bal > 0 ? 'Left' : 'Right') + ' ear is louder', fix: ok ? undefined : 'fr-uneven' }); }
   else if (a === 'skip') { hush('dir'); got = []; finish('dir', { ok: null, w: 'Skipped' }); }
