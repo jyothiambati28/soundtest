@@ -8,14 +8,6 @@ export const bands = [
 ] as const;
 
 // [picture, tag, situation, link text, link]
-export const who = [
-  ['sub', 'Home theater · new subwoofer', 'You set up a new subwoofer for movies, but explosions still sound thin from the couch.', 'Check subwoofer phase', '#t-ph'],
-  ['car', 'Car audio · trunk sub', 'You turn up a track with deep bass, and something in the boot or a door panel buzzes.', 'Find the rattle Hz', '#t-rat'],
-  ['laptop', 'Laptop · YouTube', 'A bass video on your laptop plays almost nothing, and you wonder if the speakers are broken.', 'See what is normal', '#reach'],
-  ['game', 'Call of Duty · headset', 'Every explosion turns into one long boom, and it covers the other sounds in the match.', 'Check for a booming note', '#t-even'],
-  ['used', 'Used speakers · buying', 'You are buying second-hand speakers and want to know the woofers still play deep without buzzing.', 'Run all four tests', '#test'],
-  ['buds', 'Earbuds · Spotify', 'Bass feels weak in your earbuds, even with the bass boost turned on.', 'Fix weak earbud bass', '#fix-seal'],
-] as const;
 
 // Typical lowest note for each kind of speaker (Hz). Real speakers vary.
 export const reach = [

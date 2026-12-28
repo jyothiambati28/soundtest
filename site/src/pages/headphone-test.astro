@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Faq from '../components/Faq.astro';
+import Situations from '../components/Situations.astro';
+import { headphone as situations } from '../data/situations';
 import '../styles/home.css';
 import '../styles/speaker.css';
 import '../styles/headphone.css';
@@ -8,7 +10,7 @@ import '../styles/home-cards.css';
 import '../styles/speaker-page.css';
 import '../styles/headphone-page.css';
 import { resetIcon } from '../scripts/speaker-cards';
-import { fixes, faq, flip, ruler, real } from '../data/headphone';
+import { fixes, faq, flip, ruler } from '../data/headphone';
 const rows = [['lr', 'Left and right'], ['bal', 'Balance'], ['range', 'Low and high'], ['dir', 'Direction for games']];
 const spots = ['Far left', 'Left', 'Middle', 'Right', 'Far right'];
 const sp = (x: number, y: number, c = '') => `<rect class="${c}" x="${x - 7}" y="${y - 9}" width="14" height="18" rx="3"/>`;
@@ -44,8 +46,7 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
  <p class="svn">Score both with the <a href="#t-dir">Direction test</a> and keep the better one. Front and back depend on the game, so this test checks left to right only.</p></section>
 <div class="hc-two"><div class="hc hc-box" id="flip"><h2>Headphones or your ears? Turn them around</h2><p class="lead">Wear the pair backwards and run Balance again.</p><Fragment set:html={flip} /></div>
  <div class="hc hc-box" id="range"><h2>Where your range sits from 20 to 20,000 Hz</h2><p class="lead">Your Low and high result, next to typical hearing.</p><Fragment set:html={ruler} /></div></div>
-<section class="hc" id="who"><h2>Valorant, AirPods, PS5 or Teams: find your problem</h2><p class="lead">Each one comes from real owner posts. Find your case, fix it, then test again.</p>
- <div class="rp">{real.map((r) => <article><div class="ph" set:html={r.pic} /><span class="tag">{r.tag}</span><p>{r.text}</p>{r.tip && <p class="tp">{r.tip}</p>}<a href={r.href || `#fr-${r.fix}`} data-open={r.fix}>{r.link} <span aria-hidden="true">→</span></a></article>)}</div></section>
+<Situations title="Valorant, AirPods, PS5 or Teams: find your problem" lead="What each ear should get, what it gets instead, and the fix." items={situations} />
 <Faq items={faq} title="FAQs" lead="Short answer first. Open one for what to press next." />
 </Base>
 <script>

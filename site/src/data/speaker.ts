@@ -45,14 +45,6 @@ export const fixes: { key: string; title: string; cause: string; signal: string;
 export const kinds: [string, number, string][] = [['Phone', 300, 'about 300 Hz'], ['Laptop', 200, 'about 200 Hz'], ['Small desk pair', 90, 'about 90 Hz'], ['Bookshelf pair', 55, 'about 55 Hz'], ['With a subwoofer', 35, 'about 35 Hz']];
 
 // Situations: each one comes from real owner questions on support forums.
-export const situations: { tag: string; text: string; from: string; to: string; test: string }[] = [
-  { tag: 'New speakers', text: 'You connect a new pair. They’re bigger than your old ones, yet the bass is thinner.', from: 'Bigger speakers', to: 'Thinner bass', test: 'wire' },
-  { tag: 'Laptop', text: 'A piano song or a deep voice makes your laptop buzz. On headphones it’s clean.', from: 'Deep voice', to: 'Buzz', test: 'tone' },
-  { tag: 'Second-hand', text: 'You’re about to pay for a used pair. The seller plays one loud song and says they’re perfect.', from: 'One loud song', to: 'Hides faults', test: 'lr' },
-  { tag: 'Home studio', text: 'The singer should sound centered between your monitors. Instead the voice floats with no clear place.', from: 'Voice in the middle', to: 'Floats around', test: 'wire' },
-  { tag: 'Gaming desk', text: 'Explosions make something on your desk rattle. It could be a speaker, or the cup next to it.', from: 'Explosion', to: 'Desk rattles', test: 'tone' },
-  { tag: 'After a move', text: 'You set up your stereo in a new room and only one speaker plays. Both worked last week.', from: 'Both played', to: 'Only one plays', test: 'lr' },
-];
 
 // FAQ: [question, short answer, dot colour, full answer (may hold a link)]. Each one is about what this test shows.
 export const speakerFaq: [string, string, 'ok' | 'warn' | 'bad', string][] = [

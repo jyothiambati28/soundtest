@@ -2,12 +2,14 @@
 import Base from '../layouts/Base.astro';
 import CardHead from '../components/CardHead.astro';
 import Faq from '../components/Faq.astro';
+import Situations from '../components/Situations.astro';
+import { speaker as situations } from '../data/situations';
 import '../styles/home.css';
 import '../styles/speaker.css';
 import '../styles/home-cards.css';
 import '../styles/speaker-page.css';
 import { NAME, resetIcon, resultHTML } from '../scripts/speaker-cards';
-import { fixes, kinds, situations, speakerFaq } from '../data/speaker';
+import { fixes, kinds, speakerFaq } from '../data/speaker';
 
 const title = 'Speaker Test: Left, Right, Frequency and Polarity';
 const description =
@@ -60,8 +62,7 @@ const schema = [
   <section class="sec" id="dist"><CardHead title="Where should you sit?" badge="Drag to set" /><p class="lead">Make three equal sides: speaker, speaker, you.</p>
    <div id="xtri"></div><label class="xsl">Space between speakers <input type="range" id="xgap" min="6" max="30" value="12"></label><p class="xsay" id="xsay"></p></section>
  </div>
- <section class="sec" id="who"><CardHead title="New pair, old laptop, second-hand deal: pick your case" badge="6 cases" />
-  <div class="wl">{situations.map((s) => <div class="wr"><div class="wt"><b>{s.tag}</b><span>{s.text}</span></div><div class="wc"><span>{s.from}</span><i aria-hidden="true">→</i><span class="w">{s.to}</span></div><a href="#test" data-go={s.test}>{NAME[s.test]} →</a></div>)}</div></section>
+ <Situations bar title="New pair, noisy desk or used speakers: which one is you?" lead="What you expect, what you hear instead, and where to start." items={situations} />
  <Faq items={speakerFaq} title="FAQ" badge={speakerFaq.length} />
 </div>
 </Base>

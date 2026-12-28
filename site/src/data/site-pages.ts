@@ -1,6 +1,9 @@
-// Text for the About, Privacy and Terms pages.
+// Text for the About, Privacy and Terms pages, and the test list on the page-not-found page.
 // Public contact email. While it is empty, the "Write to ..." cards stay hidden.
 export const contactEmail = '';
+// Shown on the About page. While one is empty, its box stays hidden.
+export const runBy = '';
+export const country = '';
 
 const I = {
   mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
@@ -22,14 +25,7 @@ export type SitePage = {
 };
 
 export const sitePages: SitePage[] = [
-  { id: 'about', h1: 'About Sound Test', lead: 'Five free checks that tell you what is wrong with your sound, and what to try next.',
-    tiles: [[I.vol, 'Sound', 'Left, right or both', '/'], [I.spk, 'Speakers', 'Low to high, buzz, polarity', '/speaker-test/'], [I.ear, 'Headphones', 'Each ear, balance and range', '/headphone-test/'], [I.mic, 'Mic', 'Your voice, echo and keyboard', '/mic-test/'], [I.bass, 'Bass', 'Lowest note, rattle and phase', '/bass-test/']],
-    secs: [
-      ['Who it is for', 'Anyone with a silent speaker, a quiet ear or a mic nobody can hear. You don’t need to know any audio terms.'],
-      ['How the results work', 'The sound tests play a tone and ask what you heard, so your answer is the result. The mic tests measure the level your browser receives, in dB.'],
-      ['What it can’t tell you', 'These are quick checks, not lab measurements. Your room, your volume and your hearing all change the result. It is not a hearing test.'],
-      ['Found a mistake?', 'Write to {email}. Say which test you used and which device you have.']] },
-  { id: 'privacy', h1: 'Privacy', lead: 'The tests run inside your browser. Your voice and your results are not sent to us.',
+  { id: 'privacy', h1: 'Privacy policy', lead: 'The tests run inside your browser. Your voice and your results are not sent to us.',
     tiles: [[I.mic, 'Your voice', 'Stays on your device'], [I.no, 'No cookies', 'No ads or tracking either'], [I.dev, 'Your results', 'Gone when you close the page'], [I.user, 'No account', 'We never ask your name']],
     secs: [
       ['When you use the mic', 'The Mic page listens only after you press a test button and your browser allows it. The first test records 5 seconds and plays it back to you. The recording is never uploaded, and it is gone when you test again, reset, or close the page.'],
@@ -38,7 +34,7 @@ export const sitePages: SitePage[] = [
       ['What our web host sees', 'Like any website, the company that hosts this one receives your IP address, your browser type and the page you opened. It needs this to send you the page and keep the site safe.'],
       ['If this changes', 'If we add visitor statistics or ads, we will update this page first and ask for your consent where the law requires it.'],
       ['Questions about your data', 'Write to {email}.']], note: 'Last updated: 26 December 2026' },
-  { id: 'terms', h1: 'Terms', lead: 'Use the tests freely, start with the volume low, and treat the results as a guide.',
+  { id: 'terms', h1: 'Terms of use', lead: 'Use the tests freely, start with the volume low, and treat the results as a guide.',
     tiles: [[I.fix, 'Free to use', 'At home or at work'], [I.vol, 'Start quiet', 'Loud tones can hurt'], [I.spk, 'Only a guide', 'Not a repair report']],
     secs: [
       ['Your ears and your speakers', 'Start with the volume low and raise it slowly. Stop if a sound hurts, buzzes or distorts. Loud or very deep tones can harm your hearing or a small speaker.'],
@@ -48,3 +44,26 @@ export const sitePages: SitePage[] = [
       ['If these terms change', 'We will update this page and the date below.'],
       ['Questions about these terms', 'Write to {email}.']], note: 'Last updated: 23 December 2026' },
 ];
+
+// [icon, test, the problem it helps with, link]
+export const testList = [
+  [I.vol, 'Sound test', 'One side is silent, or left and right are swapped', '/'],
+  [I.spk, 'Speaker test', 'Music sounds thin, or a speaker buzzes', '/speaker-test/'],
+  [I.ear, 'Headphone test', 'One ear is quieter than the other', '/headphone-test/'],
+  [I.mic, 'Mic test', 'People on calls can’t hear you well', '/mic-test/'],
+  [I.bass, 'Bass test', 'Bass is weak, or something rattles', '/bass-test/'],
+];
+export const about = {
+  steps: [['You press Start', 'A sound plays, or you talk'], ['You answer', 'Say what you heard'], ['You get a result', 'With the first thing to try']],
+  // [icon, title, text, link text, link]
+  promises: [
+    ['<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM9 12l2 2 4-4"/>', 'Your voice stays with you', 'Tests run in your browser. Recordings and results are never sent to us.', 'Read Privacy', '/privacy/'],
+    [I.fix, 'Every problem gets a next step', 'If something fails, you see what to try first, in plain words.', 'See the fixes', '/#fix'],
+    [I.user, 'No audio terms needed', 'You only say what you heard. There is no account and nothing to install.'],
+    ['<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.500h.01"/>', 'Honest about limits', 'These are quick checks, not lab measurements or a hearing test. Your room and volume change the result.', 'Read Terms', '/terms/'],
+  ],
+  facts: [
+    ['Run by', runBy], ['Country', country], ['Started', '2026'],
+    ['Why we made it', 'To show whether the speaker, the app or a setting is the problem.'], ['Works on', 'Phones, tablets and computers, in a modern browser'], ['Contact', contactEmail],
+  ].filter(([, v]) => v),
+};

@@ -40,16 +40,7 @@
 .bs-you{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed #B45309}
 .bs-you span{position:absolute;bottom:100%;left:0;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:var(--x-92400e);background:var(--b-fef3c7);border-radius:99px;padding:2px 8px}
 .bs-chart{margin-top:30px}
-.bs-who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.bs-wc{display:flex;gap:12px;background:var(--b-fff);border:1px solid var(--l-e3e8ee);border-radius:12px;padding:10px}
-.bs-wp{flex:0 0 150px;background:var(--b-f8fafc);border:1px solid var(--l-eef2f6);border-radius:9px;display:grid;place-items:center}
-.bs-wp svg{width:100%;height:auto;display:block}
-.bs-wt{display:flex;flex-direction:column;gap:6px;min-width:0}
-.bs-tag{align-self:flex-start;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--b-e6f4f2);color:var(--x-0f5f58)}
-.bs-ws{font-size:14px;line-height:1.45;color:var(--x-374151)}
-.bs-wc a{margin-top:auto;font-size:14px;font-weight:600;color:var(--x-0f766e);text-decoration:none}
 @media (max-width:960px){
-.bs-who{grid-template-columns:1fr}
 .bs-fr ol{grid-template-columns:1fr 1fr;row-gap:24px}
 .bs-fr li::after{display:none}
 }
@@ -63,7 +54,6 @@
 .bs-fr ol{grid-template-columns:1fr}
 .bs-cr{grid-template-columns:110px minmax(0,1fr);font-size:13px}
 .bs-yl{left:122px}
-.bs-wp{flex:0 0 108px;align-self:flex-start}
 .bs-box{padding:16px}
 }
 /* Test cards */

@@ -81,5 +81,5 @@ $('#test').addEventListener('click', async (e) => {
 });
 $('#t-bal input').addEventListener('input', (e) => { bal = +(e.target as HTMLInputElement).value; if (pan && ac) pan.pan.setTargetAtTime(bal / 100, ac.currentTime, 0.02); $('#t-bal .bw span').textContent = bal ? `${Math.abs(bal)}% ${bal < 0 ? 'left' : 'right'}` : 'Middle'; });
 $('#xvol').addEventListener('input', () => { $('#xvo').textContent = ($('#xvol') as HTMLInputElement).value + '%'; if (main && ac) main.gain.setTargetAtTime(vol(), ac.currentTime, 0.02); });
-document.addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest<HTMLElement>('[data-open]'); if (a?.dataset.open) ($('#fr-' + a.dataset.open) as HTMLDetailsElement).open = true; });
+document.addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#fr-"]'); if (a) ($(a.hash) as HTMLDetailsElement).open = true; });
 KEYS.forEach((k) => (st[k] = 'idle')); drawAll();

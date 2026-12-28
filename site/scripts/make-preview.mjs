@@ -15,5 +15,6 @@ function asset(rel) {
 }
 function follow(s, dir) { for (const m of s.matchAll(/\/_astro\/[\w.@-]+/g)) asset(m[0].slice(1)); for (const m of s.matchAll(/["'(]\.\/([\w.@-]+\.\w+)/g)) if (fs.existsSync(path.join('dist', dir, m[1]))) asset(path.posix.join(dir, m[1])); }
 for (const p of pages) { const s = fs.readFileSync(path.join('dist', p, 'index.html'), 'utf8'); follow(s, p || '.'); put(path.posix.join(p, 'index.html'), fix(s).replace('<head>', '<head><meta name="robots" content="noindex">')); }
+{ const s = fs.readFileSync('dist/404.html', 'utf8'); follow(s, '.'); put('404.html', fix(s)); }
 asset('favicon.svg'); put('.nojekyll', '');
 console.log(pages.length + ' pages, ' + done.size + ' other files');

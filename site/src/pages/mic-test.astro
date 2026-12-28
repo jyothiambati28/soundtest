@@ -1,8 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import Faq from '../components/Faq.astro';
+import Situations from '../components/Situations.astro';
+import { mic as situations } from '../data/situations';
 import MicExtra from '../components/MicExtra.astro';
-import MicWho from '../components/MicWho.astro';
 import MicWorks from '../components/MicWorks.astro';
 import '../styles/home.css';
 import '../styles/speaker.css';
@@ -46,7 +47,7 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
  <p class="svn" data-gap>Shaded: a good level for your loudest word, -30 to -6 dB.</p></section>
 <MicExtra />
 <MicWorks />
-<MicWho />
+<Situations title="Valorant, CS2, Twitch and Zoom: when your mic lets you down" lead="What people should hear, what they hear instead, and the fix." items={situations} />
 <Faq items={faq} title="FAQs" lead="Short answer first. Open one for what to press next." />
 </Base>
 <script>

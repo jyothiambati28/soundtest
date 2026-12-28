@@ -1,7 +1,33 @@
 ---
+// About page. Text: src/data/site-pages.ts
 import Base from '../layouts/Base.astro';
-import SitePage from '../components/SitePage.astro';
+import { about, testList, contactEmail, runBy } from '../data/site-pages';
+const ic = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 ---
-<Base title="About Sound Test: Who It Is For and How It Works" description="Five free browser checks for speakers, headphones, mic and bass. See who they are for, how the results work and what they can’t tell you.">
-  <SitePage id="about" />
+<Base title="About Sound Test: Who It Is For and How It Works" description="Five free browser checks for speakers, headphones, mic and bass. See which one fits your problem, how the results work and what they can’t tell you.">
+ <div class="pgx">
+  <div class="ab"><h1>About Sound Test</h1><p>Five free checks that find what is wrong with your sound, then show you what to try first.</p></div>
+  <section class="cd"><div class="bar"><h2>Pick a test by what you hear</h2><em>{testList.length} tests</em></div>
+   <div class="five">{testList.map(([d, t, x, h]) => <a class="box" href={h}><i set:html={ic(d)} /><b>{t}</b><span>{x}</span><u>Start →</u></a>)}</div></section>
+  <section class="cd"><h2>From sound to answer</h2>
+   <div class="flow">{about.steps.map(([t, d], k) => <>{k > 0 && <span aria-hidden="true">→</span>}<div class={k === 2 ? 'box on' : 'box'}><b>{t}</b><small>{d}</small></div></>)}</div>
+   <p class="nt">The mic tests also measure your voice, your room and your keyboard.</p></section>
+  <section class="cd"><div class="bar"><h2>What you can expect from us</h2><em>{about.promises.length} promises</em></div>
+   <div class="four">{about.promises.map(([d, t, x, l, h]) => <div class="box"><i set:html={ic(d)} /><b>{t}</b><span>{x}</span>{h && <a href={h}>{l} →</a>}</div>)}</div></section>
+  <section class="cd"><h2>{runBy ? 'Who makes this site' : 'About this site'}</h2>
+   <dl class="facts">{about.facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v === contactEmail ? <a href={`mailto:${v}`}>{v}</a> : v}</dd></div>)}</dl></section>
+ </div>
 </Base>
+<style>
+ .pgx{--c:var(--b-fff);--c2:var(--b-f6f8fa);--l:var(--l-e3e8ee);--t:var(--x-11161c);--m:var(--x-4b5563);--a:var(--x-0f766e);--as:var(--b-e6f4f2)}
+ .ab{margin:4px 0 14px}h1{font-size:28px;line-height:1.25;color:var(--t)}.ab p{font-size:16px;color:var(--m);max-width:60ch;margin-top:4px}
+ .cd{background:var(--c);border:1px solid var(--l);border-radius:12px;padding:18px 20px;margin-top:12px;color:var(--m)}h2{font-size:16.5px;line-height:1.35;color:var(--t);margin:0 0 12px}
+ .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.bar h2{margin:0}.bar em{font-style:normal;flex:none;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:7px;background:var(--c2);border:1px solid var(--l)}
+ .box{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border:1px solid var(--l);border-radius:10px;background:var(--c2);color:var(--m);font-size:14px;line-height:1.5;text-decoration:none}.box b{font-size:15px;color:var(--t)}.box i{display:grid;place-items:center;width:36px;height:36px;margin-bottom:4px;border-radius:9px;background:var(--as);color:var(--a)}.box i :global(svg){width:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .box u,.box a{margin-top:auto;padding-top:8px;font-size:14px;font-weight:600;color:var(--a);text-decoration:none}a.box:hover{border-color:var(--a)}
+ .five{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.four{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:center}.flow .box{align-items:center;text-align:center;gap:0}.flow small{margin:0;font-size:13.5px;font-weight:400}.flow .on{background:var(--as);border-color:var(--a)}.nt{margin-top:12px;font-size:14px}
+ .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin:0;border:1px solid var(--l);border-radius:10px;overflow:hidden;background:var(--l)}.facts div{padding:12px 14px;background:var(--c)}dt{font-size:12.5px;font-weight:600}dd{margin:2px 0 0;color:var(--t);font-size:14.5px;line-height:1.5}dd a{color:var(--a)}
+ @media (max-width:900px){.five{grid-template-columns:1fr 1fr}.five .box:last-child{grid-column:1/-1}.facts{grid-template-columns:1fr 1fr}}
+ @media (max-width:600px){.cd{padding:16px}h1{font-size:24px}.four,.flow,.facts{grid-template-columns:1fr}.flow>span{justify-self:center;transform:rotate(90deg)}}
+</style>

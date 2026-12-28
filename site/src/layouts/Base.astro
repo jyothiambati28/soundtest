@@ -8,8 +8,9 @@ interface Props {
   title: string;
   description: string;
   schema?: object[];
+  noindex?: boolean;
 }
-const { title, description, schema = [] } = Astro.props;
+const { title, description, schema = [], noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const nav = [{ href: '/', name: 'Sound test', icon: 'sound' }, ...tests];
@@ -37,7 +38,7 @@ const promises = ['Runs in your browser', 'Your voice is never uploaded', 'No si
   </script>
   <title>{title}</title>
   <meta name="description" content={description} />
-  <link rel="canonical" href={canonical} />
+  {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
   <meta property="og:type" content="website" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
