@@ -4,6 +4,7 @@ import CardHead from './CardHead.astro';
 import { apps } from '../data/home';
 
 const icons: Record<string, string> = {
+  youtube: '<rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>',
   zoom: '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/>',
   discord: '<path d="M4 5h16v11H9l-5 4z"/>',
   teams: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6M15 15c3 0 6 1.5 6 5"/>',
@@ -11,8 +12,8 @@ const icons: Record<string, string> = {
 };
 ---
 <section class="sec" id="apps">
-  <CardHead title="Sound works here but not in Zoom, Discord or games" badge="4 places" />
-  <p class="lead">If you hear the sounds here, your speakers work. Open the setting below and choose the same speakers.</p>
+  <CardHead title="Sound works here but not in YouTube, Zoom or games" badge="5 places" />
+  <p class="lead">If you hear the sounds here, your speakers work. Check the setting inside the app you use.</p>
   <div class="al">{apps.map((a) => (
     <div>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" set:html={icons[a.key]} />

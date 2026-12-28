@@ -62,3 +62,5 @@
 @media (min-width:901px){#hm .ffl ol:not([hidden]){display:grid;grid-template-columns:1fr 1fr;column-gap:32px}#hm .ffl ol li:nth-last-child(2):nth-child(odd){border:0}}
 @media (max-width:600px){#hm .ffl{margin:-12px -12px 0}#hm .ffh{display:none}#hm .ffl .fr>button{grid-template-columns:minmax(0,1fr) 64px 18px;gap:8px 12px;padding:10px 12px}#hm .ffl .fp{padding:4px 12px}#hm .ffl .stc.you{grid-row:2}}
 @media (prefers-reduced-motion:reduce){#hm .chev{transition:none}}
+/* Five apps: three, then two. */
+@media(min-width:901px){#hm #apps .al{grid-template-columns:repeat(6,minmax(0,1fr))}#hm #apps .al>div{grid-column:span 2}#hm #apps .al>div:nth-child(n+4){grid-column:span 3}}

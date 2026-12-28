@@ -6,9 +6,9 @@ import { bars } from '../data/bars';
 const lv: Record<string, [number, number]> = { nosound: [0, 0], silent: [100, 0], swapped: [100, 100], mono: [100, 100], crackle: [70, 70], quieter: [100, 40] };
 const list = (s: Step[]) => s.map(([t, , x, m], i) => `<li><i>${i + 1}</i><span><b>${t}</b>${x}</span><em>${m}</em></li>`).join('');
 ---
-  <section class="sec" id="fix"><CardHead title="One side silent, swapped or flat? Find the fix" badge="6 problems" />
+  <section class="sec" id="fix"><CardHead title="No sound, one side silent or swapped? Find the fix" badge="6 problems" />
    <div class="ffl"><div class="ffh" aria-hidden="true"><span>Problem</span><span>What plays</span><span>Status</span></div>
-   {faults.map((f) => <div class="fr" id={`fr-${f.key}`}><button aria-expanded="false" aria-controls={`fp-${f.key}`}><span class="sy"><b>{f.title}</b><small>{f.cause}</small></span><Fragment set:html={bars(lv[f.key][0], lv[f.key][1], f.key)} /><span class="stc" id={`sc-${f.key}`}>Not tested</span><span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
+   {faults.map((f) => <div class="fr" id={`fr-${f.key}`}><button aria-expanded="false" aria-controls={`fp-${f.key}`}><span class="sy"><b>{f.title}</b><small>{f.cause}</small></span><Fragment set:html={bars(lv[f.key][0], lv[f.key][1], f.key)} /><span class="stc" id={`sc-${f.key}`}>{['crackle', 'quieter'].includes(f.key) ? 'Listen for this' : 'Not tested'}</span><span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
     <div class="fp" id={`fp-${f.key}`}>
       {f.devices ? <><div class="devsw">{(['computer', 'phone'] as const).map((d, i) => <button aria-pressed={i ? 'false' : 'true'} data-dev={d}>{d === 'phone' ? 'Phone' : 'Computer'}</button>)}</div><ol data-p="computer" set:html={list(f.devices.computer)} /><ol data-p="phone" hidden set:html={list(f.devices.phone)} /></> : <ol set:html={list(f.steps)} />}
       {f.more && <a class="mo" href={f.more[0]}>{f.more[1]} →</a>}

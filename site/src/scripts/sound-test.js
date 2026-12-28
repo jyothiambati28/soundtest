@@ -139,7 +139,7 @@ function mark() {
   ROWS.forEach((k) => {
     const c = $('sc-' + k), mine = done && k === row, out = done && !mine && ['silent', 'swapped', 'mono', 'nosound'].includes(k);
     if (!done || !row) closeRow($('fr-' + k));
-    c.className = 'stc' + (mine ? ' you' : out ? ' none' : ''); c.textContent = mine ? 'Your result' : out ? 'Not found' : 'Not tested';
+    c.className = 'stc' + (mine ? ' you' : out ? ' none' : ''); c.textContent = mine ? 'Your result' : out ? 'Not found' : ['crackle', 'quieter'].includes(k) ? 'Listen for this' : 'Not tested';
   });
   if (done && row) openRow(row); // the matching fix opens by itself
 }

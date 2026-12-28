@@ -20,6 +20,7 @@ export const faults: {
 }[] = [
   { key: 'nosound', title: 'No sound at all', cause: 'Wrong output, muted, or silent mode', steps: [], devices: {
     computer: [
+      ['Check the power and cable', 'Speakers with their own power', 'Is the speaker’s light on? Check its power, its cable and its volume knob.', '10 s'],
       ['Pick the right output', 'Sound goes to a monitor, TV (HDMI) or Bluetooth', 'Windows: click the speaker icon in the taskbar › choose your speakers. Mac: System Settings › Sound › Output.', '30 s'],
       ['Unmute the tab and browser', 'The tab shows a crossed speaker', 'Right-click the tab › Unmute site. Also check the browser’s site settings allow sound.', '10 s'],
       ['Check the volume mixer', 'Only the browser is silent', 'Windows: right-click the speaker icon › Volume mixer › raise your browser.', '30 s'],
@@ -41,6 +42,7 @@ export const faults: {
     ['Try another device', 'Is it the computer or the speakers?', 'Play music from your phone through the same speakers. If both sides work, the computer is the cause.', '1 min'],
     ['Reconnect wireless earbuds', 'AirPods or other earbuds', 'Put both in the case for 30 seconds, then take them out. Still silent? Remove them in Bluetooth settings and pair again.', '1 min'],
     ['Push the cable in', 'Wired speakers', 'Unplug the silent side and plug it back in firmly.', '30 s'],
+    ['Check the cable between the speakers', 'Desktop speakers', 'In many sets, one speaker plugs into the other. Push both ends in firmly.', '30 s'],
     ['Swap the two speakers', 'Still silent', 'If the silence moves with the speaker, the speaker is faulty. If not, it’s the cable or port.', '2 min'],
   ], more: ['/headphone-test/', 'On headphones? Check each ear'] },
   { key: 'swapped', title: 'Left and right are swapped', cause: 'Plugs on the wrong sides, or a game setting', steps: [
@@ -50,7 +52,7 @@ export const faults: {
     ['No swap switch in Windows', 'Can’t move the plugs', 'Windows has balance, not swap. Use an equaliser app such as Equalizer APO.', '5 min'],
   ], more: ['/speaker-test/', 'Check the wiring of each speaker'] },
   { key: 'mono', title: 'Every sound plays on both sides', cause: 'Mono audio or Bluetooth Hands-Free mode', steps: [
-    ['Turn off Mono audio', 'Both sides always equal', 'Windows: Settings › Accessibility › Audio. iPhone: Accessibility › Audio/Visual.', '30 s'],
+    ['Turn off Mono audio', 'Both sides always equal', 'Windows: Settings › Accessibility › Audio. Mac: System Settings › Accessibility › Audio. iPhone: Accessibility › Audio/Visual. Android: search Settings for “Mono audio”.', '30 s'],
     ['Pick Stereo, not Hands-Free', 'Bluetooth headset', 'Choose the output named Stereo or Headphones in sound settings.', '30 s'],
     ['Close the call app', 'Sounds like a phone line', 'A call app holding the mic forces Hands-Free mode.', '30 s'],
   ], more: ['/headphone-test/', 'Test your headphones'] },
@@ -58,7 +60,7 @@ export const faults: {
     ['Lower the volume', 'Crackles at high volume', 'Turn down the speakers, then test again.', '10 s'],
     ['Try another cable or port', 'Crackles when you touch it', 'A worn cable or loose port is the usual cause.', '2 min'],
     ['Turn off enhancements', 'Windows', 'Sound settings › your device › turn off Audio enhancements.', '30 s'],
-    ['Move closer', 'Bluetooth', 'Walls and distance break up the signal.', '10 s'],
+    ['On Bluetooth? Move closer', 'Bluetooth', 'Walls and distance break up the signal.', '10 s'],
   ], more: ['/bass-test/', 'Buzz on deep notes? Run the bass test'] },
   { key: 'quieter', title: 'One side is quieter', cause: 'Balance, dirt in the mesh or a hearing setting', steps: [
     ['Center the balance', 'First thing to check', 'Make left and right the same level in sound settings.', '30 s'],
@@ -80,6 +82,7 @@ export const situations: { title: string; text: string; hear: Hear; fix: FaultKe
 ];
 
 export const apps = [
+  { key: 'youtube', name: 'YouTube', path: 'Speaker icon on the video › unmute it and turn it up', tip: 'Then right-click the tab › Unmute site.' },
   { key: 'zoom', name: 'Zoom', path: 'Settings › Audio › Speaker', tip: 'Press Test Speaker to check.' },
   { key: 'discord', name: 'Discord', path: 'User Settings › Voice & Video › Output Device', tip: 'Then raise Output Volume.' },
   { key: 'teams', name: 'Teams', path: 'Settings › Devices › Speaker', tip: 'Then make a test call.' },
@@ -88,12 +91,12 @@ export const apps = [
 
 // FAQ: [question, short answer, dot colour, full answer (may hold a link)]
 export const faq: [string, string, 'ok' | 'warn' | 'bad', string][] = [
+  ['How do I check if my left and right speakers work?', 'Press Start and listen', 'ok', 'Press Start. “Left channel” should come only from the left speaker, and “Right channel” only from the right. “Both channels” should sound like it comes from the middle. If all three are correct, press Yes. If not, press No and pick what you heard, and the matching fix opens.'],
+  ['Is my speaker broken, or is it a setting?', 'Try a second device', 'warn', 'Play music from another device, such as your phone, through the same speaker or headphones. If the problem is still there, it’s the speaker or its cable. If it sounds fine, it’s a setting on the first device: run this test there and follow the fix it opens.'],
   ['I can’t tell left from right. What should I do?', 'Move the speakers apart', 'ok', 'Sit in the middle and put the speakers at least one metre apart. Laptop speakers are very close together, so headphones make the sides much clearer. Then press Test again.'],
   ['Does this test surround speakers, like 5.1 or 7.1?', 'No, left and right only', 'warn', 'It plays two channels: left and right. Your center, rear and other speakers may stay silent here, and that is normal. It doesn’t mean they are broken.'],
   ['Should I pick Voice or Beeps?', 'Voice is easiest', 'ok', 'Voice says which side should be playing, so you can tell at once if it comes from the wrong place. Pick Beeps if you don’t want speech, or to compare how loud each side is.'],
-  ["Why do some problems say “Not found” and others “Not tested”?","It depends on your answer","ok","“Not found” appears once you finish the test, and means your answer ruled that problem out. Crackling and a quieter side stay “Not tested”, because a short sound can’t measure them. Listen for those yourself and open their rows if you hear them."],
   ["One side sounds quieter. Does the test catch that?","Only by ear","warn","This audio test checks where sound comes from, not how loud it is. Tap Left and Right under Your result to compare them at the same volume, or use the ← and → keys. If one is weaker, follow “One side is quieter”: balance first, then cleaning the mesh. For headphones, the <a href=\"/headphone-test/\">Headphone test</a> compares each ear."],
-  ["The test says Works, but a game still sounds swapped. Why?","A game setting","warn","Works here means your speakers and cables are fine, so the game is mixing the sides. Set its audio to Stereo or Headphones and turn off virtual surround or Windows Sonic. If footsteps still come from the wrong side, the game’s own setting is the cause, not your speakers."],
   ["Does it work with Bluetooth speakers and earbuds?","Yes, any connection","ok","The test plays through whatever output your device is using, wired or Bluetooth. A short Bluetooth delay is normal and doesn’t change the result. If a Bluetooth headset plays the same sound on both sides, it’s in Hands-Free mode: pick the Stereo output and close any call app."],
   ["Can I test on my phone?","Yes, use headphones","ok","Phone speakers sit too close together to separate left and right, so plug in headphones or earbuds and press Start the same way. If the phone stays silent, “No sound at all” opens on the Phone steps."],
 ];
