@@ -13,7 +13,7 @@ const buf = new Float32Array(2048);
 /* The mic: raw sound, so noise removal does not hide the room, keys or echo. */
 function cut() { token++; au?.pause(); au = null; try { tone?.stop(); } catch {} tone = null; }
 function hush(k: string) { cut(); for (const x of KEYS) if (x !== k && st[x] !== 'idle' && st[x] !== 'done') { st[x] = 'idle'; draw(x); } }
-let used = 0, idle = 0, mic = '';
+let used = 0, idle = 0, mic = '', heard = 0; // heard: seconds of real sound during the voice test
 // The mic was unplugged or its Bluetooth dropped while a test was listening.
 function lost() { const k = KEYS.find((x) => st[x] === (x === 'voice' ? 'talk' : 'play')); close(); if (k) { cut(); shutAs('lost', k); } }
 function shutAs(e: string, k: string) { res.voice = { ok: false, w: WORD[e], fix: FIX[e], to: e }; delete val.voice; if (k !== 'voice') { delete val[k]; st[k] = 'idle'; } st.voice = 'done'; last = 'voice'; drawAll(); }
@@ -21,7 +21,7 @@ function close() { clearInterval(idle); if (stream) $('.mnm').textContent = `Mic
 async function open() {
   if (stream?.getAudioTracks()[0]?.readyState === 'live') { await ac!.resume(); return ''; } close();
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return 'old';
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); ac = new AudioContext(); an = ac.createAnalyser(); an.fftSize = 2048; ac.createMediaStreamSource(stream).connect(an); await ac.resume(); used = performance.now(); idle = window.setInterval(() => { if (KEYS.some((k) => ['wait', 'talk', 'play'].includes(st[k]))) used = performance.now(); else if (performance.now() - used > 30000) close(); }, 1000); stream.getAudioTracks()[0].addEventListener('ended', lost); mic = (stream.getAudioTracks()[0].label.replace(/^(Default|Communications) - /, '').replace(/ \([0-9a-f]{4}:[0-9a-f]{4}\)$/i, '') || 'your default mic'); $('.mnm').textContent = 'Mic on: ' + mic; return ''; }
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); ac = new AudioContext(); an = ac.createAnalyser(); an.fftSize = 2048; ac.createMediaStreamSource(stream).connect(an); await ac.resume(); used = performance.now(); idle = window.setInterval(() => { if (KEYS.some((k) => ['wait', 'talk', 'play'].includes(st[k]))) used = performance.now(); else if (performance.now() - used > 30000) close(); }, 1000); stream.getAudioTracks()[0].addEventListener('ended', lost); mic = (stream.getAudioTracks()[0].label.replace(/^(Default|Communications) - /, '').replace(/ \([0-9a-f]{4}:[0-9a-f]{4}\)$/i, '') || 'your default mic'); $('.mnm').textContent = 'Mic on: ' + mic; $('[data-mic]').textContent = 'You tested: ' + mic; return ''; }
   catch (e) { const n = (e as DOMException)?.name; return n === 'NotFoundError' ? 'none' : n === 'NotReadableError' ? 'busy' : n === 'NotAllowedError' || n === 'SecurityError' ? 'blocked' : 'fail'; }
 }
 function frame() { an!.getFloatTimeDomainData(buf); let s = 0, m = 0, a = 0, b = 0; const w = (2 * Math.PI * 1000) / ac!.sampleRate; for (let i = 0; i < buf.length; i++) { const x = buf[i]; s += x * x; m = Math.max(m, Math.abs(x)); a += x * Math.cos(w * i); b += x * Math.sin(w * i); } return { rms: db(Math.sqrt(s / buf.length)), peak: db(m), hz: db((2 * Math.hypot(a, b)) / buf.length) }; }
@@ -34,9 +34,10 @@ const muted = (k: string, v: number[]) => { if (val.voice !== undefined || pick(
 // Keys against the voice. Runs again when the voice test changes.
 const rate = (): R => ((val.voice ?? -18) - val.keys! >= 20 ? { ok: true, w: 'Quiet keys' } : { ok: false, w: 'Loud keys', fix: 'fr-keys' });
 async function voice() {
-  if (!(await ready('voice'))) return; st.voice = 'talk'; left = TALK; hist = []; draw('voice');
+  if (!(await ready('voice'))) return; st.voice = 'talk'; left = TALK; heard = 0; hist = []; draw('voice');
   const parts: Blob[] = [], mr = new MediaRecorder(stream!), me = token; mr.ondataavailable = (e) => parts.push(e.data); mr.start(); let pk = -90;
-  const ok = await listen(TALK, (f, t) => { if (t > 0.3) pk = Math.max(pk, f.peak); bars(f.peak); const l = Math.max(1, Math.ceil(TALK - t)); if (l !== left) { left = l; draw('voice'); } });
+  let was = 0;
+  const ok = await listen(TALK, (f, t) => { if (t > 0.3) pk = Math.max(pk, f.peak); bars(f.peak); if (t > 0.3 && f.peak > -50 && heard < 0.15 && (heard += Math.min(t - was, 0.1)) >= 0.15) draw('voice'); was = t; const l = Math.max(1, Math.ceil(TALK - t)); if (l !== left) { left = l; draw('voice'); } });
   if (mr.state !== 'inactive') await new Promise<void>((r) => { mr.onstop = () => r(); mr.stop(); }); if (!ok || me !== token) return;
   if (pk <= -60) return finish('voice', { ok: false, w: 'No sound', fix: 'fr-muted' }); val.voice = pk;
   if (clip) URL.revokeObjectURL(clip); clip = URL.createObjectURL(new Blob(parts, { type: mr.mimeType })); st.voice = 'play'; draw('voice'); const a = (au = new Audio(clip));
@@ -51,6 +52,11 @@ async function echo() {
   const g = ac!.createGain(), o = (tone = ac!.createOscillator()), t0 = ac!.currentTime; o.frequency.value = 1000; g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.15, t0 + 0.08); g.gain.setValueAtTime(0.15, t0 + 1.9); g.gain.linearRampToValueAtTime(0, t0 + 2); o.connect(g); g.connect(ac!.destination); o.start(); o.stop(t0 + 2.05);
   if (!(await listen(2, (f, t) => { if (t > 0.5 && t < 1.8) v.push(f.hz); }))) return; leak = pick(v, 0.5) - pick(base, 0.5) >= 10 && pick(v, 0.5) > -75; st.echo = 'ask'; draw('echo');
 }
+// Play the same 5 seconds again, without losing the result.
+async function replay(b: HTMLButtonElement) {
+  hush('voice'); const me = token, done = !!res.voice, a = (au = new Audio(clip)); if (done) { b.textContent = 'Playing…'; b.disabled = true; } else { st.voice = 'play'; draw('voice'); }
+  await new Promise<void>((r) => { a.onended = a.onpause = a.onerror = () => r(); a.play().catch(() => r()); }); if (me !== token) return; if (!done) st.voice = 'ask'; draw('voice');
+}
 const run: Record<string, () => void> = { voice, noise, keys, echo };
 function reset(k: string) { if (st[k] !== 'idle' && st[k] !== 'done') cut(); delete res[k]; delete val[k]; note[k] = ''; st[k] = 'idle'; if (k === 'voice') { hist = []; paint(); if (clip) { URL.revokeObjectURL(clip); clip = ''; } } }
 /* screen */
@@ -64,7 +70,7 @@ function draw(k: string) {
   const c = $('#t-' + k), s = st[k], r = res[k], go = goKey() === k ? 'go' : ''; c.dataset.s = s;
   if (k === 'voice') {
     const no = shut(); $('.xs', c).textContent = r ? (no ? no[0] : r.ok ? 'You sound clear' : r.w === 'No sound' ? 'No sound reached the page' : r.w === 'No playback' ? 'You heard nothing back' : 'Your voice is ' + r.w.toLowerCase()) : s === 'wait' ? 'Allow your mic' : s === 'talk' ? `Talk now: ${left}` : s === 'play' ? 'Playing: your voice' : s === 'ask' ? 'Did you sound clear?' : s === 'wrong' ? 'What was wrong?' : 'Ready to test';
-    $('.xa', c).innerHTML = r ? end(k, go) + btn('start', 'Test again') : s === 'wait' ? '<small>Press Allow in the box your browser shows.</small>' : s === 'talk' ? '<small>Say what you would say in a match or a call.</small>' : s === 'play' ? '<small>This is what your mic picks up.</small>' : s === 'ask' ? btn('ok', '✓ Yes') + btn('no', '✕ No') : s === 'wrong' ? ['Crackly', 'Muffled', 'Heard nothing'].map((x) => btn('w', x)).join('') : btn('start', 'Start', go) + '<small>Talk for 5 seconds, then hear yourself.</small>';
+    $('.xa', c).innerHTML = r ? end(k, go) + btn('start', 'Test again') + (clip && val.voice !== undefined ? btn('replay', 'Play again') : '') : s === 'wait' ? '<small>Press Allow in the box your browser shows.</small>' : s === 'talk' ? (heard >= 0.15 ? '<small class="yes">✓ Your mic works. Keep talking.</small>' : '<small>Say what you would say in a match or a call.</small>') : s === 'play' ? '<small>This is what your mic picks up.</small>' : s === 'ask' ? btn('ok', '✓ Yes') + btn('no', '✕ No') + btn('replay', 'Play again', 'sub') : s === 'wrong' ? ['Crackly', 'Muffled', 'Heard nothing'].map((x) => btn('w', x)).join('') : btn('start', 'Start', go) + '<small>Talk for 5 seconds, then hear yourself.</small>';
     const e = $('.xh em', c); e.textContent = r ? r.w : 'Not tested'; e.className = r ? (r.ok ? 'ok' : 'bad') : ''; return;
   }
   const n = val[k]; let t = '', h = ''; meters();
@@ -85,7 +91,7 @@ function verdict(): [string, string, string, string, string] {
 function drawAll() {
   if (res.keys && res.keys.ok !== null) res.keys = rate(); KEYS.forEach(draw); const n = KEYS.filter((k) => res[k]).length, no = shut(); $('[data-cnt]').textContent = n + ' of 4 done';
   for (const k of KEYS) { const e = $(`[data-r=${k}] em`), r = res[k]; e.textContent = r ? r.w + (val[k] !== undefined && k !== 'voice' ? `, ${val[k]} dB` : '') : k === next() && !no ? 'Next' : 'Not tested'; e.className = r ? (r.ok === false ? 'bad' : 'ok') : k === next() && !no ? 'nx' : ''; }
-  const v = $('.nv'); if (no) { v.className = 'nv bad'; v.innerHTML = `<b>${no[0]}</b><p>${no[1]}</p>`; } else if (n < 4) { v.className = 'nv'; v.innerHTML = '<b>Final result</b><p>Finish all four tests to see if your mic is ready for voice chat.</p>'; } else { const [c, t, p, to, l] = verdict(); v.className = 'nv ' + c; v.innerHTML = `<b>${t}</b><p>${p}</p><div>${to ? `<button type="button" class="go" data-to="${to}">${l}</button>` : ''}<button type="button" data-copy>Copy result</button></div>`; }
+  const v = $('.nv'); if (no) { v.className = 'nv bad'; v.innerHTML = `<b>${no[0]}</b><p>${no[1]}</p>`; } else if (n < 4 && res.voice) { const ok = !!res.voice.ok, x = ok ? ['', 'Your mic works', 'You sound clear. The next three tests check your room, keys and echo.'] : verdict(); v.className = 'nv ' + (ok ? 'ok' : 'bad'); v.innerHTML = `<b>${x[1]}</b><p>${x[2]}</p>`; } else if (n < 4) { v.className = 'nv'; v.innerHTML = '<b>Final result</b><p>Finish all four tests to see if your mic is ready for voice chat.</p>'; } else { const [c, t, p, to, l] = verdict(); v.className = 'nv ' + c; v.innerHTML = `<b>${t}</b><p>${p}</p><div>${to ? `<button type="button" class="go" data-to="${to}">${l}</button>` : ''}<button type="button" data-copy>Copy result</button></div>`; }
   const m: Record<string, [string, boolean] | undefined> = {}, r = res.voice, lv = val.voice === undefined ? '' : `Loudest ${val.voice} dB`;
   if (r?.to) { if (r.fix) m[r.fix.slice(3)] = [r.w, false]; } else if (r) { m.blocked = m.busy = m.none = ['Mic works', true]; m.muted = r.w === 'No sound' ? ['No sound', false] : ['Mic works', true]; if (lv) { m.quiet = [lv, r.w !== 'Too quiet']; m.loud = [r.w === 'Crackly' ? 'Crackly' : lv, !/loud|Crackly/.test(r.w)]; } if (r.w === 'Muffled') m.call = ['Muffled', false]; }
   if (res.noise) m.noise = [`Your room: ${val.noise} dB`, !!res.noise.ok]; if (res.keys && res.keys.ok !== null && val.keys !== undefined) m.keys = [`Your keys: ${val.keys} dB`, !!res.keys.ok]; if (res.echo) m.echo = [res.echo.w, !!res.echo.ok];
@@ -100,7 +106,7 @@ $('#test').addEventListener('click', async (e) => {
   else if ('all' in t.dataset) { cut(); KEYS.forEach(reset); close(); $('.mnm').textContent = 'Nothing is saved or sent.'; last = 'voice'; drawAll(); }
   else if (t.dataset.to) t.dataset.to[0] === '/' ? (location.href = t.dataset.to) : goTo(t.dataset.to);
   else if ('copy' in t.dataset) { const x = 'Mic test: ' + $('.nv b').textContent + '\n' + $$('.nr').map((r) => $('span', r).textContent + ': ' + $('em', r).textContent).join('\n'); try { await navigator.clipboard.writeText(x); t.textContent = 'Copied'; } catch { t.textContent = 'Could not copy'; } setTimeout(() => (t.textContent = 'Copy result'), 1800); }
-  else if (a === 'start') run[k](); else if (a === 'fix') { const x = res[k].fix!; x[0] === '/' ? (location.href = x) : goTo(x); }
+  else if (a === 'start') run[k](); else if (a === 'replay') replay(t as HTMLButtonElement); else if (a === 'fix') { const x = res[k].fix!; x[0] === '/' ? (location.href = x) : goTo(x); }
   else if (a === 'ok') finish('voice', { ok: true, w: 'Clear' }); else if (a === 'no') { st.voice = 'wrong'; draw('voice'); }
   else if (a === 'w') { const w = t.textContent!; finish('voice', w === 'Crackly' ? { ok: false, w, fix: 'fr-loud' } : w === 'Muffled' ? { ok: false, w, fix: 'fr-call' } : { ok: false, w: 'No playback', fix: '/headphone-test/' }); }
   else if (a === 'skip') finish('keys', { ok: null, w: 'Skipped' });

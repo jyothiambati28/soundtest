@@ -16,7 +16,7 @@ const cards = [
         <div class={c.live ? 'mwm live' : 'mwm'} set:html={bars(c.live)} />
         <small>Do this</small>
         <b>{c.b}</b>
-        <p>{c.p}</p>
+        {c.live && <em class="mwn" data-mic>Test your voice to see its name here</em>}<p>{c.p}</p>
       </div>
     ))}
   </div>
@@ -27,7 +27,7 @@ const cards = [
   .mwc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;background:var(--b-fff);border:1px solid var(--l-e3e8ee);border-radius:12px;padding:18px 16px;border-top:3px solid var(--l-9cc9c4)}
   .mwc.no{border-top-color:var(--l-e2b4b4)}
   .mwc small{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--x-64748b);font-weight:700}
-  .mwc b{font-size:16px;color:var(--x-111827)}.mwc p{margin:0;font-size:14px;color:var(--x-4b5563)}
+  .mwc b{font-size:16px;color:var(--x-111827)}.mwn{font-style:normal;font-size:14px;font-weight:600;color:var(--x-0f5f58);background:var(--b-e6f4f2);border-radius:8px;padding:5px 12px;max-width:100%;overflow-wrap:anywhere}.mwc p{margin:0;font-size:14px;color:var(--x-4b5563)}
   .mwm{background:var(--b-f8fafc);border:1px solid var(--l-eef2f6);border-radius:10px;padding:6px 14px}
   .mwm.live rect{transform-origin:center;transform-box:fill-box;animation:mwb 1.1s ease-in-out infinite alternate}
   .mwm.live rect:nth-child(2n){animation-delay:.3s}.mwm.live rect:nth-child(3n){animation-delay:.6s}
