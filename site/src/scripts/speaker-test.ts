@@ -15,7 +15,7 @@ const st: Record<string, string> = { lr: 'idle', tone: 'idle', wire: 'idle' };
 let last = 'lr', pk = '', on = '', auto = true, sound = 'voice', hz = 40, lowAt = 0, note = 100, token = 0;
 const res: Record<string, R> = {}, before: Record<string, string> = {};
 let kind = -1, smp = '';
-const normal = () => kind >= 0 && !!lowAt && lowAt <= kinds[kind][1] * 1.6;
+const normal = () => kind >= 0 && !!lowAt && lowAt <= Math.max(56, kinds[kind][1] * 1.6);
 /* sound */
 let ac: AudioContext | null = null, kill: (() => void) | null = null, main: GainNode | null = null; // main: the volume slider, live
 const vol = () => (+$<HTMLInputElement>('#xvol').value / 100) ** 1.5;

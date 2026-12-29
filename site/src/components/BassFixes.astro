@@ -1,6 +1,7 @@
 ---
 // Bass page: fix rows with a picture, a level chart and a step path. bass-test.ts marks the row that matches.
 import { fixes } from '../data/bass';
+import { resetIcon } from '../scripts/speaker-cards';
 const { items = fixes } = Astro.props;
 // Small scene per problem, light style.
 const scene: Record<string, string> = {
@@ -8,6 +9,8 @@ const scene: Record<string, string> = {
   boom: `<path d="M20 20V90H150" stroke="var(--k-cbd5e1)" stroke-width="4" fill="none"/><rect x="26" y="62" width="22" height="24" rx="3" fill="var(--p-475569)"/><g fill="none" stroke="#D97706" stroke-width="2"><path d="M54 74a20 20 0 0 1 0 0"/><path d="M58 60a28 28 0 0 1 4 30" opacity=".9"/><path d="M68 50a40 40 0 0 1 6 44" opacity=".6"/><path d="M80 40a54 54 0 0 1 8 52" opacity=".35"/></g>`,
   dip: `<rect x="14" y="14" width="140" height="80" rx="6" fill="var(--p-f8fafc)" stroke="var(--k-cbd5e1)"/><rect x="22" y="22" width="20" height="16" rx="3" fill="var(--p-475569)"/><path d="M44 30Q80 10 104 58" stroke="#3F8F87" stroke-width="2" fill="none"/><path d="M150 70Q130 40 108 58" stroke="#3F8F87" stroke-width="2" fill="none" stroke-dasharray="4 3"/><rect x="96" y="56" width="24" height="18" rx="5" fill="var(--p-e2e8f0)" stroke="#94A3B8"/><path d="M102 44l12 12M114 44l-12 12" stroke="#D97706" stroke-width="2.5"/>`,
   thin: `<rect x="20" y="50" width="30" height="34" rx="4" fill="var(--p-0f766e)"/><rect x="122" y="36" width="24" height="48" rx="4" fill="var(--p-475569)"/><path d="M54 60q8-12 16 0t16 0 16 0" stroke="#5FB3AA" stroke-width="2" fill="none"/><path d="M70 74q8 12 16 0t16 0 16 0" stroke="#D97706" stroke-width="2" fill="none"/>`,
+  quiet: `<rect x="52" y="22" width="52" height="60" rx="6" fill="var(--p-475569)"/><circle cx="78" cy="52" r="17" fill="#94A3B8"/><circle cx="78" cy="52" r="6" fill="var(--p-475569)"/><path d="M118 44l16 16M134 44l-16 16" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>`,
+  dist: `<rect x="24" y="24" width="40" height="58" rx="5" fill="var(--p-475569)"/><circle cx="44" cy="62" r="12" fill="#94A3B8"/><circle cx="44" cy="38" r="5" fill="#94A3B8"/><path d="M76 66l8-26h12l12 26h12l12-26h12" stroke="#D97706" stroke-width="2.5" fill="none" stroke-linejoin="round"/>`,
   early: `<path d="M40 72h70l10 10H30z" fill="var(--p-cbd5e1)"/><rect x="46" y="30" width="58" height="42" rx="4" fill="var(--p-475569)"/><g fill="#5FB3AA"><rect x="128" y="70" width="8" height="12"/><rect x="138" y="58" width="8" height="24"/></g><g fill="var(--p-e2e8f0)"><rect x="148" y="46" width="8" height="36"/><rect x="158" y="34" width="8" height="48"/></g>`,
   seal: `<ellipse cx="70" cy="56" rx="26" ry="30" fill="var(--p-f1f5f9)" stroke="var(--k-cbd5e1)"/><rect x="84" y="44" width="34" height="24" rx="12" fill="var(--p-475569)"/><rect x="74" y="48" width="12" height="16" rx="5" fill="#94A3B8"/><path d="M78 40q-6-8 0-14M76 74q-6 8 0 14" stroke="#D97706" stroke-width="2" fill="none"/>`,
 };
@@ -16,10 +19,10 @@ const chart = (d: string) => `<svg viewBox="0 0 60 22" preserveAspectRatio="none
 <section class="bs-box" id="fixes">
   <h2>Rattles, booms or thin bass? Find the fix</h2>
   <p class="lead">Your bass check marks the row that matches. Open a row for the steps, in order.</p>
-  <div class="bs-fx">{items.map(([k, t, cause, sig, steps]) => (
+  <div class="bs-f2">{[items.slice(0, 4), items.slice(4)].map((part) => <div class="bs-fx">{part.map(([k, t, cause, sig, steps]) => (
     <details class="bs-fr" id={`fix-${k}`}>
-      <summary><span class="bs-fa"><svg viewBox="8 12 160 82" aria-hidden="true" set:html={scene[k]} /></span><span class="bs-ft"><b>{t}</b><small>{cause}</small></span><span class="bs-fc" set:html={chart(sig)} /><em data-fix-st>{['rat', 'early', 'thin'].includes(k) ? 'Not tested' : ''}</em><i aria-hidden="true">⌄</i></summary>
-      <ol>{steps.map(([st, when, how, time], n) => <li><span class="bs-fn">{n + 1}</span><b>{st}</b><em>{when}</em><p>{how}</p>{time !== '—' && <small>{time}</small>}</li>)}</ol>
+      <summary><span class="bs-fa"><svg viewBox="8 12 160 82" aria-hidden="true" set:html={scene[k]} /></span><span class="bs-ft"><b>{t}</b><small>{cause}</small></span><span class="bs-fc" set:html={chart(sig)} /><em data-fix-st>{['rat', 'early', 'thin', 'quiet'].includes(k) ? 'Not tested' : ''}</em><i aria-hidden="true">⌄</i></summary>
+      {k === 'thin' && <div class="bs-ph" id="t-ph" data-s="idle"><button type="button" class="qr" data-reset="ph" aria-label="Reset the switch test" title="Reset this test" set:html={resetIcon} /><div class="pw"><svg viewBox="0 0 200 74" aria-hidden="true"><rect x="58" y="16" width="84" height="38" rx="19"/><circle class="kn" cx="77" cy="35" r="13"/><text x="38" y="40">0°</text><text x="166" y="40">180°</text></svg><i><s></s></i></div><p class="qs" role="status"></p><div class="qa"></div></div>}<ol>{steps.map(([st, when, how, time], n) => <li><span class="bs-fn">{n + 1}</span><b>{st}</b><em>{when}</em><p>{how}</p>{time !== '—' && <small>{time}</small>}</li>)}</ol>{k === 'rat' && <button type="button" class="bs-hold" data-hold hidden></button>}
     </details>
-  ))}</div>
+  ))}</div>)}</div>
 </section>

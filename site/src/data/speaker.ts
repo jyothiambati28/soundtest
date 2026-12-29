@@ -80,7 +80,7 @@ export const fixes: { key: string; title: string; cause: string; test: string; s
 ];
 
 // Lowest note each kind of speaker usually plays. Rough guide: check against real specs before launch.
-export const kinds: [string, number, string][] = [['Phone', 300, 'about 300 Hz'], ['Laptop', 200, 'about 200 Hz'], ['Small desk pair', 90, 'about 90 Hz'], ['Bookshelf pair', 55, 'about 55 Hz'], ['With a subwoofer', 35, 'about 35 Hz']];
+export const kinds: [string, number, string][] = [['Phone', 200, 'above 200 Hz'], ['Laptop', 150, 'about 150 Hz'], ['Small desk pair', 80, 'about 80 Hz'], ['Bookshelf pair', 50, 'about 50 Hz'], ['With a subwoofer', 25, 'about 25 Hz']];
 
 // Situations: each one comes from real owner questions on support forums.
 

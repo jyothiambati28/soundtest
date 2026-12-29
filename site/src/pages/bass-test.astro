@@ -1,9 +1,8 @@
 ---
-// Bass page: four tests, the result panel with a final answer, fixes, charts, cases and FAQs.
+// Bass page: three tests, the result panel with a final answer, fixes, charts, cases and FAQs.
 import Base from '../layouts/Base.astro';
 import Faq from '../components/Faq.astro';
-import Situations from '../components/Situations.astro';
-import { bass as situations } from '../data/situations';
+import BassTalk from '../components/BassTalk.astro';
 import BassFixes from '../components/BassFixes.astro';
 import '../styles/home.css';
 import '../styles/speaker.css';
@@ -13,17 +12,24 @@ import '../styles/speaker-page.css';
 import '../styles/headphone-page.css';
 import '../styles/bass.css';
 import { resetIcon } from '../scripts/speaker-cards';
-import { bands, reach, sounds, faq } from '../data/bass';
+import { bands, listen, sounds, faq } from '../data/bass';
 const L = (f: number, max = 200) => (Math.log(f / 20) / Math.log(max / 20)) * 100;
 // Rattle wave: 20 Hz wide on the left, 200 Hz tight on the right.
 let wave = ''; for (let x = 0; x <= 600; x += 1.5) wave += `${x ? 'L' : 'M'}${x} ${(40 - 33 * Math.sin((2 * Math.PI * 34 * (Math.pow(10, x / 600) - 1)) / 9)).toFixed(1)}`;
 
-const rows = [['low', 'Lowest bass'], ['rat', 'Rattle'], ['even', 'Even bass'], ['ph', 'Subwoofer switch']];
+const rows = [['low', 'Lowest bass'], ['rat', 'Rattle'], ['even', 'Boom check']];
+const device: Record<string, string> = {
+  phone: '<rect x="15" y="5" width="18" height="30" rx="4"/><path d="M22 30h4"/>',
+  laptop: '<rect x="10" y="8" width="28" height="19" rx="3"/><path d="M5 32h38"/>',
+  speakers: '<rect x="7" y="5" width="14" height="30" rx="3"/><rect x="27" y="5" width="14" height="30" rx="3"/><circle cx="14" cy="25" r="4"/><circle cx="34" cy="25" r="4"/><path d="M14 13h.01M34 13h.01"/>',
+  sub: '<rect x="9" y="5" width="30" height="30" rx="4"/><circle cx="24" cy="20" r="10"/><circle cx="24" cy="20" r="3"/>',
+  phones: '<path d="M10 25v-4a14 14 0 0 1 28 0v4"/><rect x="7" y="23" width="7" height="12" rx="3"/><rect x="34" y="23" width="7" height="12" rx="3"/>',
+};
 const pt = (t: number, r: number) => { const a = ((150 + 240 * t) * Math.PI) / 180; return [+(320 + r * Math.cos(a)).toFixed(1), +(118 + r * Math.sin(a)).toFixed(1)]; };
 const arc = (a: number, b: number, r: number) => `M${pt(a, r).join(' ')} A${r} ${r} 0 0 1 ${pt(b, r).join(' ')}`;
 const seg = bands.map(([k, n, , , r]) => { const [a, b] = r.replace(' Hz', '').split('–').map((x) => L(+x) / 100); const [x, y] = pt((a + b) / 2, 112); return { k, n, d: arc(a + 0.008, b - 0.008, 94), x, y: y + 5, end: x < 320 }; });
 const title = 'Bass Test: How Low Do Your Speakers or Headphones Go?';
-const description = 'Play four notes from 150 down to 25 Hz and see how low you hear. Then check for rattles, a booming note and subwoofer phase. Free, in your browser.';
+const description = 'Play four notes from 150 down to 25 Hz and see how low you hear. Then check for a rattle or a booming note. Free, in your browser.';
 const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, s, , a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: s + '. ' + a } })) }];
 ---
 <Base title={title} description={description} schema={schema}>
@@ -33,35 +39,26 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
    <div class="xst"><p class="xs" role="status"></p>
     <div class="xp"><svg viewBox="0 0 640 214" aria-hidden="true">{seg.map((s) => <g data-b={s.k}><path class="ba" d={s.d} /><text x={s.x} y={s.y} style={`text-anchor:${s.end ? 'end' : 'start'}`}>{s.n}</text></g>)}{[20, 30, 60, 100, 200].map((f) => { const [x, y] = pt(L(f) / 100, 70); return <text class="m" x={x} y={y + 4}>{f}</text>; })}<path class="nd" d="M320 118H372" /><circle class="hb" cx="320" cy="118" r="6" /><text class="bz" x="320" y="192"></text></svg></div>
     <div class="xa"></div></div>
-   <div class="xo"><span class="hint">Phones and laptops can’t play deep bass. Use headphones to hear more.</span><label class="xv">Volume <input type="range" id="xvol" min="0" max="100" value="50"><output id="xvo">50%</output></label></div></section>
-  <aside class="np" id="res"><div class="nh"><h2>Your result</h2><small data-cnt>0 of 4 done</small><button type="button" data-all>Reset all</button></div>
+   <div class="xo"><span class="hint">Start low. Deep notes sound quieter than they are.</span><label class="xv">Volume <input type="range" id="xvol" min="0" max="100" value="30"><output id="xvo">30%</output></label></div></section>
+  <aside class="np" id="res"><div class="nh"><h2>Your result</h2><small data-cnt>0 of 3 done</small><button type="button" data-all>Reset all</button></div>
    <div class="nv" role="status"></div>
    {rows.map(([k, n]) => <div class="nr" data-r={k}><span>{n}</span><em>Not tested</em></div>)}
    <div class="na">Also test: <a href="/speaker-test/">Speakers</a><a href="/headphone-test/">Headphones</a><a href="/mic-test/">Mic</a></div></aside>
   <div class="q3">
-   {[['rat', 'Rattle check', 'Does anything buzz?', 'For speakers'], ['even', 'Even bass', 'Are all notes equally loud?', 'For music'], ['ph', 'Subwoofer switch', 'Which side gives more bass?', 'Optional']].map(([k, n, t, who]) => <section class="qc" id={`t-${k}`} data-s="idle"><div class="qh"><div><h2>{n}<span class="fg">{who}</span></h2><p>{t}</p></div><button type="button" class="qr" data-reset={k} aria-label={`Reset ${n}`} title="Reset this test" set:html={resetIcon} /></div>
-    <div class="qp">{k === 'rat' ? <div class="rtw"><div class="rv"><svg viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true"><path d={wave} /></svg><i></i></div><small><span>Low</span><b>15 seconds</b><span>Higher</span></small></div> : k === 'even' ? <div class="ev">{[0, 1, 2, 3].map((i) => <button type="button" data-n={i} disabled><i></i><span></span></button>)}</div> : <div class="pw"><svg viewBox="0 0 200 74" aria-hidden="true"><rect x="58" y="16" width="84" height="38" rx="19"/><circle class="kn" cx="77" cy="35" r="13"/><text x="38" y="40">0°</text><text x="166" y="40">180°</text></svg><i><s></s></i></div>}</div>
+   {[['rat', 'Rattle check', 'Does anything buzz?', 'For speakers'], ['even', 'Boom check', 'Does one note boom?', 'For music and games']].map(([k, n, t, who]) => <section class="qc" id={`t-${k}`} data-s="idle"><div class="qh"><div><h2>{n}<span class="fg">{who}</span></h2><p>{t}</p></div><button type="button" class="qr" data-reset={k} aria-label={`Reset ${n}`} title="Reset this test" set:html={resetIcon} /></div>
+    <div class="qp">{k === 'rat' ? <div class="rtw"><div class="rv"><svg viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true"><path d={wave} /></svg><i></i></div><small><span>Low</span><b>15 seconds</b><span>Higher</span></small></div> : <div class="ev">{[0, 1, 2, 3].map((i) => <button type="button" data-n={i} disabled><i></i><span></span></button>)}</div>}</div>
     <p class="qs" role="status"></p><div class="qa"></div></section>)}
   </div>
  </div>
 </div>
 <BassFixes />
-  <section class="bs-box" id="reach">
-    <h2>Is your lowest note normal for your speakers?</h2>
-    <p class="lead">Typical lowest notes. Your own speakers may go a little higher or lower. <span data-you-note>Run the first test to add your line.</span></p>
-    <div class="bs-chart">
-      {reach.map(([n, f]) => (
-        <div class="bs-cr"><span>{n}</span><div class="bs-cb"><i style={`left:${L(f, 400)}%`}></i><small class={L(f, 400) > 80 ? "end" : ""} style={`left:${L(f, 400)}%`}>{f} Hz</small></div></div>
-      ))}
-      <div class="bs-cr bs-ax"><span></span><div class="bs-cb">{[20, 50, 100, 200, 400].map((t) => <small style={`left:${L(t, 400)}%`}>{t}</small>)}</div></div>
-      <div class="bs-yl"><div class="bs-you" data-you hidden><span>You: <b data-you-hz></b></span></div></div>
-    </div>
+  <section class="bs-box" id="reach"><h2>Your lowest note: normal or a problem?</h2><p class="lead">What are you listening on? Tap one.</p>
+    <div class="ls">{listen.map(([k, n]) => <button type="button" data-ls={k} aria-pressed="false"><svg viewBox="0 0 48 40" aria-hidden="true" set:html={device[k]} /><b>{n}</b></button>)}</div>
+    <div class="lr" hidden><div class="lt">{[['It should play', 'w'], ['You heard', 'y']].map(([t, r]) => <div data-row={r}><span>{t}</span>{[150, 80, 40, 25].map((f) => <i data-n={f}>{f} Hz</i>)}</div>)}</div><div class="lsay" role="status"><b></b><p></p><a href="#test"></a></div></div>
   </section>
-
-
   <section class="bs-box" id="music"><h2>What you hear in music, and what you miss</h2><p class="lead">The lowest note of each sound, checked against your own result.</p>
     <div class="mu">{sounds.map(([n, f]) => <div data-f={f}><b>{n}</b><span>{f} Hz</span><em>Not tested</em></div>)}</div></section>
-  <Situations title="Subwoofers, cars and earbuds: where low notes go wrong" lead="The bass you expect, the bass you get, and where to start." items={situations} />
+  <BassTalk />
 
 
 <Faq items={faq} title="FAQs" lead="Short answer first. Open one for what to press next." />

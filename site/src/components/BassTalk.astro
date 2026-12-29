@@ -1,0 +1,29 @@
+---
+// Bass page: six moments when a test or a fix helps. Same card style as the Mic page.
+import '../styles/talk.css';
+const T = 'var(--l-6fcabd)', R = 'var(--l-f2a7a0)', box = 'fill="var(--p-fff)" stroke="var(--l-cbd2da)" stroke-width="2"';
+const go = (x: number, c = T) => `<path d="M${x} 60h22m-7-7 7 7-7 7" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+const wave = (x: number, a: number, n: number, c: string) => `<path d="M${x} 60q7-${a} 14 0${' t14 0'.repeat(n)}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
+const sub = (x: number) => `<rect x="${x}" y="28" width="64" height="64" rx="8" ${box}/><circle cx="${x + 32}" cy="60" r="21" fill="none" stroke="${T}" stroke-width="5"/><circle cx="${x + 32}" cy="60" r="6" fill="${T}"/>`;
+const bars = (v: [string, number, string, string][]) => v.map(([t, h, c, k], i) => `<rect x="${62 + i * 62}" y="${84 - h}" width="46" height="${h}" rx="6" fill="${c}"/><text x="${85 + i * 62}" y="106" text-anchor="middle" class="${k}">${t}</text>`).join('');
+const tick = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="10" fill="${T}"/><path d="M${x - 4.5} ${y}l3.2 3.4 6-6.6" fill="none" stroke="var(--p-fff)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+const speaker = (x: number) => `<rect x="${x}" y="22" width="46" height="76" rx="7" ${box}/><circle cx="${x + 23}" cy="42" r="7" fill="${T}"/><circle cx="${x + 23}" cy="72" r="14" fill="none" stroke="${T}" stroke-width="5"/>`;
+const items = [
+  ['fix-thin', 'New subwoofer, small explosions', 'Action movies on Prime Video still sound thin from the couch. Try both sides of the switch on the back and keep the louder one.',
+    sub(28) + `<text x="150" y="40" class="r b">0°</text>${wave(184, 8, 9, R)}<text x="150" y="91" class="g b">180°</text><g transform="translate(0 26)">${wave(198, 34, 8, T)}</g>`],
+  ['t-rat', 'The car trunk buzzes', 'A deep bass track on YouTube Music makes something shake. Park, start low and press when it buzzes. You get the note to look for.',
+    wave(30, 34, 8, T) + `<path d="M170 60l8-20 9 40 9-40 9 40 9-40 9 40 8-20" fill="none" stroke="${R}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="92" y="106" text-anchor="middle" class="g b">Clean</text><text x="201" y="106" text-anchor="middle" class="r b">Buzz</text>${go(246, 'var(--l-a9b6c2)')}<text x="280" y="65" class="b">48 Hz</text>`],
+  ['t-low', 'A bass video plays nothing', 'Your laptop stays almost silent on a YouTube bass video. Play the notes one by one. Stopping near 150 Hz is normal for a laptop.',
+    bars([['150 Hz', 60, T, 'g b'], ['80', 10, 'var(--p-e2e8f0)', ''], ['40', 10, 'var(--p-e2e8f0)', ''], ['25', 10, 'var(--p-e2e8f0)', '']]) + '<text x="209" y="52" text-anchor="middle">too low for a laptop</text>'],
+  ['t-even', 'Explosions hide the footsteps', 'In Battlefield 6, every blast turns into one long boom. Play four notes and tap the one that jumps out. They should sound about equal.',
+    bars([['100', 36, T, ''], ['80', 36, T, ''], ['60 Hz', 70, R, 'r b'], ['45', 36, T, '']])],
+  ['fix-seal', 'Earbuds with weak bass', 'Bass Booster is on, but your earbuds still sound thin. Press them in gently. If the bass grows, try a bigger ear tip.',
+    `<text x="40" y="46" class="r b">Loose</text><rect x="130" y="32" width="190" height="20" rx="6" fill="var(--p-e2e8f0)"/><rect x="130" y="32" width="50" height="20" rx="6" fill="${R}"/><text x="40" y="86" class="g b">Pressed in</text><rect x="130" y="72" width="190" height="20" rx="6" fill="var(--p-e2e8f0)"/><rect x="130" y="72" width="164" height="20" rx="6" fill="${T}"/>`],
+  ['test', 'Checking used speakers', 'You find a pair on Facebook Marketplace. Run the tests before you pay. “Deep, clean bass” is the best result you can get.',
+    speaker(40) + speaker(98) + [['Plays low', 30], ['No buzz', 60], ['Even notes', 90]].map(([t, y]) => tick(196, +y) + `<text x="214" y="${+y + 5}" class="b">${t}</text>`).join('')],
+];
+---
+<section class="hc" id="who"><h2>Subwoofers, cars and earbuds: where low notes go wrong</h2>
+ <div class="tk">{items.map(([to, t, p, pic]) => <a class="tkc" href={`#${to}`}>
+  <svg viewBox="0 0 360 120" aria-hidden="true" set:html={pic} /><h3>{t}</h3><p>{p}</p></a>)}</div>
+</section>
