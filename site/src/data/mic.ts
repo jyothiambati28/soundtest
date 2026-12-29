@@ -14,7 +14,6 @@ export const fixes: [string, string, string, string, string[]][] = [
   ["call","Voice sounds muffled on Bluetooth","Using a Bluetooth headset mic switches it to Hands-Free mode.","<path d=\"M12 30v-6a12 12 0 0 1 24 0v6\"/><rect x=\"9\" y=\"28\" width=\"7\" height=\"10\" rx=\"2\"/><rect x=\"32\" y=\"28\" width=\"7\" height=\"10\" rx=\"2\"/>",["This is normal for Bluetooth. Use the laptop or a USB mic for talking, and keep the headset for listening.","Windows: pick the Hands-Free version of the headset only as the input."]],
 ];
 export const faq: [string, string, 'ok' | 'warn' | 'bad', string][] = [
-  ["Why does my mic work here but nobody hears me in my game or call?","Likely your app settings","ok","If the result says Clear here, your mic and browser are fine. The problem is in the game or chat app. Check its input device, push-to-talk and mute settings."],
   ["Can I test my AirPods or a Bluetooth headset?","Yes, connect it first","ok","Connect it, then pick it as the input in your sound settings. Press Start and check that its name shows under the test. Many Bluetooth headsets sound thinner while the mic is on. That is normal."],
   ["How do I know which mic is being tested?","Look under the test","ok","After you allow the mic, its name shows under the test and stays there. To test another mic, pick it in your sound settings, reload the page and press Start."],
   ["Does this work on a phone?","Yes, in the browser","ok","Press Start and allow the mic. Hold the phone as you do in a call and talk for 5 seconds. In Keyboard noise, press No keyboard to skip it."],
@@ -22,7 +21,6 @@ export const faq: [string, string, 'ok' | 'warn' | 'bad', string][] = [
   ["Why does my voice sound strange when I hear it back?","Normal for most people","ok","You usually hear yourself partly through your own head, so a recording often sounds thinner. Listen for crackle or a muffled sound, not for whether you like it. Press Play again to check."],
   ["Does Ready to talk mean my mic is good quality?","It is ready for calls","ok","It means your voice is loud enough and clear to you, with little noise and no echo. It does not rate the mic for music or studio recording."],
   ["Why is my room noisier here than in Discord?","This page skips noise removal","ok","Discord and call apps clean your sound before others hear it. This page asks the browser to leave that off, so you see what the mic really picks up. If your room is quiet here, it will be quiet there too."],
-  ["I hear nothing when my voice plays back. Why?","Check your output next","warn","If the bars moved while you talked, your mic works. Choose No, then Heard nothing. The problem is your headphones or speakers, so run the Headphone or Speaker test next."],
   ["Is my voice saved or sent anywhere?","No, it stays here","ok","Nothing starts until you press Start and allow the mic. The 5 seconds stay in your browser and are gone when you test again or close the page. Nothing is uploaded."],
 ];
 // The small label each fix row shows before a test has run.

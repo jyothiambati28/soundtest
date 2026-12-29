@@ -96,8 +96,6 @@ function drawAll() {
   if (r?.to) { if (r.fix) m[r.fix.slice(3)] = [r.w, false]; } else if (r) { m.blocked = m.busy = m.none = ['Mic works', true]; m.muted = r.w === 'No sound' ? ['No sound', false] : ['Mic works', true]; if (lv) { m.quiet = [lv, r.w !== 'Too quiet']; m.loud = [r.w === 'Crackly' ? 'Crackly' : lv, !/loud|Crackly/.test(r.w)]; } if (r.w === 'Muffled') m.call = ['Muffled', false]; }
   if (res.noise) m.noise = [`Your room: ${val.noise} dB`, !!res.noise.ok]; if (res.keys && res.keys.ok !== null && val.keys !== undefined) m.keys = [`Your keys: ${val.keys} dB`, !!res.keys.ok]; if (res.echo) m.echo = [res.echo.w, !!res.echo.ok];
   $$('[data-chip]').forEach((c) => { const x = m[c.dataset.chip!], d = c.closest('details')!; c.textContent = x ? x[0] : c.dataset.def!; c.className = 'yc ' + (x ? (x[1] ? 'ok' : 'bad') : ''); if (x && !x[1]) { if (!d.dataset.auto) { d.open = true; d.dataset.auto = '1'; } } else if (d.dataset.auto) { d.open = false; delete d.dataset.auto; } });
-  $$('[data-tm]').forEach((e) => { const x = res[e.dataset.tm!] ? val[e.dataset.tm!] : undefined; $('s', e).style.width = (x === undefined ? 0 : pc(x)) + '%'; $('em', e).textContent = x === undefined ? 'Not tested' : x + ' dB'; });
-  $('[data-gap]').textContent = res.voice && res.noise && val.voice !== undefined ? `Your voice is ${val.voice - val.noise!} dB louder than your room.` : 'Shaded: a good level for your loudest word, -30 to -6 dB.';
 }
 function goTo(id: string) { const e = document.getElementById(id); if (!e) return; if (e instanceof HTMLDetailsElement) e.open = true; e.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }
 $('#test').addEventListener('click', async (e) => {

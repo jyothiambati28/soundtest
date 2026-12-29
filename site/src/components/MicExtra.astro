@@ -4,7 +4,7 @@ const dist = [['Close', 'one finger away'], ['Hand width', 'about 10 cm'], ['Arm
 ---
 <section class="hc mx" id="dist">
   <div class="mx-h"><h2>How far should the mic be?</h2><button type="button" class="mx-r" data-clear>Reset</button></div>
-  <p class="lead">Press Measure, then say “testing one two three” at each distance. The one in the Good zone (-30 to -6 dB) gets marked Best.</p>
+  <p class="lead">Too far sounds quiet, and too close sounds crackly. Press Measure and say “testing one two three” at each distance. The right one gets marked Best.</p>
   <div class="mx-dist">{dist.map(([t, s], i) => (
     <div class="d" data-i={i}><b>{t}</b><small>{s}</small><span class="bar"><i></i></span><span class="mx-ft"><em data-v>Not measured</em><button type="button" data-m>Measure</button></span><strong>Best</strong></div>
   ))}</div>
