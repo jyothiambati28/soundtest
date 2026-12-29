@@ -38,7 +38,7 @@ const schema = [
 <Base title={title} description={description} schema={schema}>
 <div id="hm" class="x">
  <div class="pg hs" id="test">
-  <section class="xm" data-c="lr" id="t-lr" aria-labelledby="xh"><div class="xh"><h1 id="xh">Speaker test</h1><span>Left and right</span><em>Not tested</em><button type="button" class="rst" data-reset aria-label="Reset Left and right" title="Reset this test" set:html={resetIcon} /></div>
+  <section class="xm" data-c="lr" id="t-lr" aria-labelledby="xh"><div class="xh"><h1 id="xh">Speaker test</h1><em>Not tested</em><button type="button" class="rst" data-reset aria-label="Reset Left and right" title="Reset this test" set:html={resetIcon} /></div>
    <div class="xst"><p class="xs" role="status"></p><div class="xp"></div><div class="xa"></div></div>
    <div class="xo"><button type="button" id="auto2" role="switch" aria-checked="true">Auto-play<i></i></button><div class="xf"><span>Sound</span><div class="xg2" data-o="sound"><button data-x="voice" aria-pressed="true">Voice</button><button data-x="beeps" aria-pressed="false">Beeps</button></div></div>
     <label class="xv">Volume <input type="range" id="xvol" min="0" max="100" value="30"><output id="xvo">30%</output></label></div></section>
@@ -50,7 +50,6 @@ const schema = [
  </div>
 
  <section class="sec" id="fix"><CardHead title="No sound, buzz or weak bass: what to do next" badge={`${fixes.length} problems`} />
-  <p class="lead">After the test, the matching fix opens by itself. Or choose what is wrong.</p>
   <div class="gtabs" role="group" aria-label="What is wrong with the sound?">{fixGroups.map(([n, p], i) => <button type="button" data-grp={i} aria-expanded="false" aria-controls={`gp-${i}`}><Fragment set:html={fixPic(p)} /><b>{n}</b><small>Your result</small></button>)}</div>
   {fixGroups.map(([, , ks], i) => <div class="gpan" id={`gp-${i}`} hidden>
    {ks.map((k) => fixes.find((x) => x.key === k)!).map((f) => <div class="fr" id={`fr-${f.key}`} data-t={f.test}><button aria-expanded="false" aria-controls={`fp-${f.key}`}><Fragment set:html={fixPic(f.key)} /><span class="sy"><b>{f.title}</b><small>{f.cause}</small></span><span class="stc">Not tested</span><span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
@@ -66,7 +65,7 @@ const schema = [
   <section class="sec" id="dist"><CardHead title="Where should you sit?" badge="Drag to set" /><p class="lead">Make three equal sides: speaker, speaker, you.</p>
    <div id="xtri"></div><label class="xsl">Space between speakers <input type="range" id="xgap" min="6" max="30" value="12"></label><p class="xsay" id="xsay"></p></section>
  </div>
- <Situations bar title="New pair, noisy desk or used speakers: which one is you?" lead="What you expect, what you hear instead, and where to start." items={situations} />
+ <Situations bar title="New pair, noisy desk or used speakers: which one is you?" items={situations} />
  <Faq items={speakerFaq} title="FAQ" badge={speakerFaq.length} />
 </div>
 </Base>

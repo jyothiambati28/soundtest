@@ -181,6 +181,8 @@ root.addEventListener('click', (e) => {
 });
 const fix = (f: string) => { if (f.startsWith('home-')) location.href = '/#fr-' + f.slice(5); else open(f, true); };
 $('#xvol').oninput = () => { $('#xvo').textContent = $<HTMLInputElement>('#xvol').value + '%'; if (main && ac) main.gain.setTargetAtTime(vol(), ac.currentTime, 0.02); };
+// Leaving the tab stops the sound. A test that was playing goes back to its start.
+document.addEventListener('visibilitychange', () => { if (!document.hidden || !(kill || KEYS.some((k) => st[k] === 'play'))) return; cutSound(); pk = ''; smp = ''; smpDraw(); KEYS.forEach((k) => { if (st[k] === 'play') clear(k); }); paint(); });
 /* where to sit */
 const tri = () => { const m = +$<HTMLInputElement>('#xgap').value / 10, s = 60 + m * 46, h = s * 0.866, x = 220, top = 20, L = x - s / 2, Rr = x + s / 2, y = top + 14 + h; const box = (p: number, a: number) => `<rect x="${p - 13}" y="${top - 6}" width="26" height="22" rx="4" transform="rotate(${a} ${p} ${top + 5})"/>`; $('#xtri').innerHTML = `<svg viewBox="0 0 440 226" aria-hidden="true"><path d="M${L} ${top + 14}H${Rr}L${x} ${y}Z"/>${box(L, -30)}${box(Rr, 30)}<circle cx="${x}" cy="${y}" r="11"/><text x="${x}" y="${top + 6}">${m.toFixed(1)} m</text><text x="${x + s / 4 + 34}" y="${top + 20 + h / 2}">${m.toFixed(1)} m</text></svg>`; $('#xsay').innerHTML = `Sit <b>${m.toFixed(1)} m (${(m * 3.281).toFixed(1)} ft)</b> from each speaker.`; };
 $('#xgap').oninput = tri; tri(); paint();

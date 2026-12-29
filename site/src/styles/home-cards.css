@@ -42,14 +42,12 @@
  #hm .sec{padding:0 12px 12px}#hm .kh{margin:0 -12px 12px;padding:8px 12px}#hm .kb{display:none}#hm .faq{margin:0 -12px}#hm .fr>button{grid-template-columns:1fr 70px}#hm .stc{display:none}#hm .stc.you{display:block;grid-column:1/-1;justify-self:start}
  #hm .wr{grid-template-columns:1fr}#hm .wr>.lr{max-width:220px}#hm .gw{grid-template-columns:1fr}#hm .steps{grid-template-columns:1fr 1fr}#hm .g{grid-template-columns:1fr}#hm .gh{border-right:0;padding-bottom:0}
 }
-/* homepage: compact sections and the one-line safety card */
-#hm .sl{list-style:none;margin:12px 0 0;padding:13px 16px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 30px;background:var(--c);border:1px solid var(--l);border-radius:10px;font-size:14px;font-weight:600;color:var(--t)}
-#hm .sl li::before{content:'✓';margin-right:7px;color:var(--a);font-weight:700}
+/* homepage: compact sections */
 @media (min-width:901px){#hm #apps .al{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}#hm #apps .al>div{align-content:start}#hm #terms .gt{grid-template-columns:132px 1fr;align-items:center}#hm #terms .gp{padding:6px}#hm #terms .gp svg{height:64px}#hm #terms .gp text{display:none}}
 @media (max-width:600px){
   #hm #terms .gt{grid-template-columns:104px 1fr;align-items:center;gap:12px;padding:8px}#hm #terms .gp{padding:4px}#hm #terms .gp svg{height:52px}#hm :is(#terms .gp,#plugs .pp) text{display:none}#hm #terms .gx{padding:0}
   #hm #plugs .pd{display:grid;grid-template-columns:104px 1fr;gap:4px 12px;padding:10px}#hm #plugs .pd .pp{grid-area:1/1/3;align-self:start;padding:4px}#hm #plugs .pd p{grid-column:1/-1;margin-top:4px}
-  #hm .sl{display:grid;grid-template-columns:auto auto;font-size:13px;padding:12px;gap:6px 12px}
+  
 }
 /* homepage fixes: full-width rows, the arrow opens the steps */
 #hm #fix:has(.ffl){padding-bottom:0}#hm .ffl{margin:-14px -16px 0}

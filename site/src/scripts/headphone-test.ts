@@ -30,7 +30,7 @@ function gone() { const v = hz < 1000 ? Math.max(20, Math.round(hz)) : Math.roun
 async function dirAsk() { hush('dir'); st.dir = 'play'; draw('dir'); if (!(await wait(350)) || !(await play({ clicks: true, pan: order[got.length] / 2 - 1 }))) return; st.dir = 'ask'; draw('dir'); }
 function dirDone() { const hit = order.filter((o, i) => got[i] === o).length, by = (o: number) => got[order.indexOf(o)], side = order.every((o, i) => Math.sign(o - 2) === Math.sign(got[i] - 2)); finish('dir', got.every((g) => g === 2) ? { ok: false, w: 'Mono', fix: 'fr-mono' } : by(0) > 2 && by(4) < 2 ? { ok: false, w: 'Swapped', fix: 'fr-swap' } : hit >= 4 || (side && hit > 2) ? { ok: true, w: `${hit} of 5` } : { ok: false, w: `${hit} of 5`, fix: 'fr-dir' }); }
 function start(k: string) { hush(k); if (res[k]?.ok === false || (k === 'dir' && res.dir?.ok)) before[k] = res[k].w; delete res[k]; last = k; if (k === 'lr') { drawAll(); runLr(); } else if (k === 'bal') { st.bal = 'play'; drawAll(); play({ f: 1000 }); } else if (k === 'range') { drawAll(); sweep('low'); } else { got = []; order = [0, 1, 2, 3, 4]; for (let i = 4; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; } drawAll(); dirAsk(); } }
-function reset(k: string) { if (st[k] !== 'idle' && st[k] !== 'done') cut(); delete res[k]; delete before[k]; st[k] = 'idle'; if (k === 'dir') got = []; if (k === 'range') hz = lo = hi = 0; }
+function reset(k: string) { if ((st[k] !== 'idle' && st[k] !== 'done') || (k === 'lr' && on)) cut(); delete res[k]; delete before[k]; st[k] = 'idle'; if (k === 'dir') got = []; if (k === 'range') hz = lo = hi = 0; }
 /* screen */
 const next = () => KEYS.find((k) => !res[k]);
 const goKey = () => (st[last] !== 'done' ? last : last === 'lr' && res.lr?.ok === false ? 'lr' : next() || '');
@@ -80,7 +80,7 @@ function goTo(id: string) { if (id[0] === '/') { location.href = id; return; } c
 $('#test').addEventListener('click', async (e) => {
   const t = (e.target as HTMLElement).closest('button'); if (!t) return; const k = t.closest('[id^=t-]')?.id.slice(2) || '', a = t.dataset.a;
   if (t.dataset.reset) { reset(t.dataset.reset); last = next() || 'lr'; drawAll(); }
-  else if ('all' in t.dataset) { KEYS.forEach(reset); ck = ''; heard.clear(); drawCk(); last = 'lr'; drawAll(); }
+  else if ('all' in t.dataset) { cut(); KEYS.forEach(reset); ck = ''; heard.clear(); drawCk(); last = 'lr'; drawAll(); }
   else if (t.dataset.to) goTo(t.dataset.to);
   else if ('copy' in t.dataset) { const x = 'Headphone test: ' + $('.nv b').textContent + '\n' + $$('.nr').map((r) => $('span', r).textContent + ': ' + $('em', r).textContent).join('\n'); try { await navigator.clipboard.writeText(x); t.textContent = 'Copied'; } catch { t.textContent = 'Could not copy'; } setTimeout(() => (t.textContent = 'Copy result'), 1800); }
   else if (t.dataset.i) { got.push(+t.dataset.i); got.length < 5 ? dirAsk() : dirDone(); }
@@ -108,10 +108,12 @@ document.addEventListener('click', async (e) => {
   const x = e.target as Element, a = x.closest<HTMLAnchorElement>('a[href^="#"]'), b = x.closest<HTMLElement>('button'), d = b?.dataset || {};
   if (a && document.getElementById(a.hash.slice(1)) && !a.classList.contains('skip')) { e.preventDefault(); goTo(a.hash.slice(1)); return; }
   if (d.grp) { const y = b!.getAttribute('aria-expanded') === 'true'; $$('.gpan details').forEach((r) => ((r as HTMLDetailsElement).open = false)); group(y ? -1 : +d.grp); keep = !y; }
-  else if (d.ck) { hush(''); if (ck) { ck = ''; heard.clear(); drawAll(); } drawCk(d.ck); const buf = await clip(d.ck); if (await play({ buf })) { heard.add(d.ck); drawCk(); } else if (!on) $$('[data-ck]').forEach((q) => q.classList.remove('now')); }
+  else if (d.ck) { hush(''); if (ck) { ck = ''; heard.clear(); drawAll(); } drawCk(d.ck); const me = token, buf = await clip(d.ck); if (me !== token) return; if (await play({ buf })) { heard.add(d.ck); drawCk(); } else if (!on) $$('[data-ck]').forEach((q) => q.classList.remove('now')); }
   else if (d.ca) { ck = d.ca; drawCk(); drawAll(); }
   else if (d.dv) dev(+d.dv);
 });
+// Leaving the tab stops the sound. Low and high keeps its low result, and Direction offers Play again.
+document.addEventListener('visibilitychange', () => { if (!document.hidden || !(kill || KEYS.some((k) => st[k] === 'play'))) return; cut(); for (const k of KEYS) { if (st[k] === 'play') st[k] = k === 'dir' ? 'ask' : 'idle'; else if (st[k] === 'low') { st[k] = 'idle'; hz = 0; } else if (st[k] === 'high') st[k] = 'mid'; } drawCk(); drawAll(); });
 /* setting pictures inside a fix */
 const sTap = (n: string, r: string) => `<div class="tap"><span>${n}</span>${r}</div>`, sLine = (w: number) => `<u style="--w:${w}%"></u>`;
 const sShot = (title: string, body: string, say: string) => `<div class="sf"><div class="sw" aria-hidden="true"><header>${title}</header>${body}</div><p>${say}</p></div>`;

@@ -4,7 +4,7 @@ import CardHead from './CardHead.astro';
 import { situations } from '../data/home';
 import { bars } from '../data/bars';
 ---
-  <section class="sec" id="who"><CardHead title="Games, calls and music where the sound goes wrong" badge={`${situations.length} situations`} /><p class="lead">What should happen, what you hear instead, and the side that plays.</p>
+  <section class="sec" id="who"><CardHead title="Games, calls and music where the sound goes wrong" badge={`${situations.length} situations`} />
    <div class="wl">{situations.map((s) => <div class="wr">
      <div class="wt"><b>{s.title}</b><span>{s.text}</span></div>
      <div class="wc"><span>{s.hear[0]}</span><i aria-hidden="true">→</i><span class="w">{s.hear[1]}</span></div>

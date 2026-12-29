@@ -58,7 +58,7 @@ async function replay(b: HTMLButtonElement) {
   await new Promise<void>((r) => { a.onended = a.onpause = a.onerror = () => r(); a.play().catch(() => r()); }); if (me !== token) return; if (!done) st.voice = 'ask'; draw('voice');
 }
 const run: Record<string, () => void> = { voice, noise, keys, echo };
-function reset(k: string) { if (st[k] !== 'idle' && st[k] !== 'done') cut(); delete res[k]; delete val[k]; note[k] = ''; st[k] = 'idle'; if (k === 'voice') { hist = []; paint(); if (clip) { URL.revokeObjectURL(clip); clip = ''; } } }
+function reset(k: string) { if ((st[k] !== 'idle' && st[k] !== 'done') || (k === 'voice' && au)) cut(); delete res[k]; delete val[k]; note[k] = ''; st[k] = 'idle'; if (k === 'voice') { hist = []; paint(); if (clip) { URL.revokeObjectURL(clip); clip = ''; } } }
 /* screen */
 const next = () => KEYS.find((k) => !res[k]), shut = () => (res.voice?.to ? SHUT[res.voice.to] : null);
 const goKey = () => (st[last] !== 'done' ? last : last === 'voice' && res.voice?.ok === false ? 'voice' : next() || '');
@@ -111,6 +111,8 @@ $('#test').addEventListener('click', async (e) => {
   else if (a === 'ey') finish('echo', leak ? { ok: false, w: 'Echo', fix: 'fr-echo' } : { ok: true, w: 'No echo' }); else if (a === 'en') { cut(); st.echo = 'idle'; note.echo = 'Turn your volume up, then try again.'; draw('echo'); }
 });
 document.addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#fr-"]'); if (a) (document.querySelector(a.hash) as HTMLDetailsElement).open = true; });
+// Leaving the tab stops the test and turns the mic off. A finished recording can be played again.
+document.addEventListener('visibilitychange', () => { if (!document.hidden || KEYS.some((k) => st[k] === 'wait')) return; const k = KEYS.find((x) => st[x] === 'talk' || st[x] === 'play'); if (k || au) cut(); if (k === 'voice' && st.voice === 'play') st.voice = 'ask'; else if (k) { delete val[k]; st[k] = 'idle'; note[k] = 'The test stopped when you left. Try again.'; if (k === 'voice') { hist = []; paint(); } } if (stream) close(); if (k || res.voice) drawAll(); });
 // Show only the steps for this visitor's device.
 const ua = navigator.userAgent, os = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPhone' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : '';
 if (os) $$('#fr-blocked [data-os]').forEach((l) => (l.hidden = l.dataset.os !== os && !(l.dataset.os === 'Computer' && !/Android|iPhone/.test(os))));

@@ -10,3 +10,6 @@
 /* Fixes: five on the left, five on the right. */
 .r2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.r2 .rows{min-width:0}main #fix .r2 summary{min-height:84px}.r2 .row ol{padding:0 18px 16px 38px}
 @media (max-width:900px){.r2{grid-template-columns:minmax(0,1fr)}main #fix .r2 summary{min-height:64px}}
+
+/* labels in the fixes: dark enough to read */
+#fix .yc.ok{color:var(--x-0f5f58)!important}#fix .yc.bad{color:var(--x-9b2c2c)!important}

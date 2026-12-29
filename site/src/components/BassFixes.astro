@@ -18,7 +18,6 @@ const chart = (d: string) => `<svg viewBox="0 0 60 22" preserveAspectRatio="none
 ---
 <section class="bs-box" id="fixes">
   <h2>Rattles, booms or thin bass? Find the fix</h2>
-  <p class="lead">Your bass check marks the row that matches. Open a row for the steps, in order.</p>
   <div class="bs-f2">{[items.slice(0, 4), items.slice(4)].map((part) => <div class="bs-fx">{part.map(([k, t, cause, sig, steps]) => (
     <details class="bs-fr" id={`fix-${k}`}>
       <summary><span class="bs-fa"><svg viewBox="8 12 160 82" aria-hidden="true" set:html={scene[k]} /></span><span class="bs-ft"><b>{t}</b><small>{cause}</small></span><span class="bs-fc" set:html={chart(sig)} /><em data-fix-st>{['rat', 'early', 'thin', 'quiet'].includes(k) ? 'Not tested' : ''}</em><i aria-hidden="true">⌄</i></summary>

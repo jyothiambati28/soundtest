@@ -16,6 +16,7 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 - Take layout ideas from competitors, never their text or look. No made-up reviews or numbers.
 - No links to a footstep test or an audio delay test. Bass test links are fine.
 - Don't show or mention an Esc key or a Stop/Esc option.
+- No intro line under a heading that only explains the section (FAQs, situations, fixes), and no small words beside the H1 in the test cards (the owner removed them on 29 December 2026).
 - No source lines ("From: ...") on cards. Fewer choices: one main action per screen, and the next step stands out.
 
 ## Design rules
@@ -25,6 +26,7 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 - The owner wants the homepage test area left as it is (28 December 2026): no Left, Both and Right buttons, Auto-play stays.
 - No emoji icons. Text contrast at least 4.5:1. Tap targets about 40px. No external requests.
 - Every section below a test is one card with a title bar and icon (`src/styles/cards.css`). Smaller cards sit inside it. No loose headings on the page background.
+- Leaving the tab stops every sound and turns the mic off (Speaker, Headphone, Mic, Bass).
 - Test cards never move or change height while testing. Graphics appear only once a test starts.
 - No Next test button on any page (the owner removed them). After a good result the next test's Start turns bright; after a problem, See the fix does.
 - Each test has its own reset. Hz is shown everywhere except the main left and right test.

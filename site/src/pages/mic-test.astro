@@ -24,7 +24,7 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
 <Base title={title} description={description} schema={schema}>
 <div id="hm" class="x hn mn">
  <div class="pg hs" id="test">
-  <section class="xm" id="t-voice" data-s="idle"><div class="xh" id="t-rec"><h1>Mic test</h1><span>Your voice</span><em>Not tested</em><button type="button" class="rst" data-reset="voice" aria-label="Reset Your voice" title="Reset this test" set:html={resetIcon} /></div>
+  <section class="xm" id="t-voice" data-s="idle"><div class="xh" id="t-rec"><h1>Mic test</h1><em>Not tested</em><button type="button" class="rst" data-reset="voice" aria-label="Reset Your voice" title="Reset this test" set:html={resetIcon} /></div>
    <div class="xst"><p class="xs" role="status"></p>
     <div class="xp"><svg viewBox="0 0 640 214" aria-hidden="true"><g class="mi"><rect x="296" y="42" width="48" height="84" rx="24"/><path d="M276 100a44 44 0 0 0 88 0M320 144v26M298 170h44"/></g>{Array.from({ length: N }, (_, i) => [-1, 1].map((d) => <path class="vb" data-b={i} d={`M${320 + d * (68 + i * 11)} 70v60`} />))}</svg></div>
     <div class="xa"></div></div>
@@ -41,12 +41,12 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
  </div>
 </div>
 <MicTalk />
-<section class="hc m1" id="fix"><h2>Echo, keyboard noise or a silent mic: what to try</h2><p class="lead">Rows that match your result open first, and show your own number.</p>
+<section class="hc m1" id="fix"><h2>Fix your mic problem</h2>
  <div class="r2">{[fixes.slice(0, 5), fixes.slice(5)].map((half) => <div class="rows">{half.map(([id, t, why, pic, steps]) => <details class="row" id={`fr-${id}`}><summary><span class="pic" set:html={icon(pic)} /><span class="rt"><b>{t}</b><small>{why}</small></span><em class="yc" data-chip={id} data-def={chips[id]}>{chips[id]}</em></summary><ol>{steps.map((x) => <li data-os={id === 'blocked' ? x.split(':')[0] : undefined}>{x}</li>)}</ol></details>)}</div>)}</div></section>
 <MicExtra />
 <MicWorks />
-<Situations title="Overwatch 2, Twitch and Teams: when your mic lets you down" lead="What people should hear, what they hear instead, and the fix." items={situations} />
-<Faq items={faq} title="FAQs" lead="Short answer first. Open one for what to press next." />
+<Situations title="Overwatch 2, Twitch and Teams: when your mic lets you down" items={situations} />
+<Faq items={faq} title="FAQs" />
 </Base>
 <script>
   import '../scripts/mic-test';
