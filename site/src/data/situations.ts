@@ -14,7 +14,7 @@ export const speaker: Situation[] = [
 ];
 
 export const headphone: Situation[] = [
-  { title: 'In front or behind?', text: 'In Valorant, an enemy runs up on your left. You can’t tell if they’re in front of you or behind.', want: 'Left, behind', get: 'Left, but where?', bars: lr(100, 30), href: '#sur', link: 'Compare stereo and 7.1' },
+  { title: 'In front or behind?', text: 'In Valorant, an enemy runs up on your left. You can’t tell if they’re in front of you or behind.', want: 'Left, behind', get: 'Left, but where?', bars: lr(100, 30), href: '#fr-dir', link: 'Make direction clearer' },
   { title: 'One AirPod gets quieter', text: 'You play Spotify, and your right AirPod sounds weaker than it did last month.', want: 'Even sound', get: 'Right is quiet', bars: lr(100, 35), href: '#fr-uneven', link: 'Clean the mesh first' },
   { title: 'One earbud won’t start', text: 'You take your Galaxy Buds out of the case and open YouTube. Only the left one plays.', want: 'Both ears', get: 'Only left', bars: lr(100, 0), href: '#fr-silent', link: 'Pair both buds again' },
   { title: 'One cup plays on PS5', text: 'You plug your headset into the PS5 controller. Only the left cup plays. If both play on your phone, the controller port is the likely cause.', want: 'Both cups', get: 'Only left', bars: lr(100, 0), href: '#fr-silent', link: 'Find the faulty part' },
@@ -25,9 +25,9 @@ export const headphone: Situation[] = [
 export const mic: Situation[] = [
   { title: 'Your callouts go missing', text: 'In a ranked Valorant match, you call out an enemy. Your team asks why you went quiet.', want: 'Team hears you', get: 'Silence', bars: two('You', 80, 'Team', 0), href: '#test', link: 'Test your voice' },
   { title: 'Keys louder than your voice', text: 'You play CS2 with an open mic. Teammates hear your keyboard over your callouts.', want: 'Clear voice', get: 'Loud keys', bars: two('Voice', 45, 'Keys', 85), href: '#fr-keys', link: 'Quiet the keyboard' },
-  { title: 'Mic stops during a match', text: 'Your headset is plugged into the PS5 controller. In Call of Duty, your mic suddenly goes silent.', want: 'Mic on', get: 'Muted', bars: two('Before', 80, 'Now', 0), href: '#fr-none', link: 'Fix a muted mic' },
+  { title: 'Mic stops during a match', text: 'Your headset is plugged into the PS5 controller. In Call of Duty, your mic suddenly goes silent.', want: 'Mic on', get: 'Muted', bars: two('Before', 80, 'Now', 0), href: '#fr-muted', link: 'Fix a muted mic' },
   { title: 'The game covers your voice', text: 'You go live on Twitch with OBS. Chat hears the game, but can barely hear you.', want: 'Voice on top', get: 'Game on top', bars: two('Voice', 25, 'Game', 90), href: '#fr-quiet', link: 'Raise your voice level' },
-  { title: 'No mic before an exam', text: 'Your online exam starts in five minutes. The exam page says no microphone found.', want: 'Mic ready', get: 'Not found', bars: two('Need', 80, 'Mic', 0), href: '#fr-blocked', link: 'Fix a blocked mic' },
+  { title: 'No mic before an exam', text: 'Your online exam starts in five minutes. The exam page says no microphone found.', want: 'Mic ready', get: 'Not found', bars: two('Need', 80, 'Mic', 0), href: '#fr-none', link: 'Find a missing mic' },
   { title: 'Your voice fades in a meeting', text: 'You start a Zoom meeting and sound fine. Later, people keep asking you to speak up.', want: 'Steady voice', get: 'Too quiet', bars: two('Start', 80, 'Later', 25), href: '#fr-quiet', link: 'Fix a quiet voice' },
   { title: 'Students hear a robot', text: 'You teach a class on Google Meet. Students say your voice sounds robotic and cuts out.', want: 'Clear voice', get: 'Cuts out', bars: two('You', 80, 'Class', 35), href: '#test', link: 'Hear yourself back' },
   { title: 'AirPods connect, but no voice', text: 'Your laptop says your AirPods are connected. On the Teams call, nobody hears you.', want: 'Connected', get: 'No voice', bars: two('Sound', 80, 'Mic', 0), href: '#fr-call', link: 'Fix the Bluetooth mic' },

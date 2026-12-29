@@ -25,8 +25,8 @@ const dist = [['Close', 'one finger away'], ['Hand width', 'about 10 cm'], ['Arm
       lock(true); v.textContent = 'Talk now…';
       await new Promise<void>((done) => { const tick = () => { an.getFloatTimeDomainData(buf); let m = 0; for (const x of buf) m = Math.max(m, Math.abs(x)); pk = Math.max(pk, db(m)); bar.style.width = Math.min(100, Math.max(0, (pk + 70) / 70 * 100)) + '%'; if (performance.now() < end) requestAnimationFrame(tick); else done(); }; tick(); });
       s.getTracks().forEach((t) => t.stop()); ctx.close();
-      peaks[i] = pk; card.dataset.k = pk < -30 ? 'quiet' : pk > -6 ? 'loud' : 'good'; v.textContent = `${pk} dB${pk < -30 ? ', too quiet' : pk > -6 ? ', too loud' : ''}`;
-    } catch (e) { const n = (e as DOMException).name; v.textContent = n === 'NotFoundError' ? 'No mic found' : n === 'NotReadableError' ? 'Mic in use' : 'Mic blocked'; }
+      peaks[i] = pk; if (pk <= -60) { delete card.dataset.k; bar.style.width = '0'; v.textContent = 'No sound. Is it muted?'; } else { card.dataset.k = pk < -30 ? 'quiet' : pk > -6 ? 'loud' : 'good'; v.textContent = `${pk} dB${pk < -30 ? ', too quiet' : pk > -6 ? ', too loud' : ''}`; }
+    } catch (e) { const n = (e as DOMException).name; v.textContent = n === 'NotFoundError' ? 'No mic found' : n === 'NotReadableError' ? 'Mic in use' : n === 'NotAllowedError' ? 'Mic blocked' : 'Mic did not start'; }
     lock(false); busy = false;
     let best = -1, gap = 99; peaks.forEach((p, j) => { if (p !== null && p >= -30 && p <= -6 && Math.abs(p + 18) < gap) { gap = Math.abs(p + 18); best = j; } });
     document.querySelectorAll('#dist .d').forEach((c, j) => c.classList.toggle('best', j === best));

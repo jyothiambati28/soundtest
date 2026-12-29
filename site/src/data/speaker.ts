@@ -1,56 +1,77 @@
 // Content for the Speaker page. Edit text here; the page only lays it out.
-const bars = (v: number[]) => v.map((x) => `<span class="${x ? '' : 'off'}" style="height:${x ? Math.round(6 + 20 * x) : 24}px"></span>`).join('');
-const line = (d: string) => `<svg width="62" height="24" viewBox="0 0 62 24" fill="none" stroke="#14B8A6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+
+// Pictures for the fixes: a pair of speakers or a few bars, drawn to show the problem.
+const sp = (x: number, c = '', t = '') => `<g class="${c}"><rect x="${x}" y="12" width="40" height="60" rx="7"/>${t ? `<text x="${x + 20}" y="49">${t}</text>` : `<circle cx="${x + 20}" cy="27" r="5"/><circle cx="${x + 20}" cy="51" r="12"/>`}</g>`;
+const w = (x: number, n: number, d: number) => [0, 1, 2].slice(0, n).map((i) => `<path class="on" d="M${x + d * i * 9} ${33 - i * 6}q${d * (5 + i * 2)} ${9 + i * 6} 0 ${18 + i * 12}"/>`).join('');
+const bar = (v: number[]) => v.map((h, i) => (h ? `<rect class="fi" x="${52 + i * 36}" y="${72 - h}" width="24" height="${h}" rx="5"/>` : `<rect class="off da" x="${52 + i * 36}" y="16" width="24" height="56" rx="5"/>`)).join('');
+const wav = (a: number, c: string, y = 42) => { let d = ''; for (let x = 0; x <= 160; x += 4) d += `${x ? 'L' : 'M'}${x + 20} ${(y - a * Math.sin((x / 160) * Math.PI * 4)).toFixed(1)}`; return `<path class="${c}" d="${d}"/>`; };
+const drawn: Record<string, string> = {
+  nosound: sp(34, 'off da') + sp(126, 'off da') + '<path class="wa" d="M93 35l14 14M107 35l-14 14"/>',
+  silent: sp(24) + w(72, 3, 1) + sp(136, 'off da'),
+  quieter: sp(24) + w(72, 3, 1) + sp(136) + w(128, 1, -1),
+  swapped: sp(30, 'wt', 'R') + sp(130, 'wt', 'L') + '<path class="wa" d="M86 34h28l-6-6M114 50H86l6 6"/>',
+  mono: sp(30, '', 'L') + sp(130, '', 'L') + '<path class="wa" d="M90 38h20M90 48h20"/>',
+  low: bar([0, 38, 50]), high: bar([50, 38, 0]),
+  buzz: sp(28) + '<path class="wa" d="M82 42h12l6-18 9 36 9-40 9 40 8-24 5 6h26"/>',
+  wire: wav(20, 'on') + wav(-20, 'wa da'),
+};
+export const fixPic = (k: string) => `<svg viewBox="0 0 200 84" aria-hidden="true">${drawn[k]}</svg>`;
+// The first choice in the fix section: [name, picture, fixes inside].
+export const fixGroups: [string, string, string[]][] = [
+  ['Silent or quiet', 'silent', ['nosound', 'silent', 'quieter']],
+  ['Wrong side', 'swapped', ['swapped', 'mono']],
+  ['Sounds bad', 'buzz', ['low', 'high', 'buzz', 'wire']],
+];
 
 // Each key matches a result in src/scripts/speaker-test.ts. test: the test that finds it. Steps: [what to do, how].
-export const fixes: { key: string; title: string; cause: string; signal: string; test: string; steps: [string, string][] }[] = [
-  { key: 'nosound', title: 'No sound at all', cause: 'Power, volume or the wrong output', signal: bars([0, 0]), test: 'lr', steps: [
+export const fixes: { key: string; title: string; cause: string; test: string; steps: [string, string][] }[] = [
+  { key: 'nosound', title: 'No sound at all', cause: 'Power, volume or the wrong output', test: 'lr', steps: [
     ['Look for the power light', 'No light? Check the power cable and the switch on the speaker.'],
     ['Turn up every volume', 'There can be three: the knob on the speaker, your computer and the slider on this page.'],
     ['Pick the right output', 'Open your sound settings and choose your speakers. A monitor or Bluetooth device may be taking the sound.'],
     ['Try headphones', 'Sound there? The speakers or their cable are the cause. Still silent? It’s the computer or phone.'],
   ] },
-  { key: 'silent', title: 'One speaker stays silent', cause: 'The speaker, its cable or the amp', signal: bars([1, 0]), test: 'lr', steps: [
+  { key: 'silent', title: 'One speaker stays silent', cause: 'The speaker, its cable or the amp', test: 'lr', steps: [
     ['Check the balance', 'Open sound settings. Set left and right to the same level.'],
     ['Push both cable ends in', 'One end is at the speaker, the other at the amp.'],
     ['Swap the two cables', 'Turn the amp off first. Then swap left and right at the amp.'],
     ['Test again', 'Is the other speaker silent now? The amp or source is the cause. If not, it’s the speaker or its cable.'],
   ] },
-  { key: 'quieter', title: 'One side is quieter', cause: 'Balance, a loose cable or where you sit', signal: bars([1, 0.5]), test: 'lr', steps: [
+  { key: 'quieter', title: 'One side is quieter', cause: 'Balance, a loose cable or where you sit', test: 'lr', steps: [
     ['Check the balance', 'Open sound settings. Set left and right to the same level.'],
     ['Check each speaker', 'Some speakers have their own volume knob. Set both the same, and push the cables in.'],
     ['Sit in the middle', 'The closer speaker always sounds louder. Keep the same distance to both.'],
     ['Swap the two speakers', 'The quiet side moved with the speaker? That speaker is weak. If not, it’s the cable or the device.'],
   ] },
-  { key: 'swapped', title: 'Left plays from the right', cause: 'Cables or speakers on the wrong sides', signal: '<em>L ⇄ R</em>', test: 'lr', steps: [
+  { key: 'swapped', title: 'Left plays from the right', cause: 'Cables or speakers on the wrong sides', test: 'lr', steps: [
     ['Try another app', 'Wrong in one app only? Set that app to Stereo. You’re done.'],
     ['Swap the cables', 'Turn the amp off. Swap left and right at the amp. Keep + on + and − on −.'],
     ['No separate cables?', 'Move the left speaker to the right, and the right one to the left.'],
   ] },
-  { key: 'mono', title: 'Both sides play the same sound', cause: 'Mono audio is on, or it’s one speaker', signal: '<em>L = R</em>', test: 'lr', steps: [
+  { key: 'mono', title: 'Both sides play the same sound', cause: 'Mono audio is on, or it’s one speaker', test: 'lr', steps: [
     ['Only one speaker?', 'A single Bluetooth speaker often mixes left and right. That’s normal.'],
     ['Turn off Mono audio', 'Windows: Settings, Accessibility, Audio. iPhone: Settings, Accessibility, Audio & Visual.'],
     ['Push the plug all the way in', 'A plug that is halfway in can mix or cut one side.'],
   ] },
-  { key: 'low', title: 'Low sound is missing', cause: 'Often normal. It depends on the speaker', signal: bars([0, 0.6, 0.9]), test: 'tone', steps: [
+  { key: 'low', title: 'Low sound is missing', cause: 'Often normal. It depends on the speaker', test: 'tone', steps: [
     ['Laptop, phone or tablet?', 'This is normal. Small speakers can’t play deep sound. Nothing is broken.'],
     ['Small desk speakers?', 'Move them closer to a wall. This makes the bass louder.'],
     ['Do you have a subwoofer?', 'Check that its light is on. Then turn up its own volume knob.'],
     ['Big speakers?', 'Run the Polarity test. One may be wired backwards.'],
   ] },
-  { key: 'high', title: 'Middle or high sound is missing', cause: 'A dead tweeter, an equaliser or your hearing', signal: bars([0.9, 0.6, 0]), test: 'tone', steps: [
+  { key: 'high', title: 'Middle or high sound is missing', cause: 'A dead tweeter, an equaliser or your hearing', test: 'tone', steps: [
     ['Listen close to each speaker', 'Keep the volume low and play the test. Put your ear near the small round part at the top.'],
     ['Is only one speaker silent?', 'Its small top part (the tweeter) is likely broken.'],
     ['Are both silent?', 'Turn off the equaliser and sound effects. Then test again.'],
     ['Try headphones', 'You hear it there? The speakers are the cause. If not, it’s the device or your hearing.'],
   ] },
-  { key: 'buzz', title: 'Buzz or rattle', cause: 'A loose part, something nearby or a worn cone', signal: line('<path d="M2 12h10l4-7 5 14 5-16 5 17 5-13 4 8 3-3h17"/>'), test: 'tone', steps: [
+  { key: 'buzz', title: 'Buzz or rattle', cause: 'A loose part, something nearby or a worn cone', test: 'tone', steps: [
     ['Play the note that buzzes', 'Press Play above. Use − and + until the buzz is loudest.'],
     ['Press on things nearby', 'Try the speaker case, the front cover and the shelf. When the buzz stops, you found it.'],
     ['Using a laptop?', 'Play the same note on headphones. Clean there? Turn off audio enhancements.'],
     ['Look at the speaker cone', 'A torn edge needs a repair or a new speaker.'],
   ] },
-  { key: 'wire', title: 'Bass is weak with both speakers on', cause: 'One speaker is wired backwards', signal: line('<path d="M2 8c5-8 10-8 15 0s10 8 15 0 10-8 15 0 9 7 13 2"/><path stroke="#F59E0B" d="M2 16c5 8 10 8 15 0s10-8 15 0 10 8 15 0 9-7 13-2"/>'), test: 'wire', steps: [
+  { key: 'wire', title: 'Bass is weak with both speakers on', cause: 'One speaker is wired backwards', test: 'wire', steps: [
     ['Turn the amp off', 'Always do this before you touch the wires.'],
     ['Check the wires on both speakers', '+ goes to +, and − goes to −. The wire with a stripe helps you follow it.'],
     ['Fix one speaker only', 'Swap the two wires on the wrong one. Don’t swap both.'],
@@ -66,7 +87,7 @@ export const kinds: [string, number, string][] = [['Phone', 300, 'about 300 Hz']
 // FAQ: [question, short answer, dot colour, full answer (may hold a link)]. Each one is about what this test shows.
 export const speakerFaq: [string, string, 'ok' | 'warn' | 'bad', string][] = [
   ['How do I know if my speaker is blown?', 'It buzzes or stays silent', 'bad', 'Run the Frequency test at a low volume. A blown speaker usually buzzes, scratches or drops out even when it’s quiet. Then play the same sound on headphones. If it’s clean there, the speaker is the likely cause. If headphones buzz too, look at the device or its settings.'],
-  ['My result says Weak bass. Is my speaker broken?', 'Often normal', 'ok', 'You get Weak bass when you press I hear it after the sound has passed 150 Hz. Phones and laptops often start there, because their speakers are tiny. Look at the weak bass chart on this page: if your bar starts near your kind of speaker, nothing is broken.'],
+  ['My result says Weak bass. Is my speaker broken?', 'Often normal', 'ok', 'You get Weak bass when you press I hear it after the sound has passed 150 Hz. Phones and laptops often start there, because their speakers are tiny. Pick your kind of speaker under “Is weak bass normal for your speakers?” on this page. If it says Normal, nothing is broken.'],
   ['It buzzed. Can I find the exact note?', 'Yes, step through the notes', 'ok', 'Open “Buzz or rattle” in the fix list and press Play. Use − 5 and + 5 until the buzz is loudest. The number on the screen is the note that shakes something loose.'],
   ['Sound 1 and Sound 2 are the same to me. What now?', 'Sit in the middle', 'warn', 'Press Hard to tell, so you don’t have to guess. The difference is clearest when both speakers are the same distance from you, so move to the middle, turn off virtual surround or sound effects, then play the Polarity test again. On a laptop the change can be hard to hear, so you can skip it there.'],
   ['Only the bottom of my phone plays. Is that normal?', 'Often, yes', 'ok', 'On many phones, one of the two bottom openings is the mic, not a speaker. The second speaker is the small one you hold to your ear. Turn the phone sideways and run the test: you should hear one end, then the other. Some phones have only one speaker, so both sides come from the same place.'],

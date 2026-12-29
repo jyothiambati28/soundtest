@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/home.css';
+import '../styles/home-cards.css';
+import { fixes } from '../data/speaker';
+// Pictures: a pair of speakers, or a few bars, drawn to show the problem.
+const sp = (x: number, c = '', t = '') => `<g class="${c}"><rect x="${x}" y="12" width="40" height="60" rx="7"/>${t ? `<text x="${x + 20}" y="49">${t}</text>` : `<circle cx="${x + 20}" cy="27" r="5"/><circle cx="${x + 20}" cy="51" r="12"/>`}</g>`;
+const w = (x: number, n: number, d: number) => [0, 1, 2].slice(0, n).map((i) => `<path class="on" d="M${x + d * i * 9} ${33 - i * 6}q${d * (5 + i * 2)} ${9 + i * 6} 0 ${18 + i * 12}"/>`).join('');
+const bar = (v: number[]) => v.map((h, i) => (h ? `<rect class="fi" x="${52 + i * 36}" y="${72 - h}" width="24" height="${h}" rx="5"/>` : `<rect class="off da" x="${52 + i * 36}" y="16" width="24" height="56" rx="5"/>`)).join('');
+const wav = (a: number, c: string, y = 42) => { let d = ''; for (let x = 0; x <= 160; x += 4) d += `${x ? 'L' : 'M'}${x + 20} ${(y - a * Math.sin((x / 160) * Math.PI * 4)).toFixed(1)}`; return `<path class="${c}" d="${d}"/>`; };
+const pics: Record<string, string> = {
+  nosound: sp(34, 'off da') + sp(126, 'off da') + '<path class="wa" d="M93 35l14 14M107 35l-14 14"/>',
+  silent: sp(24) + w(72, 3, 1) + sp(136, 'off da'),
+  quieter: sp(24) + w(72, 3, 1) + sp(136) + w(128, 1, -1),
+  swapped: sp(30, 'wt', 'R') + sp(130, 'wt', 'L') + '<path class="wa" d="M86 34h28l-6-6M114 50H86l6 6"/>',
+  mono: sp(30, '', 'L') + sp(130, '', 'L') + '<path class="wa" d="M90 38h20M90 48h20"/>',
+  low: bar([0, 38, 50]), high: bar([50, 38, 0]),
+  buzz: sp(28) + '<path class="wa" d="M82 42h12l6-18 9 36 9-40 9 40 8-24 5 6h26"/>',
+  wire: wav(20, 'on') + wav(-20, 'wa da'),
+};
+const pic = (k: string) => `<svg viewBox="0 0 200 84" aria-hidden="true">${pics[k]}</svg>`;
+const groups: [string, string, string[]][] = [['Silent or quiet', 'silent', ['nosound', 'silent', 'quieter']], ['Wrong side', 'swapped', ['swapped', 'mono']], ['Sounds bad', 'buzz', ['low', 'high', 'buzz', 'wire']]];
+const by = (k: string) => fixes.find((f) => f.key === k)!;
+const steps = (k: string) => `${k === 'buzz' ? '<div class="hz"><span><b>100 Hz</b>Step until the buzz is loudest</span><i>− 5</i><i>Play</i><i>+ 5</i></div>' : ''}<ol class="mfs">${by(k).steps.map(([t, x], i) => `<li><i>${i + 1}</i><div><b>${t}</b><p>${x}</p></div></li>`).join('')}</ol>`;
+const H = 'No sound, buzz or weak bass: what to do next';
+---
+<Base title="Mock: speaker fixes" description="Mock">
+<div id="hm"><div class="mx">
+ <p class="tag">A. Picture cards</p>
+ <section class="bx" data-d="a"><h2>{H}</h2><p class="ld">Pick what you hear.</p>
+  <div class="mfa">{fixes.map((f) => <><button class="ca" data-k={f.key}><Fragment set:html={pic(f.key)} /><b>{f.title}</b><small>{f.cause}</small></button><div class="pa" data-p={f.key} hidden><h3>{f.title}</h3><Fragment set:html={steps(f.key)} /><a class="again" href="#">Test again</a></div></>)}</div></section>
+
+ <p class="tag">B. List and answer</p>
+ <section class="bx" data-d="b"><h2>{H}</h2><p class="ld">Pick what you hear. The steps show beside it.</p>
+  <div class="gb"><div class="lb">{fixes.map((f) => <><button data-k={f.key}><b>{f.title}</b><svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="pb" data-p={f.key} hidden><div class="ph"><Fragment set:html={pic(f.key)} /><div><h3>{f.title}</h3><small>{f.cause}</small></div></div><Fragment set:html={steps(f.key)} /><a class="again" href="#">Test again</a></div></>)}<div class="none" hidden><Fragment set:html={pic('silent')} /><p>Run the test, or pick a problem.</p></div></div></div></section>
+
+ <p class="tag">C. Three groups first</p>
+ <section class="bx" data-d="c"><h2>{H}</h2><p class="ld">What is wrong with the sound?</p>
+  <div class="tb">{groups.map(([n, p], i) => <button data-g={i}><Fragment set:html={pic(p)} /><b>{n}</b></button>)}</div>
+  {groups.map(([, , ks], i) => <div class="gc" data-gp={i} hidden>{ks.map((k) => <div class="rc"><button data-k={k}><Fragment set:html={pic(k)} /><span><b>{by(k).title}</b><small>{by(k).cause}</small></span><svg class="cv" width="18" height="18" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="pc" data-p={k} hidden><Fragment set:html={steps(k)} /><a class="again" href="#">Test again</a></div></div>)}</div>)}</section>
+</div></div>
+</Base>
+<script>
+  document.querySelectorAll<HTMLElement>('.bx').forEach((b) => {
+    const q = (s: string) => [...b.querySelectorAll<HTMLElement>(s)];
+    const open = (k: string) => { q('[data-k]').forEach((x) => { const y = x.dataset.k === k; x.classList.toggle('sel', y); x.setAttribute('aria-expanded', String(y)); }); q('[data-p]').forEach((x) => (x.hidden = x.dataset.p !== k)); q('.none').forEach((x) => (x.hidden = !!k)); };
+    const tab = (g: string) => { q('[data-g]').forEach((x) => { x.classList.toggle('sel', x.dataset.g === g); x.setAttribute('aria-pressed', String(x.dataset.g === g)); }); q('[data-gp]').forEach((x) => (x.hidden = x.dataset.gp !== g)); };
+    b.addEventListener('click', (e) => { const t = (e.target as Element).closest<HTMLElement>('button,a'); if (!t) return; if (t.tagName === 'A') e.preventDefault(); else if (t.dataset.g) { tab(t.dataset.g); open(''); } else open(t.classList.contains('sel') ? '' : t.dataset.k!); });
+    tab('0'); open('silent');
+  });
+</script>
+<style is:global>
+.mx{max-width:1146px;margin:0 auto;padding:18px 16px 40px;box-sizing:border-box}.mx .tag{margin:26px 0 8px;font-weight:700;font-size:15px;color:var(--x-0f766e)}
+.mx .bx{background:var(--b-fff);border:1px solid var(--l);border-radius:14px;padding:26px 28px 28px;color:var(--t)}.mx h2{font-size:22px;margin:0}.mx .ld{margin:4px 0 20px;color:var(--m);font-size:15.5px}
+.mx button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;text-align:left}.mx small{display:block;color:var(--m);font-size:14px;line-height:1.4}.mx b{font-size:16px}
+.mx svg{fill:none;stroke:var(--x-5b6573);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.mx svg text{fill:var(--t);stroke:none;font-size:22px;font-weight:700;text-anchor:middle}.mx .on{stroke:#14B8A6}.mx .fi{fill:#14B8A6;stroke:none}.mx .off{opacity:.45}.mx .da{stroke-dasharray:5 6}.mx .wa{stroke:var(--x-9a4a06)}
+.mx .mfs{list-style:none;margin:0;padding:0;display:grid;gap:18px}#hm .mx .mfs li{display:flex;gap:14px;border:0;padding:0;background:none}.mx .mfs i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--b-edf7f5);color:var(--x-0f766e);font-style:normal;font-weight:700;font-size:15px;display:grid;place-items:center}.mx .mfs p{margin:2px 0 0;color:var(--m);font-size:15px;line-height:1.5}.mx .mfs b{line-height:30px}
+.mx .again{display:inline-block;margin-top:18px;font-weight:600;color:var(--x-0f766e);padding:8px 0}
+.mx .hz{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px;padding:12px 14px;background:var(--c2);border-radius:10px}.mx .hz span{flex:1;min-width:180px;font-size:14px;color:var(--m)}.mx .hz span b{display:block;color:var(--t)}.mx .hz i{font-style:normal;font-weight:700;color:var(--x-0f766e);background:var(--b-fff);border:1px solid var(--l);border-radius:8px;padding:9px 14px}
+.mfa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;grid-auto-flow:dense}.mx .ca{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:22px 16px 20px;border:1px solid var(--l);border-radius:14px}.ca svg{width:170px;height:72px;margin-bottom:10px}.mx .ca:hover,.mx .ca.sel{border-color:#14B8A6}.mx .ca.sel{background:var(--b-edf7f5)}.pa{grid-column:1/-1;padding:22px 24px 14px;border-radius:14px;background:var(--c2)}.mx h3{margin:0 0 16px;font-size:18px}.pa .mfs{grid-template-columns:1fr 1fr;gap:20px 32px}
+.gb .lb{position:relative;display:grid;grid-template-columns:330px minmax(0,1fr);column-gap:28px;grid-template-rows:repeat(9,48px) auto}.mx .lb>button{grid-column:1;display:flex;justify-content:space-between;align-items:center;padding:0 14px;border-radius:10px}.mx .lb>button b{font-weight:500;font-size:15.5px}.mx .lb>button:hover{background:var(--c2)}.mx .lb>button.sel{background:var(--b-edf7f5)}.mx .lb>button.sel b{font-weight:700}.lb .pb,.lb .none{grid-column:2;grid-row:1/-1;padding:4px 0 0 28px;border-left:1px solid var(--l)}.ph{display:flex;gap:20px;align-items:center;margin-bottom:22px}.ph svg{width:150px;height:64px;flex:none}.mx .ph h3{margin:0 0 2px;font-size:20px}.lb .none:not([hidden]){display:grid;place-content:center;justify-items:center;color:var(--m)}.none svg{width:200px}
+.tb{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}.mx .tb button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 10px 16px;border:1px solid var(--l);border-radius:14px}.tb svg{width:150px;height:62px}.mx .tb .sel{border-color:#14B8A6;background:var(--b-edf7f5)}.rc{border-top:1px solid var(--l)}.mx .rc>button{width:100%;display:grid;grid-template-columns:110px 1fr 20px;gap:20px;align-items:center;padding:16px 8px}.rc>button>svg:first-child{width:110px;height:46px}.rc .cv{transition:transform .2s}.rc .sel .cv{transform:rotate(180deg)}.pc{padding:6px 8px 16px 138px}
+.mx [hidden]{display:none!important}
+@media (max-width:700px){.mx .bx{padding:20px 16px}.mx h2{font-size:19px}.mfa{grid-template-columns:1fr 1fr;gap:10px}.mx .ca{padding:14px 8px}.ca svg{width:100%;height:56px;margin-bottom:6px}.mx .ca b{font-size:15px}.mx .ca small{display:none}.mx .ca[data-k=wire]{grid-column:1/-1}.pa{padding:18px 16px 10px}.pa .mfs{grid-template-columns:1fr}
+.gb .lb{display:block}.mx .lb>button{width:100%;min-height:50px}.lb .pb{border:0;padding:14px 6px 12px}.ph svg{width:110px;height:48px}.ph{gap:12px;margin-bottom:16px}.lb .none{display:none!important}
+.tb{gap:8px}.mx .tb button{padding:12px 4px}.tb svg{width:100%;height:44px}.mx .tb b{font-size:14px;text-align:center}.mx .rc>button{grid-template-columns:64px 1fr 18px;gap:12px;padding:14px 0}.rc>button>svg:first-child{width:64px;height:34px}.pc{padding:4px 0 14px}}
+</style>
