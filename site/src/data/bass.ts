@@ -33,20 +33,20 @@ export const listen: [string, string, number, string, string, string][] = [
 ];
 
 export const faq: [string, string, 'ok' | 'warn' | 'bad', string][] = [
-  ['How low should my speakers go?', 'It depends on the speaker', 'ok', 'Press Start and answer Heard it or Silent. The notes go 150, 80, 40 and 25 Hz, and the test ends at your first Silent. Laptops often stop near 150 Hz and small Bluetooth speakers near 80 Hz. A subwoofer or good over-ear headphones can reach 25 Hz. Below the test, tap what you listen on to see if your result is normal.'],
-  ['Why can’t I hear the 25 Hz note?', 'Usually normal', 'ok', 'Phones, laptops and small speakers can’t play a note that low, so Silent is the right answer. The beep at the start shows your sound is on. It doesn’t mean they are broken. On a subwoofer or over-ear headphones, raise the volume a little and test again.'],
-  ['What Hz is bass?', 'About 20 to 250 Hz', 'ok', 'Bass is roughly 20 to 250 Hz. Below about 40 Hz you feel it more than you hear it. This page plays 150, 80, 40 and 25 Hz, so you get one note from each part of the bass range.'],
-  ['Why does my small speaker buzz at 25 Hz?', 'It can’t play that note', 'warn', 'The speaker shakes but can’t move enough air, so you hear a buzz or flutter in place of a deep hum. Press Silent when that happens. If you count the buzz as bass, your result looks better than it is.'],
+  ['How low should my speakers go?', 'It depends on the speaker', 'ok', 'Play a note and answer Yes or No. After a Yes, try the lower note the page suggests. Your lowest note is the last one before silence. Laptops often stop near 150 Hz and small Bluetooth speakers near 80 Hz. A subwoofer or good over-ear headphones can reach 25 Hz. Below the test, tap what you listen on to see if your result is normal.'],
+  ['Why can’t I hear the 25 Hz note?', 'Usually normal', 'ok', 'Phones, laptops and small speakers can’t play a note that low, so No is the right answer. It doesn’t mean they are broken. To check that your sound is on, play 200 Hz. On a subwoofer or over-ear headphones, raise the volume a little and test again.'],
+  ['What Hz is bass?', 'About 20 to 250 Hz', 'ok', 'Bass is roughly 20 to 250 Hz. Below about 40 Hz you feel it more than you hear it. On this page you can play any note from 20 to 200 Hz. The four notes next to the speaker cover each part of the bass range.'],
+  ['Why does my small speaker buzz at 25 Hz?', 'It can’t play that note', 'warn', 'The speaker shakes but can’t move enough air, so you hear a buzz or flutter in place of a deep hum. Press No when that happens. If you count the buzz as bass, your result looks better than it is.'],
   ['Do lower notes always sound quieter?', 'Yes, a little', 'ok', 'Our ears are less sensitive to low notes, so each lower note sounds a little softer even at the same level. That is normal. In Boom check, only pick a note that clearly jumps out or disappears.'],
-  ['I don’t have a subwoofer. Can I still use this page?', 'Yes, all three tests', 'ok', 'The three tests work on any speaker or headphones. Only the 0° / 180° switch needs a separate subwoofer, so it sits lower down, in the fix “Thin bass with a subwoofer”.'],
-  ['Can I test the bass in my car?', 'Yes, from your phone', 'ok', 'Connect your phone to the car by cable or Bluetooth, park, and open this page. Start with the volume low. Rattle check is the most useful one here, because door panels and boot trim often buzz at one note.'],
+  ['I don’t have a subwoofer. Can I still use this page?', 'Yes, all four tests', 'ok', 'The four tests work on any speaker or headphones. Only the 0° / 180° switch needs a separate subwoofer, so it sits lower down, in the fix “Thin bass with a subwoofer”.'],
+  ['Can I test the bass in my car?', 'Yes, from your phone', 'ok', 'Connect your phone to the car by cable or Bluetooth, park, and open this page. Start with the volume low. “Find rattles” in the Bass sweep is the most useful one here, because door panels and boot trim often buzz at one note.'],
   ['Is it safe to turn up the volume for deep notes?', 'Yes, in small steps', 'warn', 'The slider starts at 30%. Raise it slowly, and turn it down if anything buzzes, distorts or feels uncomfortable. Deep notes push a small speaker hard, so don’t jump to full volume.'],
 ];
 
 // Fix rows: [key, problem, cause, signal path, steps[title, when, how, time]]
 export const fixes: [string, string, string, string, [string, string, string, string][]][] = [
   ['rat', 'Rattle or buzz at one note', 'A loose panel, screw, grille or object shakes', 'M0 11H20L23 3L26 19L29 4L32 18L35 11H60', [
-    ['Find the Hz', 'First thing to check', 'Run Rattle check and press It buzzed the moment you hear it. Note the Hz.', '20 s'],
+    ['Find the Hz', 'First thing to check', 'Run “Find rattles” in the Bass sweep and press It buzzed the moment you hear it. Note the Hz.', '20 s'],
     ['Press on nearby parts', 'The buzz is near the speaker', 'After a buzz, a Play button appears below. Press it, then push on the shelf, grille, door panel or trim one at a time. When the buzz stops, you found it.', '2 min'],
     ['Tighten or pad it', 'A part was loose', 'Tighten screws and clips, or add foam tape or a rubber pad under the speaker.', '5 min'],
     ['Check the speaker itself', 'Still buzzes with nothing touching', 'Look for a torn cone or a loose rim. A damaged speaker buzzes at any volume and needs repair.', '5 min'],
@@ -85,7 +85,7 @@ export const fixes: [string, string, string, string, [string, string, string, st
     ['Try headphones', 'It’s rough at low volume too', 'If headphones sound clean, the speaker is the likely problem. If not, check the app or the cable.', '1 min'],
   ]],
   ['seal', 'Weak bass in earbuds', 'Air leaks past the ear tip', 'M0 18Q12 17 18 9H60', [
-    ['Press the tips in', 'Deep bass sounds faint', 'Run the test and gently press each earbud while the low notes play. If the bass grows, the seal leaks.', '20 s'],
+    ['Press the tips in', 'Deep bass sounds faint', 'Play 40 Hz and gently press each earbud in. If the bass grows, the seal leaks.', '20 s'],
     ['Try a bigger tip', 'Bass grew when you pressed', 'Swap to the next tip size and run the test again.', '1 min'],
     ['Check the EQ', 'Still weak', 'Turn off any bass-reducing EQ in Spotify, your phone or the earbud app.', '1 min'],
   ]],

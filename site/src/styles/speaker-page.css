@@ -60,3 +60,6 @@
 main #hear{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23000'%20stroke-width%3D'2'%20stroke-linecap%3D'round'%3E%3Cpath%20d%3D'M4%2010v4M8%206v12M12%203v18M16%207v10M20%2010v4'%2F%3E%3C%2Fsvg%3E")}
 .kpick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.kpick button{min-height:40px;padding:0 13px;border:1px solid var(--l-e3e7ec);border-radius:10px;background:var(--b-fff);color:inherit;font:inherit;font-size:14px;cursor:pointer}.kpick [aria-pressed=true]{border-color:#14B8A6;background:var(--b-edf7f5);font-weight:600}
 @media (max-width:600px){.smps{grid-template-columns:1fr 1fr}}
+
+/* test area 746 x 420 on every test page (like whitescreen.vip) */
+@media (min-width:901px){.x .pg.hs{grid-template-columns:minmax(0,745fr) minmax(0,388fr);gap:14px}.x .pg.hs > .xm,.x .pg.hs > .np{height:526px}.x .pg.hs:has(#t-low) > .xm,.x .pg.hs:has(#t-low) > .np{height:528px}}

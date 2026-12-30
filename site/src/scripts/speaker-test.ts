@@ -81,7 +81,7 @@ function card(k: string) {
   c.dataset.s = s; c.querySelector('.qp')!.innerHTML = k === 'tone' ? `<svg viewBox="0 8 360 84" aria-hidden="true">${PIC.tone()}</svg>` : PIC.wire(); on = was;
   const t = c.querySelector('.qs')!; t.className = 'qs' + (r && r.word !== 'Skipped' ? (r.ok ? ' ok' : ' bad') : '');
   t.textContent = r ? SAY[k]() : s === 'play' ? (k === 'tone' ? num(Math.round(hz)) : 'Sound ' + (on || '1')) : s === 'ask' ? (k === 'tone' ? 'Heard it all the way up?' : 'Which one had more bass?') : HINT[k];
-  c.querySelector('.qa')!.innerHTML = r ? (r.fix ? b('fix', 'See the fix', go) + b('start', 'Test again') : b('start', 'Test again'))
+  c.querySelector('.qa')!.innerHTML = r ? (r.fix ? b('fix', 'See the fix', go) : '')
     : s === 'play' ? (k === 'wire' ? '' : lowAt ? '<span>Listen…</span>' : b('heard', 'I hear it', 'go'))
     : s === 'ask' ? (k === 'tone' ? b('clear', 'Clear') + b('part', 'Parts missing') + b('buzz', 'It buzzed') : b('s1', 'Sound 1') + b('s2', 'Sound 2') + b('same', 'Hard to tell'))
     : b('start', k === 'wire' ? 'Play both sounds' : 'Start', go) + (k === 'wire' ? b('skip', 'Skip') : '');
@@ -93,7 +93,7 @@ function draw(k: string, focus = false) {
   c.querySelector('.xs')!.textContent = s === 'play' ? (sound ? 'Playing: ' + { L: 'Left', R: 'Right', B: 'Both' }[sound] : 'Listen…') : s === 'step' ? 'Ready for the next sound' : s === 'ask' ? 'Was every side correct?' : s === 'wrong' ? 'What did you hear?' : r ? (r.ok && before.lr ? 'Works now' : r.word) : 'Ready to test';
   c.querySelector('.xa')!.innerHTML = s === 'play' ? `<small>${sound ? `This should come from ${{ L: 'your left speaker', R: 'your right speaker', B: 'both speakers' }[sound]}.` : ''}</small>` : s === 'step' ? b('step', 'Play next', 'go') : s === 'ask' ? b('ok', '✓ Yes') + b('wrong', '✕ No')
     : s === 'wrong' ? b('w-Left silent', 'Left silent') + b('w-Right silent', 'Right silent') + b('w-Swapped', 'Swapped') + b('w-One quieter', 'One quieter') + b('w-Same on both', 'Same on both') + b('w-No sound', 'No sound')
-    : r ? (r.fix ? b('fix', 'See the fix', go) : '') + b('start', 'Test again') : b('start', 'Start', go) + `<small>${HINT[k]}</small>`;
+    : r ? (r.fix ? b('fix', 'See the fix', go) : '') : b('start', 'Start', go) + `<small>${HINT[k]}</small>`;
   c.dataset.s = s; const chip = c.querySelector('em')!; chip.textContent = r ? r.word : 'Not tested'; chip.className = r ? (r.ok ? 'ok' : 'bad') : '';
   if (focus) c.querySelector<HTMLElement>('.xa button')?.focus({ preventScroll: true });
 }

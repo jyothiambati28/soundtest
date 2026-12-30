@@ -11,17 +11,20 @@ import '../styles/speaker-page.css';
 import '../styles/headphone-page.css';
 import { resetIcon } from '../scripts/speaker-cards';
 import { fixes, fixGroups, fixPic, faq, flip, devices } from '../data/headphone';
-const rows = [['lr', 'Left and right'], ['bal', 'Balance'], ['range', 'Low and high'], ['dir', 'Direction for games']];
-const spots = ['Far left', 'Left', 'Middle', 'Right', 'Far right'];
+const rows = [['lr', 'Left and right'], ['range', 'Low and high'], ['dir', 'Direction for games']];
+const pics: Record<string, string> = { lr: '<path d="M4 16v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/>', mus: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>', quiet: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 10v4"/>', call: '<path d="m7 7 10 10-5 4V3l5 4L7 17"/>', bal: '<path d="M12 4v16M6 20h12M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/>', range: '<path d="M4 20v-3M8 20v-6M12 20V10M16 20V7M20 20V4"/>', dir: '<path d="M3 17a9 9 0 0 1 18 0"/><circle cx="12" cy="17" r="1.5"/><path d="M12 13V8m-3 3 3-3 3 3"/>' };
+const asks: Record<string, string> = { bal: 'Is one ear louder?', range: 'How low and high can it go?', dir: 'Where is the sound?' };
+// Direction map: places to tap, as [name, across %, down %]. "You" sits at 50%, 86%.
+const spots: [string, number, number][] = [['Far left', 14, 24], ['Far middle', 50, 17], ['Far right', 86, 24], ['Near left', 27, 66], ['Near middle', 50, 52], ['Near right', 73, 66]];
 // Balance picture: L and R with three sound bars each.
 const cups = '<svg viewBox="0 0 300 100" aria-hidden="true"><rect class="cup" x="42" y="22" width="30" height="56" rx="13"/><rect class="cup" x="228" y="22" width="30" height="56" rx="13"/><text x="57" y="55">L</text><text x="243" y="55">R</text>' + [14, 24, 34].map((h, i) => [['l', 84 + i * 13], ['r', 209 - i * 13]].map(([c, x]) => `<rect class="sb ${c}" x="${x}" y="${50 - h / 2}" width="7" height="${h}" rx="3.5"/>`).join('')).join('') + '<path d="M150 26v48"/></svg>';
-const title = 'Headphone Test: Check Left and Right, Balance and Bass';
-const description = 'Check each ear, find out if one side is louder, see the lowest and highest Hz you hear, and score how well you hear direction. Free, in your browser.';
+const title = 'Headphone Test: Check Left and Right, Bass and Direction';
+const description = 'Check each ear, find out if one side is louder, see the lowest and highest Hz you hear, and hear where sounds come from. Free, in your browser.';
 const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, s, , a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: s + '. ' + a } })) }];
 ---
 <Base title={title} description={description} schema={schema}>
 <div id="hm" class="x hn">
- <div class="pg hs" id="test">
+ <div class="pg hs" id="test" data-hp data-m="1" data-dv="chips">
   <section class="xm" id="t-lr"><div class="xh"><h1>Headphone test</h1><em>Not tested</em><button type="button" class="rst" data-reset="lr" aria-label="Reset Left and right" title="Reset this test" set:html={resetIcon} /></div>
    <div class="xst"><p class="xs" role="status"></p>
     <div class="xp"><svg viewBox="0 0 640 214" aria-hidden="true"><path d="M190 96V84a130 66 0 0 1 260 0v12"/><g class="cu l"><rect class="hit" x="136" y="84" width="108" height="128" rx="14"/><rect x="162" y="94" width="56" height="88" rx="22"/><rect class="in" x="177" y="112" width="26" height="52" rx="12"/><text x="190" y="206">Left</text></g><g class="cu r"><rect class="hit" x="396" y="84" width="108" height="128" rx="14"/><rect x="422" y="94" width="56" height="88" rx="22"/><rect class="in" x="437" y="112" width="26" height="52" rx="12"/><text x="450" y="206">Right</text></g>{[0, 1, 2].map((i) => <><path class="wa l" style={`--i:${i}`} d={`M${236 + i * 22} ${120 - i * 5}q${9 + i * 3} ${18 + i * 5} 0 ${36 + i * 10}`} /><path class="wa r" style={`--i:${i}`} d={`M${404 - i * 22} ${120 - i * 5}q${-9 - i * 3} ${18 + i * 5} 0 ${36 + i * 10}`} /></>)}<text class="m" x="320" y="136">Tap an ear<tspan x="320" dy="1.4em">to hear it again</tspan></text></svg></div>
@@ -29,12 +32,19 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
    <div class="xo"><a href="#fr-nosound">No sound?</a><label class="xv">Volume <input type="range" id="xvol" min="0" max="100" value="30"><output id="xvo">30%</output></label></div></section>
   <aside class="np" id="res"><div class="nh"><h2>Your result</h2><small data-cnt>0 of 4 done</small><button type="button" data-all>Reset all</button></div>
    <div class="nv" role="status"></div>
-   {rows.map(([k, n]) => <div class="nr" data-r={k}><span>{n}<small></small></span><em>Not tested</em></div>)}
+      <h3 class="nth">Other tests</h3>
+   <div class="tg">{[['lr','Left and right'],['range','Low and high'],['dir','Direction'],['mus','Music'],['quiet','Quiet sounds']].map(([k, n]) => <button type="button" class="nr nt" data-r={k} data-open={k}><svg viewBox="0 0 24 24" aria-hidden="true" set:html={pics[k]} /><span>{n}<small hidden></small></span><em>Not tested</em></button>)}<button type="button" class="nt callt" data-to="callck"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={pics.call} /><span>Bluetooth</span><i>Call mode check</i></button></div>
    <div class="na">Also test: <a href="/speaker-test/">Speakers</a><a href="/mic-test/">Mic</a><a href="/bass-test/">Bass</a></div></aside>
   <div class="q3">
-   {[['bal', 'Balance', 'Is one ear louder?', 'For everyone'], ['range', 'Low and high', 'How deep and high can you hear?', 'New headphones'], ['dir', 'Direction', 'Where does the sound come from?', 'For gamers']].map(([k, n, t, who]) => <section class="qc" id={`t-${k}`}><div class="qh"><div><h2>{n}<span class="fg">{who}</span></h2><p>{t}</p></div><button type="button" class="qr" data-reset={k} aria-label={`Reset ${n}`} title="Reset this test" set:html={resetIcon} /></div>
-    <div class="qp">{k === 'bal' ? <div class="bw" set:html={cups} /> : k === 'range' ? <div class="rw"><b>Lowest – highest</b><i><s></s></i><small><span>Deepest</span><span>Highest</span></small></div> : <div class="sp5">{spots.map((s, i) => <button type="button" data-i={i} disabled aria-label={s}><i></i><span>{s}</span></button>)}<svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true"><path d="M30 80Q150 -40 270 80" /></svg></div>}</div>
-    <p class="qs" role="status"></p><div class="qa"></div></section>)}
+   {[['range', 'Low and high', 'How deep and high can you hear? Good for new headphones.'], ['dir', 'Direction', 'For gamers: tap a place and hear it from there.']].map(([k, n, t]) => <section class="qc" id={`t-${k}`}><div class="qh"><div><h2>{n}</h2><p>{t}</p></div><button type="button" class="qr" data-reset={k} aria-label={`Reset ${n}`} title="Reset this test" set:html={resetIcon} /></div>
+    <div class="qp">{k === 'range' ? <div class="rw"><b>Lowest – highest</b><i><s></s></i><small><span>Deepest</span><span>Highest</span></small></div> : <div class="map" id="map"><span class="where" id="where" aria-live="polite"></span><button type="button" class="auto" id="auto" aria-pressed="false">Move it for me</button><i class="ring"></i><i class="ring b"></i><i class="ring c"></i><span class="ml">Left</span><span class="mr">Right</span>{spots.map(([n, x, y]) => <button type="button" class="spot" data-x={x} data-y={y} style={`left:${x}%;top:${y}%`} aria-label={n}></button>)}<div class="dot" id="dot" hidden><i></i><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6"/></svg></div><div class="you"><svg viewBox="0 0 40 34" aria-hidden="true"><path d="M7 20v-4a13 13 0 0 1 26 0v4"/><rect x="3" y="18" width="8" height="13" rx="4"/><rect x="29" y="18" width="8" height="13" rx="4"/></svg>You</div></div>}</div>
+    {k === 'dir' && <div class="chips">{spots.map(([n], i) => <button type="button" class="chip" data-si={i}>{n}</button>)}</div>}<p class="qs" role="status"></p><div class="qa"></div></section>)}
+   <section class="qc" id="t-mus"><div class="qh"><div><h2>Music</h2><p>Tap a part to hear its own tune.</p></div><button type="button" class="qr" data-reset="mus" aria-label="Reset Music" title="Reset this test" set:html={resetIcon} /></div>
+    <div class="qp"><div class="mx">{[['Drums','<circle cx="12" cy="13" r="7"/><path d="M4 4l6 5M20 4l-6 5"/>'],['Bass','<path d="M4 12q2-7 4 0t4 0 4 0 4 0"/>'],['Piano','<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9.3 5v14M14.7 5v14M9.3 12h0"/>'],['Cymbals','<path d="M3 9q9-5 18 0q-9 3-18 0M12 10v10M8 20h8"/>']].map(([n, d], i) => <button type="button" data-part={i} aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={d} /><b>{n}</b><i class="eq"><s></s><s></s><s></s><s></s></i></button>)}</div></div>
+    <p class="qs" role="status"></p><div class="qa"></div></section>
+   <section class="qc" id="t-quiet"><div class="qh"><div><h2>Quiet sounds</h2><p>A game: how soft a sound can you still hear?</p></div><button type="button" class="qr" data-reset="quiet" aria-label="Reset Quiet sounds" title="Reset this test" set:html={resetIcon} /></div>
+    <div class="qp"><div class="lad" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i style={`height:${100 - i * 8.5}%`}></i>)}</div><div class="lads"><span>Louder</span><span>Softer</span></div></div>
+    <p class="qs" role="status"></p><div class="qa"></div></section>
   </div>
  </div>
 </div>
@@ -45,7 +55,7 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
   <div class="cks"><button type="button" data-ck="full"><svg viewBox="0 0 200 70" aria-hidden="true"><path d="M14 46q12-24 24 0t24 0 24 0 24 0 24 0 24 0 24 0"/><path class="on" d="M20 22v-8M32 24V10M44 22v-8M56 24V10M68 22v-8M80 24V10M92 22v-8M104 24V10M116 22v-8M128 24V10M140 22v-8M152 24V10M164 22v-8M176 24V10"/></svg><b>Full sound</b><small>Tune and shaker</small></button>
    <button type="button" data-ck="call"><svg viewBox="0 0 200 70" aria-hidden="true"><path d="M14 46q12-24 24 0t24 0 24 0 24 0 24 0 24 0 24 0"/><path class="cutl" d="M14 18h172"/></svg><b>Call sound</b><small>Tune only</small></button></div>
   <div class="ckr" role="status" id="ckr"><p>Play both, then answer one question.</p></div></div>
- <div class="hc hc-box" id="flip"><h2>Headphones or your ears? Turn them around</h2><p class="lead">Wear the pair backwards and run Balance again.</p><Fragment set:html={flip} /></div></div>
+ <div class="hc hc-box" id="flip"><h2>Headphones or your ears? Turn them around</h2><p class="lead">Wear the pair backwards and run Left and right again.</p><Fragment set:html={flip} /></div></div>
 <Situations title="Apex Legends, AirPods, PS5 or Slack: find your problem" items={situations} />
 <Faq items={faq} title="FAQs" />
 </Base>

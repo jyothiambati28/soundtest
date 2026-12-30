@@ -16,19 +16,18 @@ const art: Record<string, string> = {
  <section class="rd-test" id="test" aria-labelledby="h1">
   <div class="rd-h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg><h1 id="h1">Sound test</h1><span id="badge">0 of 3 played</span><button type="button" id="reset" aria-label="Reset the test" title="Reset this test"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button></div>
   <div class="rd-stage">
-   <p id="status" role="status">Ready to test</p>
+   <p id="status" role="status">Press Left to start</p>
    <div class="rd-pic"><canvas id="cv" aria-hidden="true"></canvas><button type="button" data-ch="L" aria-label="Play left"></button><button type="button" data-ch="R" aria-label="Play right"></button></div>
-   <div id="act"><button type="button" data-a="start" class="go">Start test</button><small>Plays left, right, then both. About 6 seconds.</small></div>
+   <div id="act"></div>
   </div>
   <div class="rd-opt">
    <span class="rd-vol"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="30" /><output for="vol" id="volv">30%</output></span>
    <label for="snd">Sound</label><select id="snd"><option value="voice">Voice</option><option value="beeps">Beeps</option></select>
-   <button type="button" id="auto" role="switch" aria-checked="true">Auto-play<i></i><b>On</b></button>
   </div>
  </section>
  <div class="rd-side">
   <section class="rd-res" aria-labelledby="resH"><div class="rd-h"><h2 id="resH">Your result</h2></div>
-   {sides.map(([k, n]) => <button type="button" class="rd-r" data-ch={k} data-r={k}><Fragment set:html={mini(k)} /><b>{n}</b><span>Not played</span></button>)}
+   {sides.map(([k, n]) => <div class="rd-r" data-r={k}><Fragment set:html={mini(k)} /><b>{n}</b><span>Not played</span></div>)}
   </section>
   <nav class="rd-more" aria-label="Other tests">{tests.map((t) => <a href={t.href}><svg viewBox="0 0 120 62" aria-hidden="true" set:html={art[t.icon]} /><b>{t.name}</b><small>{line[t.icon]}</small></a>)}</nav>
  </div>

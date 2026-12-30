@@ -54,7 +54,7 @@ export const testList = [
   [I.bass, 'Bass test', 'Bass is weak, or something rattles', '/bass-test/'],
 ];
 export const about = {
-  steps: [['You press Start', 'A sound plays, or you talk'], ['You answer', 'Say what you heard'], ['You get a result', 'With the first thing to try']],
+  steps: [['You start a test', 'A sound plays, or you talk'], ['You answer', 'Say what you heard'], ['You get a result', 'With the first thing to try']],
   // [icon, title, text, link text, link]
   promises: [
     ['<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM9 12l2 2 4-4"/>', 'Your voice stays with you', 'Tests run in your browser. Recordings and results are never sent to us.', 'Read Privacy', '/privacy/'],
