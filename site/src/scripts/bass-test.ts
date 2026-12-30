@@ -25,7 +25,7 @@ const notes = () => { const l = low() || (res.low || phone ? 0 : 40); return l &
 /* sound: one tone at a time */
 function cut() { token++; kill?.(); kill = osc = null; if (pn) { pn = 0; noteBtns(); } if (holding) { holding = false; holdBtn(); } }
 // Replay the note that buzzed, so people can find the loose part. The button sits in the rattle fix.
-function holdBtn() { const b = $('[data-hold]') as HTMLButtonElement; b.hidden = res.rat?.ok !== false; b.textContent = holding ? `Pause ${hz} Hz` : `Play ${hz} Hz again`; }
+function holdBtn() { const b = $('[data-hold]') as HTMLButtonElement; b.hidden = res.rat?.ok !== false; b.textContent = holding ? `Playing ${hz} Hz` : `Play ${hz} Hz again`; }
 async function holdNote() { if (holding) return cut(); hush(''); holding = true; holdBtn(); if (await tone(hz, 10)) { holding = false; holdBtn(); } }
 // Notes under “What are you listening on?”: tap to play one for 3 seconds, tap again to pause.
 function noteBtns() { $$('[data-note]').forEach((b) => { const f = +b.dataset.note!, p = pn === f, h = H.get(f); b.setAttribute('aria-pressed', String(p)); b.className = h ? 'on' : ''; $('small', b).textContent = p ? 'Playing' : h ? 'Heard' : h === false ? 'Silent' : 'Play'; }); }
@@ -98,7 +98,7 @@ function draw(k: string) {
     $$('.btk button', c).forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.f! === fq)));
     $$('.nt button').forEach((b) => { const f = +b.dataset.f!, p = live && f === fq, h = H.get(f), w = $('[data-w]', b); b.setAttribute('aria-pressed', String(p)); w.textContent = p ? 'Playing' : h ? 'Heard' : h === false ? 'Silent' : f === nx ? 'Next' : 'Play'; w.className = h === false && !p ? 'no' : h || f === nx ? 'yes' : ''; });
     $('.xs', c).textContent = live ? `Can you hear ${fq} Hz?` : r ? (l ? `You hear bass down to ${l} Hz` : phone ? 'Normal for a phone speaker' : 'No bass heard. Check your volume.') : said || 'Pick a note, then press Start';
-    $('.xa', c).innerHTML = live ? btn('yes', 'Yes') + btn('no', 'No') + btn('pause', 'Pause') : (r ? end(k, go) : '') + btn('start', 'Start', r?.ok === false ? '' : go);
+    $('.xa', c).innerHTML = live ? btn('yes', 'Yes') + btn('no', 'No') : (r ? end(k, go) : '') + btn('start', 'Start', r?.ok === false ? '' : go);
     const e = $('.xh em', c); e.textContent = r ? r.w : l ? `${l} Hz so far` : 'Not tested'; e.className = r ? (r.ok === false ? 'bad' : 'ok') : ''; return; }
   let t = '', h = '';
   if (k === 'even') { const n = notes(); $$('.ev button', c).forEach((b, i) => { (b as HTMLButtonElement).disabled = s !== 'pick'; $('span', b).textContent = n[i] + ' Hz'; b.className = ni === i ? 'on' : bad === i && r ? (kind === 'loud' ? 'loud' : 'gone') : ''; }); t = r ? (r.ok ? 'All four notes are equally loud.' : `The ${parseInt(r.w)} Hz note ${kind === 'loud' ? 'booms' : 'is missing'}.`) : s === 'play' ? (ni >= 0 ? `Note ${ni + 1} of 4: ${n[ni]} Hz` : 'Listen to all four notes…') : s === 'ask' ? 'Did one note boom?' : s === 'pick' ? (kind === 'loud' ? 'Tap the note that booms.' : 'Tap the missing note.') : '4 bass notes, from higher to deeper. Is one much louder?'; h = s === 'play' ? '<span>Listen…</span>' : s === 'ask' ? btn('even', 'All same') + btn('loud', 'One booms') + btn('gone', 'One missing') : s === 'pick' ? btn('back', 'Back') : ''; }
