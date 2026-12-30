@@ -55,7 +55,6 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
     <div class="qp">{k === 'beat' ? <div class="bt">{['Melody', 'Bass'].map((n) => <><span>{n}</span>{[0, 1, 2, 3, 4, 5, 6, 7].map(() => <i></i>)}</>)}</div> : <div class="ev">{[0, 1, 2, 3].map((i) => <button type="button" data-n={i} disabled><i></i><span></span></button>)}</div>}</div>
     <p class="qs" role="status"></p><div class="qa"></div></section>)}
   </div>
-  <div class="nv" role="status"></div>
  </div>
 </div>
 <BassFixes />
