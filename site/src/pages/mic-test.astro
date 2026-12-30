@@ -1,8 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import Faq from '../components/Faq.astro';
-import Situations from '../components/Situations.astro';
-import { mic as situations } from '../data/situations';
 import MicExtra from '../components/MicExtra.astro';
 import MicTalk from '../components/MicTalk.astro';
 import MicWorks from '../components/MicWorks.astro';
@@ -26,9 +24,9 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
  <div class="pg hs" id="test">
   <section class="xm" id="t-voice" data-s="idle"><div class="xh" id="t-rec"><h1>Mic test</h1><em>Not tested</em><button type="button" class="rst" data-reset="voice" aria-label="Reset Your voice" title="Reset this test" set:html={resetIcon} /></div>
    <div class="xst"><p class="xs" role="status"></p>
-    <div class="xp"><svg viewBox="0 0 640 214" aria-hidden="true"><g class="mi"><rect x="296" y="42" width="48" height="84" rx="24"/><path d="M276 100a44 44 0 0 0 88 0M320 144v26M298 170h44"/></g>{Array.from({ length: N }, (_, i) => [-1, 1].map((d) => <path class="vb" data-b={i} d={`M${320 + d * (68 + i * 11)} 70v60`} />))}</svg></div>
+    <div class="xp"><svg viewBox="0 0 640 214" class="mring" aria-hidden="true"><circle class="trk" cx="320" cy="96" r="78"/><circle class="lvl" cx="320" cy="96" r="78" stroke-dasharray="0 490" transform="rotate(-90 320 96)"/><g class="mi" transform="translate(320 96) scale(.62) translate(-320 -106)"><rect x="296" y="42" width="48" height="84" rx="24"/><path d="M276 100a44 44 0 0 0 88 0M320 144v26M298 170h44"/></g><text class="zw" x="320" y="204"></text></svg></div>
     <div class="xa"></div></div>
-   <div class="xo"><span class="mnm">Nothing is saved or sent.</span></div></section>
+   <div class="xo"><span class="mnm">Nothing is saved or sent.</span><label class="mpk">Mic <select id="micsel" disabled><option>Shows after you allow the mic</option></select></label></div></section>
   <aside class="np" id="res"><div class="nh"><h2>Your result</h2><small data-cnt>0 of 4 done</small><button type="button" data-all>Reset all</button></div>
    <div class="nv" role="status"></div>
    {rows.map(([k, n]) => <div class="nr" data-r={k}><span>{n}</span><em>Not tested</em></div>)}
@@ -38,14 +36,21 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
     <div class="qp">{k === 'noise' ? <div class="rw"><b>Your room</b><i class="zn"><s></s></i><small><span>Quiet</span><span>Noisy</span></small></div> : k === 'keys' ? <div class="kw"><span>You</span><i><s></s></i><em>–</em><span>Keys</span><i><s></s></i><em>–</em></div> : <svg viewBox="0 0 300 100" aria-hidden="true"><path d="M62 56V46a28 28 0 0 1 56 0v10"/><rect class="cp" x="54" y="52" width="16" height="28" rx="6"/><rect class="cp" x="110" y="52" width="16" height="28" rx="6"/><path class="lk" d="M140 56q30 -14 60 0M140 66h60M140 76q30 14 60 0"/><rect class="mc" x="216" y="38" width="20" height="34" rx="10"/><path class="mc" d="M208 60a18 18 0 0 0 36 0M226 78v10"/></svg>}</div>
     <p class="qs" role="status"></p><div class="qa"></div></section>)}
   </div>
+  <details class="madv" id="adv"><summary><b>Advanced</b><span>Sound switches and compare two mics</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+   <div class="madvb">
+    <div class="madvc"><h3>Sound switches for the voice test</h3><p>Call apps clean your sound with these. Turning one on changes your voice result. The room, keyboard and echo tests always use the mic as it is.</p>
+     <div class="mwss">{[['ns', 'Noise suppression'], ['ec', 'Echo cancel'], ['ag', 'Auto gain']].map(([k, n]) => <label class="mws"><input type="checkbox" data-proc={k} /><span>{n}</span><small hidden>Not supported in this browser</small></label>)}</div></div>
+    <div class="madvc"><h3>Compare two mics</h3><p>Record 4 seconds with each, then hear them one after another.</p>
+     <div class="mcp">{[1, 2].map((i) => <div class="cmpr"><b>Mic {i}</b><select data-cmp={i}><option value="">Your default mic</option></select><button type="button" data-a={`c${i}`}>Record mic {i}</button></div>)}</div>
+     <div class="cmpa"><button type="button" data-a="cboth" disabled>Play both</button><span class="cms" role="status"></span></div></div>
+   </div></details>
  </div>
 </div>
-<MicTalk />
 <section class="hc m1" id="fix"><h2>Fix your mic problem</h2>
- <div class="r2">{[fixes.slice(0, 5), fixes.slice(5)].map((half) => <div class="rows">{half.map(([id, t, why, pic, steps]) => <details class="row" id={`fr-${id}`}><summary><span class="pic" set:html={icon(pic)} /><span class="rt"><b>{t}</b><small>{why}</small></span><em class="yc" data-chip={id} data-def={chips[id]}>{chips[id]}</em></summary><ol>{steps.map((x) => <li data-os={id === 'blocked' ? x.split(':')[0] : undefined}>{x}</li>)}</ol></details>)}</div>)}</div></section>
+ <div class="r2">{[fixes.slice(0, 6), fixes.slice(6)].map((half) => <div class="rows">{half.map(([id, t, why, pic, steps]) => <details class="row" id={`fr-${id}`}><summary><span class="pic" set:html={icon(pic)} /><span class="rt"><b>{t}</b><small>{why}</small></span><em class="yc" data-chip={id} data-def={chips[id]}>{chips[id]}</em></summary><ol>{steps.map((x) => <li data-os={id === 'blocked' ? x.split(':')[0] : undefined}>{x}</li>)}</ol></details>)}</div>)}</div></section>
 <MicExtra />
 <MicWorks />
-<Situations title="Overwatch 2, Twitch and Teams: when your mic lets you down" items={situations} />
+<MicTalk />
 <Faq items={faq} title="FAQs" />
 </Base>
 <script>

@@ -6,7 +6,7 @@ header{background:var(--b-fff);border-bottom:1px solid var(--l-e3e7ec);position:
 .hd{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:22px;padding:0 16px;height:54px}
 .hd svg,footer svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
 .logo{white-space:nowrap;display:flex;align-items:center;gap:8px;font-weight:700;color:var(--x-0f7a6c);text-decoration:none;min-height:40px}
-.logo i{width:22px;height:22px;border-radius:6px;background:#14B8A6;display:inline-block}
+.logo svg{flex:none}
 nav.main{display:flex;gap:4px;height:100%}
 nav.main a{display:flex;align-items:center;padding:3px 10px 0;color:var(--x-4b5563);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent}
 nav.main a:hover{color:var(--x-1b2430)}nav.main a svg{display:none}
@@ -14,7 +14,7 @@ nav.main a.on{color:var(--x-0f7a6c);border-color:#14B8A6;font-weight:600}
 .thm{margin:0 -10px 0 auto;width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--x-4b5563);display:grid;place-items:center}
 .thm:hover{background:var(--b-f1f4f7)}
 :root[data-theme=dark] .thm .mo,:root:not([data-theme=dark]) .thm .su{display:none}
-.mb{display:none;height:40px;border:1px solid var(--l-cbd2da);border-radius:10px;background:var(--b-fff);color:var(--x-1b2430);padding:0 10px;gap:6px;align-items:center;font-weight:600}
+.mb{display:none;width:44px;justify-content:center;height:44px;border:1px solid var(--l-cbd2da);border-radius:10px;background:var(--b-fff);color:var(--x-1b2430);padding:0 10px;gap:6px;align-items:center;font-weight:600}
 .mb[aria-expanded=true] .dn{transform:rotate(180deg)}
 .hd :focus-visible,footer :focus-visible{outline:2px solid #14B8A6;outline-offset:2px}nav.main a:focus-visible{outline-offset:-3px}
 @media (max-width:760px){
@@ -187,3 +187,5 @@ footer .fo{max-width:1180px;margin:0 auto;padding:24px 16px 14px;display:grid;gr
 .fb .go,.mini a{display:inline-block;padding:10px 0}
 .tabs button{min-height:40px}
 .row a[data-open]{padding:11px 0;margin:-11px 0}
+
+.mb svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
