@@ -87,7 +87,7 @@ function card(k: string) {
   t.textContent = r ? SAY[k]() : k === 'tone' && tn ? 'Playing: ' + TONES.find((x) => x[0] === tn)![1] : s === 'play' ? (k === 'tone' ? num(Math.round(hz)) : 'Sound ' + (on || '1')) : s === 'ask' ? (k === 'tone' ? (heardT.size && !lowAt ? 'Did they all sound clear?' : 'Heard it all the way up?') : 'Which one had more bass?') : k === 'tone' && FV === 'b' && fm === 'tones' ? 'Tap Bass, Middle and Treble.' : k === 'tone' && FV === 'c' ? 'Tap a tone, or play low to high.' : HINT[k];
   c.querySelector('.qa')!.innerHTML = r ? (r.fix ? b('fix', 'See the fix', go) : '')
     : s === 'play' ? (k === 'wire' ? '' : lowAt ? '<span>Listen…</span>' : b('heard', 'I hear it', 'go'))
-    : s === 'ask' ? (k === 'tone' ? b('clear', 'Clear') + b('part', 'Parts missing') + b('buzz', 'It buzzed') : b('s1', 'Sound 1') + b('s2', 'Sound 2') + b('same', 'Hard to tell'))
+    : s === 'ask' ? (k === 'tone' ? (heardT.size && !lowAt ? b('clear', 'Clear') + b('tb', 'Bass weak') + b('tt', 'Treble missing') + b('buzz', 'It buzzed') : b('clear', 'Clear') + b('part', 'Parts missing') + b('buzz', 'It buzzed')) : b('s1', 'Sound 1') + b('s2', 'Sound 2') + b('same', 'Hard to tell'))
     : k === 'tone' && FV === 'b' && fm === 'tones' ? '' : b('start', k === 'wire' ? 'Play both sounds' : k === 'tone' && FV === 'c' ? 'Play low to high' : 'Start', go) + (k === 'wire' ? b('skip', 'Skip') : '');
 }
 function draw(k: string, focus = false) {
@@ -154,6 +154,7 @@ async function again(side: string) {
 function answer(k: string, a: string) {
   if (k === 'lr') cutSound();
   if (k === 'lr') { if (a === 'ok') done(k, true, 'Works'); else if (a === 'wrong') { st.lr = 'wrong'; draw(k, true); } else { const w = a.slice(2); done(k, false, w, '', w === 'Swapped' ? 'swapped' : w === 'No sound' ? 'nosound' : w === 'Same on both' ? 'mono' : w === 'One quieter' ? 'quieter' : 'silent'); } }
+  if (k === 'tone' && (a === 'tb' || a === 'tt')) { done(k, false, a === 'tb' ? 'Weak bass' : 'Treble missing', '', a === 'tb' ? 'low' : 'high'); return; }
   if (k === 'tone') {
     if (a === 'heard') { lowAt = near(hz); draw(k); }
     else if (a === 'buzz') done(k, false, 'It buzzes', '', 'buzz');
@@ -196,10 +197,12 @@ const tri = () => { const m = +$<HTMLInputElement>('#xgap').value / 10, s = 60 +
 $('#xgap').oninput = tri; tri();
 if (/^#fr-\w+$/.test(location.hash) && document.querySelector(location.hash)) open(location.hash.slice(4), true);
 
+// The tile that matches the Frequency result: Weak bass marks Bass, missing high sound marks Treble.
+const weakT = () => (res.tone?.fix === 'low' ? 'b' : res.tone?.fix === 'high' ? 't' : '');
 // Frequency card picture: the sweep wave, the three tones, or both (by design).
 function toneQP() {
   const wave = `<svg viewBox="0 8 360 84" aria-hidden="true">${PIC.tone()}</svg>`;
-  const tiles = `<div class="tn">${TONES.map(([k, n, h, , d]) => `<button type="button" data-a="t-${k}" class="${tn === k ? 'on' : ''}${heardT.has(k) ? ' heard' : ''}" aria-pressed="${tn === k}"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="${d}"/></svg><b>${n}</b><small>${h}</small></button>`).join('')}</div>`;
+  const tiles = `<div class="tn">${TONES.map(([k, n, h, , d]) => `<button type="button" data-a="t-${k}" class="${tn === k ? 'on' : ''}${heardT.has(k) ? ' heard' : ''}${weakT() === k ? ' weak' : ''}" aria-pressed="${tn === k}"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="${d}"/></svg><b>${n}</b><small>${weakT() === k ? (k === 'b' ? 'Weak bass' : 'Missing') : h}</small></button>`).join('')}</div>`;
   if (FV === 'c') return tiles;
   if (FV === 'b') return `<div class="fmode" role="group" aria-label="How to test">${[['sweep', 'Sweep'], ['tones', '3 tones']].map(([m, n]) => `<button type="button" data-a="m-${m}" aria-pressed="${fm === m}">${n}</button>`).join('')}</div>${fm === 'tones' ? tiles : wave}`;
   return wave + tiles;
@@ -270,7 +273,7 @@ const ansS: Record<string, string> = {}; let askK = '';
 const ang = (k: string) => (set === '7.1' && (k === 'SL' || k === 'SR') ? (k === 'SL' ? -90 : 90) : ANG[k]);
 function answerSpk(yes: boolean) {
   if (!askK) return; ansS[askK] = yes ? 'y' : 'n'; askK = ''; const list = SETS[set];
-  if (list.every((k) => ansS[k])) { const miss = list.filter((k) => ansS[k] === 'n').map((k) => SPK[k][0]); done('lr', !miss.length, miss.length ? (miss.length === 1 ? 'Not heard: ' + miss[0] : miss.length + ' not heard') : 'Every speaker works', miss.length > 1 ? miss.join(', ') : '', miss.length ? 'silent' : undefined); }
+  if (list.every((k) => ansS[k])) { const miss = list.filter((k) => ansS[k] === 'n').map((k) => SPK[k][0]); done('lr', !miss.length, miss.length ? (miss.length === 1 ? 'Not heard: ' + miss[0] : miss.length + ' not heard') : 'Every speaker works', miss.length > 1 ? miss.join(', ') : '', miss.length ? (miss.length === 1 && miss[0] === SPK.SUB[0] ? 'sub' : 'silent') : undefined); }
   else draw('lr');
 }
 // The answers so far, in words: Heard: FL, FR. Not heard: SUB.
@@ -290,7 +293,7 @@ function drawSur() {
   c.querySelector('.xa')!.innerHTML = !ok ? `<p class="xwarn">${HELP[DEV](set)}</p>` + (DEV === 'phone' ? '' : b('check', 'Check again'))
     : r ? (r.fix ? b('fix', 'See the fix', 'go') : '') + (nextKey() ? `<button type="button" data-go="${nextKey()}" class="${r.fix ? '' : 'go'}">Next test: ${({ tone: 'Frequency', wire: 'Polarity' } as Record<string, string>)[nextKey()!]}</button>` : '')
     : askK && !P ? b('hy', 'Heard it', 'go') + b('hn', 'Not heard') + `<small>${n} of ${list.length} answered.${sumS()} Tap the speaker to hear it again.</small>`
-    : `<small>${P ? `This should come from the ${SPK[P][0].toLowerCase()}${P === 'SUB' ? '. A deep note.' : ' speaker.'}` : set === '2.1' && !n ? 'The subwoofer plays a deep note through your left and right outputs.' : n + ' of ' + list.length + ' answered.' + sumS() + ' The next speaker is marked.'}</small>`;
+    : `<small>${P ? `This should come from the ${SPK[P][0].toLowerCase()}${P === 'SUB' ? '. A deep note. Nothing? Check its power and volume.' : ' speaker.'}` : set === '2.1' && !n ? 'The subwoofer plays a deep note. Laptop and phone speakers can’t play it, so silence is normal without a subwoofer.' : n + ' of ' + list.length + ' answered.' + sumS() + ' The next speaker is marked.'}</small>`;
   c.dataset.s = r ? 'done' : 'idle'; const chip = c.querySelector('em')!; chip.textContent = r ? r.word : n ? n + ' of ' + list.length : 'Not tested'; chip.className = r ? (r.ok ? 'ok' : 'bad') : '';
 }
 

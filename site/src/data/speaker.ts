@@ -12,13 +12,14 @@ const drawn: Record<string, string> = {
   swapped: sp(30, 'wt', 'R') + sp(130, 'wt', 'L') + '<path class="wa" d="M86 34h28l-6-6M114 50H86l6 6"/>',
   mono: sp(30, '', 'L') + sp(130, '', 'L') + '<path class="wa" d="M90 38h20M90 48h20"/>',
   low: bar([0, 38, 50]), high: bar([50, 38, 0]),
+  sub: '<rect class="off da" x="68" y="14" width="64" height="58" rx="8"/><circle class="off da" cx="100" cy="43" r="18"/><path class="wa" d="M142 30l14 14M156 30l-14 14"/>',
   buzz: sp(28) + '<path class="wa" d="M82 42h12l6-18 9 36 9-40 9 40 8-24 5 6h26"/>',
   wire: wav(20, 'on') + wav(-20, 'wa da'),
 };
 export const fixPic = (k: string) => `<svg viewBox="0 0 200 84" aria-hidden="true">${drawn[k]}</svg>`;
 // The first choice in the fix section: [name, picture, fixes inside].
 export const fixGroups: [string, string, string[]][] = [
-  ['Silent or quiet', 'silent', ['nosound', 'silent', 'quieter']],
+  ['Silent or quiet', 'silent', ['nosound', 'silent', 'quieter', 'sub']],
   ['Wrong side', 'swapped', ['swapped', 'mono']],
   ['Sounds bad', 'buzz', ['low', 'high', 'buzz', 'wire']],
 ];
@@ -36,6 +37,12 @@ export const fixes: { key: string; title: string; cause: string; test: string; s
     ['Push both cable ends in', 'One end is at the speaker, the other at the amp.'],
     ['Swap the two cables', 'Turn the amp off first. Then swap left and right at the amp.'],
     ['Test again', 'Is the other speaker silent now? The amp or source is the cause. If not, it’s the speaker or its cable.'],
+  ] },
+  { key: 'sub', title: 'The subwoofer stays silent', cause: 'Power, volume, its cable, or a device with no subwoofer', test: 'lr', steps: [
+    ['No subwoofer?', 'Laptop, phone and small speakers can’t play this deep note. Silence is normal without a subwoofer.'],
+    ['Check the power and volume', 'Look for the light on the subwoofer and turn its own volume knob up to the middle.'],
+    ['Check the cable', 'Push the sub cable in at both ends: the LFE or SUB OUT on the amp, and the input on the subwoofer.'],
+    ['Check the crossover', 'Set it to about 80 to 120 Hz. In the amp or TV settings, set Subwoofer to Yes or On.'],
   ] },
   { key: 'quieter', title: 'One side is quieter', cause: 'Balance, a loose cable or where you sit', test: 'lr', steps: [
     ['Check the balance', 'Open sound settings. Set left and right to the same level.'],
