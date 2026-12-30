@@ -13,7 +13,7 @@ import { fixes, fixGroups, fixPic, speakerFaq } from '../data/speaker';
 
 const title = 'Speaker Test: Check Left and Right, Bass, Buzz and Wiring';
 const description =
-  'Press Left, Both and Right to hear each speaker, or test 2.1, 5.1 and 7.1. Then check bass, middle and treble, buzz and wiring, and get easy steps to fix any problem.';
+  'Press Left, Both and Right to check the left and right channels of your speakers, or test 2.1, 5.1 and 7.1. Then check bass, middle and treble, buzz and wiring, and get easy steps to fix any problem.';
 // Weak bass chart: where a frequency sits on a 30 to 16,000 Hz scale
 const pos = (f: number) => (Math.log(f / 30) / Math.log(16000 / 30)) * 100;
 const strip = (h: string) => h.replace(/<[^>]+>/g, '');

@@ -19,7 +19,7 @@ const spots: [string, number, number][] = [['Far left', 14, 24], ['Far middle', 
 // Balance picture: L and R with three sound bars each.
 const cups = '<svg viewBox="0 0 300 100" aria-hidden="true"><rect class="cup" x="42" y="22" width="30" height="56" rx="13"/><rect class="cup" x="228" y="22" width="30" height="56" rx="13"/><text x="57" y="55">L</text><text x="243" y="55">R</text>' + [14, 24, 34].map((h, i) => [['l', 84 + i * 13], ['r', 209 - i * 13]].map(([c, x]) => `<rect class="sb ${c}" x="${x}" y="${50 - h / 2}" width="7" height="${h}" rx="3.5"/>`).join('')).join('') + '<path d="M150 26v48"/></svg>';
 const title = 'Headphone Test: Check Left and Right, Bass and Direction';
-const description = 'Check each ear, find out if one side is louder, see the lowest and highest Hz you hear, and hear where sounds come from. Free, in your browser.';
+const description = 'Check the left and right channels, find out if one ear is louder, see the lowest and highest Hz you hear, and hear where sounds come from. Free, in your browser.';
 const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, s, , a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: s + '. ' + a } })) }];
 ---
 <Base title={title} description={description} schema={schema}>
