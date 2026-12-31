@@ -54,7 +54,7 @@ const schema = [
   {fixGroups.map(([, , ks], i) => <div class="gpan" id={`gp-${i}`} hidden>
    {ks.map((k) => fixes.find((x) => x.key === k)!).map((f) => <div class="fr" id={`fr-${f.key}`} data-t={f.test}><button aria-expanded="false" aria-controls={`fp-${f.key}`}><Fragment set:html={fixPic(f.key)} /><span class="sy"><b>{f.title}</b><small>{f.cause}</small></span><span class="stc">Not tested</span><span class="chev" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
     <div class="fp" id={`fp-${f.key}`}>{f.key === 'buzz' && <div class="xhold"><span><b id="xhz">100 Hz</b>Step until the buzz is loudest</span><button data-h="-5">− 5</button><button data-h="0">Play</button><button data-h="5">+ 5</button></div>}
-     <ol class="es">{f.steps.map(([t, x], i) => <li><b><span class="no">{i + 1}</span>{t}</b><p>{x}</p></li>)}</ol>
+     <ol class="es">{f.steps.map(([t, x], i) => <li><b><span class="no">{i + 1}</span>{t}</b><p set:html={x} /></li>)}</ol>
      <p class="ef"><a href={`#t-${f.test}`} data-go={f.test}>Test again</a></p></div></div>)}</div>)}</section>
  <section class="sec" id="hear"><CardHead title="Hear the difference: is yours faulty?" badge="4 sounds" />
   <p class="lead">Put on headphones and tap each one. Then play Clean on your speakers and compare.</p>

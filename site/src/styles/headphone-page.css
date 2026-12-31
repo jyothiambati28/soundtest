@@ -107,3 +107,4 @@ main #callck{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.o
 @media (max-width:600px){#hm .hs[data-hp] .tg .nt{min-height:48px}}
 #hm #t-dir .chip{display:flex;align-items:center;justify-content:center;text-align:center}
 #hm .qh h2:has(+ .fg){display:inline}
+#t-range .qh,#t-mus .qh{height:auto;min-height:56px}

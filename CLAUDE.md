@@ -54,7 +54,7 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 ## Status (26 December 2026)
 Done: homepage, Speaker, Headphone, Mic, Bass, About, Privacy and Terms pages. All five test areas use 70/30 with Hick's Law. No sounds have been checked by ear, and the mic tests have not been tried with a real mic.
 
-Audit (26 December 2026), four stages: 1 bug fixes (done: live volume slider, "Same on both" answer, mic turns off after 30 idle seconds, links end with "/"); 2 header, footer, dark mode (done); 3 shorter homepage, About text, titles, sitemap, robots, 404 (done; still open: structured data on Headphone, Mic and Bass, share image); 4 final tests and launch.
+Audit (26 December 2026), four stages: 1 bug fixes (done: live volume slider, "Same on both" answer, mic turns off after 30 idle seconds, links end with "/"); 2 header, footer, dark mode (done); 3 shorter homepage, About text, titles, sitemap, robots, 404 (done; still open: structured data on Mic and Bass (Headphone done 31 December 2026), share image); 4 final tests and launch.
 
 Next:
 1. Keep the 70/30 layout and Hick's Law on every test page (all five are done). Speaker was rebuilt on 24 December with its own logic; Headphone was rebuilt the same day with its own logic; Mic was rebuilt the same day with its own logic; Bass was rebuilt on 26 December with its own logic.

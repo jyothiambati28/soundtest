@@ -30,6 +30,8 @@ export const fixes: { key: string; title: string; cause: string; test: string; s
     ['Look for the power light', 'No light? Check the power cable and the switch on the speaker.'],
     ['Turn up every volume', 'There can be three: the knob on the speaker, your computer and the slider on this page.'],
     ['Pick the right output', 'Open your sound settings and choose your speakers. A monitor or Bluetooth device may be taking the sound.'],
+    ['On a phone, check Silent mode', 'Turn off Silent or Do Not Disturb, raise the media volume, and make sure your hand or case isn’t covering the speaker opening.'],
+    ['On a PC, check the plug', 'Speakers go in the green socket. <a href="/#plugs">See which plug goes where</a>.'],
     ['Try headphones', 'Sound there? The speakers or their cable are the cause. Still silent? It’s the computer or phone.'],
   ] },
   { key: 'silent', title: 'One speaker stays silent', cause: 'The speaker, its cable or the amp', test: 'lr', steps: [
