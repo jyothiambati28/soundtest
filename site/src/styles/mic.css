@@ -44,3 +44,10 @@
 .mn .xo .mpk{margin-left:auto}
 .mn .xo:has(.mpk:not([hidden])) .mtip{display:none}
 @media (max-width:600px){.mn .xo .mtip{display:none}.mn .xo:has(.mpk:not([hidden])) .mcmp{display:none}.mn .xo .mpk{margin-left:0}}
+
+/* Save your results (Advanced) */
+.madvc.msave{grid-column:1/-1;display:grid;grid-template-columns:1fr 300px;gap:18px;align-items:center}
+.msvb{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin-top:12px;padding:0 14px;border:1px solid #0F766E;border-radius:10px;background:var(--b-fff);color:var(--x-0f766e);font:600 14px/1 inherit;cursor:pointer}
+.msvs{display:block;margin-top:8px;font-size:12.5px;color:var(--x-4b5563)}
+.msvp{width:100%;height:auto;border:1px solid #e5e7eb;border-radius:10px}
+@media (max-width:700px){.madvc.msave{grid-template-columns:1fr}}

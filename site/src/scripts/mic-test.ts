@@ -95,6 +95,7 @@ function verdict(): [string, string, string, string, string] {
   return ['ok', 'Ready to talk', 'Your voice is clear, with no echo and little noise.', '', ''];
 }
 function drawAll() {
+  requestAnimationFrame(savePrev);
   if (res.keys && res.keys.ok !== null) res.keys = rate(); KEYS.forEach(draw); const n = KEYS.filter((k) => res[k]).length, no = shut(); $('[data-cnt]').textContent = n + ' of 4 done';
   for (const k of KEYS) { const e = $(`[data-r=${k}] em`), r = res[k], det = r ? r.w + (val[k] !== undefined && k !== 'voice' ? `, ${val[k]} dB` : '') : ''; e.innerHTML = r ? (r.ok === false ? `Problem<small>${det}</small>${r.fix ? `<a href="${r.fix[0] === '/' ? r.fix : '#' + r.fix}">See the fix</a>` : ''}` : r.ok ? `Good<small>${det}</small>` : `Not tested<small>${det}</small>`) : k === next() && !no ? 'Next' : 'Not tested'; e.className = r ? (r.ok === false ? 'bad' : r.ok ? 'ok' : '') : k === next() && !no ? 'nx' : ''; }
   const v = $('.nv'); if (no) { v.className = 'nv bad'; v.innerHTML = `<b>${no[0]}</b><p>${no[1]}</p>`; } else if (n < 4 && res.voice) { const ok = !!res.voice.ok, x = ok ? ['', 'Your mic works', 'You sound clear. The next three tests check your room, keys and echo.'] : verdict(); v.className = 'nv ' + (ok ? 'ok' : 'bad'); v.innerHTML = `<b>${x[1]}</b><p>${x[2]}</p>`; } else if (n < 4) { v.className = 'nv'; v.innerHTML = '<b>Final result</b><p>Finish all four tests to see if your mic is ready for voice chat.</p>'; } else { const [c, t, p, to, l] = verdict(); v.className = 'nv ' + c; v.innerHTML = `<b>${t}</b><p>${p}</p><div>${to ? `<button type="button" class="go" data-to="${to}">${l}</button>` : ''}<button type="button" data-copy>Copy result</button></div>`; }
@@ -182,3 +183,30 @@ async function liveOn() { hush(''); cut(); close(); if (!window.isSecureContext 
 lvIn?.addEventListener('change', () => (lvIn.checked ? liveOn() : liveOff()));
 document.addEventListener('visibilitychange', () => { if (document.hidden) liveOff(); });
 addEventListener('pagehide', liveOff);
+
+/* Save your results: a PNG of the four results, drawn on the device. Nothing is uploaded. */
+function savePic(): HTMLCanvasElement {
+  const W = 1200, H = 630, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d')!, F = 'system-ui, Segoe UI, sans-serif';
+  x.fillStyle = '#F4FBF9'; x.fillRect(0, 0, W, H); x.fillStyle = '#FFFFFF'; x.beginPath(); x.roundRect(48, 48, W - 96, H - 96, 28); x.fill(); x.strokeStyle = '#D9EFEA'; x.lineWidth = 2; x.stroke();
+  x.save(); x.translate(92, 92); x.scale(2, 2); x.fillStyle = '#14B8A6'; x.beginPath(); x.moveTo(4, 10.6); x.lineTo(8.4, 10.6); x.lineTo(14, 6); x.lineTo(14, 22); x.lineTo(8.4, 17.4); x.lineTo(4, 17.4); x.closePath(); x.fill();
+  x.strokeStyle = '#14B8A6'; x.lineWidth = 2.2; x.lineCap = 'round'; x.beginPath(); x.arc(14, 14, 4.6, -0.95, 0.95); x.stroke(); x.beginPath(); x.arc(14, 14, 8.6, -0.95, 0.95); x.stroke(); x.restore();
+  x.fillStyle = '#0F766E'; x.font = '700 30px ' + F; x.fillText('SoundTest.dev', 160, 132);
+  x.fillStyle = '#111827'; x.font = '700 44px ' + F; x.fillText('Mic Test result', 92, 210);
+  const ms = $('#micsel') as HTMLSelectElement, mic = !(ms.parentElement as HTMLElement).hidden && ms.selectedOptions[0] ? ms.selectedOptions[0].textContent!.replace(/^Default: /, '') : 'Your mic';
+  const d = new Date().toLocaleString(undefined, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  x.fillStyle = '#4B5563'; x.font = '400 24px ' + F; x.fillText((mic.length > 46 ? mic.slice(0, 45) + '…' : mic) + '  ·  ' + d, 92, 252);
+  const bad = KEYS.some((k) => res[k] && res[k].ok === false), all = KEYS.every((k) => res[k] && res[k].ok === true);
+  const v = all ? 'Ready to talk' : bad ? 'Check a problem' : 'Not finished';
+  x.fillStyle = bad ? '#FFF1EE' : all ? '#E6F6F2' : '#F1F5F9'; x.beginPath(); x.roundRect(W - 422, 168, 330, 64, 32); x.fill();
+  x.fillStyle = bad ? '#B4442C' : all ? '#0F766E' : '#4B5563'; x.font = '700 26px ' + F; x.textAlign = 'center'; x.fillText(v, W - 257, 210); x.textAlign = 'left';
+  const names = [...$$('.nr')].map((e) => e.querySelector('span')!.textContent || '');
+  KEYS.forEach((k, i) => { const y = 300 + i * 66, r = res[k]; x.strokeStyle = '#EEF2F5'; x.beginPath(); x.moveTo(92, y - 8); x.lineTo(W - 92, y - 8); x.stroke();
+    x.fillStyle = '#111827'; x.font = '600 26px ' + F; x.fillText(names[i] || k, 92, y + 36);
+    let w = r ? r.w + (val[k] !== undefined && k !== 'voice' ? ', ' + val[k] + ' dB' : '') : ''; if (w.length > 44) w = w.slice(0, 43) + '…';
+    x.fillStyle = '#4B5563'; x.font = '400 23px ' + F; x.fillText(w, 420, y + 36);
+    const t = r ? (r.ok === false ? 'Problem' : r.ok ? 'Good' : 'Not sure') : 'Not tested'; x.fillStyle = r?.ok === false ? '#B4442C' : r?.ok ? '#0F766E' : '#6B7280'; x.font = '700 24px ' + F; x.textAlign = 'right'; x.fillText(t, W - 92, y + 36); x.textAlign = 'left'; });
+  return c;
+}
+function savePrev() { const p = document.querySelector('.msvp') as HTMLImageElement | null; if (p && ($('#adv') as HTMLDetailsElement).open) p.src = savePic().toDataURL('image/png'); }
+$('#adv').addEventListener('toggle', savePrev);
+document.querySelector('.msvb')?.addEventListener('click', () => { savePic().toBlob((b) => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'mic-test-result.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }, 'image/png'); });
