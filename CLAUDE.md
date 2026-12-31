@@ -49,6 +49,7 @@ After a build, `npm run preview -- --port 4321` serves `dist`.
 - About, Privacy, Terms: `src/pages/about.astro`, `privacy.astro`, `terms.astro`, text in `src/data/site-pages.ts`, layout of Privacy and Terms in `src/components/SitePage.astro`; About has its own layout in `about.astro` (mousetests.io order: tests, steps, promises, facts). `runBy`, `country` and `contactEmail` show on About once filled in. Update Privacy before adding analytics or ads.
 - Google files: `src/pages/robots.txt.ts`, `src/pages/sitemap.xml.ts` (add new pages to its list), `src/pages/404.astro` (one card: Page not found with a 404 badge, four tests in two columns, one Run the sound test button; 31 December 2026). The site name is SoundTest.dev in the footer, About, Privacy and Terms.
 - Public preview: https://jyothiambati28.github.io/soundtest/ (GitHub Pages, branch `gh-pages`). To update it: build, run `node scripts/make-preview.mjs <new folder>` in `site/`, then push that folder to `gh-pages`. It leaves out the mock pages and is hidden from Google.
+- Live site: https://soundtest.dev on Cloudflare Pages (project soundtest, branch `test-homepage`, root `site`, Node 24). Every push to test-homepage goes live in about 2 minutes. `scripts/drop-mocks.mjs` removes the mock pages on Cloudflare only (when `CF_PAGES` is set); local builds keep them. Name servers: lily.ns.cloudflare.com, rayden.ns.cloudflare.com.
 - `site/old-pages` holds the previous Speaker, Headphone and Mic pages.
 
 ## Status (26 December 2026)
