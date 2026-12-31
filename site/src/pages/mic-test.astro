@@ -26,7 +26,7 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
    <div class="xst"><p class="xs" role="status"></p>
     <div class="xp"><svg viewBox="0 0 640 214" class="mring" aria-hidden="true"><circle class="trk" cx="320" cy="96" r="78"/><circle class="lvl" cx="320" cy="96" r="78" stroke-dasharray="0 490" transform="rotate(-90 320 96)"/><g class="mi" transform="translate(320 96) scale(.62) translate(-320 -106)"><rect x="296" y="42" width="48" height="84" rx="24"/><path d="M276 100a44 44 0 0 0 88 0M320 144v26M298 170h44"/></g><text class="zw" x="320" y="204"></text></svg></div>
     <div class="xa"></div></div>
-   <div class="xo"><span class="mnm">Nothing is saved or sent.</span><label class="mpk">Mic <select id="micsel" disabled><option>Shows after you allow the mic</option></select></label></div></section>
+   <div class="xo"><span class="mnm">Nothing is saved or sent.</span><label class="mpk">Mic <select id="micsel" disabled><option>Default mic</option></select></label></div></section>
   <aside class="np" id="res"><div class="nh"><h2>Your result</h2><small data-cnt>0 of 4 done</small><button type="button" data-all>Reset all</button></div>
    <div class="nv" role="status"></div>
    {rows.map(([k, n]) => <div class="nr" data-r={k}><span>{n}</span><em>Not tested</em></div>)}
@@ -44,7 +44,7 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
      <div class="mcp">{[1, 2].map((i) => <div class="cmpr"><b>Mic {i}</b><select data-cmp={i}><option value="">Your default mic</option></select><button type="button" data-a={`c${i}`}>Record mic {i}</button></div>)}</div>
      <div class="cmpa"><button type="button" data-a="cboth" disabled>Play both</button><span class="cms" role="status"></span></div></div>
     <div class="madvc"><h3>Hear yourself live</h3><p>Hear your mic in your headphones while you talk, half a second late.</p><label class="mws"><input type="checkbox" id="lvsw" /><span>Hear yourself live</span></label><small class="lvs" role="status">Headphones on first, or the speakers will whistle.</small></div>
-    <div class="madvc"><h3>Your mic</h3><p>What your browser reports about the mic in use.</p><div class="mdet"><span><b>Not tested</b>Shows after you allow the mic</span></div></div>
+    <div class="madvc"><h3>Your mic</h3><p>What your browser reports about the mic in use.</p><div class="mdet"><span><b>Not tested</b>Mic</span></div></div>
    </div></details>
  </div>
 </div>
