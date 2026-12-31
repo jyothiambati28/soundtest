@@ -37,3 +37,10 @@
 @media (max-width:600px){.mn .xo{flex-wrap:nowrap;height:58px;min-height:0;padding-top:0;padding-bottom:0;overflow:hidden}.mn .xo .mnm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}.mpk{flex:none;font-size:0;gap:0}.mpk select{max-width:150px;font-size:13.5px}}
 .xa small.say{display:block;max-width:320px;padding:8px 12px;border:1px solid #2F3A46;border-radius:10px;background:#1E2630;color:#E6FAF7;font-size:14px;line-height:1.45}.xa small.say em{display:block;font-style:normal;color:#9AA4AF;font-size:11.5px}.xa .lks{display:flex;gap:14px;justify-content:center;width:100%}.xa button.lk,.xa .lks a.dl{min-height:32px;padding:0 4px;border:0;background:none;color:#9FE7DC;font-weight:500;font-size:13.5px;text-decoration:underline}.lvs{display:block;margin-top:8px;color:var(--x-4b5563);font-size:13px}.mdet{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;font-size:12.5px;color:var(--x-4b5563)}.mdet b{display:block;color:var(--x-11161c);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mpk[hidden]{display:none}
+
+/* Row under the test: a tip and Compare mics; the Mic list takes the tip's place once the mic is allowed. On phones the tip hides, and the Mic list takes Compare's place. */
+.mn .xo .mtip{font-size:13.5px;color:var(--x-4b5563);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mn .xo .mcmp{font-size:14px;font-weight:600;color:var(--x-0f766e);text-decoration:underline;text-underline-offset:3px;padding:10px 0;white-space:nowrap}
+.mn .xo .mpk{margin-left:auto}
+.mn .xo:has(.mpk:not([hidden])) .mtip{display:none}
+@media (max-width:600px){.mn .xo .mtip{display:none}.mn .xo:has(.mpk:not([hidden])) .mcmp{display:none}.mn .xo .mpk{margin-left:0}}

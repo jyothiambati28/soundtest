@@ -116,6 +116,8 @@ $('#test').addEventListener('click', async (e) => {
   else if (a === 'skip') finish('keys', { ok: null, w: 'Skipped' }); else if (a === 'gov') goTo('t-voice');
   else if (a === 'ey') finish('echo', leak ? { ok: false, w: 'Echo', fix: 'fr-echo' } : { ok: true, w: 'No echo' }); else if (a === 'en') { cut(); st.echo = 'idle'; note.echo = 'Turn your volume up, then try again.'; draw('echo'); }
 });
+/* Compare mics, in the row under the test: opens Advanced at Compare two mics. */
+document.addEventListener('click', (e) => { const c = (e.target as HTMLElement).closest('a.mcmp'); if (!c) return; e.preventDefault(); ($('#adv') as HTMLDetailsElement).open = true; $('#cmp').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); });
 document.addEventListener('click', (e) => { const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#fr-"]'); if (a) (document.querySelector(a.hash) as HTMLDetailsElement).open = true; });
 // Leaving the tab stops the test and turns the mic off. A finished recording can be played again.
 document.addEventListener('visibilitychange', () => { if (!document.hidden || KEYS.some((k) => st[k] === 'wait')) return; const k = KEYS.find((x) => st[x] === 'talk' || st[x] === 'play'); if (k || au) cut(); if (k === 'voice' && st.voice === 'play') st.voice = 'ask'; else if (k) { delete val[k]; st[k] = 'idle'; note[k] = 'The test stopped when you left. Try again.'; if (k === 'voice') { hist = []; paint(); } } if (stream) close(); if (k || res.voice) drawAll(); });
