@@ -16,7 +16,7 @@ import { resetIcon } from '../scripts/speaker-cards';
 import { bands, listen, sounds, faq } from '../data/bass';
 const L = (f: number, max = 200) => (Math.log(f / 20) / Math.log(max / 20)) * 100;
 
-const rows = [['low', 'Lowest bass'], ['rat', 'Rattle'], ['even', 'Boom check'], ['beat', 'Beat test']];
+const rows = [['low', 'Lowest bass'], ['rat', 'Rattle'], ['even', 'Boom check'], ['beat', 'Beat Test']];
 const device: Record<string, string> = {
   phone: '<rect x="15" y="5" width="18" height="30" rx="4"/><path d="M22 30h4"/>',
   laptop: '<rect x="10" y="8" width="28" height="19" rx="3"/><path d="M5 32h38"/>',
@@ -32,7 +32,7 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
 <Base title={title} description={description} schema={schema}>
 <div id="hm" class="x hn bn">
  <div class="pg hs" id="test">
-  <section class="xm" id="t-low" data-s="idle"><div class="xh"><h1>Bass test</h1><em>Not tested</em><button type="button" class="rst" data-reset="low" aria-label="Reset Lowest bass" title="Reset this test" set:html={resetIcon} /></div>
+  <section class="xm" id="t-low" data-s="idle"><div class="xh"><h1>Bass Test</h1><em>Not tested</em><button type="button" class="rst" data-reset="low" aria-label="Reset Lowest bass" title="Reset this test" set:html={resetIcon} /></div>
    <div class="xst"><p class="xs" role="status"></p>
     <div class="b1"><div><p class="bz"><b>80</b> Hz</p><small class="bnm">Mid-bass</small></div>
      <svg viewBox="0 0 160 160" aria-hidden="true"><rect class="bx" x="3" y="3" width="154" height="154" rx="16" />{[[17, 17], [143, 17], [17, 143], [143, 143]].map(([x, y]) => <circle class="sw" cx={x} cy={y} r="3" />)}<circle class="cb" cx="80" cy="80" r="62" /><circle cx="80" cy="80" r="62" /><circle cx="80" cy="80" r="42" />{[0, 1.2, 2.4].map((d) => <circle class="rp" cx="80" cy="80" r="47" style={`animation-delay:-${d}s`} />)}<circle class="cc" cx="80" cy="80" r="19" /></svg>
@@ -52,13 +52,13 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
     <div class="swb">
      <div class="sg"><div class="bars">{Array.from({ length: 41 }, () => <i></i>)}<u></u></div><div class="sx" aria-hidden="true">{[20, 30, 40, 60, 80, 100, 150, 200].map((f) => <span class={[30, 60, 150].includes(f) ? 'few' : ''} style={`left:${pos(f)}`}>{f}</span>)}</div></div>
      <div class="sa"><b class="sf"></b><p class="qs" role="status"></p><div class="qa"></div></div></div></section>
-   {[['even', 'Boom check', 'Does one note boom?', 'For games'], ['beat', 'Beat test', 'Do you hear the bass?', 'For music']].map(([k, n, t, who]) => <section class="qc" id={`t-${k}`} data-s="idle"><div class="qh"><div><h2>{n}</h2><p>{t}</p></div><button type="button" class="qr" data-reset={k} aria-label={`Reset ${n}`} title="Reset this test" set:html={resetIcon} /></div>
+   {[['even', 'Boom check', 'Does one note boom?', 'For games'], ['beat', 'Beat Test', 'Do you hear the bass?', 'For music']].map(([k, n, t, who]) => <section class="qc" id={`t-${k}`} data-s="idle"><div class="qh"><div><h2>{n}</h2><p>{t}</p></div><button type="button" class="qr" data-reset={k} aria-label={`Reset ${n}`} title="Reset this test" set:html={resetIcon} /></div>
     <div class="qp">{k === 'beat' ? <div class="bt">{['Melody', 'Bass'].map((n) => <><span>{n}</span>{[0, 1, 2, 3, 4, 5, 6, 7].map(() => <i></i>)}</>)}</div> : <div class="ev">{[0, 1, 2, 3].map((i) => <button type="button" data-n={i} disabled><i></i><span></span></button>)}</div>}</div>
     <p class="qs" role="status"></p><div class="qa"></div></section>)}
   </div>
  </div>
 </div>
-<NextTests items={[['spk', 'Does a speaker buzz or sound thin?', 'Speaker test', '/speaker-test/'], ['ear', 'Is one ear quieter than the other?', 'Headphone test', '/headphone-test/'], ['vol', 'Are left and right swapped?', 'Sound test', '/'], ['mic', 'Do friends hear your bass through your mic?', 'Mic test', '/mic-test/']]} />
+<NextTests items={[['spk', 'Does a speaker buzz or sound thin?', 'Speaker Test', '/speaker-test/'], ['ear', 'Is one ear quieter than the other?', 'Headphone Test', '/headphone-test/'], ['vol', 'Are left and right swapped?', 'Sound Test', '/'], ['mic', 'Do friends hear your bass through your mic?', 'Mic Test', '/mic-test/']]} />
 <BassFixes />
   <section class="bs-box" id="reach"><h2>Your lowest note: normal or a problem?</h2><p class="lead">What are you listening on? Tap one.</p>
     <div class="ls">{listen.map(([k, n]) => <button type="button" data-ls={k} aria-pressed="false"><svg viewBox="0 0 48 40" aria-hidden="true" set:html={device[k]} /><b>{n}</b></button>)}</div>

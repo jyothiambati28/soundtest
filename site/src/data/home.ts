@@ -1,10 +1,10 @@
 // Content for the homepage. Edit text here; the components only lay it out.
 
 export const tests = [
-  { href: '/speaker-test/', name: 'Speaker test', note: 'Low, high, buzz, polarity', icon: 'speaker' },
-  { href: '/headphone-test/', name: 'Headphone test', note: 'Each ear, balance, range', icon: 'headphone' },
-  { href: '/mic-test/', name: 'Mic test', note: 'Can others hear you?', icon: 'mic' },
-  { href: '/bass-test/', name: 'Bass test', note: 'Deep notes, buzz', icon: 'bass' },
+  { href: '/speaker-test/', name: 'Speaker Test', note: 'Low, high, buzz, polarity', icon: 'speaker' },
+  { href: '/headphone-test/', name: 'Headphone Test', note: 'Each ear, balance, range', icon: 'headphone' },
+  { href: '/mic-test/', name: 'Mic Test', note: 'Can others hear you?', icon: 'mic' },
+  { href: '/bass-test/', name: 'Bass Test', note: 'Deep notes, buzz', icon: 'bass' },
 ];
 
 export type FaultKey = 'nosound' | 'silent' | 'swapped' | 'mono' | 'crackle' | 'quieter';
@@ -96,7 +96,7 @@ export const faq: [string, string, 'ok' | 'warn' | 'bad', string][] = [
   ['I can’t tell left from right. What should I do?', 'Move the speakers apart', 'ok', 'Sit in the middle and put the speakers at least one metre apart. Laptop speakers are very close together, so headphones make the sides much clearer. Then press Test again.'],
   ['Does this test surround speakers, like 5.1 or 7.1?', 'No, left and right only', 'warn', 'It plays two channels: left and right. Your center, rear and other speakers may stay silent here, and that is normal. It doesn’t mean they are broken.'],
   ['Should I pick Voice or Beeps?', 'Voice is easiest', 'ok', 'Voice says which side should be playing, so you can tell at once if it comes from the wrong place. Pick Beeps if you don’t want speech, or to compare how loud each side is.'],
-  ["One side sounds quieter. Does the test catch that?","Only by ear","warn","This audio test checks where sound comes from, not how loud it is. Press the ← and → keys one after the other, or tap the two speaker pictures, to compare both sides at the same volume. If one is weaker, follow “One side is quieter”: balance first, then cleaning the mesh. For headphones, the <a href=\"/headphone-test/\">Headphone test</a> compares each ear."],
+  ["One side sounds quieter. Does the test catch that?","Only by ear","warn","This audio test checks where sound comes from, not how loud it is. Press the ← and → keys one after the other, or tap the two speaker pictures, to compare both sides at the same volume. If one is weaker, follow “One side is quieter”: balance first, then cleaning the mesh. For headphones, the <a href=\"/headphone-test/\">Headphone Test</a> compares each ear."],
   ["Does it work with Bluetooth speakers and earbuds?","Yes, any connection","ok","The test plays through whatever audio equipment your device is using, wired or Bluetooth. A short Bluetooth delay is normal and doesn’t change the result. If a Bluetooth headset plays the same sound on both sides, it’s in Hands-Free mode: pick the Stereo output and close any call app."],
   ["Can I test on my phone?","Yes, use headphones","ok","Phone speakers sit too close together to separate left and right, so plug in headphones or earbuds and tap Left, Right and Both the same way. If the phone stays silent, “No sound at all” opens on the Phone steps."],
 ];

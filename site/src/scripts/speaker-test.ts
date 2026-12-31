@@ -15,7 +15,7 @@ const st: Record<string, string> = { lr: 'idle', tone: 'idle', wire: 'idle' };
 let last = 'lr', pk = '', on = '', auto = true, sound = 'music', hz = 40, lowAt = 0, note = 100, token = 0;
 const res: Record<string, R> = {}, before: Record<string, string> = {};
 let kind = -1, smp = '';
-// Frequency test: three single tones next to the sweep. FV picks the design (mock).
+// Frequency Test: three single tones next to the sweep. FV picks the design (mock).
 let tn = '', fm = 'sweep'; const heardT = new Set<string>(), FV = document.querySelector<HTMLElement>('#test')!.dataset.fv || 'a';
 const TONES: [string, string, string, number, string][] = [['b', 'Bass', '60 Hz', 60, 'M1 7q3-6 6 0t6 0 6 0'], ['m', 'Middle', '1,000 Hz', 1000, 'M1 7q1.5-6 3 0t3 0 3 0 3 0 3 0 3 0'], ['t', 'Treble', '8,000 Hz', 8000, 'M1 7l1-5 1 10 1-10 1 10 1-10 1 10 1-10 1 10 1-10 1 10 1-10 1 10 1-10 1 10 1-10 1 10']];
 const normal = () => kind >= 0 && !!lowAt && lowAt <= Math.max(56, kinds[kind][1] * 1.6);
@@ -63,10 +63,10 @@ const wait = (ms: number) => { const me = token; return new Promise<boolean>((r)
 const canTap = () => !!res.lr || ['ask', 'wrong'].includes(st.lr);
 const spk = (x: number, c: string, t: string) => `<g class="sp ${c}"${canTap() ? ` role="button" tabindex="0" data-side="${c}" aria-label="Play the ${t.toLowerCase()} speaker again"` : ''}><rect class="hit" x="${x - 28}" y="30" width="140" height="178" rx="14"/><rect x="${x}" y="42" width="84" height="132" rx="12"/><circle cx="${x + 42}" cy="74" r="11"/><circle cx="${x + 42}" cy="126" r="27"/><circle class="co" cx="${x + 42}" cy="126" r="9"/><text x="${x + 42}" y="198">${t}</text></g>`;
 const arcs = (l: boolean) => `<g class="rp ${l ? 'l' : 'r'}">${[0, 1, 2].map((i) => { const x = l ? 172 + i * 38 : 468 - i * 38, h = 26 + i * 16, b = l ? 16 + i * 6 : -16 - i * 6; return `<path style="--i:${i}" d="M${x} ${108 - h}q${b} ${h} 0 ${h * 2}"/>`; }).join('')}</g>`;
-// Frequency test: a wave that gets tighter from low to high
+// Frequency Test: a wave that gets tighter from low to high
 const X = (f: number) => 24 + (Math.log(f / 40) / Math.log(200)) * 312;
 const chirp = (to: number) => { let d = '', p = 0; for (let x = 24; x <= to; x += 0.7) { p += 0.045 * 22 ** ((x - 24) / 312); d += `${x === 24 ? 'M' : 'L'}${x.toFixed(1)} ${(40 + 27 * Math.sin(p)).toFixed(1)}`; } return d; };
-// Polarity test: the left and right wave, and under them what you hear (they add up, or cancel)
+// Polarity Test: the left and right wave, and under them what you hear (they add up, or cancel)
 const wave = (y: number, amp: number, c: string) => { let d = ''; for (let x = 0; x <= 200; x += 4) d += `${x ? 'L' : 'M'}${x} ${(y - amp * Math.sin((x / 200) * Math.PI * 6)).toFixed(1)}`; return `<path class="wv ${c}" d="${d}"/>`; };
 const tile = (n: string, lit: boolean) => `<div class="wtile ${lit ? 'on' : ''}"><b>Sound ${n}</b><svg viewBox="0 0 200 74" preserveAspectRatio="none" aria-hidden="true">${wave(20, 9, 'a')}${wave(20, n === '1' ? 9 : -9, 'b')}${wave(54, n === '1' ? 16 : 0.8, 'sum')}</svg></div>`;
 const PIC: Record<string, () => string> = {
@@ -118,7 +118,7 @@ function reach() {
   all('[data-kind]').forEach((x) => x.setAttribute('aria-pressed', String(+x.dataset.kind! === kind))); const P = (f: number) => (Math.log(f / 30) / Math.log(16000 / 30)) * 100, k = kinds[kind], heard = !!lowAt && st.tone === 'done' && res.tone?.fix !== 'high';
   $('#kname').textContent = k ? k[0] : 'Your speakers'; $('#kbar').hidden = !k; if (k) $('#kbar').style.left = P(k[1]) + '%'; $('#kval').textContent = k ? k[2] : 'Pick above';
   const s = $('#ksay'); s.className = 'ksay' + (k && heard ? (normal() ? ' ok' : ' bad') : '');
-  s.innerHTML = !k ? 'Pick your speakers to compare.' : !heard ? 'Now run the <a href="#t-tone" data-go="tone">Frequency test</a> to compare.' : normal() ? '<b>Normal.</b> Your bass starts where it should.' : '<b>Weaker than usual.</b> <a href="#fr-low" data-row="low">See the fix</a>';
+  s.innerHTML = !k ? 'Pick your speakers to compare.' : !heard ? 'Now run the <a href="#t-tone" data-go="tone">Frequency Test</a> to compare.' : normal() ? '<b>Normal.</b> Your bass starts where it should.' : '<b>Weaker than usual.</b> <a href="#fr-low" data-row="low">See the fix</a>';
 }
 const SAMPLE: Record<string, string> = { clean: '<b>Clean:</b> smooth and full. This is how it should sound.', buzz: '<b>Buzz:</b> rough on the deep notes. <a href="#fr-buzz" data-row="buzz">Find the buzz</a>', crackle: '<b>Crackle:</b> pops and short gaps. <a href="/#fr-crackle">See the fix</a>', thin: '<b>Thin:</b> the deep notes are gone. <a href="#fr-low" data-row="low">See the fix</a>' };
 const smpDraw = () => all('[data-smp]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.smp === smp)));

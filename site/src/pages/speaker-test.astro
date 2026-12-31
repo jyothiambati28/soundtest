@@ -38,14 +38,14 @@ const schema = [
 <Base title={title} description={description} schema={schema}>
 <div id="hm" class="x">
  <div class="pg hs" id="test" data-spk data-fv="b">
-  <section class="xm" data-c="lr" id="t-lr" aria-labelledby="xh"><div class="xh"><h1 id="xh">Speaker test</h1><div class="xset" role="group" aria-label="Speaker setup">{['2.0', '2.1', '5.1', '7.1'].map((s) => <button type="button" data-set={s} aria-pressed={s === '2.0' ? 'true' : 'false'}>{s}</button>)}</div><em>Not tested</em><button type="button" class="rst" data-reset aria-label="Reset Left and right" title="Reset this test" set:html={resetIcon} /></div>
+  <section class="xm" data-c="lr" id="t-lr" aria-labelledby="xh"><div class="xh"><h1 id="xh">Speaker Test</h1><div class="xset" role="group" aria-label="Speaker setup">{['2.0', '2.1', '5.1', '7.1'].map((s) => <button type="button" data-set={s} aria-pressed={s === '2.0' ? 'true' : 'false'}>{s}</button>)}</div><em>Not tested</em><button type="button" class="rst" data-reset aria-label="Reset Left and right" title="Reset this test" set:html={resetIcon} /></div>
    <div class="xst"><p class="xs" role="status"></p><div class="xp"></div><div class="xa"></div></div>
    <div class="xo"><div class="xf"><span>Sound</span><div class="xg2" data-o="sound"><button data-x="music" aria-pressed="true">Music</button><button data-x="voice" aria-pressed="false">Voice</button></div></div>
     <label class="xv">Volume <input type="range" id="xvol" min="0" max="100" value="30"><output id="xvo">30%</output></label></div></section>
   <div data-result set:html={resultHTML({})} />
   <div class="q2">
-   <section class="qc" id="t-tone" data-c="tone"><div class="qh"><div><h2>Frequency test</h2><p>Front left and right: bass, middle and treble.</p></div><button type="button" class="qr" data-reset aria-label="Reset Frequency test" title="Reset this test" set:html={resetIcon} /></div><div class="qp"></div><p class="qs" role="status"></p><div class="qa"></div></section>
-   <section class="qc" id="t-wire" data-c="wire"><div class="qh"><div><h2>Polarity test</h2><p>Front left and right: are both wired the same way?</p></div><button type="button" class="qr" data-reset aria-label="Reset Polarity test" title="Reset this test" set:html={resetIcon} /></div><div class="qp"></div><p class="qs" role="status"></p><div class="qa"></div></section>
+   <section class="qc" id="t-tone" data-c="tone"><div class="qh"><div><h2>Frequency Test</h2><p>Front left and right: bass, middle and treble.</p></div><button type="button" class="qr" data-reset aria-label="Reset Frequency Test" title="Reset this test" set:html={resetIcon} /></div><div class="qp"></div><p class="qs" role="status"></p><div class="qa"></div></section>
+   <section class="qc" id="t-wire" data-c="wire"><div class="qh"><div><h2>Polarity Test</h2><p>Front left and right: are both wired the same way?</p></div><button type="button" class="qr" data-reset aria-label="Reset Polarity Test" title="Reset this test" set:html={resetIcon} /></div><div class="qp"></div><p class="qs" role="status"></p><div class="qa"></div></section>
   </div>
  </div>
 

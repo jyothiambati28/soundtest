@@ -4,9 +4,9 @@ import Base from '../layouts/Base.astro';
 import { about, testList, contactEmail, runBy } from '../data/site-pages';
 const ic = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 ---
-<Base title="About soundtest.dev: Who It Is For and How It Works" description="Five free browser checks for speakers, headphones, mic and bass. See which one fits your problem, how the results work and what they can’t tell you.">
+<Base title="About SoundTest.dev: Who It Is For and How It Works" description="Five free browser checks for speakers, headphones, mic and bass. See which one fits your problem, how the results work and what they can’t tell you.">
  <div class="pgx">
-  <div class="ab"><h1>About soundtest.dev</h1><p>Five free checks that find what is wrong with your sound, then show you what to try first.</p></div>
+  <div class="ab"><h1>About SoundTest.dev</h1><p>Five free checks that find what is wrong with your sound, then show you what to try first.</p></div>
   <section class="cd"><div class="bar"><h2>Pick a test by what you hear</h2><em>{testList.length} tests</em></div>
    <div class="five">{testList.map(([d, t, x, h]) => <a class="box" href={h}><i set:html={ic(d)} /><b>{t}</b><span>{x}</span><u>Start →</u></a>)}</div></section>
   <section class="cd"><h2>From sound to answer</h2>

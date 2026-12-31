@@ -25,7 +25,7 @@ export type SitePage = {
 };
 
 export const sitePages: SitePage[] = [
-  { id: 'privacy', h1: 'Privacy policy', lead: 'The tests on soundtest.dev run inside your browser. Your voice and your results are not sent to us.',
+  { id: 'privacy', h1: 'Privacy policy', lead: 'The tests on SoundTest.dev run inside your browser. Your voice and your results are not sent to us.',
     tiles: [[I.mic, 'Your voice', 'Stays on your device'], [I.no, 'No cookies', 'No ads or tracking either'], [I.dev, 'Your results', 'Gone when you close the page'], [I.user, 'No account', 'We never ask your name']],
     secs: [
       ['When you use the mic', 'The Mic page listens only after you press a test button and your browser allows it. The first test records 5 seconds and plays it back to you. The recording is never uploaded, and it is gone when you test again, reset, or close the page.'],
@@ -34,7 +34,7 @@ export const sitePages: SitePage[] = [
       ['What our web host sees', 'Like any website, the company that hosts this one receives your IP address, your browser type and the page you opened. It needs this to send you the page and keep the site safe.'],
       ['If this changes', 'If we add visitor statistics or ads, we will update this page first and ask for your consent where the law requires it.'],
       ['Questions about your data', 'Write to {email}.']], note: 'Last updated: 26 December 2026' },
-  { id: 'terms', h1: 'Terms of use', lead: 'Use the tests on soundtest.dev freely, start with the volume low, and treat the results as a guide.',
+  { id: 'terms', h1: 'Terms of use', lead: 'Use the tests on SoundTest.dev freely, start with the volume low, and treat the results as a guide.',
     tiles: [[I.fix, 'Free to use', 'At home or at work'], [I.vol, 'Start quiet', 'Loud tones can hurt'], [I.spk, 'Only a guide', 'Not a repair report']],
     secs: [
       ['Your ears and your speakers', 'Start with the volume low and raise it slowly. Stop if a sound hurts, buzzes or distorts. Loud or very deep tones can harm your hearing or a small speaker.'],
@@ -47,11 +47,11 @@ export const sitePages: SitePage[] = [
 
 // [icon, test, the problem it helps with, link]
 export const testList = [
-  [I.vol, 'Sound test', 'One side is silent, or left and right are swapped', '/'],
-  [I.spk, 'Speaker test', 'Music sounds thin, or a speaker buzzes', '/speaker-test/'],
-  [I.ear, 'Headphone test', 'One ear is quieter than the other', '/headphone-test/'],
-  [I.mic, 'Mic test', 'People on calls can’t hear you well', '/mic-test/'],
-  [I.bass, 'Bass test', 'Bass is weak, or something rattles', '/bass-test/'],
+  [I.vol, 'Sound Test', 'One side is silent, or left and right are swapped', '/'],
+  [I.spk, 'Speaker Test', 'Music sounds thin, or a speaker buzzes', '/speaker-test/'],
+  [I.ear, 'Headphone Test', 'One ear is quieter than the other', '/headphone-test/'],
+  [I.mic, 'Mic Test', 'People on calls can’t hear you well', '/mic-test/'],
+  [I.bass, 'Bass Test', 'Bass is weak, or something rattles', '/bass-test/'],
 ];
 export const about = {
   steps: [['You start a test', 'A sound plays, or you talk'], ['You answer', 'Say what you heard'], ['You get a result', 'With the first thing to try']],
