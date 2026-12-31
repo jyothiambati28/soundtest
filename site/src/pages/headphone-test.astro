@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Faq from '../components/Faq.astro';
+import NextTests from '../components/NextTests.astro';
 import Situations from '../components/Situations.astro';
 import { headphone as situations } from '../data/situations';
 import '../styles/home.css';
@@ -48,6 +49,7 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'WebApplication', n
   </div>
  </div>
 </div>
+<NextTests title="Check your other sound gear" items={[['vol', 'Do your laptop speakers play both sides?', 'Sound Test', '/'], ['spk', 'Do your desk speakers buzz or sound thin?', 'Speaker Test', '/speaker-test/'], ['mic', 'Can friends hear you clearly on your headset?', 'Mic Test', '/mic-test/'], ['bass', 'How deep can your headphones go?', 'Bass Test', '/bass-test/']]} />
 <section class="hc m1 hx" id="fix"><h2>No sound, a silent ear or crackling: what to try</h2>
  <div class="gtabs" role="group" aria-label="What is wrong with the sound?">{fixGroups.map(([n, k], i) => <button type="button" data-grp={i} aria-expanded="false" aria-controls={`gp-${i}`}><Fragment set:html={fixPic(k)} /><b>{n}</b><small>Your result</small></button>)}</div>
  {fixGroups.map(([, , ks], i) => <div class="gpan" id={`gp-${i}`} hidden>{ks.map((k) => fixes.find((f) => f.id === k)!).map((f) => <details class="row" id={`fr-${f.id}`}><summary><span class="pic" set:html={fixPic(f.id)} /><span class="rt"><b>{f.t}</b><small>{f.why}</small></span><em class="yc" data-chip={f.id} data-def={f.test}>{f.test}</em></summary><ol>{f.set && <li class="wide"><div><span>{f.set[1]}</span><div class="dv" role="group" aria-label="Your device">{devices.map((n, i) => <button type="button" data-dv={i} aria-pressed={String(i === 0)}>{n}</button>)}</div><div class="sfr" data-set={f.set[0]}></div><small>Names can differ a little between versions.</small></div></li>}{f.steps.map((x) => <li><span set:html={x} /></li>)}</ol></details>)}</div>)}</section>

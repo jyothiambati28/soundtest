@@ -1,11 +1,11 @@
 ---
 // "What to check next": one row of link cards to other tests, each with the real question it answers.
 import { I } from '../data/site-pages';
-interface Props { items: [keyof typeof I, string, string, string][] }
-const { items } = Astro.props;
+interface Props { items: [keyof typeof I, string, string, string][]; title?: string }
+const { items, title = 'What to check next' } = Astro.props;
 ---
 <section class="nx4" aria-labelledby="nx4h">
- <h2 id="nx4h">What to check next</h2>
+ <h2 id="nx4h">{title}</h2>
  <div>{items.map(([ic, q, t, h]) => <a href={h}><i aria-hidden="true"><svg viewBox="0 0 24 24" set:html={I[ic]} /></i><b>{q}</b><span>{t} →</span></a>)}</div>
 </section>
 <style>

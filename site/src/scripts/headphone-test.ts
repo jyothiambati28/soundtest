@@ -203,4 +203,7 @@ addEventListener('keydown', (e) => {
   const field = c?.matches('input,select,textarea'); if (c && (field || k === 'B') && (tabbed || !c.closest('#t-lr'))) return;
   e.preventDefault(); if (e.repeat) return; if (k === 'B' || field) (e.target as HTMLElement).blur?.(); press(k);
 });
+// The three fix groups get the height of the tallest, so switching groups never moves the page below.
+function evenGroups() { const ps = [...$$('.gpan')] as HTMLElement[]; if (!ps.length) return; const was = ps.map((p) => p.hidden); ps.forEach((p) => { p.style.minHeight = ''; p.hidden = false; }); const h = Math.max(...ps.map((p) => p.offsetHeight)); ps.forEach((p, i) => { p.hidden = was[i]; p.style.minHeight = h + 'px'; }); }
+evenGroups(); let evT = 0; addEventListener('resize', () => { clearTimeout(evT); evT = setTimeout(evenGroups, 150) as unknown as number; });
 ALL.forEach((k) => (st[k] = 'idle')); drawAll(); if (/^#fr-\w+$/.test(location.hash)) goTo(location.hash.slice(1));
