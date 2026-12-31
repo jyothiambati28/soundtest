@@ -197,16 +197,8 @@ const tri = () => { const m = +$<HTMLInputElement>('#xgap').value / 10, s = 60 +
 $('#xgap').oninput = tri; tri();
 if (/^#fr-\w+$/.test(location.hash) && document.querySelector(location.hash)) open(location.hash.slice(4), true);
 
-// The tile that matches the Frequency result: Weak bass marks Bass, missing high sound marks Treble.
-const weakT = () => (res.tone?.fix === 'low' ? 'b' : res.tone?.fix === 'high' ? 't' : '');
-// Frequency card picture: the sweep wave, the three tones, or both (by design).
-function toneQP() {
-  const wave = `<svg viewBox="0 8 360 84" aria-hidden="true">${PIC.tone()}</svg>`;
-  const tiles = `<div class="tn">${TONES.map(([k, n, h, , d]) => `<button type="button" data-a="t-${k}" class="${tn === k ? 'on' : ''}${heardT.has(k) ? ' heard' : ''}${weakT() === k ? ' weak' : ''}" aria-pressed="${tn === k}"><svg viewBox="0 0 20 14" aria-hidden="true"><path d="${d}"/></svg><b>${n}</b><small>${weakT() === k ? (k === 'b' ? 'Weak bass' : 'Missing') : h}</small></button>`).join('')}</div>`;
-  if (FV === 'c') return tiles;
-  if (FV === 'b') return `<div class="fmode" role="group" aria-label="How to test">${[['sweep', 'Sweep'], ['tones', '3 tones']].map(([m, n]) => `<button type="button" data-a="m-${m}" aria-pressed="${fm === m}">${n}</button>`).join('')}</div>${fm === 'tones' ? tiles : wave}`;
-  return wave + tiles;
-}
+// Frequency card picture: the sweep wave (3 tones were removed on 31 December 2026: they repeated the sweep).
+function toneQP() { return `<svg viewBox="0 8 360 84" aria-hidden="true">${PIC.tone()}</svg>`; }
 // One tone for 3 seconds. Tap it again to stop. In designs B and C the question shows after a tone.
 async function tone(n: string) {
   if (tn === n) { cutSound(); card('tone'); return; }
