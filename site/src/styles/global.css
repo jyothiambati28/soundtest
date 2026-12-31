@@ -189,3 +189,4 @@ footer .fo{max-width:1180px;margin:0 auto;padding:24px 16px 14px;display:grid;gr
 .row a[data-open]{padding:11px 0;margin:-11px 0}
 
 .mb svg{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+@media (max-width:760px){#hm .np .nr,.np .nr{flex:none;height:auto;min-height:48px;padding-top:10px;padding-bottom:10px;line-height:1.35}.np .nr em small,.np .nr em a{margin-top:2px}}

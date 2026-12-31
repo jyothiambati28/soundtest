@@ -46,11 +46,11 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
     {bands.map(([, n, f, ex]) => <button type="button" data-f={f} aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M9 7l8 5-8 5z" /><path class="pa" d="M9.500 7v10M14.500 7v10" /></svg><span><b>{n}</b><small>{ex}</small></span><span><b>{f} Hz</b><small data-w>Play</small></span></button>)}</section>
    <section class="np" id="res"><div class="nh"><h2>Your result</h2><small data-cnt>0 of 4 done</small><button type="button" data-all>Reset all</button></div>
    {rows.map(([k, n]) => <div class="nr" data-r={k}><span>{n}</span><em>Not tested</em></div>)}</section></aside>
-  <section class="swp" id="t-rat" data-s="idle"><div class="qh"><div><h2>Bass sweep</h2><p>It slides by itself. You press once.</p></div><button type="button" class="qr" data-reset="rat" aria-label="Reset Bass sweep" title="Reset this test" set:html={resetIcon} /></div>
-   <div class="swb"><div class="sm" role="group" aria-label="Rattle sweep">{[['up', 'Find rattles', 'Does anything rattle?', '20 → 200 Hz']].map(([k, n, t, r]) => <button type="button" data-mode={k} aria-pressed="false"><span><b>{n}</b><small>{t}</small></span><em>{r}</em></button>)}</div>
-    <div class="sg"><div class="bars">{Array.from({ length: 41 }, () => <i></i>)}<u></u></div><div class="sx" aria-hidden="true">{[20, 30, 40, 60, 80, 100, 150, 200].map((f) => <span class={[30, 60, 150].includes(f) ? 'few' : ''} style={`left:${pos(f)}`}>{f}</span>)}</div></div>
-    <div class="sa"><b class="sf"></b><p class="qs" role="status"></p><div class="qa"></div></div></div></section>
   <div class="q3">
+   <section class="swp qc" id="t-rat" data-s="idle"><div class="qh"><div><h2>Find rattles</h2><p>Does anything rattle at one note?</p></div><button type="button" class="qr" data-reset="rat" aria-label="Reset Find rattles" title="Reset this test" set:html={resetIcon} /></div>
+    <div class="swb">
+     <div class="sg"><div class="bars">{Array.from({ length: 41 }, () => <i></i>)}<u></u></div><div class="sx" aria-hidden="true">{[20, 30, 40, 60, 80, 100, 150, 200].map((f) => <span class={[30, 60, 150].includes(f) ? 'few' : ''} style={`left:${pos(f)}`}>{f}</span>)}</div></div>
+     <div class="sa"><b class="sf"></b><p class="qs" role="status"></p><div class="qa"></div></div></div></section>
    {[['even', 'Boom check', 'Does one note boom?', 'For games'], ['beat', 'Beat test', 'Do you hear the bass?', 'For music']].map(([k, n, t, who]) => <section class="qc" id={`t-${k}`} data-s="idle"><div class="qh"><div><h2>{n}</h2><p>{t}</p></div><button type="button" class="qr" data-reset={k} aria-label={`Reset ${n}`} title="Reset this test" set:html={resetIcon} /></div>
     <div class="qp">{k === 'beat' ? <div class="bt">{['Melody', 'Bass'].map((n) => <><span>{n}</span>{[0, 1, 2, 3, 4, 5, 6, 7].map(() => <i></i>)}</>)}</div> : <div class="ev">{[0, 1, 2, 3].map((i) => <button type="button" data-n={i} disabled><i></i><span></span></button>)}</div>}</div>
     <p class="qs" role="status"></p><div class="qa"></div></section>)}

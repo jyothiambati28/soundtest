@@ -106,3 +106,4 @@ main #music{--i:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.or
 #hm .sm button em.ok{color:var(--x-0f766e);font-weight:700}#hm .sm button em.bad{color:var(--x-b42318,#B42318);font-weight:700}
 #hm .bs-side .nt button b{font-weight:600;font-size:14px}#hm .bs-side .nt button span:last-of-type b{font-weight:500;font-size:13.5px}#hm .bs-side .nt button svg path:last-child{fill:var(--x-0f766e)}#hm .bs-side .nt button svg path:last-child{stroke:none}
 details.bs-fr li em{color:var(--x-4b5563);font-weight:500}details.bs-fr.mine{background:none}details.bs-fr summary>em.bs-warn{background:var(--b-fbebd0);color:var(--x-8a4b0b)}
+#hm .q3{grid-template-columns:repeat(3,minmax(0,1fr))}#hm .q3 .swp{grid-column:auto;padding-bottom:0}#hm .q3 .swp .swb{grid-template-columns:minmax(0,1fr);gap:8px;padding:4px 12px 0}@media (max-width:1000px){#hm .q3{grid-template-columns:minmax(0,1fr)}}
