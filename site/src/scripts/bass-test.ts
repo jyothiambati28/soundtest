@@ -67,8 +67,8 @@ async function beat() {
 // Bass sweep, down: the sound slides from 200 to 20 Hz. Reaction time (about 0.4 s) is allowed for.
 async function sweepDown() { hush('sw'); cut(); last = 'low'; st.sw = 'play'; sf = 200; said = ''; drawAll(); if (await tone(200, 24, 20, (k) => { sf = Math.round(200 * 0.1 ** k); meter(); })) { st.sw = 'ask'; sf = 20; draw('sw'); } }
 function sweepSave(l: number) { st.sw = 'idle'; sf = 0; H.clear(); if (l) { for (const b of B) if (b[2] >= l) H.set(b[2], true); H.set(l, true); if (l > 20) H.set(l - 1, false); fq = l; } else H.set(200, false); lowDone(); }
-const way = () => mode || (res.low && !res.rat ? 'up' : 'down');
-async function rattle() { st.rat = 'play'; draw('rat'); if (await tone(20, 15, 200, (k) => { hz = Math.round(20 * 10 ** k); meter(); })) { hz = 0; finish('rat', { ok: true, w: 'No buzz' }); } }
+const way = (): string => 'up';
+async function rattle() { st.rat = 'play'; draw('rat'); if (await tone(20, 15, 200, (k) => { hz = Math.round(20 * 10 ** k); meter(); })) { hz = 0; finish('rat', { ok: true, w: 'No rattle' }); } }
 async function even() { st.even = 'play'; for (const [i, f] of notes().entries()) { ni = i; draw('even'); if (!(await tone(f, 1.5))) return; ni = -1; draw('even'); if (!(await wait(250))) return; } st.even = 'ask'; draw('even'); }
 async function phase() { st.ph = 'play'; pk = 0; draw('ph'); let q = 0; if (await tone(80, 20, 80, (k) => { pk = k; $('.pw s').style.width = k * 100 + '%'; const n = Math.min(3, Math.floor(k * 4)); if (n !== q) { q = n; draw('ph'); } })) { st.ph = 'ask'; draw('ph'); } }
 function start(k: string) { hush(k); wipe(k); last = k; st[k] = 'play'; drawAll(); k === 'beat' ? beat() : k === 'rat' ? rattle() : k === 'even' ? even() : phase(); }
@@ -78,15 +78,15 @@ function reset(k: string) { if ((st[k] !== 'idle' && st[k] !== 'done') || (k ===
 const next = () => KEYS.find((k) => !res[k]), goKey = () => (st.sw === 'play' || st.sw === 'ask' ? 'rat' : st[last] !== 'done' ? last : last === 'low' && res.low?.ok === false ? 'low' : next() || '');
 function meter() {
   const c = $('#t-rat'), dn = way() === 'down', play = (dn ? st.sw : st.rat) !== 'idle' && (dn ? st.sw : st.rat) !== 'done', f = dn ? (play ? sf : low()) : hz, x = f ? lg(f) : -1;
-  $('.sf', c).textContent = f ? f + ' Hz' : dn ? '200 → 20 Hz' : res.rat ? 'No buzz' : '20 → 200 Hz';
+  $('.sf', c).textContent = f ? f + ' Hz' : dn ? '200 → 20 Hz' : res.rat ? 'No rattle' : '20 → 200 Hz';
   const all = !dn && !!res.rat?.ok; $$('.bars i', c).forEach((e, i) => { const p = i * 2.5; e.className = all || (f && (dn ? p >= x - 0.6 : p <= x + 0.6)) ? 'on' : ''; }); const u = $('.bars u', c); u.style.left = Math.max(0, x) + '%'; u.style.opacity = f ? '1' : '0'; u.className = !play && !dn && res.rat && !res.rat.ok ? 'bad' : '';
 }
 function drawSweep() {
   const c = $('#t-rat'), dn = way() === 'down', s = dn ? st.sw : st.rat, r = dn ? res.low : res.rat, live = s === 'play' || s === 'ask', go = goKey() === 'rat' && !dn ? 'go' : ''; c.dataset.s = live ? 'play' : 'idle'; meter();
-  $$('[data-mode]', c).forEach((b) => { b.setAttribute('aria-pressed', String((b.dataset.mode === 'down') === dn)); const d = b.dataset.mode === 'down', e = $('em', b); e.textContent = d ? (res.low ? (low() ? 'Down to ' + low() + ' Hz' : phone ? 'Normal for a phone' : 'No bass heard') : '200 → 20 Hz') : res.rat ? (res.rat.ok ? 'No buzz' : res.rat.w.replace('hz', 'Hz')) : '20 → 200 Hz'; e.className = (d ? res.low : res.rat) ? ((d ? res.low.ok : res.rat.ok) === false ? 'bad' : 'ok') : ''; });
-  const t = s === 'ask' ? 'Do you still hear 20 Hz?' : s === 'play' ? (dn ? 'Can you still hear it?' : 'Hear a buzz? Press now.') : dn ? (r ? (low() ? `You hear bass down to ${low()} Hz.` : phone ? 'Normal for a phone.' : 'No bass heard.') : said.startsWith('Press') ? said : 'Press when the sound disappears.') : r ? (r.ok ? (!res.low ? 'No buzz heard.' : low() ? 'No buzz. Your bass is clean.' : 'No buzz, but no deep bass either.') : `Something buzzed ${r.w.toLowerCase().replace('hz', 'Hz')}.`) : 'Press when something buzzes.';
+  $$('[data-mode]', c).forEach((b) => { b.setAttribute('aria-pressed', String((b.dataset.mode === 'down') === dn)); const d = b.dataset.mode === 'down', e = $('em', b); e.textContent = d ? (res.low ? (low() ? 'Down to ' + low() + ' Hz' : phone ? 'Normal for a phone' : 'No bass heard') : '200 → 20 Hz') : res.rat ? (res.rat.ok ? 'No rattle' : res.rat.w.replace('hz', 'Hz')) : '20 → 200 Hz'; e.className = (d ? res.low : res.rat) ? ((d ? res.low.ok : res.rat.ok) === false ? 'bad' : 'ok') : ''; });
+  const t = s === 'ask' ? 'Do you still hear 20 Hz?' : s === 'play' ? (dn ? 'Can you still hear it?' : 'Hear a rattle? Press now.') : dn ? (r ? (low() ? `You hear bass down to ${low()} Hz.` : phone ? 'Normal for a phone.' : 'No bass heard.') : said.startsWith('Press') ? said : 'Press when the sound disappears.') : r ? (r.ok ? (!res.low ? 'No rattle heard.' : low() ? 'No rattle. Your bass is clean.' : 'No rattle, but no deep bass either.') : `Something rattled ${r.w.toLowerCase().replace('hz', 'Hz')}.`) : 'Press when something rattles.';
   const q = $('.qs', c); q.textContent = t; q.className = 'qs' + (!live && r ? (r.ok === false ? ' bad' : ' ok') : '');
-  $('.qa', c).innerHTML = s === 'ask' ? btn('yes', 'Yes') + btn('no', 'No') : s === 'play' ? btn('hit', dn ? 'It went silent' : 'It buzzed', 'go') : (r && !dn ? end('rat', go) : r && !res.rat ? btn('rattle', 'Find rattles', r.ok === false ? '' : 'go') : '') + (r ? '' : btn('start', 'Start', go));
+  $('.qa', c).innerHTML = s === 'ask' ? btn('yes', 'Yes') + btn('no', 'No') : s === 'play' ? btn('hit', dn ? 'It went silent' : 'It rattled', 'go') : (r && !dn ? end('rat', go) : r && !res.rat ? btn('rattle', 'Find rattles', r.ok === false ? '' : 'go') : '') + (r ? '' : btn('start', 'Start', go));
 }
 const end = (k: string, go: string) => (res[k].fix ? btn('fix', res[k].ok === null ? 'Is this normal?' : 'See the fix', k === 'low' && res.low.ok === false ? go : '') : '');
 function draw(k: string) {
@@ -109,7 +109,7 @@ function draw(k: string) {
 // Final answer from the visitor's own four results, most serious first.
 function verdict(): [string, string, string, string, string] {
   const l = low(); if (!l && phone) return ['ok', 'Normal for a phone', 'Phone speakers are too small for bass. Connect headphones and test again.', 'reach', 'Compare speakers']; if (!l) return ['bad', 'No bass heard', 'Check your volume first. Many small speakers can’t play bass, so try headphones too.', 'fix-early', 'See the fix'];
-  if (!res.rat.ok) return ['bad', 'Fix the rattle', `Something buzzes ${res.rat.w.toLowerCase().replace('hz', 'Hz')}. A loose part is the usual cause.`, res.rat.fix!, 'See the fix'];
+  if (!res.rat.ok) return ['bad', 'Fix the rattle', `Something rattles ${res.rat.w.toLowerCase().replace('hz', 'Hz')}. A loose part is the usual cause.`, res.rat.fix!, 'See the fix'];
   if (!res.even.ok) return ['bad', kind === 'loud' ? 'One note booms' : 'One note is missing', `${res.even.w}. On speakers, the room is often the cause.`, res.even.fix!, 'See the fix'];
   if (res.beat.ok === false) return ['bad', 'Bass missing in music', `You hear single notes down to ${l} Hz, but not the bass in a tune. Check your EQ and bass setting.`, 'fix-early', 'See the fix'];
   if (l > 40) return ['ok', 'Good, but not deep', `Clean and even down to ${l} Hz. Many small speakers stop here.`, 'reach', 'Is this normal?'];
@@ -130,7 +130,7 @@ function listen() {
   $$('[data-ls]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ls === on))); const d = kinds.find((x) => x[0] === on); $('.lr').hidden = !d; if (!d) return;
   const [k, , max, usual, advice, fix] = d, l = low(), done = !!res.low, good = max === 999 || (!!l && l <= max), a = $('.lsay a') as HTMLAnchorElement;
   noteBtns();
-  $('.lsay').className = 'lsay' + (done ? (good ? ' ok' : ' bad') : ''); $('.lsay b').textContent = !done ? 'Not tested yet' : good ? 'Normal' : 'Something may be wrong'; $('.lsay p').textContent = done && !good ? advice : done && l && (k === 'phone' || (k === 'laptop' && l < 150)) ? 'That is more bass than most. If a deep note sounded like a buzz, count it as Silent.' : usual;
+  $('.lsay').className = 'lsay' + (done ? (good ? ' ok' : ' bad') : ''); $('.lsay b').textContent = !done ? 'Not tested yet' : good ? 'Normal' : 'Something may be wrong'; $('.lsay p').textContent = done && !good ? advice : done && l && (k === 'phone' || (k === 'laptop' && l < 150)) ? 'That is more bass than most. If a deep note only fluttered, count it as Silent.' : usual;
   a.hidden = done && good; a.textContent = done ? 'See the fix' : 'Run the first test'; a.href = done && fix ? '#' + fix : '#test';
 }
 function goTo(id: string) { const e = document.getElementById(id); if (!e) return; if (e instanceof HTMLDetailsElement) e.open = true; e.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'center' }); }

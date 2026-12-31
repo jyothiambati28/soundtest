@@ -41,13 +41,13 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
      <button type="button" data-d="1" aria-label="1 Hz higher">+1</button>
      <div class="btk">{[20, 30, 40, 60, 80, 100, 150, 200].map((f) => <button type="button" data-f={f} class={[30, 60, 100, 150].includes(f) ? 'few' : ''} aria-label={`Play ${f} Hz`} style={`left:${pos(f)}`}>{f}</button>)}</div></div>
     <div class="xa"></div></div>
-   <div class="xo"><span class="hint">A buzz counts as No. Deep notes sound quieter.</span><label class="xv">Volume <input type="range" id="xvol" min="0" max="100" value="30"><output id="xvo">30%</output></label></div></section>
+   <div class="xo"><span class="hint">Only a flutter? Press No. Deep notes sound quieter.</span><label class="xv">Volume <input type="range" id="xvol" min="0" max="100" value="30"><output id="xvo">30%</output></label></div></section>
   <aside class="bs-side"><section class="nt"><h2>Tap to hear a note</h2>
     {bands.map(([, n, f, ex]) => <button type="button" data-f={f} aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pl" d="M9 7l8 5-8 5z" /><path class="pa" d="M9.500 7v10M14.500 7v10" /></svg><span><b>{n}</b><small>{ex}</small></span><span><b>{f} Hz</b><small data-w>Play</small></span></button>)}</section>
    <section class="np" id="res"><div class="nh"><h2>Your result</h2><small data-cnt>0 of 4 done</small><button type="button" data-all>Reset all</button></div>
    {rows.map(([k, n]) => <div class="nr" data-r={k}><span>{n}</span><em>Not tested</em></div>)}</section></aside>
   <section class="swp" id="t-rat" data-s="idle"><div class="qh"><div><h2>Bass sweep</h2><p>It slides by itself. You press once.</p></div><button type="button" class="qr" data-reset="rat" aria-label="Reset Bass sweep" title="Reset this test" set:html={resetIcon} /></div>
-   <div class="swb"><div class="sm" role="group" aria-label="Choose a sweep">{[['down', 'Lowest bass', 'How low can you hear?', '200 → 20 Hz'], ['up', 'Find rattles', 'Does anything buzz?', '20 → 200 Hz']].map(([k, n, t, r]) => <button type="button" data-mode={k} aria-pressed="false"><span><b>{n}</b><small>{t}</small></span><em>{r}</em></button>)}</div>
+   <div class="swb"><div class="sm" role="group" aria-label="Rattle sweep">{[['up', 'Find rattles', 'Does anything rattle?', '20 → 200 Hz']].map(([k, n, t, r]) => <button type="button" data-mode={k} aria-pressed="false"><span><b>{n}</b><small>{t}</small></span><em>{r}</em></button>)}</div>
     <div class="sg"><div class="bars">{Array.from({ length: 41 }, () => <i></i>)}<u></u></div><div class="sx" aria-hidden="true">{[20, 30, 40, 60, 80, 100, 150, 200].map((f) => <span class={[30, 60, 150].includes(f) ? 'few' : ''} style={`left:${pos(f)}`}>{f}</span>)}</div></div>
     <div class="sa"><b class="sf"></b><p class="qs" role="status"></p><div class="qa"></div></div></div></section>
   <div class="q3">
