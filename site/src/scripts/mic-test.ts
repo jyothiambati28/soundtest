@@ -131,8 +131,23 @@ async function mics() {
   const list = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && d.deviceId !== 'communications'), id = stream?.getAudioTracks()[0]?.getSettings().deviceId || chosen;
   const opt = (d: MediaDeviceInfo, i: number) => `<option value="${d.deviceId === 'default' ? '' : d.deviceId}"${d.deviceId === id ? ' selected' : ''}>${micName(d.label || 'Mic ' + (i + 1)).replace(/^Default - /, 'Default: ').replace(/ \([0-9a-f]{4}:[0-9a-f]{4}\)$/i, '').replace(/[<>&]/g, '')}</option>`;
   const s = $('#micsel') as HTMLSelectElement; s.innerHTML = list.map(opt).join('') || '<option>Your default mic</option>'; s.disabled = false; (s.parentElement as HTMLElement).hidden = !list.some((d) => d.label);
+  if (list.some((d) => d.label)) named = true;
   $$('[data-cmp]').forEach((c, i) => { const v = (c as HTMLSelectElement).value; c.innerHTML = list.map(opt).join(''); if (v) (c as HTMLSelectElement).value = v; else if (list[i]) (c as HTMLSelectElement).selectedIndex = Math.min(i, list.length - 1); });
 }
+/* Compare lists: before the mic is allowed, a tap asks for it (the browser's own question), then both lists show the real mic names. */
+let named = false, asking = false;
+async function askNames(sel: HTMLSelectElement) {
+  if (named || asking) return; asking = true;
+  try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach((t) => t.stop()); named = true; await mics(); try { (sel as HTMLSelectElement & { showPicker?: () => void }).showPicker?.(); } catch {} }
+  catch { $$('[data-cmp]').forEach((c) => { (c as HTMLSelectElement).options[0].textContent = 'Mic blocked: allow it in your browser'; }); }
+  asking = false;
+}
+$$('[data-cmp]').forEach((c) => {
+  const go = (e: Event) => { if (named) return; e.preventDefault(); askNames(c as HTMLSelectElement); };
+  c.addEventListener('mousedown', go); c.addEventListener('touchstart', go, { passive: false });
+  c.addEventListener('keydown', (e) => { if (!named && [' ', 'Enter', 'ArrowDown', 'ArrowUp'].includes((e as KeyboardEvent).key)) go(e); });
+});
+navigator.mediaDevices?.enumerateDevices().then((l) => { if (l.some((d) => d.kind === 'audioinput' && d.label)) { named = true; mics(); } }).catch(() => {});
 $('#micsel').addEventListener('change', (e) => { chosen = (e.target as HTMLSelectElement).value; cut(); close(); KEYS.forEach((x) => { if (['wait', 'talk', 'play'].includes(st[x])) { st[x] = 'idle'; } }); drawAll(); });
 /* Advanced: the sound switches change the voice test only. Unsupported switches are turned off. */
 { const sup = (navigator.mediaDevices?.getSupportedConstraints?.() || {}) as Record<string, boolean>, map: Record<string, string> = { ns: 'noiseSuppression', ec: 'echoCancellation', ag: 'autoGainControl' };

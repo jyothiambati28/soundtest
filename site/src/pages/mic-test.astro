@@ -41,7 +41,7 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
     <div class="madvc"><h3>Sound switches for the voice test</h3><p>Call apps clean your sound with these. Turning one on changes your voice result. The room, keyboard and echo tests always use the mic as it is.</p>
      <div class="mwss">{[['ns', 'Noise suppression'], ['ec', 'Echo cancel'], ['ag', 'Auto gain']].map(([k, n]) => <label class="mws"><input type="checkbox" data-proc={k} /><span>{n}</span><small hidden>Not supported in this browser</small></label>)}</div></div>
     <div class="madvc" id="cmp"><h3>Compare two mics</h3><p>Record 4 seconds with each, then hear them one after another.</p>
-     <div class="mcp">{[1, 2].map((i) => <div class="cmpr"><b>Mic {i}</b><select data-cmp={i}><option value="">Your default mic</option></select><button type="button" data-a={`c${i}`}>Record mic {i}</button></div>)}</div>
+     <div class="mcp">{[1, 2].map((i) => <div class="cmpr"><b>Mic {i}</b><select data-cmp={i} aria-label={`Mic ${i}`}><option value="">Tap to see your mics</option></select><button type="button" data-a={`c${i}`}>Record mic {i}</button></div>)}</div>
      <div class="cmpa"><button type="button" data-a="cboth" disabled>Play both</button><span class="cms" role="status"></span></div></div>
     <div class="madvc"><h3>Hear yourself live</h3><p>Hear your mic in your headphones while you talk, half a second late.</p><label class="mws"><input type="checkbox" id="lvsw" /><span>Hear yourself live</span></label><small class="lvs" role="status">Headphones on first, or the speakers will whistle.</small></div>
     <div class="madvc"><h3>Your mic</h3><p>What your browser reports about the mic in use.</p><div class="mdet"><span><b>Not tested</b>Mic</span></div></div>
