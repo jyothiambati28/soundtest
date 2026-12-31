@@ -42,11 +42,16 @@ function put(x: number, y: number) { at = [Math.min(96, Math.max(4, x)), Math.mi
 async function dirPlay() {
   hush('dir'); if (res.dir) { if (res.dir.ok !== null) before.dir = res.dir.w; delete res.dir; } last = 'dir'; st.dir = 'play'; sel('dir'); drawAll();
   ac ||= new AudioContext(); const a = ac, me = token; await a.resume(); if (me !== token) return; if (!main) { main = a.createGain(); main.connect(lim(a)); } main.gain.value = vol();
-  const b = a.createBuffer(1, a.sampleRate * 0.9, a.sampleRate), c = b.getChannelData(0); for (let i = 0; i < c.length; i++) { const t = i / a.sampleRate, p = t % 0.22; c[i] = t < 0.66 ? (Math.random() * 2 - 1) * Math.min(1, p / 0.004) * Math.exp(-p * 11) : 0; }
+  // Footsteps, the sound players listen for in games: two soft steps (heel then toe) every 1.1 seconds.
+  const sr = a.sampleRate, b = a.createBuffer(1, Math.round(sr * 1.1), sr), c = b.getChannelData(0);
+  for (const [t0, hz] of [[0.02, 92], [0.57, 80]]) { let lp = 0; const st0 = Math.round(t0 * sr);
+    for (let i = 0; i < sr * 0.32 && st0 + i < c.length; i++) { const t = i / sr, n = Math.random() * 2 - 1; lp += (n - lp) * 0.18;
+      const heel = Math.sin(2 * Math.PI * hz * t) * Math.exp(-t * 32) * 0.55 + lp * Math.exp(-t * 26) * 0.9, tt = t - 0.075, toe = tt > 0 ? lp * Math.exp(-tt * 45) * 0.5 + n * Math.exp(-tt * 70) * 0.06 : 0;
+      c[st0 + i] += (heel + toe) * Math.min(1, t / 0.003); } }
   if (!room) { room = a.createBuffer(2, a.sampleRate * 0.5, a.sampleRate); for (const n of [0, 1]) { const v = room.getChannelData(n); for (let i = 0; i < v.length; i++) v[i] = (Math.random() * 2 - 1) * Math.exp(-i / a.sampleRate * 11) * 0.12; } }
   const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), p = a.createStereoPanner(), w = a.createGain(), v = a.createConvolver(), out = a.createGain(); s.buffer = b; s.loop = true; f.type = 'lowpass'; v.buffer = room;
   s.connect(f); f.connect(g); g.connect(p); p.connect(out); g.connect(w); w.connect(v); v.connect(p); out.connect(main);
-  const go = (now = false) => { const q = placed(), t = a.currentTime, k = now ? 0.001 : 0.04; p.pan.setTargetAtTime(q.pan, t, k); g.gain.setTargetAtTime(1.4 * (1 - q.far * 0.65), t, k); f.frequency.setTargetAtTime(15000 * Math.pow(0.22, q.far), t, k); w.gain.setTargetAtTime(q.far * 0.9, t, k); };
+  const go = (now = false) => { const q = placed(), t = a.currentTime, k = now ? 0.001 : 0.04; p.pan.setTargetAtTime(q.pan, t, k); g.gain.setTargetAtTime(1.1 * (1 - q.far * 0.65), t, k); f.frequency.setTargetAtTime(15000 * Math.pow(0.22, q.far), t, k); w.gain.setTargetAtTime(q.far * 0.9, t, k); };
   move = go; go(true); s.start(); s.stop(a.currentTime + 30); // stops by itself after 30 seconds
   kill = () => { move = null; out.gain.setTargetAtTime(0, a.currentTime, 0.015); try { s.stop(a.currentTime + 0.1); } catch {} };
   s.onended = () => { if (me === token) { cut(); st.dir = 'ask'; drawAll(); } };
