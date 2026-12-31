@@ -1,0 +1,22 @@
+---
+// "What to check next": one row of link cards to other tests, each with the real question it answers.
+import { I } from '../data/site-pages';
+interface Props { items: [keyof typeof I, string, string, string][] }
+const { items } = Astro.props;
+---
+<section class="nx4" aria-labelledby="nx4h">
+ <h2 id="nx4h">What to check next</h2>
+ <div>{items.map(([ic, q, t, h]) => <a href={h}><i aria-hidden="true"><svg viewBox="0 0 24 24" set:html={I[ic]} /></i><b>{q}</b><span>{t} →</span></a>)}</div>
+</section>
+<style>
+ .nx4{margin:24px 0}
+ .nx4 h2{font-size:17px;margin:0 0 10px}
+ .nx4 div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+ .nx4 a{display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--b-fff);border:1px solid var(--l-e3e8ee);border-radius:12px;color:var(--t);text-decoration:none}
+ .nx4 a:hover{border-color:#14B8A6}
+ .nx4 i{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--b-edf7f5)}
+ .nx4 svg{width:17px;height:17px;fill:none;stroke:#0F766E;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ .nx4 b{font-size:14.5px;line-height:1.35}
+ .nx4 span{margin-top:auto;font-size:13.5px;font-weight:600;color:var(--x-0f766e)}
+ @media (max-width:900px){.nx4 div{grid-template-columns:1fr 1fr}}
+</style>

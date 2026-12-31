@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import Faq from '../components/Faq.astro';
 import BassTalk from '../components/BassTalk.astro';
 import BassFixes from '../components/BassFixes.astro';
+import NextTests from '../components/NextTests.astro';
 import '../styles/home.css';
 import '../styles/speaker.css';
 import '../styles/headphone.css';
@@ -57,6 +58,7 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
   </div>
  </div>
 </div>
+<NextTests items={[['spk', 'Does a speaker buzz or sound thin?', 'Speaker test', '/speaker-test/'], ['ear', 'Is one ear quieter than the other?', 'Headphone test', '/headphone-test/'], ['vol', 'Are left and right swapped?', 'Sound test', '/'], ['mic', 'Do friends hear your bass through your mic?', 'Mic test', '/mic-test/']]} />
 <BassFixes />
   <section class="bs-box" id="reach"><h2>Your lowest note: normal or a problem?</h2><p class="lead">What are you listening on? Tap one.</p>
     <div class="ls">{listen.map(([k, n]) => <button type="button" data-ls={k} aria-pressed="false"><svg viewBox="0 0 48 40" aria-hidden="true" set:html={device[k]} /><b>{n}</b></button>)}</div>
