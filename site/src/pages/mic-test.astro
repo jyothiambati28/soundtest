@@ -44,10 +44,7 @@ const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEnti
      <div class="mcp">{[1, 2].map((i) => <div class="cmpr"><b>Mic {i}</b><select data-cmp={i} aria-label={`Mic ${i}`}><option value="">Tap to see your mics</option></select><button type="button" data-a={`c${i}`}>Record mic {i}</button></div>)}</div>
      <div class="cmpa"><button type="button" data-a="cboth" disabled>Play both</button><span class="cms" role="status"></span></div></div>
     <div class="madvc"><h3>Hear yourself live</h3><p>Hear your mic in your headphones while you talk, half a second late.</p><label class="mws"><input type="checkbox" id="lvsw" /><span>Hear yourself live</span></label><small class="lvs" role="status">Headphones on first, or the speakers will whistle.</small></div>
-    <div class="madvc"><h3>Your mic</h3><p>What your browser reports about the mic in use.</p><div class="mdet"><span><b>Not tested</b>Mic</span></div></div>
-    <div class="madvc msave"><div><h3>Save your results</h3><p>A picture of your four results, to send to IT support, a teammate or a teacher.</p>
-     <button type="button" class="msvb"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download picture</button><small class="msvs">PNG picture, made on your device. Nothing is uploaded.</small></div>
-     <img class="msvp" alt="Preview of your results picture" width="600" height="315"></div>
+    <div class="madvc"><h3>Your mic</h3><p>What your browser reports about the mic in use.</p><div class="mdet"><span><b>Not tested</b>Mic</span></div><button type="button" class="msvb" aria-label="Download a picture of your results"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download</button></div>
    </div></details>
  </div>
 </div>
