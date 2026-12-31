@@ -42,12 +42,10 @@ function put(x: number, y: number) { at = [Math.min(96, Math.max(4, x)), Math.mi
 async function dirPlay() {
   hush('dir'); if (res.dir) { if (res.dir.ok !== null) before.dir = res.dir.w; delete res.dir; } last = 'dir'; st.dir = 'play'; sel('dir'); drawAll();
   ac ||= new AudioContext(); const a = ac, me = token; await a.resume(); if (me !== token) return; if (!main) { main = a.createGain(); main.connect(lim(a)); } main.gain.value = vol();
-  // Footsteps, the sound players listen for in games: two soft steps (heel then toe) every 1.1 seconds.
-  const sr = a.sampleRate, b = a.createBuffer(1, Math.round(sr * 1.1), sr), c = b.getChannelData(0);
-  for (const [t0, hz] of [[0.02, 92], [0.57, 80]]) { let lp = 0; const st0 = Math.round(t0 * sr);
-    for (let i = 0; i < sr * 0.32 && st0 + i < c.length; i++) { const t = i / sr, n = Math.random() * 2 - 1; lp += (n - lp) * 0.18;
-      const heel = Math.sin(2 * Math.PI * hz * t) * Math.exp(-t * 32) * 0.55 + lp * Math.exp(-t * 26) * 0.9, tt = t - 0.075, toe = tt > 0 ? lp * Math.exp(-tt * 45) * 0.5 + n * Math.exp(-tt * 70) * 0.06 : 0;
-      c[st0 + i] += (heel + toe) * Math.min(1, t / 0.003); } }
+  // Footsteps on grass (the owner chose this on 31 December 2026): two very soft steps every 1.2 seconds, no hard thump.
+  const sr = a.sampleRate, b = a.createBuffer(1, Math.round(sr * 1.2), sr), c = b.getChannelData(0);
+  for (const t0 of [0.02, 0.6]) { let lp = 0; const st0 = Math.round(t0 * sr); for (let i = 0; i < sr * 0.35 && st0 + i < c.length; i++) { const t = i / sr; lp += ((Math.random() * 2 - 1) - lp) * 0.08; c[st0 + i] += lp * (1 - Math.exp(-t * 60)) * Math.exp(-t * 14) * 2.2 * Math.min(1, t / 0.002); } }
+  { let pk = 0; for (const x of c) pk = Math.max(pk, Math.abs(x)); for (let i = 0; i < c.length; i++) c[i] *= 0.9 / (pk || 1); }
   if (!room) { room = a.createBuffer(2, a.sampleRate * 0.5, a.sampleRate); for (const n of [0, 1]) { const v = room.getChannelData(n); for (let i = 0; i < v.length; i++) v[i] = (Math.random() * 2 - 1) * Math.exp(-i / a.sampleRate * 11) * 0.12; } }
   const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), p = a.createStereoPanner(), w = a.createGain(), v = a.createConvolver(), out = a.createGain(); s.buffer = b; s.loop = true; f.type = 'lowpass'; v.buffer = room;
   s.connect(f); f.connect(g); g.connect(p); p.connect(out); g.connect(w); w.connect(v); v.connect(p); out.connect(main);
