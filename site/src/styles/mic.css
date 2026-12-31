@@ -47,3 +47,17 @@
 
 /* Save your results (Advanced) */
 .msvb{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin-top:12px;padding:0 14px;border:1px solid #0F766E;border-radius:10px;background:var(--b-fff);color:var(--x-0f766e);font:600 14px/1 inherit;cursor:pointer}
+
+/* Did you sound clear?: room for Play back and Download under Yes / No */
+#t-voice[data-s=ask] .xa{height:122px;row-gap:4px}#t-voice[data-s=ask] .xa .lks button.lk,#t-voice[data-s=ask] .xa .lks a.dl{height:34px;min-height:34px}
+
+/* Download popup: shows the results picture, then Download */
+.msvd{position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100vh - 32px);overflow:auto;width:min(560px,calc(100vw - 32px));padding:20px;border:1px solid var(--l,#e5e7eb);border-radius:16px;background:var(--b-fff);color:var(--t)}
+.msvd::backdrop{background:rgba(17,22,28,.45)}
+.msvd h3{margin:0 0 12px;font-size:17px}
+.msvd .msvp{display:block;width:100%;height:auto;border:1px solid #e5e7eb;border-radius:10px}
+.msvd .msvs{margin:10px 0 14px;font-size:12.5px;color:var(--x-4b5563)}
+.msvr{display:flex;gap:10px;justify-content:flex-end}
+.msvr button{min-height:40px;padding:0 18px;border-radius:10px;font:600 14px/1 inherit;cursor:pointer}
+.msvgo{border:0;background:#2DD4BF;color:#0B1F1D}
+.msvx{border:1px solid var(--l,#e5e7eb);background:var(--b-fff);color:var(--t)}

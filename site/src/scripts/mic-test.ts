@@ -207,6 +207,10 @@ function savePic(): HTMLCanvasElement {
     const t = r ? (r.ok === false ? 'Problem' : r.ok ? 'Good' : 'Not sure') : 'Not tested'; x.fillStyle = r?.ok === false ? '#B4442C' : r?.ok ? '#0F766E' : '#6B7280'; x.font = '700 24px ' + F; x.textAlign = 'right'; x.fillText(t, W - 92, y + 36); x.textAlign = 'left'; });
   return c;
 }
-function savePrev() { const p = document.querySelector('.msvp') as HTMLImageElement | null; if (p && ($('#adv') as HTMLDetailsElement).open) p.src = savePic().toDataURL('image/png'); }
+function savePrev() { const d = document.querySelector('.msvd') as HTMLDialogElement | null; if (d?.open) (d.querySelector('.msvp') as HTMLImageElement).src = savePic().toDataURL('image/png'); }
 $('#adv').addEventListener('toggle', savePrev);
-document.querySelector('.msvb')?.addEventListener('click', () => { savePic().toBlob((b) => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'mic-test-result.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }, 'image/png'); });
+const dlg = document.querySelector('.msvd') as HTMLDialogElement | null;
+document.querySelector('.msvb')?.addEventListener('click', () => { if (!dlg) return; (dlg.querySelector('.msvp') as HTMLImageElement).src = savePic().toDataURL('image/png'); dlg.showModal(); });
+dlg?.querySelector('.msvx')?.addEventListener('click', () => dlg.close());
+dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+dlg?.querySelector('.msvgo')?.addEventListener('click', () => { savePic().toBlob((b) => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'mic-test-result.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }, 'image/png'); });

@@ -96,7 +96,7 @@ function draw(k: string, focus = false) {
   const c = $(`[data-c="${k}"]`), r = res[k], s = st[k], go = k === last ? 'go' : '', sound = k === pk ? on : '', was = on; on = sound;
   c.querySelector('.xp')!.innerHTML = `<svg viewBox="0 0 640 214" class="${k} on-${sound}"${canTap() ? ' role="group" aria-label="Hear one side again"' : ' aria-hidden="true"'}>${PIC[k]()}</svg>`; on = was;
   c.querySelector('.xs')!.textContent = sound && s !== 'play' ? 'Playing: ' + { L: 'Left', R: 'Right', B: 'Both' }[sound] : s === 'play' ? (sound ? 'Playing: ' + { L: 'Left', R: 'Right', B: 'Both' }[sound] : 'Listen…') : s === 'step' ? 'Ready for the next sound' : s === 'ask' ? 'Was every side correct?' : s === 'wrong' ? 'What did you hear?' : r ? (r.ok && before.lr ? 'Works now' : r.word) : 'Press ' + NX[nxLR()] + (heardLR.size ? '' : ' to start');
-  c.querySelector('.xa')!.innerHTML = s === 'play' ? `<small>${sound ? `This should come from ${{ L: 'your left speaker', R: 'your right speaker', B: 'both speakers' }[sound]}.` : ''}</small>` : s === 'step' ? b('step', 'Play next', 'go') : s === 'ask' ? b('ok', 'Yes') + b('wrong', 'No')
+  c.querySelector('.xa')!.innerHTML = s === 'play' ? `<small>${sound ? `This should come from ${{ L: 'your left speaker', R: 'your right speaker', B: 'both speakers' }[sound]}.` : ''}</small>` : s === 'step' ? b('step', 'Play next', 'go') : s === 'ask' ? b('ok', 'Yes', 'go') + b('wrong', 'No')
     : s === 'wrong' ? b('w-Left silent', 'Left silent') + b('w-Right silent', 'Right silent') + b('w-Swapped', 'Swapped') + b('w-One quieter', 'One quieter') + b('w-Same on both', 'Same on both') + b('w-No sound', 'No sound')
     : r ? (r.fix ? b('fix', 'See the fix', go) : '') + (nextKey() ? `<button type="button" data-go="${nextKey()}" class="${r.fix ? '' : 'go'}">Next test: ${({ tone: 'Frequency', wire: 'Polarity' } as Record<string, string>)[nextKey()!]}</button>` : '') : three() + `<small>${heardLR.size ? 'Use the buttons or the ← → and Space keys.' : 'Each button plays one side. The keys work too.'}</small>`;
   c.dataset.s = s; const chip = c.querySelector('em')!; chip.textContent = r ? r.word : 'Not tested'; chip.className = r ? (r.ok ? 'ok' : 'bad') : '';
@@ -209,9 +209,10 @@ async function tone(n: string) {
 // ←, → and Space play the left, right or both speakers while the main test is on screen.
 addEventListener('keydown', (e) => {
   const k = ({ ArrowLeft: 'l', ArrowRight: 'r', ' ': 'b' } as Record<string, string>)[e.key]; if (!k || set !== '2.0' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-  if ((e.target as Element).closest?.('input,select,textarea,button,a,summary,[data-side],[data-go]')) return;
+  // Keys still work after the mouse used a button or the volume bar; only typing fields and lists keep them.
+  const tg = e.target as HTMLElement; if (tg.closest?.('select,textarea,input:not([type=range]):not([type=checkbox]):not([type=radio])')) return;
   const r = $('#t-lr').getBoundingClientRect(); if (r.bottom < 80 || r.top > innerHeight - 80 || st.lr === 'play') return;
-  e.preventDefault(); if (!e.repeat) again(k);
+  e.preventDefault(); if (tg !== document.body) tg.blur?.(); if (!e.repeat) again(k);
 });
 root.addEventListener('keydown', (e) => { const sk = (e.target as Element).closest<HTMLElement>('[data-sk]'); if (sk && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); playSpk(sk.dataset.sk!); return; } const row = (e.target as Element).closest<HTMLElement>('.rr[data-go]'); if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(row.dataset.go!); } });
 
