@@ -70,7 +70,7 @@ const chirp = (to: number) => { let d = '', p = 0; for (let x = 24; x <= to; x +
 const wave = (y: number, amp: number, c: string) => { let d = ''; for (let x = 0; x <= 200; x += 4) d += `${x ? 'L' : 'M'}${x} ${(y - amp * Math.sin((x / 200) * Math.PI * 6)).toFixed(1)}`; return `<path class="wv ${c}" d="${d}"/>`; };
 const tile = (n: string, lit: boolean) => `<div class="wtile ${lit ? 'on' : ''}"><b>Sound ${n}</b><svg viewBox="0 0 200 74" preserveAspectRatio="none" aria-hidden="true">${wave(20, 9, 'a')}${wave(20, n === '1' ? 9 : -9, 'b')}${wave(54, n === '1' ? 16 : 0.8, 'sum')}</svg></div>`;
 const PIC: Record<string, () => string> = {
-  lr: () => spk(60, 'l', 'Left') + spk(496, 'r', 'Right') + arcs(true) + arcs(false) + (canTap() && !on ? '<text class="m" x="320" y="104">Tap a speaker<tspan x="320" dy="1.4em">to hear it again</tspan></text>' : ''),
+  lr: () => spk(60, 'l', 'Left') + spk(496, 'r', 'Right') + arcs(true) + arcs(false) + (canTap() && !on ? '<text class="m" x="320" y="104">Tap a speaker <tspan x="320" dy="1.4em">to hear it again</tspan></text>' : ''),
   tone: () => `<path d="${chirp(336)}"/><path class="on" id="fw" d="${st.tone === 'idle' ? '' : chirp(st.tone === 'play' ? X(hz) : 336)}"/><text x="24" y="87" class="s">Low 40 Hz</text><text x="336" y="87" class="e">High 8,000 Hz</text>`,
   wire: () => ['1', '2'].map((n) => tile(n, on === n || (res.wire ? !!res.wire.fix === (n === '2') && !['Not sure', 'Skipped'].includes(res.wire.word) : false))).join(''),
 };
