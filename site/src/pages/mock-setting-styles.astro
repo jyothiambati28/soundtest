@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/headphone.css';
+const dv = ['Windows', 'Mac', 'iPhone', 'Android'];
+const tabs = (n: string) => `<div class="ms-dv" role="group" aria-label="Your device">${dv.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${i === 2}">${d}</button>`).join('')}</div>`;
+const cup = (x: number, t = '', c = '') => `<rect class="${c}" x="${x}" y="36" width="26" height="38" rx="11"/>${t ? `<text x="${x + 13}" y="61">${t}</text>` : ''}`;
+const band = '<path d="M55 36v-4a45 24 0 0 1 90 0v4"/>';
+const wv = (x: number, n: number, d: number) => [0, 1, 2].slice(0, n).map((i) => `<path class="on" d="M${x + d * i * 8} ${49 - i * 4}q${d * (4 + i * 2)} ${6 + i * 4} 0 ${12 + i * 8}"/>`).join('');
+const pic = (d: string) => `<svg class="ms-pic" viewBox="0 0 200 84" aria-hidden="true">${d}</svg>`;
+const same = pic(band + cup(42, 'L') + cup(132, 'L') + '<path class="bad" d="M90 51h20M90 61h20"/>'), quiet = pic(band + cup(42) + wv(75, 3, 1) + cup(132) + wv(125, 1, -1));
+---
+<Base title="Settings card: 3 designs" description="Mock">
+<section class="hc ms" data-m="0"><h2>Design A. Same sound in both ears, or one ear quieter? Follow the pictures</h2><p class="lead">Pick what you hear, then your device.</p>
+ <div class="ms-pk"><button type="button" data-p="mono" aria-pressed="true"><Fragment set:html={same} /><b>Both ears play the same</b></button><button type="button" data-p="bal" aria-pressed="false"><Fragment set:html={quiet} /><b>One ear is quieter</b></button></div>
+ <Fragment set:html={tabs('a')} /><div class="ms-fr" data-frames></div></section>
+<section class="hc ms"><h2>Design B. See what the setting does</h2><p class="lead">Tap a switch and watch the headphones change. Then set yours the same way.</p>
+ <Fragment set:html={tabs('b')} />
+ <div class="ms-two"><article data-live="mono" data-ok="0"><div class="ms-pv" data-pv></div><h3>Both ears play the same?</h3><button type="button" class="ms-row" data-flip="mono" role="switch" aria-checked="true"><span data-lab="mono"></span><i class="tg on"></i></button><p class="ms-msg" data-msg role="status"></p><p class="ms-path" data-path="mono"></p></article>
+  <article data-live="bal" data-ok="0"><div class="ms-pv" data-pv></div><h3>One ear is quieter?</h3><button type="button" class="ms-row" data-flip="bal"><span data-lab="bal"></span><span class="sl off"><i></i></span></button><p class="ms-msg" data-msg role="status"></p><p class="ms-path" data-path="bal"></p></article></div></section>
+<section class="hc ms" data-m="1"><h2>Design C. No extra card: the pictures sit inside the fix</h2><p class="lead">The card goes away. When the test finds this problem, its fix opens with these pictures.</p>
+ <div class="ms-fix"><div class="ms-fh"><Fragment set:html={same} /><div><b>The same sound in both ears</b><small>A setting mixes left and right into one sound.</small></div><em>Your result</em></div>
+  <div class="ms-s"><i>1</i><p>Turn this setting off on your device.</p></div><Fragment set:html={tabs('c')} /><div class="ms-fr" data-frames></div>
+  <div class="ms-s"><i>2</i><p>Wear both earbuds. Some pairs change when you use only one.</p></div><div class="ms-s"><i>3</i><p>Using a USB-C adapter? Try another one.</p></div></div></section>
+</Base>
+<style is:global>
+.ms svg.ms-pic,.ms-pv svg{fill:none;stroke:var(--x-5b6573);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;width:170px;height:72px;display:block;margin:0 auto}.ms svg text{fill:var(--x-11161c);stroke:none;font-size:17px;font-weight:700;text-anchor:middle}.ms svg .on{stroke:#14B8A6}.ms svg .bad{stroke:var(--x-9a4a06)}
+.ms>h2::before{display:none!important}
+.ms button{font-family:inherit;color:var(--x-11161c);cursor:pointer}.ms button:focus-visible{outline:2px solid #14B8A6;outline-offset:2px}
+.ms-pk{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ms-pk button{border:1px solid var(--l-e3e8ee);border-radius:14px;background:var(--b-fff);padding:16px 10px;font-size:15.5px}.ms-pk b{display:block;margin-top:6px}.ms-pk [aria-pressed=true],.ms-dv [aria-pressed=true]{border-color:#14B8A6;background:var(--b-edf7f5)}
+.ms-dv{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.ms-dv button{min-height:40px;padding:0 16px;border:1px solid var(--l-e3e8ee);border-radius:10px;background:var(--b-fff);font-size:14px;font-weight:600}
+.ms-fr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px}.ms-f{position:relative}.ms-f+.ms-f::before{content:'';position:absolute;left:-23px;top:84px;width:9px;height:9px;border:solid #14B8A6;border-width:2.5px 2.5px 0 0;transform:rotate(45deg)}
+.ms-w{height:178px;border:1px solid var(--l-e3e8ee);border-radius:14px;background:var(--b-f6f8fa);overflow:hidden;display:flex;flex-direction:column;padding:0 12px 12px;box-sizing:border-box;gap:9px}.ms-w header{font-size:13px;font-weight:700;color:var(--x-4b5563);height:36px;line-height:36px;text-align:center;border-bottom:1px solid var(--l-e3e8ee);margin:0 -12px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}
+.ms-w u{display:flex;align-items:center;height:24px;border-radius:7px;background:var(--b-fff);padding:0 10px}.ms-w u::before{content:'';height:6px;width:var(--w,50%);border-radius:3px;background:var(--b-e3e8ee)}
+.ms-w .tap{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:4px 12px;border:2px solid #14B8A6;border-radius:10px;background:var(--b-fff);font-size:14.5px;font-weight:700;color:var(--x-11161c);line-height:1.25}.ms-w .tap>b{color:var(--x-0f766e);font-size:18px}
+.ms-f>p{display:flex;gap:10px;align-items:center;margin:10px 0 0;font-size:14.5px;color:var(--x-1f2937)}.ms-f>p i,.ms-s i{flex:none;font-style:normal;width:26px;height:26px;line-height:26px;border-radius:50%;text-align:center;font-weight:700;font-size:14px;background:var(--b-edf7f5);color:var(--x-0f766e)}
+.tg{flex:none;width:42px;height:24px;border-radius:12px;background:var(--b-cbd2da,#9AA4B2);position:relative}.tg::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}.tg.on{background:#C77A1B}.tg.on::after{left:21px}.ms .tg{background-color:#7B8794}.ms .tg.on{background-color:#C77A1B}
+.sl{flex:none;position:relative;width:110px;height:6px;border-radius:3px;background:#A9B6C2}.sl i{position:absolute;top:-7px;left:45px;width:20px;height:20px;border-radius:50%;background:#0F766E;transition:left .25s}.sl.off i{left:8px;background:#C77A1B}.lr2{display:grid;gap:5px;width:100px}.lr2 span{height:8px;border-radius:4px;background:#0F766E}
+.ms-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ms-two article{border:1px solid var(--l-e3e8ee);border-radius:14px;padding:16px}.ms-pv{background:var(--b-f6f8fa);border-radius:10px;padding:16px 0}.ms-two h3{margin:14px 0 10px;font-size:16.5px}.ms-row{width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 14px;border:1px solid var(--l-a9b6c2);border-radius:12px;background:var(--b-fff);font-size:15px;font-weight:600}
+.ms-msg{margin:10px 0 0;font-size:14.5px;font-weight:600;color:var(--x-9a4a06);min-height:22px}[data-ok="1"] .ms-msg{color:var(--x-0f766e)}.ms-path{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--l-e3e8ee);font-size:14px;color:var(--x-4b5563);line-height:1.5}
+.ms-fix{border-top:1px solid var(--l-e3e8ee)}.ms-fh{display:flex;gap:18px;align-items:center;padding:14px 0}.ms-fh svg.ms-pic{width:110px;height:46px;margin:0;flex:none}.ms-fh div{flex:1}.ms-fh b{display:block;font-size:16px;color:var(--x-11161c)}.ms-fh small{font-size:14px;color:var(--x-4b5563)}.ms-fh em{font-style:normal;font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--b-fbebd0);color:var(--x-8a4b0b)}.ms-s{display:flex;gap:12px;align-items:center;margin-top:14px;font-size:15px;color:var(--x-1f2937)}.ms-s p{margin:0}
+@media (max-width:700px){.ms-two{grid-template-columns:1fr}.ms-fr{grid-template-columns:1fr;gap:12px}.ms-f{display:flex;flex-direction:column-reverse}.ms-f>p{margin:0 0 8px}.ms-f+.ms-f::before{display:none}.ms-w{height:auto}.ms-w u:nth-of-type(n+2){display:none}.ms svg.ms-pic{max-width:100%}.ms-dv button{flex:1;padding:0 6px}.ms-fh{gap:12px;flex-wrap:wrap}.ms-fh svg.ms-pic{width:64px}.ms-pk{gap:8px}.ms-pk button{padding:12px 6px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.tg::after,.sl i{transition:none}}
+</style>
+<script>
+const $$ = (s: string, r: ParentNode = document) => [...r.querySelectorAll<HTMLElement>(s)];
+// [first screen, tap, second screen, tap, last screen, setting name]
+const D: Record<string, string[][]> = {
+  mono: [['Settings', 'Accessibility', 'Accessibility', 'Audio', 'Audio', 'Mono audio'], ['System Settings', 'Accessibility', 'Accessibility', 'Audio', 'Audio', 'Play stereo audio as mono'], ['Settings', 'Accessibility', 'Accessibility', 'Audio & Visual', 'Audio & Visual', 'Mono Audio'], ['Settings', 'Accessibility', 'Accessibility', 'Audio or Hearing', 'Audio or Hearing', 'Mono audio']],
+  bal: [['Settings', 'System › Sound', 'Sound', 'Your headphones', 'Your headphones', 'Left and Right'], ['System Settings', 'Sound', 'Sound', 'Output', 'Output', 'Balance'], ['Settings', 'Accessibility', 'Accessibility', 'Audio & Visual', 'Audio & Visual', 'Balance'], ['Settings', 'Accessibility', 'Accessibility', 'Audio or Hearing', 'Audio or Hearing', 'Audio balance']],
+};
+let dev = 2, prob = 'mono'; const live: Record<string, boolean> = { mono: false, bal: false };
+const row = (t: string, r: string) => `<div class="tap"><span>${t}</span>${r}</div>`, line = (w: number) => `<u style="--w:${w}%"></u>`;
+function frames(p: string) { const d = D[p][dev], end = p === 'mono' ? '<i class="tg"></i>' : dev === 0 ? '<span class="lr2"><span></span><span></span></span>' : '<span class="sl"><i></i></span>';
+  const f = (n: number, t: string, b: string, c: string) => `<div class="ms-f"><div class="ms-w" aria-hidden="true"><header>${t}</header>${b}</div><p><i>${n}</i><span>${c}</span></p></div>`;
+  return f(1, d[0], line(60) + row(d[1], '<b>›</b>') + line(42), `Open <b>${d[0]}</b>, then <b>${d[1]}</b>`) + f(2, d[2], line(38) + line(55) + row(d[3], '<b>›</b>'), `Choose <b>${d[3]}</b>`) + f(3, d[4], row(d[5], end) + line(50) + line(35), p === 'mono' ? `Switch <b>${d[5]}</b> off` : dev === 0 ? 'Set <b>Left</b> and <b>Right</b> to the same number' : `Move <b>${d[5]}</b> to the middle`); }
+const cup = (x: number, t = '') => `<rect x="${x}" y="36" width="26" height="38" rx="11"/>${t ? `<text x="${x + 13}" y="61">${t}</text>` : ''}`, wv = (x: number, n: number, d: number) => [0, 1, 2].slice(0, n).map((i) => `<path class="on" d="M${x + d * i * 8} ${49 - i * 4}q${d * (4 + i * 2)} ${6 + i * 4} 0 ${12 + i * 8}"/>`).join('');
+function draw() {
+  $$('[data-d]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.d! === dev))); $$('[data-p]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.p === prob)));
+  $$('[data-frames]').forEach((e) => (e.innerHTML = frames(e.closest('[data-m="1"]') ? 'mono' : prob)));
+  for (const k of ['mono', 'bal']) { const a = $$(`[data-live=${k}]`)[0], ok = live[k], d = D[k][dev]; a.dataset.ok = ok ? '1' : '0';
+    a.querySelector('[data-pv]')!.innerHTML = `<svg viewBox="0 0 200 84" aria-hidden="true"><path d="M55 36v-4a45 24 0 0 1 90 0v4"/>${k === 'mono' ? cup(42, 'L') + cup(132, ok ? 'R' : 'L') + wv(75, 2, 1) + wv(125, 2, -1) : cup(42) + cup(132) + wv(75, 3, 1) + wv(125, ok ? 3 : 1, -1)}</svg>`;
+    a.querySelector('[data-lab]')!.textContent = k === 'bal' && dev === 0 ? 'Left and Right volume' : d[5]; const t = a.querySelector('.tg,.sl')!; t.classList.toggle(k === 'mono' ? 'on' : 'off', !ok); if (k === 'mono') a.querySelector('[data-flip]')!.setAttribute('aria-checked', String(!ok));
+    a.querySelector('[data-msg]')!.textContent = k === 'mono' ? (ok ? 'Off: each ear gets its own side.' : 'On: both ears get the same sound.') : ok ? 'Middle: both ears are equally loud.' : 'To one side: the other ear is quieter.';
+    a.querySelector('[data-path]')!.innerHTML = `On your device: <b>${d[0]} › ${d[1]} › ${d[3]}</b>`; }
+}
+document.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLElement>('.ms button'); if (!b) return; if (b.dataset.d) dev = +b.dataset.d; if (b.dataset.p) prob = b.dataset.p; if (b.dataset.flip) live[b.dataset.flip] = !live[b.dataset.flip]; draw(); });
+draw();
+</script>

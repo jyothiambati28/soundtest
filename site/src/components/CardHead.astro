@@ -1,0 +1,6 @@
+---
+// Title bar of a homepage card: icon, heading, small badge. The icon comes from --i in cards.css.
+interface Props { title: string; badge: string | number; id?: string }
+const { title, badge, id } = Astro.props;
+---
+<div class="kh"><i class="ki" aria-hidden="true"><u></u></i><h2 id={id}>{title}</h2><span class="kb">{badge}</span></div>

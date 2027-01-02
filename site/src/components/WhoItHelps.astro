@@ -1,23 +1,14 @@
 ---
-// "Who it helps": real situations, a small picture and the fix link (Option B).
+// Situations: a title and one sentence, what should play and what you hear, and the side that plays.
+import CardHead from './CardHead.astro';
 import { situations } from '../data/home';
-import { situationArt } from '../data/art';
+import { bars } from '../data/bars';
 ---
-<section class="sec" id="who">
-  <h2>Games, calls and movies where the sound goes wrong</h2>
-  <p class="lead">Common reasons to test your speakers, and the check that solves each one.</p>
-  <div class="wb">
-    {situations.map((p) => (
-      <div class="cb">
-        <div class="pic" aria-hidden="true" set:html={situationArt[p.img]} />
-        <div class="tx">
-          <span class={p.game ? 'ga g' : 'ga'}>{p.tag}</span>
-          <span>{p.text}</span>
-          {p.fix.startsWith('/')
-            ? <a href={p.fix}>{p.link} →</a>
-            : <a href="#fix" data-row={p.fix}>{p.link} →</a>}
-        </div>
-      </div>
-    ))}
-  </div>
-</section>
+  <section class="sec" id="who"><CardHead title="Games, calls and music where the sound goes wrong" badge={`${situations.length} situations`} />
+   <div class="wl">{situations.map((s) => <div class="wr">
+     <div class="wt"><b>{s.title}</b><span>{s.text}</span></div>
+     <div class="wc"><span>{s.hear[0]}</span><i aria-hidden="true">→</i><span class="w">{s.hear[1]}</span></div>
+     <Fragment set:html={bars(s.hear[2], s.hear[3], s.hear[4])} />
+     <a href={'#fr-' + s.fix} data-row={s.fix}>{s.link} →</a>
+   </div>)}</div>
+  </section>

@@ -1,0 +1,230 @@
+---
+// One loudspeaker, drawn around 0,0. d = 1 for left, -1 for right (which way it faces).
+const speaker = (k: 'L' | 'R', x: number, d: number) => `<g class="side ${k}" data-ch="${k}" role="button" tabindex="0" aria-label="Play ${k === 'L' ? 'left' : 'right'} speaker" transform="translate(${x} 190)">
+<ellipse cy="152" rx="104" ry="15" fill="#000" opacity=".55"/><circle class="glow" r="180" fill="url(#g${k})"/>
+<g transform="skewY(${d * 4})"><path d="M${-d * 78}-132l${-d * 24} 13v232l${d * 24} 19z" fill="#0B0F15"/><rect class="cab" x="-78" y="-134" width="156" height="268" rx="16" fill="url(#cab)"/><path d="M-62-133H62" stroke="#8896A8" stroke-opacity=".5" stroke-width="1.5" stroke-linecap="round"/>
+<circle class="rim" cy="-86" r="25"/><circle cy="-86" r="13" fill="url(#cone)"/><circle cx="-4" cy="-90" r="4" fill="#fff" opacity=".22"/>
+<circle class="rim" cy="14" r="62"/><g class="cone" data-cy="14"><circle cy="14" r="52" fill="url(#cone)"/><circle cy="14" r="39" fill="none" stroke="#0A0D12" stroke-opacity=".5" stroke-width="2"/><circle class="cap" cy="14" r="17"/><ellipse cx="-6" cy="7" rx="6" ry="4" fill="#fff" opacity=".25"/></g>
+<rect class="plate" x="-24" y="88" width="48" height="36" rx="9"/><text class="ltr" y="115" text-anchor="middle">${k}</text></g><rect class="ring" x="-112" y="-148" width="224" height="306" rx="22"/></g>`;
+const cup = (k: 'L' | 'R', x: number, d: number) => `<g class="side ${k}" data-ch="${k}" role="button" tabindex="0" aria-label="Play ${k === 'L' ? 'left' : 'right'} earcup" transform="translate(${x} 200)">
+<circle class="glow" r="150" fill="url(#g${k})"/><rect x="${d > 0 ? 20 : -46}" y="-62" width="26" height="124" rx="13" fill="#0B0F15" stroke="#2C3745"/><g class="cone" data-cy="0"><rect class="cab" x="-42" y="-80" width="68" height="160" rx="30" fill="url(#cab)" ${d < 0 ? 'transform="scale(-1 1)"' : ''}/></g>
+<rect class="plate" x="${d > 0 ? -32 : -16}" y="-20" width="48" height="40" rx="10"/><text class="ltr" x="${d > 0 ? -8 : 8}" y="9" text-anchor="middle">${k}</text><rect class="ring" x="-62" y="-96" width="124" height="192" rx="30"/></g>`;
+const waves = (k: 'L' | 'R', x: number, d: number, len: number, h: number) => `<g class="wv ${k}" transform="translate(${x} 200) scale(${d} 1)">${[0, 1, 2, 3].map((i) => `<path class="w" style="--len:${len}px;animation-delay:${-i * 0.3}s" d="M0-${h}q${h * 0.6} ${h} 0 ${h * 2}"/>`).join('')}</g>`;
+const head = `<path d="M-128 62c0-34 52-52 128-52s128 18 128 52c0 30-52 48-128 48S-128 92-128 62z" fill="url(#body)"/><g class="ear L"><ellipse cx="-61" cy="4" rx="11" ry="19"/></g><g class="ear R"><ellipse cx="61" cy="4" rx="11" ry="19"/></g><path d="M-10-66q10-20 20 0z" fill="#C99A7E"/><ellipse cy="0" rx="57" ry="68" fill="#C99A7E"/><path d="M-57 6c-3-44 22-65 57-65s60 21 57 65c-3 42-26 64-57 64S-54 48-57 6z" fill="url(#hair)"/><g fill="none" stroke="#93A1B3" stroke-width="3" stroke-linecap="round"><path stroke-opacity=".3" d="M-38-22C-30-42-14-50 6-50"/><path stroke-opacity=".16" d="M-43 2C-40-14-30-26-14-30M40 6C38 28 26 42 8 48"/></g>`;
+const meter = (k: 'L' | 'R', x: number) => `<g class="mt ${k}">${Array.from({ length: 12 }, (_, i) => `<rect x="${x}" y="${300 - i * 19}" width="16" height="13" rx="3.5"/>`).join('')}</g>`;
+const art = `<svg id="art" viewBox="0 0 840 372" role="group" aria-label="Listener between a left and a right sound source">
+<defs><linearGradient id="cab" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#465365"/><stop offset=".45" stop-color="#28323F"/><stop offset="1" stop-color="#141A22"/></linearGradient><radialGradient id="cone" cx=".38" cy=".32"><stop stop-color="#6C7B8E"/><stop offset=".55" stop-color="#303B49"/><stop offset="1" stop-color="#10151B"/></radialGradient><linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3D4A5B"/><stop offset="1" stop-color="#1C242E"/></linearGradient><radialGradient id="hair" cx=".45" cy=".35"><stop stop-color="#4B5666"/><stop offset="1" stop-color="#1F2731"/></radialGradient><linearGradient id="band" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5A687A"/><stop offset="1" stop-color="#222B36"/></linearGradient>
+${['L', 'R'].map((k) => `<radialGradient id="g${k}"><stop class="s${k}" stop-opacity=".5"/><stop class="s${k}" offset="1" stop-opacity="0"/></radialGradient>`).join('')}</defs>
+${meter('L', 6)}${meter('R', 818)}
+<g class="m-spk">${speaker('L', 160, 1)}${speaker('R', 680, -1)}${waves('L', 262, 1, 72, 34)}${waves('R', 578, -1, 72, 34)}<g transform="translate(420 196)">${head}</g></g>
+<g class="m-hp"><g transform="translate(420 200) scale(1.22)">${head}</g>${cup('L', 214, 1)}${cup('R', 626, -1)}<path d="M226 142C290 128 356 124 420 124s130 4 194 18" fill="none" stroke="url(#band)" stroke-width="22" stroke-linecap="round"/><path d="M232 136C294 122 358 118 420 118s126 4 188 18" fill="none" stroke="#A3B0C0" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/>${waves('L', 268, 1, 42, 24)}${waves('R', 572, -1, 42, 24)}</g></svg>`.replace(/(\.\d)00"/g, '$1"');
+const chans = [['L', 'Left', '←', 'Left arrow'], ['B', 'Both', 'Space', 'Space'], ['R', 'Right', '→', 'Right arrow']];
+const sounds = [['beeps', 'Beeps'], ['voice', 'Voice'], ['music', 'Music'], ['pink', 'Pink noise']];
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" />
+<title>MOCK Sound Test stage</title>
+<meta name="description" content="Check left, right and both speakers or headphones. No download." />
+</head>
+<body>
+<header><a class="logo" href="/"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>Sound Test</a>
+<nav aria-label="Tests"><a href="/speaker-test">Speakers</a><a href="/headphone-test">Headphones</a><a href="/mic-test">Mic</a><a href="/bass-test">Bass</a></nav>
+<button id="theme" type="button" aria-label="Dark mode" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg></button></header>
+<main>
+<div class="top"><h1>Sound Test</h1><p>Check left, right and both speakers or headphones. No download.</p></div>
+<div class="tool">
+<section id="stage" data-mode="spk" data-on="" aria-label="Sound stage">
+<div class="bar"><div class="mode" role="group" aria-label="Picture"><button type="button" data-mode="spk" aria-pressed="true">Speakers</button><button type="button" data-mode="hp" aria-pressed="false">Headphones</button></div><p id="status" role="status">Ready to test</p></div>
+<Fragment set:html={art} />
+</section>
+<section id="panel" aria-label="Controls">
+<div class="chs" role="group" aria-label="Channel">{chans.map(([k, n, key, say]) => <button type="button" class="ch" data-ch={k} aria-label={`Play ${n.toLowerCase()}, key: ${say}`}>{n}<kbd aria-hidden="true">{key}</kbd></button>)}</div>
+<fieldset class="snd"><legend>Sound</legend>{sounds.map(([v, n], i) => <label><input type="radio" name="snd" value={v} checked={i === 0} /><span>{n}</span></label>)}</fieldset>
+<div class="row" id="devrow"><label for="dev">Output</label><select id="dev" hidden></select><span id="devnote">Using your system's default output</span></div>
+<div class="row"><label for="vol">Volume</label><input id="vol" type="range" min="0" max="100" value="30" /><output for="vol" id="volv">30%</output></div>
+<button type="button" id="go">Start full test</button>
+<div id="res"><div class="rh"><b>Result</b><span class="marks" id="marks"></span><button type="button" id="reset">Reset</button></div><div id="out" aria-live="polite"></div></div>
+<button type="button" id="help">No sound?</button>
+</section>
+</div>
+</main>
+<dialog id="dlg" aria-labelledby="dlgh"><h2 id="dlgh">No sound? Check these</h2><ol><li>Turn the volume up here and on your device.</li><li>Make sure this browser tab is not muted.</li><li>Pick the right speakers or headphones in your sound settings.</li><li>Push the plug fully in, or reconnect Bluetooth.</li><li>Still silent? Try another browser, or another pair.</li></ol><form method="dialog"><button>Close</button></form></dialog>
+<script>
+// @ts-nocheck
+import { voice } from '../data/mock-voice';
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const NAME = { L: 'Left', R: 'Right', B: 'Both' }, SEQ = ['L', 'R', 'B'];
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let ctx, vol, meters, src, token = 0, on = '', ask = '', full = -1, sink = '', frame = 0, heard = {};
+const cache = {};
+
+/* ---------- sound ---------- */
+function audio() {
+  if (!ctx) {
+    ctx = new AudioContext(); vol = ctx.createGain(); vol.gain.value = level();
+    const split = ctx.createChannelSplitter(2);
+    vol.connect(ctx.destination); vol.connect(split);
+    meters = [0, 1].map((i) => { const a = ctx.createAnalyser(); a.fftSize = 512; split.connect(a, i); return a; });
+    if (sink) ctx.setSinkId(sink).catch(() => {});
+  }
+  return ctx.resume();
+}
+const level = () => ($('#vol').value / 100) ** 1.5;
+function make(len, fn) { const r = ctx.sampleRate, b = ctx.createBuffer(1, Math.ceil(len * r), r), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = fn(i / r, i); return b; }
+async function clip(kind, ch) {
+  const id = kind === 'voice' ? 'voice' + ch : kind;
+  if (cache[id]) return cache[id];
+  let b;
+  if (kind === 'voice') b = await ctx.decodeAudioData(Uint8Array.from(atob(voice[ch]), (c) => c.charCodeAt(0)).buffer);
+  else if (kind === 'beeps') b = make(1.15, (t) => { const p = t % 0.4, e = p < 0.27 ? Math.min(1, p / 0.015, (0.27 - p) / 0.03) : 0; return 0.5 * e * Math.sin(6.28318 * 880 * t); });
+  else if (kind === 'music') { const n = [392, 494, 587, 784]; b = make(1.7, (t) => n.reduce((s, f, i) => { const p = t - i * 0.22; return p < 0 ? s : s + 0.28 * Math.min(1, p / 0.008) * Math.exp(-3.2 * p) * (Math.sin(6.28318 * f * p) + 0.35 * Math.sin(12.56637 * f * p) + 0.12 * Math.sin(18.84956 * f * p)); }, 0)); }
+  else { const s = [0, 0, 0]; b = make(1.3, () => { const w = Math.random() * 2 - 1; s[0] = 0.99765 * s[0] + w * 0.099046; s[1] = 0.963 * s[1] + w * 0.2965164; s[2] = 0.57 * s[2] + w * 1.0526913; return (s[0] + s[1] + s[2] + w * 0.1848) * 0.14; }); }
+  return (cache[id] = b);
+}
+function hush() {
+  token++; if (src) { const { node, env } = src, t = ctx.currentTime; env.gain.cancelScheduledValues(t); env.gain.setTargetAtTime(0, t, 0.012); node.stop(t + 0.08); src = null; }
+  on = '';
+}
+async function play(ch) {
+  hush(); ask = ''; const me = token; on = ch; draw();
+  await audio(); const b = await clip($('[name=snd]:checked').value, ch); if (me !== token) return;
+  const node = ctx.createBufferSource(), env = ctx.createGain(), pan = ctx.createStereoPanner(), t = ctx.currentTime + 0.04, end = t + b.duration;
+  node.buffer = b; pan.pan.value = ch === 'L' ? -1 : ch === 'R' ? 1 : 0; node.connect(env).connect(pan).connect(vol); // own panner, so a fading sound never jumps sides
+  env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(1, t + 0.015); env.gain.setValueAtTime(1, end - 0.03); env.gain.linearRampToValueAtTime(0, end);
+  node.start(t); src = { node, env }; cancelAnimationFrame(frame); tick();
+  node.onended = () => { if (me !== token) return; src = null; on = ''; ask = ch; draw(); };
+}
+
+/* ---------- picture ---------- */
+const bars = { L: $$('.mt.L rect'), R: $$('.mt.R rect') }, cones = { L: $$('.L .cone'), R: $$('.R .cone') }, data = new Float32Array(512);
+const smooth = [0, 0]; let last = 0;
+function tick() {
+  let live = on !== ''; const now = performance.now(), fall = Math.exp(-(now - last) / 110); last = now; // same fall speed on any screen
+  ['L', 'R'].forEach((k, i) => {
+    meters[i].getFloatTimeDomainData(data); let p = 0; if (src) for (const x of data) p = Math.max(p, Math.abs(x));
+    smooth[i] = Math.max(p, smooth[i] * fall); if (smooth[i] > 0.002) live = true;
+    // dB scale, so quiet sounds still move the meter
+    const v = Math.max(0, Math.min(1, (20 * Math.log10(smooth[i] + 1e-5) + 54) / 48)), n = Math.round(v * 12);
+    bars[k].forEach((b, j) => b.classList.toggle('up', j < n));
+    cones[k].forEach((c) => { const y = c.dataset.cy, s = calm.matches ? 1 : 1 + v * 0.07 * (0.6 + 0.4 * Math.sin(performance.now() / 22)); c.setAttribute('transform', `translate(0 ${y}) scale(${s.toFixed(3)}) translate(0 ${-y})`); });
+  });
+  if (live) frame = requestAnimationFrame(tick); else { smooth.fill(0); [...bars.L, ...bars.R].forEach((b) => b.classList.remove('up')); }
+}
+
+/* ---------- result ---------- */
+const FIX = {
+  ok: ['Working', 'Left and right work and are the right way round.'],
+  swap: ['Channels swapped', 'Headphones: turn them around. Speakers: swap the left and right plugs.', 'swapped'],
+  l: ['Left side silent', 'Push the plug fully in, then set Balance to the middle in your sound settings.', 'silent'],
+  r: ['Right side silent', 'Push the plug fully in, then set Balance to the middle in your sound settings.', 'silent'],
+  mono: ['Same sound on both sides', 'Turn off Mono audio in your sound or accessibility settings.', 'mono'],
+  none: ['No sound', 'Turn the volume up, then check which output your device uses.', 'nosound'],
+  odd: ['Not clear yet', 'Left and right work, but Both did not match. Play Both once more.'],
+};
+function verdict() {
+  const { L, R, B } = heard; if (!L || !R) return '';
+  if (L === 'L' && R === 'R') return !B || B === 'B' ? 'ok' : 'odd';
+  if (L === 'N' && R === 'N') return 'none';
+  if (L === 'B' || R === 'B') return 'mono';
+  if (L === 'R' && R === 'L') return 'swap';
+  // one speaker never makes a sound, whichever side was sent
+  return [L, R].includes('L') ? 'r' : 'l';
+}
+const right = { L: 'L', R: 'R', B: 'B' };
+function answer(a) {
+  heard[ask] = a; const was = ask; ask = '';
+  if (full >= 0 && full < 2) { full++; play(SEQ[full]); return; }
+  full = -1; draw(); if (!verdict()) $(`.ch[data-ch=${was === 'L' ? 'R' : 'L'}]`).focus({ preventScroll: true });
+}
+function draw() {
+  const st = $('#stage'), busy = on || full >= 0;
+  st.dataset.on = on; $('#panel').dataset.on = on;
+  $('#status').textContent = on ? `Playing: ${NAME[on].toUpperCase()}` : ask ? 'Where did you hear it?' : verdict() ? FIX[verdict()][0] : 'Ready to test';
+  $('#go').textContent = busy ? 'Stop' : verdict() ? 'Test again' : 'Start full test'; $('#go').classList.toggle('stop', !!busy);
+  $$('.ch').forEach((b) => b.classList.toggle('on', b.dataset.ch === on));
+  $('#marks').innerHTML = SEQ.map((k) => { const h = heard[k], ok = h === right[k]; return `<i class="${h ? (ok ? 'y' : 'n') : ''}" aria-label="${NAME[k]}: ${h ? (ok ? 'works' : 'problem') : 'not tested'}">${k === 'B' ? 'Both' : k} ${h ? (ok ? '✓' : '✕') : '–'}</i>`; }).join('');
+  const v = verdict(), f = FIX[v], n = SEQ.filter((k) => heard[k]);
+  $('#out').innerHTML = ask ? `<p>Where did you hear it?</p><div class="ans">${[['L', 'Left'], ['R', 'Right'], ['B', 'Both'], ['N', 'Nothing']].map(([k, t]) => `<button type="button" data-ans="${k}">${t}</button>`).join('')}</div>`
+    : on ? '<p class="mut">Listen for the side…</p>'
+    : f ? `<p class="vd ${v === 'ok' ? 'y' : 'n'}">${v === 'ok' ? '✓' : '!'} ${f[0]}</p><p>${f[1]}${f[2] ? ` <a href="/#fr-${f[2]}">More help</a>` : ''}</p>`
+    : n.length ? `<p class="mut">Now play ${heard.L ? 'Right' : 'Left'} to get your result.</p>` : '<p class="mut">Press Start. Your result shows here.</p>';
+}
+function halt() { full = -1; ask = ''; hush(); draw(); }
+
+/* ---------- controls ---------- */
+const single = (ch) => { full = -1; play(ch); };
+document.addEventListener('click', (e) => {
+  const c = e.target.closest('[data-ch]'), b = e.target.closest('button');
+  if (c) single(c.dataset.ch);
+  else if (b?.dataset.ans) answer(b.dataset.ans);
+  else if (b?.dataset.mode) { $('#stage').dataset.mode = b.dataset.mode; $$('.mode button').forEach((x) => x.setAttribute('aria-pressed', x === b)); }
+  if (b && e.detail) b.blur(); // after a mouse click, Space still means Both
+});
+$('#go').onclick = () => { if (on || full >= 0) halt(); else { heard = {}; full = 0; play('L'); } };
+$('#reset').onclick = () => { heard = {}; halt(); };
+$('#help').onclick = () => $('#dlg').showModal();
+$$('[name=snd]').forEach((r) => (r.onchange = () => { if (on) halt(); }));
+$('#vol').oninput = () => { $('#volv').textContent = $('#vol').value + '%'; if (ctx) vol.gain.setTargetAtTime(level(), ctx.currentTime, 0.015); };
+document.addEventListener('keydown', (e) => {
+  if ($('#dlg').open || e.ctrlKey || e.altKey || e.metaKey) return;
+  const t = e.target, art = t.closest('#art [data-ch]');
+  if (art && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return single(art.dataset.ch); }
+  if (t.closest('input, select') || e.repeat) return;
+  const ch = { ArrowLeft: 'L', ArrowRight: 'R', ' ': 'B' }[e.key]; if (!ch || (e.key === ' ' && t.closest('button, a'))) return;
+  e.preventDefault(); single(ch);
+});
+const dark = matchMedia('(prefers-color-scheme: dark)'), theme = (d) => { document.documentElement.dataset.theme = d ? 'dark' : 'light'; $('#theme').setAttribute('aria-pressed', d); };
+theme(dark.matches); dark.onchange = () => theme(dark.matches); $('#theme').onclick = () => theme(document.documentElement.dataset.theme !== 'dark');
+
+/* ---------- output device ---------- */
+const md = navigator.mediaDevices, sel = $('#dev'), canPick = 'setSinkId' in AudioContext.prototype && !!md?.enumerateDevices;
+async function devices() {
+  const list = (await md.enumerateDevices()).filter((d) => d.kind === 'audiooutput' && d.label && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications');
+  sel.replaceChildren(new Option('System default', ''), ...list.map((d) => new Option(d.label, d.deviceId)));
+  if (!list.length) sel.add(new Option('Find others (asks for mic access)', 'find'));
+  sel.value = list.some((d) => d.deviceId === sink) ? sink : ''; return list.length;
+}
+const noPick = () => { sel.hidden = true; $('#devnote').hidden = false; };
+if (canPick) { sel.hidden = false; $('#devnote').hidden = true; devices().catch(noPick); md.addEventListener?.('devicechange', () => devices().catch(noPick)); }
+sel.onchange = async () => {
+  try {
+    if (sel.value === 'find') { sel.value = ''; const s = await md.getUserMedia({ audio: true }); s.getTracks().forEach((t) => t.stop()); if (!(await devices())) noPick(); return; }
+    halt(); sink = sel.value; if (ctx) await ctx.setSinkId(sink);
+  } catch { sink = ''; noPick(); }
+};
+draw();
+</script>
+<style is:global>
+:root{--pg:#F4F6F8;--cd:#fff;--tx:#17202B;--mu:#566270;--bd:#DCE2E8;--sf:#F3F6F8;--go:#0F766E;--gt:#fff;--ok:#0F766E;--bad:#9A3412;--sh:0 10px 30px rgba(20,32,48,.09);color-scheme:light}
+:root[data-theme=dark]{--pg:#0F141A;--cd:#19202A;--tx:#E8EDF3;--mu:#A5B1BF;--bd:#2C3643;--sf:#222B37;--go:#2DD4BF;--gt:#062B27;--ok:#5EEAD4;--bad:#FDBA74;--sh:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}body{background:var(--pg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}button,select,input{font:inherit;color:inherit}button,label,select{cursor:pointer}
+:focus-visible{outline:3px solid #7C5CE0;outline-offset:2px}
+header{height:50px;padding:0 max(20px,calc((100% - 1280px)/2));display:flex;align-items:center;gap:22px;background:var(--cd);border-bottom:1px solid var(--bd)}.logo{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--tx);text-decoration:none}.logo svg{color:var(--go)}nav{display:flex;gap:4px;font-size:14px}nav a{padding:10px 9px;color:var(--mu);text-decoration:none}nav a:hover{color:var(--tx)}#theme{margin-left:auto;width:40px;height:40px;border:1px solid var(--bd);border-radius:12px;background:none;display:grid;place-items:center}
+main{max-width:1320px;margin:auto;padding:12px 20px 18px}.top{display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap;margin-bottom:12px}h1{font-size:28px;line-height:1.2;letter-spacing:-.02em}.top p{color:var(--mu);font-size:15.5px}
+.tool{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:24px}#stage,#panel{border-radius:16px;box-shadow:var(--sh)}
+#stage{--l:#22D3EE;--r:#FF8A73;background:radial-gradient(90% 80% at 50% 40%,#18202B,#0A0D12 75%);color:#EEF3F8;padding:14px 16px 10px;display:flex;flex-direction:column;overflow:hidden;min-height:0}#stage[data-on=B]{--l:#A78BFA;--r:#A78BFA}
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:44px}.mode{justify-self:start;display:flex;padding:3px;border-radius:12px;background:#1B232E}.mode button{height:40px;padding:0 13px;border:0;border-radius:10px;background:none;color:#B4C0CD;font-size:14px}.mode button[aria-pressed=true]{background:#334050;color:#fff;font-weight:600}#status{font-size:27px;font-weight:700;letter-spacing:-.01em;text-align:center;white-space:nowrap}
+#stage[data-on=L] #status{color:var(--l)}#stage[data-on=R] #status{color:var(--r)}#stage[data-on=B] #status{color:#C4B5FD}
+#art{flex:1;width:100%;min-height:0;max-height:440px;margin:auto;overflow:visible}.m-hp,[data-mode=hp] .m-spk{display:none}[data-mode=hp] .m-hp{display:inline}
+.L{--c:var(--l)}.R{--c:var(--r)}.sL{stop-color:var(--l)}.sR{stop-color:var(--r)}
+.side{cursor:pointer;outline:none}.glow{opacity:0;transition:opacity .2s;pointer-events:none}.cab{stroke:#536174;stroke-width:1.5;transition:stroke .2s}.rim{fill:#090C10;stroke:#536174;stroke-width:3;transition:stroke .2s}.cap{fill:#5B6879;transition:fill .2s}.plate{fill:#0D1218;stroke:#536174;stroke-width:1.5}.ltr{font:700 27px system-ui,sans-serif;fill:#EEF3F8}.ring{fill:none;stroke:none}.side:focus-visible .ring{stroke:#fff;stroke-width:3;stroke-dasharray:7 5}.side:hover .cab{stroke:#9AA9BB}
+.ear ellipse{fill:#B8876B;transition:fill .2s}.mt rect{fill:#222C38}.mt .up{fill:var(--c)}.w{fill:none;stroke:var(--c);stroke-width:5;stroke-linecap:round;opacity:0}
+:is([data-on=L],[data-on=B]) .side.L .glow,:is([data-on=R],[data-on=B]) .side.R .glow{opacity:1}
+:is([data-on=L],[data-on=B]) .side.L :is(.cab,.rim,.plate),:is([data-on=R],[data-on=B]) .side.R :is(.cab,.rim,.plate){stroke:var(--c)}
+:is([data-on=L],[data-on=B]) .side.L .cap,:is([data-on=R],[data-on=B]) .side.R .cap,:is([data-on=L],[data-on=B]) .ear.L ellipse,:is([data-on=R],[data-on=B]) .ear.R ellipse{fill:var(--c)}
+:is([data-on=L],[data-on=B]) .wv.L .w,:is([data-on=R],[data-on=B]) .wv.R .w{animation:go 1.2s linear infinite}@keyframes go{0%{transform:translateX(0) scale(.55);opacity:0}25%{opacity:1}75%{opacity:.85}100%{transform:translateX(var(--len)) scale(1.1);opacity:0}}
+#panel{background:var(--cd);border:1px solid var(--bd);padding:14px 16px 6px;display:flex;flex-direction:column;gap:10px}
+.chs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ch{height:60px;border:1.5px solid var(--bd);border-radius:14px;background:var(--sf);font-size:17px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}.ch:hover{border-color:var(--mu)}.ch kbd{font:500 12px system-ui,sans-serif;color:var(--mu)}.ch.on{box-shadow:inset 0 0 0 2px var(--k);border-color:var(--k)}.ch[data-ch=L]{--k:#0891B2}.ch[data-ch=R]{--k:#E0563B}.ch[data-ch=B]{--k:#7C5CE0}
+.snd{border:0;padding:0;display:grid;grid-template-columns:auto auto auto auto;gap:5px}.snd legend{font-size:13px;color:var(--mu);padding:0;margin-bottom:4px}.snd input{position:absolute;opacity:0;pointer-events:none}.snd span{display:grid;place-items:center;height:38px;padding:0 6px;border:1px solid var(--bd);border-radius:10px;font-size:13.5px;white-space:nowrap}.snd :checked+span{border-color:var(--mu);background:var(--sf);font-weight:650}.snd :focus-visible+span{outline:3px solid #7C5CE0;outline-offset:2px}
+.row{display:flex;align-items:center;gap:10px;min-height:38px;font-size:14px}.row label{width:54px;color:var(--mu)}#dev{flex:1;min-width:0;height:38px;padding:0 8px;border:1px solid var(--bd);border-radius:10px;background:var(--cd)}#vol{flex:1;min-width:0;height:38px;accent-color:var(--go)}#volv{width:38px;text-align:right;font-variant-numeric:tabular-nums}
+#go{height:48px;border:0;border-radius:14px;background:var(--go);color:var(--gt);font-size:16.5px;font-weight:700;box-shadow:0 6px 16px rgba(15,118,110,.25)}#go:hover{filter:brightness(1.07)}#go.stop{background:none;color:var(--tx);box-shadow:inset 0 0 0 2px var(--mu)}
+#res{border-top:1px solid var(--bd);padding-top:6px;height:122px;font-size:14px}.rh{display:flex;align-items:center;gap:8px;height:36px}.marks{display:flex;gap:8px;font-size:13px;color:var(--mu)}.marks i{font-style:normal}.y{color:var(--ok)!important}.n{color:var(--bad)!important}.marks .y,.marks .n{font-weight:700}#reset,#help{border:0;background:none;color:var(--mu);text-decoration:underline;min-height:36px;font-size:14px}#reset{margin-left:auto}.mut{color:var(--mu)}.vd{font-size:17px;font-weight:700}#out a{color:var(--ok)}.ans{display:grid;grid-template-columns:repeat(4,auto);gap:5px;margin-top:5px}.ans button{height:42px;padding:0 4px;border:1.5px solid var(--mu);border-radius:10px;background:var(--sf);font-weight:600;font-size:14px}.ans button:hover{border-color:var(--tx)}#help{align-self:center;margin-top:-4px}
+dialog{margin:auto;width:min(420px,calc(100% - 32px));padding:20px 22px;border:1px solid var(--bd);border-radius:16px;background:var(--cd);color:var(--tx);box-shadow:var(--sh)}dialog::backdrop{background:rgba(8,12,18,.55)}dialog h2{font-size:19px}dialog ol{padding-left:20px;margin:12px 0 16px;display:grid;gap:8px}dialog button{height:42px;padding:0 20px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);font-weight:600}
+@media (max-width:1080px){.tool{gap:16px;grid-template-columns:minmax(0,1fr)}#art{max-height:360px}}
+@media (max-width:600px){.ch kbd{display:none}header{padding:0 12px;gap:10px}nav{overflow-x:auto}nav a{padding:10px 6px;font-size:13.5px}.logo{font-size:0;gap:0}main{padding:10px 12px 16px}h1{font-size:25px}.top{margin-bottom:10px}.top p{font-size:14.5px}#stage{padding:10px 8px 8px}.bar{grid-template-columns:1fr;gap:6px}.mode{justify-self:center}#status{font-size:22px}#panel{padding:12px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.w{animation:none!important}:is([data-on=L],[data-on=B]) .wv.L .w:nth-child(2n),:is([data-on=R],[data-on=B]) .wv.R .w:nth-child(2n){opacity:.9;transform:translateX(calc(var(--len)*.5))}:is([data-on=L],[data-on=B]) .wv.L .w:nth-child(4),:is([data-on=R],[data-on=B]) .wv.R .w:nth-child(4){transform:translateX(0)}}
+</style>
+</body>
+</html>

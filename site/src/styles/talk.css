@@ -1,0 +1,9 @@
+/* Picture cards on the Mic and Bass pages. */
+.tk{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tkc{display:block;min-width:0;border:1px solid var(--l-e3e8ee);border-radius:12px;padding:12px 12px 14px;color:inherit;text-decoration:none}
+.tkc:hover,.tkc:focus-visible{border-color:var(--l-6fcabd)}
+.tkc svg{display:block;width:100%;height:auto;border-radius:8px;background:var(--b-effaf8)}
+.tkc text{font-size:15px;fill:var(--x-4b5563)}.tkc .b{font-weight:600}.tkc text.b{fill:var(--x-11161c)}.tkc text.r{fill:var(--x-9b2c2c)}.tkc text.g{fill:var(--x-0f5f58)}
+.tkc h3{margin:12px 0 4px;font-size:15px}.tkc p{margin:0;font-size:14px;line-height:1.5;color:var(--x-4b5563)}
+@media (max-width:900px){.tk{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.tk{grid-template-columns:1fr}}

@@ -1,21 +1,22 @@
 ---
+import CardHead from './CardHead.astro';
 // Which plug goes where: find your device, then match plug to socket.
-const t = (x: number, y: number, s: string, c = '#4B5563', w = 500, a = 'middle') => `<text x="${x}" y="${y}" fill="${c}" font-size="11" font-weight="${w}" text-anchor="${a}" font-family="system-ui">${s}</text>`;
-const jack = (x: number, y: number, c: string, r = 11) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#7B8794" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="${r * .38}" fill="#374151"/>`;
+const t = (x: number, y: number, s: string, c = 'var(--x-4b5563)', w = 500, a = 'middle') => `<text x="${x}" y="${y}" fill="${c}" font-size="11" font-weight="${w}" text-anchor="${a}" font-family="system-ui">${s}</text>`;
+const jack = (x: number, y: number, c: string, r = 11) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="#7B8794" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="${r * .38}" fill="var(--p-374151)"/>`;
 const G = '#7CCDB4', P = '#EBA9C6', B = '#A9C5E8', W = '#FFFFFF', RD = '#DD8A8A';
 const svg = (w: number, h: number, b: string) => `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${b}</svg>`;
-const panel = '<rect x="20" y="10" width="200" height="76" rx="10" fill="#fff" stroke="#CBD5DF"/>';
+const panel = '<rect x="20" y="10" width="200" height="76" rx="10" fill="var(--p-fff)" stroke="var(--k-cbd5df)"/>';
 const cards: { name: string; pic: string; rows: [string, string, string][]; ask: string; note: string }[] = [
-  { name: 'Desktop PC', pic: svg(240, 96, `${panel}${jack(82, 40, G, 14)}${jack(158, 40, P, 14)}${t(82, 74, 'Speakers', '#0F5F58', 700)}${t(158, 74, 'Mic', '#374151', 700)}`),
+  { name: 'Desktop PC', pic: svg(240, 96, `${panel}${jack(82, 40, G, 14)}${jack(158, 40, P, 14)}${t(82, 74, 'Speakers', 'var(--x-0f5f58)', 700)}${t(158, 74, 'Mic', 'var(--x-374151)', 700)}`),
     rows: [[G, 'Speakers or headphones', 'the green socket'], [P, 'Microphone', 'the pink socket']], ask: 'Still no sound?', note: 'Try the green socket on the back of the PC. The front one is not always connected inside.' },
-  { name: 'Laptop or phone', pic: svg(240, 96, `<path d="M50 62h140l14 20H36z" fill="#fff" stroke="#CBD5DF"/><rect x="62" y="10" width="116" height="52" rx="6" fill="#fff" stroke="#CBD5DF"/>${jack(196, 40, '#E5EAF0', 9)}<path d="M112 38v-4a8 8 0 0 1 16 0v4" fill="none" stroke="#0F766E" stroke-width="2.5"/><rect x="109" y="36" width="5" height="9" rx="2" fill="#0F766E"/><rect x="126" y="36" width="5" height="9" rx="2" fill="#0F766E"/>`),
-    rows: [['#E5EAF0', 'Headphones or headset', 'the one round socket']], ask: 'Sound in one ear only?', note: 'Push the plug in until it clicks. A half-in plug often loses one side.' },
-  { name: 'Amplifier or TV', pic: svg(240, 96, `${panel}${jack(86, 40, W, 13)}${jack(154, 40, RD, 13)}${t(86, 72, 'L · left', '#374151', 700)}${t(154, 72, 'R · right', '#374151', 700)}`),
+  { name: 'Laptop or phone', pic: svg(240, 96, `<path d="M50 62h140l14 20H36z" fill="var(--p-fff)" stroke="var(--k-cbd5df)"/><rect x="62" y="10" width="116" height="52" rx="6" fill="var(--p-fff)" stroke="var(--k-cbd5df)"/>${jack(196, 40, 'var(--k-e5eaf0)', 9)}<path d="M112 38v-4a8 8 0 0 1 16 0v4" fill="none" stroke="var(--k-0f766e)" stroke-width="2.5"/><rect x="109" y="36" width="5" height="9" rx="2" fill="var(--p-0f766e)"/><rect x="126" y="36" width="5" height="9" rx="2" fill="var(--p-0f766e)"/>`),
+    rows: [['var(--p-e5eaf0)', 'Headphones or headset', 'the one round socket']], ask: 'Sound in one ear only?', note: 'Push the plug in until it clicks. A half-in plug often loses one side.' },
+  { name: 'Amplifier or TV', pic: svg(240, 96, `${panel}${jack(86, 40, W, 13)}${jack(154, 40, RD, 13)}${t(86, 72, 'L · left', 'var(--x-374151)', 700)}${t(154, 72, 'R · right', 'var(--x-374151)', 700)}`),
     rows: [[W, 'White or black plug', 'the white socket (left)'], [RD, 'Red plug', 'the red socket (right)']], ask: 'Left and right swapped?', note: 'Swap these two plugs at one end only, then run the test again.' },
 ];
 ---
 <section class="sec" id="plugs">
-  <h2>Green, pink, red or white: which plug goes where</h2>
+  <CardHead title="Green, pink, red or white: which plug goes where" badge="3 devices" />
   <p class="lead">For wired speakers and headphones. Find your device, then fix what you heard in the test.</p>
   <div class="pw">{cards.map((c) => (
     <div class="pd">
@@ -29,11 +30,11 @@ const cards: { name: string; pic: string; rows: [string, string, string][]; ask:
 </section>
 <style>
   .pw{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-  .pd{display:flex;flex-direction:column;gap:8px;padding:14px;background:#fff;border:1px solid #E3E8EE;border-radius:14px;font-size:14px;line-height:1.5;color:#374151}
-  .pd>b{font-size:15.5px;color:#11161C}.pp{background:#F4F7F9;border-radius:10px;padding:10px}.pp :global(svg){display:block;width:100%;max-height:112px}
+  .pd{display:flex;flex-direction:column;gap:8px;padding:14px;background:var(--b-fff);border:1px solid var(--l-e3e8ee);border-radius:14px;font-size:14px;line-height:1.5;color:var(--x-374151)}
+  .pd>b{font-size:15.5px;color:var(--x-11161c)}.pp{background:var(--b-f4f7f9);border-radius:10px;padding:10px}.pp :global(svg){display:block;width:100%;max-height:112px}
   ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}li{display:grid;grid-template-columns:16px 1fr;gap:8px}
-  li i{width:14px;height:14px;margin-top:4px;border-radius:50%;border:1px solid #7B8794}strong{color:#11161C}
-  .pd p{margin:auto 0 0;padding-top:8px;border-top:1px solid #EDF1F4;font-size:13.5px;color:#4B5563}.pd p b{color:#11161C}.pf{margin-top:10px;font-size:13.5px;color:#4B5563}
+  li i{width:14px;height:14px;margin-top:4px;border-radius:50%;border:1px solid #7B8794}strong{color:var(--x-11161c)}
+  .pd p{margin:auto 0 0;padding-top:8px;border-top:1px solid var(--l-edf1f4);font-size:13.5px;color:var(--x-4b5563)}.pd p b{color:var(--x-11161c)}.pf{margin-top:10px;font-size:13.5px;color:var(--x-4b5563)}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   @media (max-width:820px){.pw{grid-template-columns:1fr}}
 </style>

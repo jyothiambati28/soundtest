@@ -1,0 +1,24 @@
+---
+// Situations on the Speaker, Headphone, Mic and Bass pages, in the homepage row design.
+import CardHead from './CardHead.astro';
+import type { Situation } from '../data/situations';
+interface Props { title: string; lead?: string; items: Situation[]; bar?: boolean }
+const { title, lead, items, bar } = Astro.props;
+---
+<section class={bar ? 'sec' : 'hc'} id="who">{bar ? <CardHead title={title} badge={`${items.length} situations`} /> : <h2>{title}</h2>}{lead && <p class="lead">{lead}</p>}
+ <div class="si">{items.map((s) => <div class="sir">
+  <div class="sit"><b>{s.title}</b><span>{s.text}</span></div>
+  <div class="sic"><span>{s.want}</span><i aria-hidden="true">→</i><span class="w">{s.get}</span></div>
+  <div class="sib" aria-hidden="true">{s.bars.map(([n, v]) => <><b>{n}</b><i><u style={`width:${v}%`}></u></i></>)}</div>
+  <a href={s.href} data-row={s.href.startsWith('#fr-') ? s.href.slice(4) : undefined}>{s.link} →</a>
+ </div>)}</div></section>
+<style>
+ .si{display:flex;flex-direction:column;gap:8px}
+ .sir{display:grid;grid-template-columns:minmax(0,1.5fr) 250px 130px 180px;gap:20px;align-items:center;padding:8px 14px;border:1px solid var(--l-e3e8ee);border-radius:8px}
+ .sit b{display:block;font-size:14.5px;color:var(--x-11161c)}.sit span{font-size:13.5px;line-height:1.5;color:var(--x-4b5563)}
+ .sic{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--x-11161c)}.sic span{padding:4px 9px;border-radius:6px;background:var(--b-f6f8fa)}.sic .w{background:var(--b-e6f4f2);color:var(--x-0f766e)}.sic i{font-style:normal;color:var(--x-4b5563)}
+ .sib{display:grid;grid-template-columns:auto 1fr;gap:5px 7px;align-items:center;font-size:11.5px;color:var(--x-4b5563)}.sib i{height:7px;border-radius:4px;background:var(--l-e3e8ee);overflow:hidden}.sib u{display:block;height:100%;border-radius:4px;background:#14A394}
+ .sir>a{text-align:right;padding:11px 0;font-size:13.5px;font-weight:600;color:var(--x-0f766e);text-decoration:none}.sir>a:hover{text-decoration:underline}
+ @media (max-width:1000px){.sir{grid-template-columns:1fr 150px;gap:10px 16px}.sit{grid-column:1/-1}.sir>a{text-align:left;padding:10px 0}}
+ @media (max-width:600px){.sir{grid-template-columns:1fr;padding:12px}.sib{max-width:220px}.sic{flex-wrap:wrap}}
+</style>

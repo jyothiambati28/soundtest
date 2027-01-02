@@ -1,53 +1,61 @@
 ---
 import Base from '../layouts/Base.astro';
-import '../styles/speaker.css';
-import '../styles/headphone.css';
-import '../styles/mic.css';
-import { card, top, res } from '../scripts/mic-cards';
 import Faq from '../components/Faq.astro';
 import MicExtra from '../components/MicExtra.astro';
-import MicWho from '../components/MicWho.astro';
+import MicTalk from '../components/MicTalk.astro';
 import MicWorks from '../components/MicWorks.astro';
+import '../styles/home.css';
+import '../styles/speaker.css';
+import '../styles/headphone.css';
+import '../styles/home-cards.css';
+import '../styles/speaker-page.css';
+import '../styles/headphone-page.css';
+import '../styles/mic.css';
+import { resetIcon } from '../scripts/speaker-cards';
 import { fixes, faq, chips, icon } from '../data/mic';
-const schema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, s, , a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: s + '. ' + a } })) };
-const title = 'Mic Test: Check Your Microphone, Room Noise and Voice Level';
-const description = 'Check your microphone works, hear yourself back, measure background noise and see if your voice is too quiet or too loud. Free, in your browser.';
+const rows = [['voice', 'Your voice'], ['noise', 'Background noise'], ['keys', 'Keyboard noise'], ['echo', 'Echo']];
+const N = 23; // bars on each side of the mic picture
+const title = 'Mic Test: Hear Yourself, Check Echo and Keyboard Noise';
+const description = 'Talk for 5 seconds to check your mic level and hear the recording played back. Then check room noise, keyboard noise and echo, and see what to fix first. Free, in your browser.';
+const schema = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, s, , a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: s + '. ' + a } })) }];
 ---
-<Base title={title} description={description}>
-  <div class="pg mic hs" id="test">
-    <div class="mtop" set:html={top('A')} />
-    <div set:html={res} />
-    <div class="row3">{['rec', 'noise', 'voice'].map((k) => <div id={`t-${k}`} set:html={card(k)} />)}</div>
+<Base title={title} description={description} schema={schema}>
+<div id="hm" class="x hn mn">
+ <div class="pg hs" id="test">
+  <section class="xm" id="t-voice" data-s="idle"><div class="xh" id="t-rec"><h1>Mic Test</h1><em>Not tested</em><button type="button" class="rst" data-reset="voice" aria-label="Reset Your voice" title="Reset this test" set:html={resetIcon} /></div>
+   <div class="xst"><p class="xs" role="status"></p>
+    <div class="xp"><svg viewBox="0 0 640 214" class="mring" aria-hidden="true"><circle class="trk" cx="320" cy="96" r="78"/><circle class="lvl" cx="320" cy="96" r="78" stroke-dasharray="0 490" transform="rotate(-90 320 96)"/><g class="mi" transform="translate(320 96) scale(.62) translate(-320 -106)"><rect x="296" y="42" width="48" height="84" rx="24"/><path d="M276 100a44 44 0 0 0 88 0M320 144v26M298 170h44"/></g><text class="zw" x="320" y="204"></text></svg></div>
+    <div class="xa"></div></div>
+   <div class="xo"><span class="mtip">Talk as you do on calls, one hand away from the mic.</span><a href="#cmp" class="mcmp">Compare mics</a><label class="mpk" hidden>Mic <select id="micsel" disabled><option>Default mic</option></select></label></div></section>
+  <aside class="np" id="res"><div class="nh"><h2>Your result</h2><small data-cnt>0 of 4 done</small><button type="button" data-all>Reset all</button></div>
+   <div class="nv" role="status"></div>
+   {rows.map(([k, n]) => <div class="nr" data-r={k}><span>{n}</span><em>Not tested</em></div>)}
+   <div class="na">Also test: <a href="/headphone-test/">Headphones</a><a href="/speaker-test/">Speakers</a><a href="/bass-test/">Bass</a></div></aside>
+  <div class="q3">
+   {[['noise', 'Background noise', 'Can people hear your room?', 'For calls'], ['keys', 'Keyboard noise', 'Can people hear you type?', 'For gamers'], ['echo', 'Echo', 'Do people hear themselves?', 'For everyone']].map(([k, n, t, who]) => <section class="qc" id={`t-${k}`} data-s="idle"><div class="qh"><div><h2>{n}</h2><p>{t}</p></div><button type="button" class="qr" data-reset={k} aria-label={`Reset ${n}`} title="Reset this test" set:html={resetIcon} /></div>
+    <div class="qp">{k === 'noise' ? <div class="rw"><b>Your room</b><i class="zn"><s></s></i><small><span>Quiet</span><span>Noisy</span></small></div> : k === 'keys' ? <div class="kw"><span>You</span><i><s></s></i><em>–</em><span>Keys</span><i><s></s></i><em>–</em></div> : <svg viewBox="0 0 300 100" aria-hidden="true"><path d="M62 56V46a28 28 0 0 1 56 0v10"/><rect class="cp" x="54" y="52" width="16" height="28" rx="6"/><rect class="cp" x="110" y="52" width="16" height="28" rx="6"/><path class="lk" d="M140 56q30 -14 60 0M140 66h60M140 76q30 14 60 0"/><rect class="mc" x="216" y="38" width="20" height="34" rx="10"/><path class="mc" d="M208 60a18 18 0 0 0 36 0M226 78v10"/></svg>}</div>
+    <p class="qs" role="status"></p><div class="qa"></div></section>)}
   </div>
-  <MicExtra part="how" />
-  <section class="hc m1" id="fix">
-    <h2>Blocked, silent, quiet or noisy mic: what to try</h2>
-    <p class="lead">Rows that match your result open first, and show your own number.</p>
-    <div class="rows">{fixes.map(([id, t, why, pic, steps]) => (
-      <details class="row" id={`fr-${id}`}>
-        <summary><span class="pic" set:html={icon(pic)} /><span class="rt"><b>{t}</b><small>{why}</small></span><span><em class="yc" data-chip={id}>{chips[id]}</em></span></summary>
-        <ol>{steps.map((x) => <li>{x}</li>)}</ol>
-      </details>))}
-    </div>
-  </section>
-  <div class="hc-two">
-      <div class="hc hc-box" id="room"><h2>How quiet your room is, in dB</h2><p class="lead">Your Background noise result on the scale this page uses.</p>
-        <div class="scale" data-sc="noise"><span class="q1" style="flex:35">Quiet room</span><span class="q2" style="flex:15">Some noise</span><span class="q3" style="flex:40">Noisy</span><i><em></em></i></div>
-        <div class="ticks"><small>-90</small><small style="left:38.9%">-55</small><small style="left:55.6%">-40</small><small>0 dB</small></div>
-        <p class="sc-tip" data-tip="noise">Run <a href="#t-noise">Background noise</a> to see your room here.</p></div>
-      <div class="hc hc-box" id="zone"><h2>Is your voice in the good zone?</h2><p class="lead">Your loudest word from Voice level, next to the zone calls sound best in.</p>
-        <div class="scale" data-sc="voice"><span class="q2">Too quiet</span><span class="q1">Good</span><span class="q3">Too loud</span><i><em></em></i></div>
-        <div class="ticks"><small>-70</small><small style="left:33.3%">-30</small><small style="left:66.7%">-6</small><small>0 dB</small></div>
-        <p class="sc-tip" data-tip="voice">Run <a href="#t-voice">Voice level</a> to see your voice here.</p></div>
-    </div>
-  <MicExtra part="dist" />
-  <MicWorks />
-  <MicWho />
-  <Faq items={faq} title="FAQs" lead="Short answer first. Open one for what to press next." />
-  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  <details class="madv" id="adv"><summary><b>Advanced</b><span>Sound switches, compare two mics, hear yourself live</span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+   <div class="madvb">
+    <div class="madvc"><h3>Sound switches for the voice test</h3><p>Call apps clean your sound with these. Turning one on changes your voice result. The room, keyboard and echo tests always use the mic as it is.</p>
+     <div class="mwss">{[['ns', 'Noise suppression'], ['ec', 'Echo cancel'], ['ag', 'Auto gain']].map(([k, n]) => <label class="mws"><input type="checkbox" data-proc={k} /><span>{n}</span><small hidden>Not supported in this browser</small></label>)}</div></div>
+    <div class="madvc" id="cmp"><h3>Compare two mics</h3><p>Record 4 seconds with each, then hear them one after another.</p>
+     <div class="mcp">{[1, 2].map((i) => <div class="cmpr"><b>Mic {i}</b><select data-cmp={i} aria-label={`Mic ${i}`}><option value="">Tap to see your mics</option></select><button type="button" data-a={`c${i}`}>Record mic {i}</button></div>)}</div>
+     <div class="cmpa"><button type="button" data-a="cboth" disabled>Play both</button><span class="cms" role="status"></span></div></div>
+    <div class="madvc"><h3>Hear yourself live</h3><p>Hear your mic in your headphones while you talk, half a second late.</p><label class="mws"><input type="checkbox" id="lvsw" /><span>Hear yourself live</span></label><small class="lvs" role="status">Headphones on first, or the speakers will whistle.</small></div>
+    <div class="madvc"><h3>Your mic</h3><p>What your browser reports about the mic in use.</p><div class="mdet"><span><b>Not tested</b>Mic</span></div><button type="button" class="msvb" aria-label="Download a picture of your results"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download</button></div>
+    <dialog class="msvd" aria-labelledby="msvdh"><h3 id="msvdh">Your results picture</h3><img class="msvp" alt="Your results picture" width="600" height="315"><p class="msvs">Saved as a PNG picture on your device. Nothing is uploaded.</p><div class="msvr"><button type="button" class="msvgo">Download</button><button type="button" class="msvx">Close</button></div></dialog>
+   </div></details>
+ </div>
+</div>
+<section class="hc m1" id="fix"><h2>Fix your mic problem</h2>
+ <div class="r2">{[fixes.slice(0, 6), fixes.slice(6)].map((half) => <div class="rows">{half.map(([id, t, why, pic, steps]) => <details class="row" id={`fr-${id}`}><summary><span class="pic" set:html={icon(pic)} /><span class="rt"><b>{t}</b><small>{why}</small></span><em class="yc" data-chip={id} data-def={chips[id]}>{chips[id]}</em></summary><ol>{steps.map((x) => <li data-os={id === 'blocked' ? x.split(':')[0] : undefined}>{x}</li>)}</ol></details>)}</div>)}</div></section>
+<MicExtra />
+<MicWorks />
+<MicTalk />
+<Faq items={faq} title="FAQs" />
 </Base>
-
 <script>
   import '../scripts/mic-test';
-  import '../scripts/mic-fix';
 </script>

@@ -1,14 +1,15 @@
 ---
+import CardHead from './CardHead.astro';
 // "Is it safe" section: ears, speakers, privacy. Two points per card.
 const icon = (d: string) => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const groups: { icon: string; title: string; points: [string, string][] }[] = [
   { title: 'Your ears', icon: '<path d="M7 10a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-6 0"/><path d="M10 10a2 2 0 0 1 4 0"/>', points: [
     ['Starts at 30% volume', 'Quiet first, so nothing is sudden.'],
-    ['Short beeps only', 'Under a second each, never a long tone.'],
+    ['Short sounds only', 'One or two seconds each, never a long tone.'],
   ] },
   { title: 'Your speakers', icon: '<rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="14" r="3"/><circle cx="12" cy="7" r="1"/>', points: [
     ['A gentle mid tone', 'No deep bass pushing the speaker cones.'],
-    ['Every sound stops by itself', 'Two short beeps, then silence.'],
+    ['Every sound stops by itself', 'Left, right and both, then silence.'],
   ] },
   { title: 'Your privacy', icon: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', points: [
     ['No microphone used', 'The page never asks for mic access.'],
@@ -17,7 +18,7 @@ const groups: { icon: string; title: string; points: [string, string][] }[] = [
 ];
 ---
 <section class="sec" id="safe">
-  <h2>Is it safe to use SoundTests.io?</h2>
+  <CardHead title="Is it safe to use SoundTests.io?" badge="No sign-up" />
   <p class="lead">Yes. Here’s how this audio test protects you.</p>
   <div class="sb">
     {groups.map((g) => (
@@ -30,14 +31,14 @@ const groups: { icon: string; title: string; points: [string, string][] }[] = [
 </section>
 <style>
   .sb{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .g{background:#fff;border:1px solid #E3E7EC;border-radius:12px;overflow:hidden}
-  .gh{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#F0FBF9;color:#0F7A6C;border-bottom:1px solid #D5F2EC}
+  .g{background:var(--b-fff);border:1px solid var(--l-e3e7ec);border-radius:12px;overflow:hidden}
+  .gh{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--b-f0fbf9);color:var(--x-0f7a6c);border-bottom:1px solid var(--l-d5f2ec)}
   .gi{display:flex}
-  .gh h3{margin:0;color:#1B2430;font-size:15px}
+  .gh h3{margin:0;color:var(--x-1b2430);font-size:15px}
   ul{list-style:none;margin:0;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
   li{display:grid;grid-template-columns:20px 1fr;column-gap:6px}
-  li::before{content:'✓';grid-row:span 2;color:#0F7A6C;font-weight:700}
-  li b{color:#1B2430;font-size:14px}
-  li span{color:#5B6573;font-size:13px}
+  li::before{content:'✓';grid-row:span 2;color:var(--x-0f7a6c);font-weight:700}
+  li b{color:var(--x-1b2430);font-size:14px}
+  li span{color:var(--x-5b6573);font-size:13px}
   @media (max-width:820px){.sb{grid-template-columns:1fr}}
 </style>
