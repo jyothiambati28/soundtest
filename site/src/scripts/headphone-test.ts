@@ -97,7 +97,7 @@ const next = () => KEYS.find((k) => !res[k]);
 const goKey = () => (st[last] !== 'done' ? last : last === 'lr' && res.lr?.ok === false ? 'lr' : next() || '');
 function drawHz() { $('#t-range .rw b').textContent = res.range ? `${lo} – ${hzt(hi)}` : hz ? hzt(hz < 1000 ? Math.round(hz) : Math.round(hz / 100) * 100) : 'Lowest – highest'; const s = $('#t-range .rw s'), x = (f: number) => (Math.log10(f / 20) / 3) * 100; if (res.range) { s.style.left = x(lo) + '%'; s.style.width = x(hi) - x(lo) + '%'; } else { s.style.left = hz ? `calc(${x(hz)}% - 6px)` : '0'; s.style.width = hz ? '12px' : '0'; } }
 // After the sounds have played, each ear in the picture plays its own side again.
-const canTap = () => true;
+const canTap = () => false; // the owner removed "tap an ear to hear it again" (2 January 2027)
 const again = press;
 const ico = (d: string) => `<kbd><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></kbd>`;
 const three = (go: string) => { const nx = ['L', 'R', 'B'].find((x) => !did.has(x)); return '<div class="thr">' + [['L', ico('M19 12H5m6-6-6 6 6 6') + 'Left'], ['B', 'Both<kbd class="sp">Space</kbd>'], ['R', 'Right' + ico('M5 12h14m-6-6 6 6-6 6')]].map(([x, h]) => `<button type="button" data-ch="${x}" class="${on === x ? 'now' : !on && go && x === nx ? 'go' : ''}">${h}</button>`).join('') + '</div>'; };

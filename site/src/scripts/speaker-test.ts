@@ -60,7 +60,7 @@ function clip(a: AudioContext, kindOf: string) {
 const wait = (ms: number) => { const me = token; return new Promise<boolean>((r) => setTimeout(() => r(me === token), ms)); };
 /* pictures: one accent, thin lines */
 // After the sounds have played, each speaker picture plays its own side again.
-const canTap = () => !!res.lr || ['ask', 'wrong'].includes(st.lr);
+const canTap = () => false; // the owner removed "tap a speaker to hear it again" (2 January 2027)
 const spk = (x: number, c: string, t: string) => `<g class="sp ${c}"${canTap() ? ` role="button" tabindex="0" data-side="${c}" aria-label="Play the ${t.toLowerCase()} speaker again"` : ''}><rect class="hit" x="${x - 28}" y="30" width="140" height="178" rx="14"/><rect x="${x}" y="42" width="84" height="132" rx="12"/><circle cx="${x + 42}" cy="74" r="11"/><circle cx="${x + 42}" cy="126" r="27"/><circle class="co" cx="${x + 42}" cy="126" r="9"/><text x="${x + 42}" y="198">${t}</text></g>`;
 const arcs = (l: boolean) => `<g class="rp ${l ? 'l' : 'r'}">${[0, 1, 2].map((i) => { const x = l ? 172 + i * 38 : 468 - i * 38, h = 26 + i * 16, b = l ? 16 + i * 6 : -16 - i * 6; return `<path style="--i:${i}" d="M${x} ${108 - h}q${b} ${h} 0 ${h * 2}"/>`; }).join('')}</g>`;
 // Frequency Test: a wave that gets tighter from low to high
@@ -70,7 +70,7 @@ const chirp = (to: number) => { let d = '', p = 0; for (let x = 24; x <= to; x +
 const wave = (y: number, amp: number, c: string) => { let d = ''; for (let x = 0; x <= 200; x += 4) d += `${x ? 'L' : 'M'}${x} ${(y - amp * Math.sin((x / 200) * Math.PI * 6)).toFixed(1)}`; return `<path class="wv ${c}" d="${d}"/>`; };
 const tile = (n: string, lit: boolean) => `<div class="wtile ${lit ? 'on' : ''}"><b>Sound ${n}</b><svg viewBox="0 0 200 74" preserveAspectRatio="none" aria-hidden="true">${wave(20, 9, 'a')}${wave(20, n === '1' ? 9 : -9, 'b')}${wave(54, n === '1' ? 16 : 0.8, 'sum')}</svg></div>`;
 const PIC: Record<string, () => string> = {
-  lr: () => spk(60, 'l', 'Left') + spk(496, 'r', 'Right') + arcs(true) + arcs(false) + (canTap() && !on ? '<text class="m" x="320" y="104">Tap a speaker <tspan x="320" dy="1.4em">to hear it again</tspan></text>' : ''),
+  lr: () => spk(60, 'l', 'Left') + spk(496, 'r', 'Right') + arcs(true) + arcs(false) + (canTap() && !on ? '' : ''),
   tone: () => `<path d="${chirp(336)}"/><path class="on" id="fw" d="${st.tone === 'idle' ? '' : chirp(st.tone === 'play' ? X(hz) : 336)}"/><text x="24" y="87" class="s">Low 40 Hz</text><text x="336" y="87" class="e">High 8,000 Hz</text>`,
   wire: () => ['1', '2'].map((n) => tile(n, on === n || (res.wire ? !!res.wire.fix === (n === '2') && !['Not sure', 'Skipped'].includes(res.wire.word) : false))).join(''),
 };
